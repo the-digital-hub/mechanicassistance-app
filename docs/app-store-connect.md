@@ -467,3 +467,11 @@ Reemplaza el registro silencioso de la aceptación. Después de crear la cuenta 
 ### Aviso de política pendiente en los tips del dashboard (27-nov-2026)
 
 Si hay una versión nueva de una política (Términos, Privacidad…) para el rol en uso, el dashboard del dueño y del técnico muestra un tip **primero**: «Política actualizada — Actualizamos los Términos y la Política de privacidad. Leelos y aceptá la nueva versión.», que lleva a Perfil → Política de privacidad (`/privacy`). Mismo origen que el aviso «Update» del perfil: `hooks/useLegalPending.ts` (`GET /api/legal/policies` reducido al rol). «Ahora no» lo oculta unos días como cualquier otro tip; el aviso del perfil sigue.
+
+### iPad otra vez (29-nov-2026)
+
+`ios.supportsTablet` vuelve a `true` (`app.json`) y la app se adapta a la **ventana**, no al dispositivo:
+- `components/layout/TabletFrame.tsx` (en `app/_layout.tsx`): desde 700 puntos de ancho de ventana, la app es una columna de 600 centrada sobre un fondo suave, en vez de estirarse; en un teléfono o en una ventana angosta de iPad (Split View, Slide Over) queda como siempre (`lib/layout/tablet.ts`). Los modales de pantalla completa siguen cubriendo toda la ventana.
+- `lockPortrait()` (`lib/orientation.ts`) no hace nada en una tablet: iPadOS pide todas las orientaciones y la ventana se puede redimensionar.
+- **Apple:** con iPad habilitado, App Store Connect pide **capturas de iPad 13"** (2064×2752 o 2048×2732) para la versión que use un build con este cambio. La versión en revisión usa el build 146 (solo iPhone).
+- Pendiente: probar en un iPad o simulador cada pantalla (modales y hojas, el selector de fotos, el escáner del VIN en horizontal, las videollamadas).

@@ -31,6 +31,7 @@ import { ConfigService } from "@/lib/config/ConfigService";
 import { installGlobalErrorHandler, recordFatalError } from "@/lib/errors/globalErrorHandler";
 import i18n from "@/lib/i18n";
 import { lockPortrait } from "@/lib/orientation";
+import { TabletFrame } from "@/components/layout/TabletFrame";
 // Defines the background location task at startup, including headless relaunches.
 import "@/lib/location/backgroundLocationTask";
 import "../global.css";
@@ -101,6 +102,7 @@ function AppShell() {
       <AppAlertHost />
       <PushNotificationRouter />
       <InAppRequestBanner />
+      <TabletFrame>
       <Stack screenOptions={{ gestureEnabled: false, fullScreenGestureEnabled: false, headerShown: false }}>
         {/* Every (tabs) screen has its own back arrow. With the edge swipe on,
             a second (tabs) entry on this stack could be dragged aside and
@@ -123,6 +125,7 @@ function AppShell() {
           options={{ presentation: "modal", title: "Modal", headerShown: true }}
         />
       </Stack>
+      </TabletFrame>
       <StatusBar style={showSplash ? "light" : "dark"} />
       {showSplash ? (
         <AnimatedSplash
