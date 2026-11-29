@@ -19,7 +19,7 @@ const WHITE_PATHS = /^\/(request-assistance(\/.+)?|assist\/scheduled.*|dashboard
 const OVERLAY_PATHS = /^\/(dashboard|assist|appointments|notifications|membership|payments|payment-cards|payment-activity|personal-info|promotions|settings(\/language)?)?$/;
 
 /** How far the fade starts above the bar, so the content melts into the page instead of ending in a line. */
-const FADE_REACH = 44;
+const FADE_REACH = 14;
 
 /** Room a screen on a main tab leaves at the end of its content, so the last item can be scrolled above the floating bar. */
 export function useTabBarInset(): number {
@@ -90,7 +90,7 @@ export function RoundedTabBar(props: BottomTabBarProps) {
                 <LinearGradient
                     pointerEvents="none"
                     colors={['rgba(246,248,252,0)', 'rgba(246,248,252,0.55)', 'rgba(246,248,252,0.9)', 'rgba(246,248,252,1)']}
-                    locations={[0, 0.4, 0.72, 1]}
+                    locations={[0, 0.5, 0.82, 1]}
                     style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: fullHeight + FADE_REACH }}
                 />
             ) : null}
