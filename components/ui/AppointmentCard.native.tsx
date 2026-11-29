@@ -251,6 +251,14 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
     const extraMinutes = useCallExtraMinutes(appointment.id, isVideoCall && state === 'completed' && appointment.source === 'appointment', appointment.extendedMinutes);
     const hasTranscript = useHasTranscript(appointment.id, isMechanic ? 'mechanic' : 'owner', isVideoCall && state === 'completed' && appointment.source === 'appointment', appointment.hasTranscript);
     const vehicleIds = useOwnerVehicleIds(user?.id, appointment.vehicleId, !isMechanic);
+    // What the transcript's PDF says about the call (the row and the button of the card open the same sheet).
+    const transcriptInfo = {
+        ref: appointment.refCode ?? null,
+        vehicle: appointment.car ?? null,
+        callDate: whenLabel || null,
+        durationMinutes: (appointment.durationMinutes ?? 0) + extraMinutes || null,
+        selfName: [user?.name, user?.surname].filter(Boolean).join(' ') || null,
+    };
     const conditionLabel = appointment.vehicleCondition ? t(`requestAssistance.vehicleInformation.condition.${appointment.vehicleCondition}`, { defaultValue: '' }) : '';
     // The technician's offer on hold: only what matters while waiting (vehicle, distance, price) and the clock.
     const compactOffer = isMechanic && state === 'offered' && !!appointment.offerExpiresAt;
@@ -274,13 +282,7 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
                         variant="row"
                         appointmentId={appointment.id}
                         role={isMechanic ? 'mechanic' : 'owner'}
-                        info={{
-                            ref: appointment.refCode ?? null,
-                            vehicle: appointment.car ?? null,
-                            callDate: whenLabel || null,
-                            durationMinutes: (appointment.durationMinutes ?? 0) + extraMinutes || null,
-                            selfName: [user?.name, user?.surname].filter(Boolean).join(' ') || null,
-                        }}
+                        info={transcriptInfo}
                     />
                 ),
             }]
@@ -457,6 +459,16 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
             <View className="mt-3">
                 <InfoRows rows={infoRows} />
             </View>
+
+            {/* A video call that was transcribed: the transcript, above the service report */}
+            {hasTranscript ? (
+                <TranscriptCard
+                    variant="button"
+                    appointmentId={appointment.id}
+                    role={isMechanic ? 'mechanic' : 'owner'}
+                    info={transcriptInfo}
+                />
+            ) : null}
 
             {/* A finished job: the service report as a PDF, above the receipt button */}
             {state === 'completed' && (
