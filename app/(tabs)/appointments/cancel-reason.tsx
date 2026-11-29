@@ -90,17 +90,30 @@ export default function CancelReasonScreen() {
                         {t(`${scope}.subtitle`)}
                     </Text>
 
-                    {/* Reasons List — one card, rows separated by thin dividers */}
-                    <View className="bg-white rounded-2xl border border-gray-200 mb-6 overflow-hidden">
-                        {REASONS.map((reason, index) => {
+                    {/* Reasons List — one soft card per option, no divider lines between them */}
+                    <View className="mb-6" style={{ gap: 8 }}>
+                        {REASONS.map((reason) => {
                             const selected = selectedReason === reason;
                             return (
                                 <TouchableOpacity
                                     key={reason}
                                     onPress={() => setSelectedReason(reason)}
                                     activeOpacity={0.7}
-                                    className={`px-4 flex-row items-center gap-3 ${selected ? 'bg-blue-50' : ''}`}
-                                    style={[{ minHeight: 56 }, index > 0 ? { borderTopWidth: 1, borderTopColor: '#EEF2FA' } : null]}
+                                    className="px-4 flex-row items-center gap-3"
+                                    style={{
+                                        minHeight: 56,
+                                        borderRadius: 16,
+                                        backgroundColor: selected ? '#EAF1FF' : '#FFFFFF',
+                                        borderWidth: 1.5,
+                                        borderColor: selected ? '#1E56E3' : 'transparent',
+                                        shadowColor: '#0E2F8A',
+                                        shadowOffset: { width: 0, height: 3 },
+                                        shadowOpacity: selected ? 0 : 0.06,
+                                        shadowRadius: 8,
+                                        elevation: selected ? 0 : 1,
+                                    }}
+                                    accessibilityRole="radio"
+                                    accessibilityState={{ selected }}
                                 >
                                     <Circle
                                         size={20}
