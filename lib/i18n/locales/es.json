@@ -1222,7 +1222,15 @@
       "noMatches": "Ninguna asistencia coincide con los filtros.",
       "offersTitle": "Ofertas en curso",
       "offersSubOwner": "Solicitudes buscando técnico y ofertas esperando tu respuesta.",
-      "offersSubMechanic": "Ofertas que enviaste, esperando que el cliente confirme."
+      "offersSubMechanic": "Ofertas que enviaste, esperando que el cliente confirme.",
+      "kindTitle": "Tipo de asistencia",
+      "kind": {
+        "all": "Todas",
+        "immediate": "Inmediata",
+        "scheduled": "Programada",
+        "videocall": "Videollamada",
+        "accident": "Accidente"
+      }
     },
     "home": {
       "title": "Nada por delante",

@@ -10,6 +10,7 @@ import {
     activeFilterCount,
     DEFAULT_FILTERS,
     isFiltering,
+    KIND_FILTERS,
     parseDay,
     type AppointmentFilters,
     type DatePreset,
@@ -53,6 +54,7 @@ export function AppointmentsFilterBar({ filters, onChange, scope, resultCount }:
     const filtering = isFiltering(filters, scope);
 
     const chips: { key: string; label: string; clear: () => void }[] = [
+        ...(filters.kind !== 'all' ? [{ key: 'kind', label: t(`appointments.filters.kind.${filters.kind}`), clear: () => onChange({ ...filters, kind: 'all' }) }] : []),
         ...(scope === 'past' && filters.status !== 'all' ? [{ key: 'status', label: t(`appointments.filters.status.${filters.status}`), clear: () => onChange({ ...filters, status: 'all' }) }] : []),
         ...(filters.preset !== 'any' && (filters.preset !== 'custom' || filters.from || filters.to) ? [{ key: 'date', label: dateLabel(filters), clear: () => onChange({ ...filters, preset: 'any', from: null, to: null }) }] : []),
         ...(filters.reversed ? [{ key: 'order', label: t(`appointments.filters.order.${scope}.reversed`), clear: () => onChange({ ...filters, reversed: false }) }] : []),
@@ -144,7 +146,7 @@ function Pill({ label, on, onPress, testID }: { label: string; on: boolean; onPr
     );
 }
 
-/** The filters in a sheet from below: status (past), date (a preset or a range on a calendar) and order. Applied together. */
+/** The filters in a sheet from below: the kind of assistance, status (past), date (a preset or a range on a calendar) and order. Applied together. */
 function FilterSheet({ visible, onClose, filters, scope, onApply }: {
     visible: boolean;
     onClose: () => void;
@@ -171,6 +173,14 @@ function FilterSheet({ visible, onClose, filters, scope, onApply }: {
                     </TouchableOpacity>
                 </View>
                 <ScrollView style={{ flexGrow: 0, maxHeight: height * 0.62 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
+                    <Section title={t('appointments.filters.kindTitle')}>
+                        <View className="flex-row flex-wrap" style={{ gap: 8 }}>
+                            {KIND_FILTERS.map((k) => (
+                                <Pill key={k} label={t(`appointments.filters.kind.${k}`)} on={draft.kind === k} onPress={() => setDraft({ ...draft, kind: k })} testID={`kind-${k}`} />
+                            ))}
+                        </View>
+                    </Section>
+
                     {scope === 'past' ? (
                         <Section title={t('appointments.filters.statusTitle')}>
                             <View className="flex-row flex-wrap" style={{ gap: 8 }}>

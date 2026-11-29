@@ -1,5 +1,5 @@
 import type { Appointment } from '@/context/AppointmentsContext';
-import { activeFilterCount, applyFilters, DEFAULT_FILTERS, dateWindow, dayKey, isFiltering, matchesQuery, parseDay } from '../filters';
+import { activeFilterCount, appointmentKind, applyFilters, DEFAULT_FILTERS, dateWindow, dayKey, isFiltering, matchesQuery, parseDay } from '../filters';
 
 const NOW = new Date(2026, 10, 20, 15, 0); // 20 Nov 2026, local
 const at = (y: number, m: number, d: number, h = 12) => new Date(y, m - 1, d, h).toISOString();
@@ -92,5 +92,35 @@ describe('activeFilterCount / isFiltering', () => {
     it('is filtering with a search alone', () => {
         expect(isFiltering(DEFAULT_FILTERS, 'past')).toBe(false);
         expect(isFiltering({ ...DEFAULT_FILTERS, query: 'x' }, 'past')).toBe(true);
+    });
+});
+
+describe('filtering by the kind of assistance', () => {
+    const list = [
+        appt({ id: 'i', type: 'immediate' }),
+        appt({ id: 's', type: 'scheduled' }),
+        appt({ id: 'v', type: 'videocall' }),
+        appt({ id: 'a', type: 'immediate', assistanceType: 'witness' }),
+        appt({ id: 't', type: 'towing' as never }),
+    ];
+
+    it('reads the kind the way the cards do (a tow counts as immediate, a witness as an accident)', () => {
+        expect(list.map((a) => appointmentKind(a))).toEqual(['immediate', 'scheduled', 'videocall', 'accident', 'immediate']);
+    });
+
+    it('shows every kind by default and one kind when picked, in both lists', () => {
+        const ids = (kind: 'all' | 'immediate' | 'scheduled' | 'videocall' | 'accident', scope: 'upcoming' | 'past') =>
+            applyFilters(list, { ...DEFAULT_FILTERS, kind }, scope, NOW).map((a) => a.id).sort();
+        expect(ids('all', 'upcoming')).toEqual(['a', 'i', 's', 't', 'v']);
+        expect(ids('videocall', 'upcoming')).toEqual(['v']);
+        expect(ids('scheduled', 'past')).toEqual(['s']);
+        expect(ids('immediate', 'past')).toEqual(['i', 't']);
+        expect(ids('accident', 'upcoming')).toEqual(['a']);
+    });
+
+    it('counts as one filter in force', () => {
+        expect(activeFilterCount({ ...DEFAULT_FILTERS, kind: 'videocall' }, 'upcoming')).toBe(1);
+        expect(activeFilterCount({ ...DEFAULT_FILTERS, kind: 'videocall', reversed: true }, 'past')).toBe(2);
+        expect(isFiltering({ ...DEFAULT_FILTERS, kind: 'scheduled' }, 'upcoming')).toBe(true);
     });
 });
