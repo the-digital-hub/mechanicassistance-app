@@ -104,18 +104,17 @@ describe('filtering by the kind of assistance', () => {
         appt({ id: 't', type: 'towing' as never }),
     ];
 
-    it('reads the kind the way the cards do (a tow counts as immediate, a witness as an accident)', () => {
-        expect(list.map((a) => appointmentKind(a))).toEqual(['immediate', 'scheduled', 'videocall', 'accident', 'immediate']);
+    it('reads three kinds: a video call, a scheduled one, and everything else (a tow, an accident) as immediate', () => {
+        expect(list.map((a) => appointmentKind(a))).toEqual(['immediate', 'scheduled', 'videocall', 'immediate', 'immediate']);
     });
 
     it('shows every kind by default and one kind when picked, in both lists', () => {
-        const ids = (kind: 'all' | 'immediate' | 'scheduled' | 'videocall' | 'accident', scope: 'upcoming' | 'past') =>
+        const ids = (kind: 'all' | 'immediate' | 'scheduled' | 'videocall', scope: 'upcoming' | 'past') =>
             applyFilters(list, { ...DEFAULT_FILTERS, kind }, scope, NOW).map((a) => a.id).sort();
         expect(ids('all', 'upcoming')).toEqual(['a', 'i', 's', 't', 'v']);
         expect(ids('videocall', 'upcoming')).toEqual(['v']);
         expect(ids('scheduled', 'past')).toEqual(['s']);
-        expect(ids('immediate', 'past')).toEqual(['i', 't']);
-        expect(ids('accident', 'upcoming')).toEqual(['a']);
+        expect(ids('immediate', 'past')).toEqual(['a', 'i', 't']);
     });
 
     it('counts as one filter in force', () => {

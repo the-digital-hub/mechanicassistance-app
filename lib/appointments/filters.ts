@@ -5,9 +5,9 @@ import type { Appointment } from '@/context/AppointmentsContext';
 
 export type DatePreset = 'any' | 'today' | '7d' | '30d' | 'month' | 'custom';
 export type StatusFilter = 'all' | 'completed' | 'cancelled';
-/** The kind of assistance, as the cards name it (a tow or any other service counts as immediate). */
-export type KindFilter = 'all' | 'immediate' | 'scheduled' | 'videocall' | 'accident';
-export const KIND_FILTERS: readonly KindFilter[] = ['all', 'immediate', 'scheduled', 'videocall', 'accident'];
+/** The kind of assistance: the three the owner asks for (a tow, an accident or any other service counts as immediate). */
+export type KindFilter = 'all' | 'immediate' | 'scheduled' | 'videocall';
+export const KIND_FILTERS: readonly KindFilter[] = ['all', 'immediate', 'scheduled', 'videocall'];
 /** Which list is being filtered: what is coming (and in flight) or what is over. */
 export type FilterScope = 'upcoming' | 'past';
 
@@ -27,9 +27,10 @@ export interface AppointmentFilters {
 
 export const DEFAULT_FILTERS: AppointmentFilters = { query: '', kind: 'all', status: 'all', preset: 'any', from: null, to: null, reversed: false };
 
-/** Which kind of assistance an appointment is: the same reading the cards make of `assistanceType` and `type`. */
+/** Which kind of assistance an appointment is: a video call, a scheduled one, and everything else is immediate. */
 export function appointmentKind(a: Pick<Appointment, 'assistanceType' | 'type'>): Exclude<KindFilter, 'all'> {
-    return a.assistanceType === 'witness' ? 'accident' : a.type === 'videocall' ? 'videocall' : a.type === 'scheduled' ? 'scheduled' : 'immediate';
+    const kind = a.assistanceType ?? a.type;
+    return kind === 'videocall' || a.type === 'videocall' ? 'videocall' : kind === 'scheduled' || a.type === 'scheduled' ? 'scheduled' : 'immediate';
 }
 
 const isCancelled = (status: string) => status === 'cancelled' || status === 'canceled';

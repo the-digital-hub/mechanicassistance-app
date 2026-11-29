@@ -1227,8 +1227,7 @@
         "all": "All",
         "immediate": "Immediate",
         "scheduled": "Scheduled",
-        "videocall": "Video call",
-        "accident": "Accident"
+        "videocall": "Video call"
       }
     },
     "home": {
