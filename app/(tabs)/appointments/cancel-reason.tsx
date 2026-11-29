@@ -5,7 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { goBackOr } from '@/lib/navigation/goBackOr';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Circle, Info } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { TYPE } from '@/lib/ui/type';
@@ -37,7 +37,7 @@ export default function CancelReasonScreen() {
     const router = useRouter();
     const { t } = useTranslation();
     const { id } = useLocalSearchParams();
-    const { cancelAppointment } = useAppointments();
+    const { cancelAppointment, getAppointmentById, isLoading } = useAppointments();
     const { clearChatHistory } = useSocket();
     const { user } = useUser();
     // The same screen serves both sides, but the reasons, the wording and the consequence are not the same: the owner cancels a request they
@@ -47,17 +47,32 @@ export default function CancelReasonScreen() {
     const REASON_IDS = isTechnician ? TECHNICIAN_REASON_IDS : OWNER_REASON_IDS;
     const [selectedReason, setSelectedReason] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    // Set once the cancellation went through: the screen is on its way out and must not redirect itself on top of that.
+    const [done, setDone] = useState(false);
 
     const REASONS = REASON_IDS.map((reasonId) => t(`${scope}.reasons.${reasonId}`));
 
+    // This screen only makes sense for a request that is still there to cancel. A stale one (the stack kept it after the request was cancelled
+    // or finished, or it was reopened without an id) is left for the list instead of being shown: tapping the Appointments tab with no
+    // appointment must not land on "Why are you canceling?".
+    const appointmentId = Array.isArray(id) ? id[0] : id;
+    const appointment = appointmentId ? getAppointmentById(appointmentId) : undefined;
+    const alreadyOver = !!appointment && ['cancelled', 'canceled', 'completed'].includes(appointment.status);
+    const stale = !submitting && !done && (!appointmentId || alreadyOver || (!isLoading && !appointment));
+    useEffect(() => {
+        if (stale) router.replace('/(tabs)/appointments');
+    }, [stale, router]);
+
     const handleDone = async () => {
-        if (!selectedReason || !id || submitting) return;
-        const appointmentId = Array.isArray(id) ? id[0] : id;
+        if (!selectedReason || !appointmentId || submitting) return;
         setSubmitting(true);
         try {
             await cancelAppointment(appointmentId, selectedReason);
             clearChatHistory(appointmentId);
-            router.navigate('/(tabs)/appointments');
+            // Back to the list by popping this screen (and the detail it came from) instead of navigating to it: `navigate` no longer pops a
+            // stack in React Navigation 8, so it left this screen underneath, and the next tap on the tab could show it again.
+            setDone(true);
+            router.dismissTo('/(tabs)/appointments');
         } catch {
             // Stay here: the request is still active, and the person has to know it (and can try again).
             appAlert(t('appointments.cancelReason.failedTitle'), t('appointments.cancelReason.failed'), undefined, { tone: 'danger' });
@@ -65,6 +80,8 @@ export default function CancelReasonScreen() {
             setSubmitting(false);
         }
     };
+
+    if (stale) return null;
 
     return (
         <View className="flex-1" style={{ backgroundColor: '#F6F8FC' }}>
