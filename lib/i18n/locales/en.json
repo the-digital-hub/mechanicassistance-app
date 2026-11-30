@@ -3110,7 +3110,8 @@
       },
       "duplicateVinTitle": "This VIN is already added",
       "duplicateVinMessage": "A vehicle with this VIN is already in your list. Each vehicle can only be added once."
-    }
+    },
+    "mileageBadge": "MILEAGE"
   },
   "privacy": {
     "badge": "PRIVACY & SECURITY",

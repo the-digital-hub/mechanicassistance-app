@@ -226,7 +226,7 @@ export default function VehiclesScreen() {
                         >
                             <View className="flex-1">
                                 <Text className="text-lg font-outfit-bold text-[#0F172A] uppercase"><VehicleTitle vehicle={v} /></Text>
-                                <VehicleIdsRow plate={v.plate} vin={v.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} />
+                                <VehicleIdsRow plate={v.plate} vin={v.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} mileage={v.mileage} mileageLabel={t('vehicles.mileageBadge')} />
                             </View>
                             <TouchableOpacity onPress={() => handleDeleteVehicle(v)} className="p-2">
                                 <Ionicons name="trash-outline" size={20} color="#EF4444" style={{ opacity: 0.6 }} />

@@ -224,13 +224,15 @@ function BadgeValueRow({ label, value }: { label: string; value?: string | null 
     );
 }
 
-/** Plate and VIN side by side (wrapping on narrow screens) to keep vehicle cards short. */
-export function VehicleIdsRow({ plate, vin, plateLabel }: { plate?: string | null; vin?: string | null; plateLabel: string }) {
-    if (!plate && !vin) return null;
+/** Plate, VIN and, when the card asks for it, the mileage side by side (wrapping on narrow screens) to keep vehicle cards short. */
+export function VehicleIdsRow({ plate, vin, plateLabel, mileage, mileageLabel }: { plate?: string | null; vin?: string | null; plateLabel: string; mileage?: number | null; mileageLabel?: string }) {
+    const hasMileage = mileage != null && mileageLabel !== undefined;
+    if (!plate && !vin && !hasMileage) return null;
     return (
         <View className="flex-row flex-wrap items-center" style={{ columnGap: 12, rowGap: 4, marginTop: 6 }}>
             <BadgeValueRow label={plateLabel} value={plate} />
             <BadgeValueRow label="VIN" value={vin} />
+            {hasMileage ? <BadgeValueRow label={mileageLabel} value={`${(mileage as number).toLocaleString('en-US')} mi`} /> : null}
         </View>
     );
 }

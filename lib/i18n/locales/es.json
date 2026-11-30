@@ -3111,7 +3111,8 @@
       },
       "duplicateVinTitle": "Este VIN ya está cargado",
       "duplicateVinMessage": "Ya hay un vehículo con este VIN en tu lista. Cada vehículo se puede cargar una sola vez."
-    }
+    },
+    "mileageBadge": "KILOMETRAJE"
   },
   "privacy": {
     "badge": "PRIVACIDAD Y SEGURIDAD",
