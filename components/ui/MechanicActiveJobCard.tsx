@@ -11,6 +11,7 @@ import { RequestIdRow } from '@/components/ui/RequestIdRow';
 import type { Appointment } from '@/context/AppointmentsContext';
 import { useHeadOut } from '@/hooks/useHeadOut';
 import { useConfirmDeadlines } from '@/lib/dashboard/useConfirmDeadlines';
+import { useIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { splitJobTitle } from '@/lib/ui/jobTitle';
 import { TYPE } from '@/lib/ui/type';
 import { formatLocalDateTime, formatZonedDateTime } from '@/lib/video/videoCallTime';
@@ -69,7 +70,11 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
     const callOpen = ['accepted', 'scheduled', 'started', 'in_progress'].includes(appointment.status);
     const joinable = isVideoCall && callOpen && (inRoom || appointment.startNow || (hasTime && at!.getTime() - Date.now() <= JOIN_WINDOW_MS));
 
-    const { main: jobTitle, topic } = splitJobTitle(appointment.title);
+    const { main: titleMain, topic } = splitJobTitle(appointment.title);
+    // The service the owner reported: the issues they ticked (translated, as the Appointments card shows them), else the request's title. Some rows
+    // come without a title, and the card was left with the type and no name for the job.
+    const issueLabel = useIssueLabel(appointment.vehicleIssues);
+    const jobTitle = issueLabel || titleMain;
     const conditionLabel = appointment.vehicleCondition ? t(`requestAssistance.vehicleInformation.condition.${appointment.vehicleCondition}`, { defaultValue: '' }) : '';
     const rows: { key: string; label: string; Icon: typeof Car; value: string; sub?: string; stacked?: boolean }[] = [
         topic ? { key: 'issue', label: t('appointments.list.card.rows.issue'), Icon: Wrench, value: topic } : null,
