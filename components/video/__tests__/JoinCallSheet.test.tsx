@@ -7,6 +7,7 @@ const mockJoin: Record<string, unknown> = {};
 jest.mock('@/hooks/useVideoCallJoin', () => ({ useVideoCallJoin: () => mockJoin }));
 jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Ionicons' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('@/components/video/LiveRadar', () => ({ LiveRadar: ({ children }: { children: React.ReactNode }) => children }));
 jest.mock('@/components/appointments/VideoCallTimerCard', () => ({ VideoCallTimerCard: () => null }));
