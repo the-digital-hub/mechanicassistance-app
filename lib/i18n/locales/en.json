@@ -5165,6 +5165,25 @@
     "noMailTitle": "No email app found",
     "noMailMessage": "Write to {{email}} and tell us what happened.",
     "helpTitle": "Report a problem or inappropriate content",
-    "helpBody": "Abusive messages, fake reviews or unsafe behaviour: tell us and we will review it."
+    "helpBody": "Abusive messages, fake reviews or unsafe behaviour: tell us and we will review it.",
+    "badge": "REPORT",
+    "formTitle": "Report a problem",
+    "formSubtitle": "Tell us what happened. We review every report and act on it.",
+    "whatHappened": "What happened?",
+    "categories": {
+      "abusive": "Abusive messages",
+      "review": "Fake review",
+      "unsafe": "Unsafe behavior",
+      "other": "Something else"
+    },
+    "details": "Details",
+    "detailsPlaceholder": "Describe what happened and who was involved.",
+    "sendReport": "Send report",
+    "sentTitle": "Report sent",
+    "sentMessage": "Thank you. Our team will review it.",
+    "ok": "OK",
+    "failedTitle": "Couldn't send the report",
+    "failedMessage": "Check your connection and try again.",
+    "referenceLine": "Reference (please keep): conversation {{ref}}, with {{who}}"
   }
 }

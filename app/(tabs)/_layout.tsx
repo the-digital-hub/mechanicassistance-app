@@ -502,6 +502,15 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="report"
+        options={{
+          tabBarItemStyle: { display: "none" },
+          title: t('tabs.profile'),
+          headerLeft: () => <PersonalInfoHeaderLeft />,
+          headerRight: () => <PersonalInfoHeaderRight />,
+        }}
+      />
+      <Tabs.Screen
         name="help"
         options={{
           tabBarItemStyle: { display: "none" },

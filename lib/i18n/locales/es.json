@@ -5165,6 +5165,25 @@
     "noMailTitle": "No encontramos una app de email",
     "noMailMessage": "Escribinos a {{email}} y contanos qué pasó.",
     "helpTitle": "Reportá un problema o contenido inapropiado",
-    "helpBody": "Mensajes abusivos, reseñas falsas o conductas inseguras: contanos y lo revisamos."
+    "helpBody": "Mensajes abusivos, reseñas falsas o conductas inseguras: contanos y lo revisamos.",
+    "badge": "REPORTAR",
+    "formTitle": "Reportar un problema",
+    "formSubtitle": "Contanos qué pasó. Revisamos cada reporte y actuamos.",
+    "whatHappened": "¿Qué pasó?",
+    "categories": {
+      "abusive": "Mensajes abusivos",
+      "review": "Reseña falsa",
+      "unsafe": "Conducta insegura",
+      "other": "Otra cosa"
+    },
+    "details": "Detalles",
+    "detailsPlaceholder": "Contanos qué pasó y quién estuvo involucrado.",
+    "sendReport": "Enviar reporte",
+    "sentTitle": "Reporte enviado",
+    "sentMessage": "Gracias. Nuestro equipo lo va a revisar.",
+    "ok": "OK",
+    "failedTitle": "No pudimos enviar el reporte",
+    "failedMessage": "Revisá tu conexión y probá de nuevo.",
+    "referenceLine": "Referencia (no la borres): conversación {{ref}}, con {{who}}"
   }
 }

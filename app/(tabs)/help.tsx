@@ -1,11 +1,11 @@
 import { Car, ChevronDown, ChevronRight, CreditCard, Flag, LayoutGrid, Search, ShieldCheck, Wrench, X, type LucideIcon } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, LayoutAnimation, Platform, ScrollView, Text, TextInput, TouchableOpacity, UIManager, View } from 'react-native';
+import { LayoutAnimation, Platform, ScrollView, Text, TextInput, TouchableOpacity, UIManager, View } from 'react-native';
 import { useUser } from '@/context/UserContext';
 import { HELP_SECTIONS } from '@/lib/help/helpContent';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
-import { openReport, SUPPORT_EMAIL } from '@/lib/support/report';
+import { useRouter } from 'expo-router';
 
 const SECTION_ICONS: Record<string, LucideIcon> = {
     platform: LayoutGrid,
@@ -26,6 +26,7 @@ if (Platform.OS === 'android') {
 export default function HelpScreen() {
     const { t, i18n } = useTranslation();
     const { user } = useUser();
+    const router = useRouter();
     const [query, setQuery] = useState('');
     const [searchFocused, setSearchFocused] = useState(false);
     const lang = i18n.language?.startsWith('es') ? 'es' : 'en';
@@ -50,10 +51,7 @@ export default function HelpScreen() {
 
 
     // Guideline 1.2: reporting abusive messages, reviews or behaviour is one tap from the Help Center.
-    const reportProblem = async () => {
-        const opened = await openReport(t('report.subjectGeneral'), t('report.bodyGeneral'));
-        if (!opened) Alert.alert(t('report.noMailTitle'), t('report.noMailMessage', { email: SUPPORT_EMAIL }));
-    };
+    const reportProblem = () => router.push('/(tabs)/report' as never);
 
     const toggleSection = (id: string) => {
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);

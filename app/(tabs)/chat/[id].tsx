@@ -11,7 +11,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { goBackOr } from '@/lib/navigation/goBackOr';
 import * as ImagePicker from 'expo-image-picker';
 import { ChevronLeft, Flag, Lock, Paperclip, Send } from 'lucide-react-native';
-import { openReport, SUPPORT_EMAIL } from '@/lib/support/report';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -53,17 +52,7 @@ export default function ChatScreen() {
     // Guideline 1.2: a way to report objectionable content. It writes to support with the conversation's reference filled in.
     const reportConversation = () => {
         const other = `${recipient?.name ?? ''} ${recipient?.surname ?? ''}`.trim();
-        Alert.alert(t('report.chatTitle'), t('report.chatMessage'), [
-            { text: t('report.cancel'), style: 'cancel' },
-            {
-                text: t('report.send'),
-                style: 'destructive',
-                onPress: async () => {
-                    const opened = await openReport(t('report.subjectChat'), t('report.body', { who: other || '-', ref: conversationId }));
-                    if (!opened) Alert.alert(t('report.noMailTitle'), t('report.noMailMessage', { email: SUPPORT_EMAIL }));
-                },
-            },
-        ]);
+        router.push({ pathname: '/(tabs)/report', params: { ref: String(conversationId), who: other } } as never);
     };
 
     const messages = chatHistory[conversationId] || [];

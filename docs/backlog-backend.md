@@ -25,7 +25,7 @@ Leyenda: ✅ hecho según el repo de análisis (a confirmar en producción) · �
 | **4. Perfil y reputación** | Y reseñas del perfil · Z otras certificaciones | Pantalla de revisión de certificaciones en el Hub, permisos del admin y push de vencimiento |
 | **5. Cuidado del vehículo** | — | **W** agente de recomendaciones |
 | **6. Notificaciones** | — | **AB** textos más completos |
-| **7. Citas y otros** | — | **AC** ocultar citas canceladas · **AZ** Hub: «esperando confirmación» en servicios en el lugar · **BA** OBD `skipped` en la visita en el lugar · **AD** actualizar la documentación |
+| **7. Citas y otros** | — | **AC** ocultar citas canceladas · **AZ** Hub: «esperando confirmación» en servicios en el lugar · **BA** OBD `skipped` en la visita en el lugar · **BB** recibir reportes de problemas · **AD** actualizar la documentación |
 
 ---
 
@@ -212,6 +212,12 @@ Leyenda: ✅ hecho según el repo de análisis (a confirmar en producción) · �
 - **Además:** en el Hub, mostrar «Escaneo no provisto por el técnico» en la visita y en el informe del servicio, en lugar de «sin reporte»; y que el dato que lee la app para el recordatorio no cuente un `skipped` como faltante.
 - **Cómo lo verificamos:** cerrar un servicio en el lugar sin subir escaneo, tocar «No lo voy a subir»: el servicio sale del recordatorio en ese teléfono y en otro con la misma cuenta; el Hub lo muestra como «no provisto»; al subir un archivo después, vuelve a `processing` y el estado `skipped` desaparece.
 - **De la app:** cuando exista, la app lee `obdStatus === 'skipped'` y deja de guardar el dato en el teléfono (`lib/obd/skipped.ts`).
+
+### [ ] BB — Recibir los reportes de problemas o contenido inapropiado (`POST /api/support/reports`)
+- **Qué se quiere (30-nov-2026):** «Reportar un problema» (Centro de ayuda y el ícono de bandera en cada chat) ahora es un **formulario dentro de la app** (categoría + descripción + «Enviar reporte»), no un correo.
+- **Hoy:** la app llama a `POST /api/support/reports` con `{ category: 'abusive'|'review'|'unsafe'|'other', description, reference? }` (`reference` = id de la conversación). Mientras el endpoint no exista (404/405/501) la app arma el mismo reporte por correo a contact@mechanicassistance.com.
+- **Hacer:** el endpoint (usuario autenticado; guarda quién reporta, fecha, categoría, texto, referencia, idioma) y una bandeja en el Hub para que soporte los vea, los marque como revisados y responda; avisar por email a contact@. Apple (1.2) espera actuar en 24 h.
+- **Cómo lo verificamos:** enviar un reporte desde un chat y otro desde Ayuda: ambos aparecen en el Hub con quién lo envió y la conversación; la app muestra «Reporte enviado» sin abrir el correo.
 
 ### [ ] AD — Actualizar la documentación (repo de análisis)
 - Documentar lo que se agregue de los puntos pendientes (S, E, R, V, W, AB, AC).
