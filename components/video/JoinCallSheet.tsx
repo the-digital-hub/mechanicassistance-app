@@ -29,7 +29,7 @@ export function JoinCallSheet({ visible, appointmentId, onClose, onEnter }: {
 }) {
     const { t } = useTranslation();
     const join = useVideoCallJoin(appointmentId, visible, onEnter);
-    const { appointment, isUserRole, rejoin, minutes, callState } = join;
+    const { appointment, isUserRole, rejoin, running, minutes, callState } = join;
 
     const tips = [1, 2, 3].map((n) => t(`${L}.tips.${isUserRole ? 'owner' : 'mechanic'}${n}`));
     const rows = [
@@ -63,7 +63,7 @@ export function JoinCallSheet({ visible, appointmentId, onClose, onEnter }: {
                     </TouchableOpacity>
                 </View>
                 <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 12, gap: 14 }} showsVerticalScrollIndicator={false}>
-                    {rejoin && callState?.startedAtLocalMs != null ? (
+                    {running && callState?.startedAtLocalMs != null ? (
                         <VideoCallTimerCard
                             startedAtMs={callState.startedAtLocalMs}
                             limitSeconds={contractedSeconds(callState)}
