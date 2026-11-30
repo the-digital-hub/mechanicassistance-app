@@ -119,7 +119,7 @@ const FIELD_SECTION: Partial<Record<FieldKey, SectionKey>> = {
     frontTires: 'tires',
     rearTires: 'tires',
     insuranceCompanyCode: 'insurance',
-    mileage: 'additional',
+    mileage: 'info',
 };
 
 /** Same limits as CreateVehicleDto, so a bad value is caught before the request. */
@@ -605,6 +605,7 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                             />
                         </AVField>
                     </AVRow>
+                    {textField('mileage', t('vehicles.form.mileage'), { placeholder: '0', keyboardType: 'number-pad', maxLength: 8 })}
                 </VehicleFormSection>
 
                 <VehicleFormSection
@@ -742,7 +743,6 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                     onToggle={() => toggle('additional')}
                     hasError={sectionHasError('additional')}
                 >
-                    {textField('mileage', t('vehicles.form.mileage'), { placeholder: '0', keyboardType: 'number-pad', maxLength: 8 })}
                     {textField('details', t('vehicles.form.design.notes'), {
                         placeholder: t('vehicles.form.design.notesPlaceholder'),
                         multiline: true,

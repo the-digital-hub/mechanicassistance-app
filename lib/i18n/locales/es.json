@@ -400,14 +400,14 @@
         "title": "Cuidado de tu vehículo",
         "subtitle": "Elegí un vehículo para ver su historial.",
         "switchTitle": "Elegí un vehículo",
-        "mileage": "Kilometraje {{miles}} mi",
-        "noMileage": "Todavía no hay kilometraje",
+        "mileage": "Millaje {{miles}} mi",
+        "noMileage": "Todavía no hay millaje",
         "update": "Actualizar",
         "add": "Agregar",
-        "mileageTitle": "Actualizar kilometraje",
+        "mileageTitle": "Actualizar millaje",
         "mileagePlaceholder": "Lectura del odómetro (mi)",
-        "mileageSave": "Guardar kilometraje",
-        "mileageError": "No se pudo guardar el kilometraje. Probá de nuevo."
+        "mileageSave": "Guardar millaje",
+        "mileageError": "No se pudo guardar el millaje. Probá de nuevo."
       },
       "recent": {
         "kind": {
@@ -748,7 +748,7 @@
       "title": "Completá los datos para la asistencia",
       "subtitle": "Contacto de quien recibe la asistencia",
       "selectedVehicle": "VEHÍCULO SELECCIONADO",
-      "mileageLabel": "KILOMETRAJE ACTUAL (OPCIONAL)",
+      "mileageLabel": "MILLAJE ACTUAL (OPCIONAL)",
       "mileagePlaceholder": "45.230",
       "whoIsInVehicle": "¿Quién está en el vehículo para recibir la asistencia?",
       "iAm": "Soy yo",
@@ -2081,7 +2081,7 @@
         "tipWindshield": "Placa del parabrisas",
         "tipLight": "Inclinalo o usá luz",
         "typeInstead": "Escribir el VIN a mano",
-        "skipSub": "Igual podés cargar el kilometraje del odómetro.",
+        "skipSub": "Igual podés cargar el millaje del odómetro.",
         "skipWarn": "Sin el VIN no podemos verificar el vehículo contra el pedido.",
         "rotateToLandscape": "Girar a horizontal",
         "rotateToPortrait": "Volver a vertical",
@@ -2769,7 +2769,7 @@
         "client": "Dueño del vehículo / Cliente",
         "vehicle": "Vehículo",
         "vin": "VIN",
-        "odometer": "Kilometraje",
+        "odometer": "Millaje",
         "assistanceNumber": "Número de asistencia",
         "serviceType": "Modalidad del servicio",
         "location": "Lugar del servicio",
@@ -3021,7 +3021,7 @@
         "tiresHint": "La medida de los neumáticos agiliza la asistencia y la reparación.",
         "insurance": "Seguro",
         "insuranceHint": "Puede ser clave durante una asistencia o para documentar un accidente.",
-        "additional": "Detalles adicionales"
+        "additional": "Notas"
       },
       "year": "Año",
       "trim": "Versión",
@@ -3050,7 +3050,7 @@
       "insuranceCompany": "Compañía de seguro",
       "naicCode": "Código NAIC (5 dígitos)",
       "policyNumber": "Número de póliza",
-      "mileage": "Kilometraje actual (mi)",
+      "mileage": "Millaje actual (mi)",
       "detailsPlaceholder": "Cualquier dato que ayude a identificar tu vehículo",
       "fixErrorsTitle": "Revisá el formulario",
       "fixErrorsMessage": "Algunos campos necesitan tu atención. Están marcados en rojo.",
@@ -3080,7 +3080,7 @@
         "technicalFromVin": "Completado con tu VIN",
         "tiresSubtitle": "Agiliza la asistencia en ruta y la reparación",
         "insuranceSubtitle": "Útil durante una asistencia o para documentar un accidente",
-        "additionalSubtitle": "Kilometraje y notas para el técnico",
+        "additionalSubtitle": "Lo que conviene que sepa el técnico",
         "optional": "Opcional · Recomendado",
         "make": "Marca",
         "model": "Modelo",
@@ -3112,7 +3112,7 @@
       "duplicateVinTitle": "Este VIN ya está cargado",
       "duplicateVinMessage": "Ya hay un vehículo con este VIN en tu lista. Cada vehículo se puede cargar una sola vez."
     },
-    "mileageBadge": "KILOMETRAJE"
+    "mileageBadge": "MILLAJE"
   },
   "privacy": {
     "badge": "PRIVACIDAD Y SEGURIDAD",
@@ -4550,7 +4550,7 @@
       "eyebrow": "PASO 1 · VEHÍCULO",
       "title": "Elegí el vehículo para la reparación",
       "sub": "Tus vehículos disponibles. ¿Cuál necesita asistencia?",
-      "mileageLabel": "KILOMETRAJE ACTUAL (MI)",
+      "mileageLabel": "MILLAJE ACTUAL (MI)",
       "mileagePlaceholder": "ej. 42,180",
       "mileageHint": "Ayuda al mecánico a recomendar los servicios correctos.",
       "noVehicles": "Todavía no tenés vehículos",

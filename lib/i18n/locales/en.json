@@ -3020,7 +3020,7 @@
         "tiresHint": "Tire sizes speed up roadside dispatch and repair.",
         "insurance": "Insurance",
         "insuranceHint": "Can be vital during roadside dispatch or accident documentation.",
-        "additional": "Additional details"
+        "additional": "Notes"
       },
       "year": "Year",
       "trim": "Trim / Version",
@@ -3079,7 +3079,7 @@
         "technicalFromVin": "Filled from your VIN",
         "tiresSubtitle": "Speeds up roadside dispatch and repair",
         "insuranceSubtitle": "Useful during dispatch or accident documentation",
-        "additionalSubtitle": "Mileage and notes for the technician",
+        "additionalSubtitle": "Anything the technician should know",
         "optional": "Optional · Recommended",
         "make": "Make",
         "model": "Model",
