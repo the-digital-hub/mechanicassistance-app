@@ -25,7 +25,7 @@ Leyenda: ✅ hecho según el repo de análisis (a confirmar en producción) · �
 | **4. Perfil y reputación** | Y reseñas del perfil · Z otras certificaciones | Pantalla de revisión de certificaciones en el Hub, permisos del admin y push de vencimiento |
 | **5. Cuidado del vehículo** | — | **W** agente de recomendaciones |
 | **6. Notificaciones** | — | **AB** textos más completos |
-| **7. Citas y otros** | — | **AC** ocultar citas canceladas · **AZ** Hub: «esperando confirmación» en servicios en el lugar · **AD** actualizar la documentación |
+| **7. Citas y otros** | — | **AC** ocultar citas canceladas · **AZ** Hub: «esperando confirmación» en servicios en el lugar · **BA** OBD `skipped` en la visita en el lugar · **AD** actualizar la documentación |
 
 ---
 
@@ -204,6 +204,14 @@ Leyenda: ✅ hecho según el repo de análisis (a confirmar en producción) · �
 - **Hacer:** (1) en el Hub, mostrar la etapa **«Esperando confirmación del cliente»** con `confirmDeadline` en la pestaña Status y en la línea de tiempo, con los eventos «Cerrado por el técnico», «Confirmado por el cliente / automático» (`confirmedBy: owner|auto`) y «Disputado»; (2) que el chip no diga «Completed» hasta que haya `confirmedAt` o una resolución (`capture`/`release`); si el backend marca el **pedido** como `completed` apenas cierra el técnico, decidir si es intencional y, si lo es, mostrar la etapa al lado; (3) opcional: un estado de la cita coherente para servicios en el lugar (como `awaiting_confirmation` en videollamada).
 - **Cómo lo verificamos:** cerrar un servicio en el lugar como técnico sin que el dueño confirme: el Hub muestra «Esperando confirmación» con la fecha límite y no «Completed»; al confirmar el dueño (o al vencer el plazo) pasa a «Completed» diciendo quién confirmó.
 - **Del lado de la app no cambia nada:** ya lee `confirmDeadline`, `confirmedAt` y `confirmedBy` de la visita (`OnSiteDAO`).
+
+### [ ] BA — Estado `skipped` en el reporte OBD de la visita en el lugar («no lo voy a subir»)
+- **Qué se quiere (30-nov-2026):** en la hoja «OBD scan report» del dashboard del técnico (los servicios en el lugar ya cerrados que siguen sin escaneo) ya **no se pueden cargar códigos ni el VIN a mano**. En su lugar el técnico puede decir **«No tengo el escaneo, no lo voy a subir»** (con confirmación y con «Cambié de opinión»), y ese servicio sale de «Scanner reports pending».
+- **Hoy:** la app lo guarda **solo en el teléfono** (`obd_onsite_skipped_v1:<appointmentId>`), porque la visita solo conoce `obdStatus: none | processing | ready | failed | manual`. Si el técnico reinstala o cambia de teléfono, el servicio vuelve a figurar como pendiente. (Es el mismo caso que AX, pero para la visita en el lugar y para el técnico, no para la solicitud y el dueño.)
+- **Hacer:** un estado `skipped` en la visita: `PUT /api/appointments/:id/on-site/obd/skip` (solo el técnico de esa cita, solo con la visita cerrada y sin archivo ni códigos; opcional `{ reason }`) y `DELETE …/obd/skip` para deshacerlo; adjuntar un archivo (`POST …/on-site/obd`) también lo deshace. `GET …/on-site` devuelve `obdStatus: 'skipped'` y quién y cuándo lo dijo (`obdSkippedAt`).
+- **Además:** en el Hub, mostrar «Escaneo no provisto por el técnico» en la visita y en el informe del servicio, en lugar de «sin reporte»; y que el dato que lee la app para el recordatorio no cuente un `skipped` como faltante.
+- **Cómo lo verificamos:** cerrar un servicio en el lugar sin subir escaneo, tocar «No lo voy a subir»: el servicio sale del recordatorio en ese teléfono y en otro con la misma cuenta; el Hub lo muestra como «no provisto»; al subir un archivo después, vuelve a `processing` y el estado `skipped` desaparece.
+- **De la app:** cuando exista, la app lee `obdStatus === 'skipped'` y deja de guardar el dato en el teléfono (`lib/obd/skipped.ts`).
 
 ### [ ] AD — Actualizar la documentación (repo de análisis)
 - Documentar lo que se agregue de los puntos pendientes (S, E, R, V, W, AB, AC).

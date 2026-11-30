@@ -1787,7 +1787,14 @@
         },
         "moreOptions": "Add a code or VIN by hand",
         "codeLabel": "Trouble code",
-        "vinLabel": "VIN (optional)"
+        "vinLabel": "VIN (optional)",
+        "skipLink": "I don't have the scan, I won't upload it",
+        "skipTitle": "Skip the scanner report?",
+        "skipMessage": "The scan keeps the vehicle's trouble codes on record. Only skip it if you don't have it or can't upload it.",
+        "skipConfirm": "Yes, I won't upload it",
+        "skipKeep": "Go back",
+        "skippedNote": "You chose not to upload the scan for this service.",
+        "skipUndo": "I changed my mind, upload it"
       },
       "photos": {
         "eyebrow": "STEP 2 · PHOTOS",

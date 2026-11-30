@@ -1788,7 +1788,14 @@
         },
         "moreOptions": "Agregá un código o VIN a mano",
         "codeLabel": "Código de falla",
-        "vinLabel": "VIN (opcional)"
+        "vinLabel": "VIN (opcional)",
+        "skipLink": "No tengo el escaneo, no lo voy a subir",
+        "skipTitle": "¿Omitir el reporte del escáner?",
+        "skipMessage": "El escaneo deja registrados los códigos de falla del vehículo. Omitilo solo si no lo tenés o no podés subirlo.",
+        "skipConfirm": "Sí, no lo voy a subir",
+        "skipKeep": "Volver",
+        "skippedNote": "Elegiste no subir el escaneo de este servicio.",
+        "skipUndo": "Cambié de opinión, quiero subirlo"
       },
       "photos": {
         "eyebrow": "PASO 2 · FOTOS",
