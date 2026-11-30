@@ -71,6 +71,8 @@ export function JoinCallSheet({ visible, appointmentId, onClose, onEnter }: {
                         />
                     ) : null}
 
+                    {/* Coming back into a call that is running: the vehicle, the other person and the length are already on the appointment behind and in the timer above. */}
+                    {rejoin ? null : (
                     <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: AO.borderSoft, paddingHorizontal: 14, paddingVertical: 4 }}>
                         {rows.map((r, i) => (
                             <View key={r.icon} className="flex-row items-center" style={{ gap: 12, paddingVertical: 11, borderBottomWidth: i < rows.length - 1 ? 1 : 0, borderBottomColor: AO.borderSoft }}>
@@ -84,6 +86,7 @@ export function JoinCallSheet({ visible, appointmentId, onClose, onEnter }: {
                             </View>
                         ))}
                     </View>
+                    )}
 
                     <View style={{ backgroundColor: AO.blueSofter, borderRadius: 18, borderWidth: 1, borderColor: AO.blueSoft, padding: 14, gap: 8 }} testID="lobby-consent">
                         <View className="flex-row items-center" style={{ gap: 12 }}>
