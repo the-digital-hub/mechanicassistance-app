@@ -636,15 +636,8 @@ export default function VideoCallWhenScreen() {
                                     {t('requestAssistance.when.durationHint')}
                                 </Text>
                             </View>
-                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-                                {(() => {
-                                    // Columns follow how many lengths there are: up to three share one row, four make a square, and a
-                                    // longer menu goes three to a row when it divides evenly, else two. Never a lone tile stretched wide.
-                                    const list = now?.durations ?? [];
-                                    const cols = list.length <= 3 ? Math.max(1, list.length) : list.length === 4 ? 2 : list.length % 3 === 0 ? 3 : 2;
-                                    const tileWidth = cols === 1 ? '100%' : cols === 2 ? '48%' : '31%';
-                                    const tight = cols === 3;
-                                    return list.map((d) => {
+                            <View style={{ gap: 10 }}>
+                                {(now?.durations ?? []).map((d) => {
                                     const selected = duration === d.minutes;
                                     return (
                                         <TouchableOpacity
@@ -654,40 +647,30 @@ export default function VideoCallWhenScreen() {
                                             activeOpacity={0.85}
                                             accessibilityRole="radio"
                                             accessibilityState={{ selected }}
+                                            className="flex-row items-center"
                                             style={{
-                                                // Two to a row; an odd last one keeps its width instead of stretching across.
-                                                width: tileWidth,
-                                                flexGrow: 0,
-                                                minHeight: tight ? 118 : 108,
+                                                gap: 14,
                                                 paddingVertical: 16,
-                                                paddingHorizontal: tight ? 8 : 16,
+                                                paddingHorizontal: 16,
                                                 borderRadius: 14,
                                                 borderWidth: 2,
                                                 borderColor: selected ? C.blue : '#E3EBFA',
-                                                backgroundColor: selected ? '#EDF3FF' : '#FAFCFF',
-                                                justifyContent: 'center',
-                                                shadowColor: '#0E2F8A',
-                                                shadowOffset: { width: 0, height: 4 },
-                                                shadowOpacity: selected ? 0.12 : 0.05,
-                                                shadowRadius: 10,
-                                                elevation: selected ? 4 : 2,
+                                                backgroundColor: selected ? '#EDF3FF' : '#FFFFFF',
                                             }}
                                             testID={`when-duration-${d.minutes}`}
                                         >
-                                            <View style={{ position: 'absolute', top: 10, right: 10, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? C.blue : '#FFFFFF', borderWidth: selected ? 0 : 2, borderColor: '#D5E1F8' }}>
-                                                {selected ? <Check size={14} color="#FFFFFF" strokeWidth={3.4} /> : null}
+                                            <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? C.blue : '#FFFFFF', borderWidth: selected ? 0 : 2, borderColor: '#D5E1F8' }}>
+                                                {selected ? <Check size={15} color="#FFFFFF" strokeWidth={3.4} /> : null}
                                             </View>
-                                            <Text className="font-outfit-bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: tight ? 28 : 30, lineHeight: 36, letterSpacing: -0.6, color: selected ? C.blue : C.ink, marginTop: tight ? 10 : 0 }}>
-                                                {d.minutes}
-                                                <Text className="font-outfit-semibold" style={{ fontSize: 17, letterSpacing: 0, color: selected ? C.blue : C.muted }}>{' min'}</Text>
+                                            <Text className="font-outfit-bold" style={{ flex: 1, fontSize: 20, lineHeight: 26, color: selected ? C.blue : C.ink }}>
+                                                {t('requestAssistance.when.durationValue', { count: d.minutes })}
                                             </Text>
-                                            <Text className="font-outfit-bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ ...TYPE.group, color: C.blue, marginTop: 6 }} testID={`when-duration-price-${d.minutes}`}>
+                                            <Text className="font-outfit-bold" style={{ fontSize: 20, lineHeight: 26, color: C.blue }} testID={`when-duration-price-${d.minutes}`}>
                                                 {`$${(optionPrices[d.minutes] ?? d.price).toFixed(2)}`}
                                             </Text>
                                         </TouchableOpacity>
                                     );
-                                    });
-                                })()}
+                                })}
                             </View>
                         </View>
                         )}
