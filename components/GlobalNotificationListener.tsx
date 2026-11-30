@@ -53,10 +53,18 @@ export function GlobalNotificationListener() {
             const kind = r.assistanceType === 'witness' ? 'accident' : r.type === 'videocall' ? 'videocall' : r.type === 'scheduled' ? 'scheduled' : 'immediate';
             // The stored title keeps the catalog names in the customer's language: what is wrong is read from the catalog in this person's.
             const issue = (await resolveRequestIssueLabel(requestId, i18n.language)) || splitJobTitle(r.title).main;
+            const money = r.price ? `$${r.price}` : '';
+            const rows = [
+                { label: t('requestDetail.offerHighlight.rowService'), value: issue || '' },
+                { label: t('requestDetail.offerHighlight.rowVehicle'), value: r.car || '' },
+                { label: t('requestDetail.offerHighlight.rowDuration'), value: kind === 'videocall' && r.durationMinutes ? t('requestDetail.videoDurationValue', { count: r.durationMinutes }) : '' },
+                { label: t('requestDetail.offerHighlight.rowCost'), value: money },
+            ].filter((row) => row.value);
             return {
                 label: t(`appointments.detail.types.${kind}`),
                 value: issue || r.car || '',
                 sub: issue && r.car ? r.car : undefined,
+                rows,
                 ref: refLabel(r.refCode, r.id),
                 icon: kind === 'videocall' ? 'videocam-outline' : kind === 'scheduled' ? 'calendar-outline' : 'flash-outline',
             };

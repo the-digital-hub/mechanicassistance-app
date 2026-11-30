@@ -698,9 +698,19 @@ export default function RequestDetailScreen() {
                 title={t(isVideo ? 'requestDetail.confirmVideoTitle' : 'requestDetail.confirmOfferTitle')}
                 message={t('requestDetail.confirmOfferPending')}
                 highlight={isVideo
-                    ? { label: t('requestDetail.offerHighlight.video'), value: [t('requestDetail.videoDurationValue', { count: callMinutes }), fetched?.providerBreakdown?.total ? `$${fetched.providerBreakdown.total}` : price ? `$${price}` : ''].filter(Boolean).join(' · '), icon: 'videocam-outline' }
+                    ? { label: t('requestDetail.offerHighlight.video'), value: '', icon: 'videocam-outline', rows: [
+                        { label: t('requestDetail.offerHighlight.rowService'), value: jobName },
+                        { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(car ?? '').trim() },
+                        { label: t('requestDetail.offerHighlight.rowDuration'), value: t('requestDetail.videoDurationValue', { count: callMinutes }) },
+                        { label: t('requestDetail.offerHighlight.rowCost'), value: fetched?.providerBreakdown?.total ? `$${fetched.providerBreakdown.total}` : price ? `$${price}` : '' },
+                    ].filter((row) => row.value) }
                     : isImmediate
-                    ? { label: t('requestDetail.offerHighlight.immediate'), value: String(jobName || (price ? `$${price}` : budget) || ''), sub: etaText ? `${t('requestDetail.eta')}: ${etaText}` : undefined, icon: 'flash-outline' }
+                    ? { label: t('requestDetail.offerHighlight.immediate'), value: String(jobName || (price ? `$${price}` : budget) || ''), icon: 'flash-outline', rows: [
+                        { label: t('requestDetail.offerHighlight.rowService'), value: jobName },
+                        { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(car ?? '').trim() },
+                        { label: t('requestDetail.offerHighlight.rowCost'), value: price ? `$${price}` : String(budget ?? '') },
+                        { label: t('requestDetail.offerHighlight.rowEta'), value: etaText || '' },
+                    ].filter((row) => row.value) }
                     : { label: t('requestDetail.offerHighlight.scheduled'), value: selectedDate ?? '', sub: selectedTime ?? undefined, icon: 'calendar-outline' }
                 }
                 confirmText={submitting ? t('requestDetail.sendingOffer') : t(isVideo ? 'requestDetail.confirmVideo' : 'requestDetail.confirmOfferYes')}

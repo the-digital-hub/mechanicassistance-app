@@ -2837,7 +2837,12 @@
     "offerHighlight": {
       "video": "Video call",
       "immediate": "Immediate assistance",
-      "scheduled": "Scheduled offer"
+      "scheduled": "Scheduled offer",
+      "rowService": "Service",
+      "rowVehicle": "Vehicle",
+      "rowDuration": "Duration",
+      "rowCost": "Cost",
+      "rowEta": "Arrival"
     },
     "confirmOfferTitle": "Send this offer?",
     "waitingClientConfirmation": "Waiting for the client to confirm",

@@ -327,10 +327,12 @@ export default function AssistDetailScreen() {
                 confirmTone="success"
                 title={t('requestDetail.confirmOfferTitle')}
                 message={t('requestDetail.confirmOfferPending')}
-                highlight={isVideo
-                    ? { label: t('requestDetail.offerHighlight.video'), value: jobName, icon: 'videocam-outline' }
-                    : isImmediate
-                    ? { label: t('requestDetail.offerHighlight.immediate'), value: jobName, icon: 'flash-outline' }
+                highlight={isVideo || isImmediate
+                    ? { label: t(isVideo ? 'requestDetail.offerHighlight.video' : 'requestDetail.offerHighlight.immediate'), value: jobName, icon: isVideo ? 'videocam-outline' : 'flash-outline', rows: [
+                        { label: t('requestDetail.offerHighlight.rowService'), value: jobName },
+                        { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(car ?? '').trim() },
+                        { label: t('requestDetail.offerHighlight.rowEta'), value: !isVideo && etaText ? etaText : '' },
+                    ].filter((row) => row.value) }
                     : { label: t('requestDetail.offerHighlight.scheduled'), value: selectedDate ?? '', sub: selectedTime ?? undefined, icon: 'calendar-outline' }
                 }
                 confirmText={submitting ? t('requestDetail.sendingOffer') : t('requestDetail.confirmOfferYes')}

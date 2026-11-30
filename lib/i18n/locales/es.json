@@ -2838,7 +2838,12 @@
     "offerHighlight": {
       "video": "Videollamada",
       "immediate": "Asistencia inmediata",
-      "scheduled": "Oferta agendada"
+      "scheduled": "Oferta agendada",
+      "rowService": "Servicio",
+      "rowVehicle": "Vehículo",
+      "rowDuration": "Duración",
+      "rowCost": "Costo",
+      "rowEta": "Llegada"
     },
     "confirmOfferTitle": "¿Enviar esta oferta?",
     "waitingClientConfirmation": "Esperando la confirmación del cliente",
