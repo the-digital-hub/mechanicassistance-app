@@ -1141,7 +1141,12 @@
       "consentNote": "Los subtítulos en vivo y una transcripción escrita solo existen si vos y el técnico aceptan durante la llamada. Vas a confirmar estas condiciones otra vez antes de entrar a la llamada.",
       "durationShort": "{{count}} min",
       "whenTitle": "¿Cuándo querés la llamada?",
-      "ctaPickWhen": "Elegí cuándo"
+      "ctaPickWhen": "Elegí cuándo",
+      "durationFit": {
+        "15": "Una consulta rápida",
+        "30": "La más elegida",
+        "45": "Para un diagnóstico más largo"
+      }
     },
     "cardRequired": {
       "title": "Agregá una tarjeta",

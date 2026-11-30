@@ -1140,7 +1140,12 @@
       "consentNote": "Live captions and a written transcript only exist if you and the technician both accept during the call. You will confirm these conditions again before entering the call.",
       "durationShort": "{{count}} min",
       "whenTitle": "When do you want the call?",
-      "ctaPickWhen": "Choose when"
+      "ctaPickWhen": "Choose when",
+      "durationFit": {
+        "15": "A quick question",
+        "30": "Most common",
+        "45": "For a longer diagnosis"
+      }
     },
     "cardRequired": {
       "title": "Add a card",

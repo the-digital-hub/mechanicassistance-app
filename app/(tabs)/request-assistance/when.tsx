@@ -650,7 +650,7 @@ export default function VideoCallWhenScreen() {
                                             className="flex-row items-center"
                                             style={{
                                                 gap: 14,
-                                                paddingVertical: 16,
+                                                paddingVertical: 14,
                                                 paddingHorizontal: 16,
                                                 borderRadius: 14,
                                                 borderWidth: 2,
@@ -662,9 +662,17 @@ export default function VideoCallWhenScreen() {
                                             <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? C.blue : '#FFFFFF', borderWidth: selected ? 0 : 2, borderColor: '#D5E1F8' }}>
                                                 {selected ? <Check size={15} color="#FFFFFF" strokeWidth={3.4} /> : null}
                                             </View>
-                                            <Text className="font-outfit-bold" style={{ flex: 1, fontSize: 20, lineHeight: 26, color: selected ? C.blue : C.ink }}>
-                                                {t('requestAssistance.when.durationValue', { count: d.minutes })}
-                                            </Text>
+                                            <View style={{ flex: 1 }}>
+                                                <Text className="font-outfit-bold" style={{ fontSize: 20, lineHeight: 26, color: selected ? C.blue : C.ink }}>
+                                                    {t('requestAssistance.when.durationValue', { count: d.minutes })}
+                                                </Text>
+                                                {/* A line about when each length fits; only the usual 15/30/45 have one. */}
+                                                {t(`requestAssistance.when.durationFit.${d.minutes}`, { defaultValue: '' }) ? (
+                                                    <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: C.muted }}>
+                                                        {t(`requestAssistance.when.durationFit.${d.minutes}`, { defaultValue: '' })}
+                                                    </Text>
+                                                ) : null}
+                                            </View>
                                             <Text className="font-outfit-bold" style={{ fontSize: 20, lineHeight: 26, color: C.blue }} testID={`when-duration-price-${d.minutes}`}>
                                                 {`$${(optionPrices[d.minutes] ?? d.price).toFixed(2)}`}
                                             </Text>
