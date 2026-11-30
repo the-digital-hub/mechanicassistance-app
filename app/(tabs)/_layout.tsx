@@ -1,4 +1,4 @@
-import { StackActions } from "expo-router/react-navigation";
+import { CommonActions, StackActions } from "expo-router/react-navigation";
 import { FONT } from '@/lib/ui/fonts';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUser } from "@/context/UserContext";
@@ -169,9 +169,17 @@ function MechanicStatusBadge() {
  * screen, then the tab is shown. In React Navigation 8 `navigate` no longer pops a stack to a screen that is already in it, so asking for
  * `{ screen: 'index' }` alone could leave the detail on top (or stack a second list over it).
  */
-function showTabRoot(navigation: { getState: () => { routes: { key: string; state?: { key?: string } }[] }; dispatch: (action: object) => void; navigate: (...args: never[]) => void }, event: { target?: string }, tab: string) {
-  const nestedKey = navigation.getState().routes.find((r) => r.key === event.target)?.state?.key;
-  if (nestedKey) navigation.dispatch({ ...StackActions.popToTop(), target: nestedKey });
+function showTabRoot(navigation: { getState: () => { routes: { key: string; state?: { key?: string; routes?: { name: string }[] } }[] }; dispatch: (action: object) => void; navigate: (...args: never[]) => void }, event: { target?: string }, tab: string) {
+  const nested = navigation.getState().routes.find((r) => r.key === event.target)?.state;
+  if (nested?.key) {
+    // A detail entered straight from another tab or a notification can be the only screen in the stack: popping to the top leaves it showing, so
+    // the stack is reset to the list instead.
+    if (nested.routes?.[0] && nested.routes[0].name !== 'index') {
+      navigation.dispatch({ ...CommonActions.reset({ index: 0, routes: [{ name: 'index' }] }), target: nested.key });
+    } else {
+      navigation.dispatch({ ...StackActions.popToTop(), target: nested.key });
+    }
+  }
   (navigation.navigate as unknown as (name: string, params: object) => void)(tab, { screen: 'index' });
 }
 
