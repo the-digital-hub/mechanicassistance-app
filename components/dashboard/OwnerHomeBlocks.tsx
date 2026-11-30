@@ -230,6 +230,8 @@ export function VehicleCareCard({
 
 export type ActivityItem = {
     id: string; title: string; sub: string; amount?: string; onPress?: () => void;
+    /** The day of the job, on a line of its own under the vehicle (joined to it, a long vehicle name cut it off). */
+    date?: string;
     /** The small label above the title: what kind of job it was. */
     kicker?: string;
     /** A third line with one fact about it (e.g. how it was rated), green when done and amber when it still asks something of the person. */
@@ -254,7 +256,13 @@ export function RecentActivityList({ items }: { items: ActivityItem[] }) {
                     <View className="flex-1">
                         {h.kicker ? <Text className="font-outfit-semibold uppercase" style={{ fontSize: 11, lineHeight: 14, letterSpacing: 0.8, color: C.blue }} numberOfLines={1}>{h.kicker}</Text> : null}
                         <Text className="font-outfit-bold" style={{ fontSize: 14, color: C.text, marginTop: h.kicker ? 1 : 0 }} numberOfLines={1}>{h.title}</Text>
-                        <Text className="font-outfit-regular" style={{ fontSize: 13, color: C.muted, marginTop: 1 }} numberOfLines={1}>{h.sub}</Text>
+                        {h.sub ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: C.muted, marginTop: 1 }} numberOfLines={1}>{h.sub}</Text> : null}
+                        {h.date ? (
+                            <View className="flex-row items-center" style={{ gap: 5, marginTop: 1 }} testID={`recent-date-${h.id}`}>
+                                <Calendar size={12} color={C.muted} />
+                                <Text className="font-outfit-regular" style={{ fontSize: 13, color: C.muted }} numberOfLines={1}>{h.date}</Text>
+                            </View>
+                        ) : null}
                         {h.meta ? (
                             <View className="flex-row items-center" style={{ gap: 6, marginTop: 3 }}>
                                 {h.meta.tone === 'todo' ? <Clock size={13} color="#8A5A12" /> : null}

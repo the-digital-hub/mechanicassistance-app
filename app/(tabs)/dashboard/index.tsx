@@ -956,7 +956,8 @@ export default function DashboardScreen() {
                                 items={recentJobs.map((a) => ({
                                     id: a.id,
                                     title: a.title || t(`requestAssistance.header.${a.type === 'videocall' ? 'videoCall' : a.type === 'scheduled' ? 'scheduled' : 'immediate'}`),
-                                    sub: [a.car, formatLocalDateTime(a.completedAt || a.date, i18n.language)].filter(Boolean).join(' · '),
+                                    sub: a.car || '',
+                                    date: formatLocalDateTime(a.completedAt || a.date, i18n.language) || undefined,
                                     kicker: t(`dashboard.user.recent.kind.${a.type === 'videocall' ? 'video' : a.type === 'scheduled' ? 'scheduled' : 'immediate'}`),
                                     meta: a.clientRating != null
                                         ? { text: t('dashboard.mechanic.recent.rated'), tone: 'done', stars: a.clientRating }
@@ -1424,7 +1425,8 @@ export default function DashboardScreen() {
                                     items={recent.map((a) => ({
                                         id: a.id,
                                         title: serviceName(a),
-                                        sub: [vehicleShort(a), dateLabel(a.completedAt || a.date)].filter(Boolean).join(' · '),
+                                        sub: vehicleShort(a) || '',
+                                        date: dateLabel(a.completedAt || a.date) || undefined,
                                         kicker: t(`dashboard.user.recent.kind.${a.type === 'videocall' ? 'video' : a.type === 'scheduled' ? 'scheduled' : 'immediate'}`),
                                         meta: a.reviewRating != null
                                             ? { text: t('dashboard.user.recent.rated'), tone: 'done', stars: a.reviewRating }
