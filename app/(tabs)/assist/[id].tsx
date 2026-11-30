@@ -20,6 +20,7 @@ import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
 import { DEFAULT_CALL_MINUTES } from '@/lib/video/callLength';
 import { LinearGradient } from 'expo-linear-gradient';
 import { RequestIssueText } from '@/components/ui/RequestIssueText';
+import { useRequestIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { appAlert } from '@/lib/ui/appAlert';
 import { ApiError } from '@/lib/api/types';
 import { apiErrorCode } from '@/lib/payments/cardRequired';
@@ -84,6 +85,10 @@ export default function RequestDetailScreen() {
         }
     }, [vehicleIssues]);
     const router = useRouter();
+    // The name of the service for the "send this offer?" card: the issues the owner reported (translated, as the page shows them), else the
+    // request's title. A title that is only blanks counted as a title and left the card with nothing under the kind of assistance.
+    const issueLabel = useRequestIssueLabel(id ? String(Array.isArray(id) ? id[0] : id) : undefined);
+    const jobName = issueLabel || String(title ?? '').trim();
     const navigation = useNavigation();
     const { user } = useUser();
     const { markOffered } = useAppointments();
@@ -695,7 +700,7 @@ export default function RequestDetailScreen() {
                 highlight={isVideo
                     ? { label: t('requestDetail.offerHighlight.video'), value: [t('requestDetail.videoDurationValue', { count: callMinutes }), fetched?.providerBreakdown?.total ? `$${fetched.providerBreakdown.total}` : price ? `$${price}` : ''].filter(Boolean).join(' · '), icon: 'videocam-outline' }
                     : isImmediate
-                    ? { label: t('requestDetail.offerHighlight.immediate'), value: String(title || (price ? `$${price}` : budget) || ''), sub: etaText ? `${t('requestDetail.eta')}: ${etaText}` : undefined, icon: 'flash-outline' }
+                    ? { label: t('requestDetail.offerHighlight.immediate'), value: String(jobName || (price ? `$${price}` : budget) || ''), sub: etaText ? `${t('requestDetail.eta')}: ${etaText}` : undefined, icon: 'flash-outline' }
                     : { label: t('requestDetail.offerHighlight.scheduled'), value: selectedDate ?? '', sub: selectedTime ?? undefined, icon: 'calendar-outline' }
                 }
                 confirmText={submitting ? t('requestDetail.sendingOffer') : t(isVideo ? 'requestDetail.confirmVideo' : 'requestDetail.confirmOfferYes')}

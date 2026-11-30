@@ -12,6 +12,7 @@ import { Calendar, Clock, Navigation, HelpCircle, ScanLine } from 'lucide-react-
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequestIssueText } from '@/components/ui/RequestIssueText';
+import { useRequestIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { FixedLocationMap } from '@/components/ui/FixedLocationMap';
 import { approximateArea, coarseAddress } from '@/lib/maps/approximateLocation';
@@ -40,6 +41,9 @@ function formatEta(minutes: number): string {
 export default function AssistDetailScreen() {
     const { id, type, assistanceType, title, notes, car, address, zip, budget, userId, locationLat, locationLng, date } = useLocalSearchParams();
     const router = useRouter();
+    // The service named in the "send this offer?" card: the issues the owner reported, else the title (a blank title is no title).
+    const issueLabel = useRequestIssueLabel(id ? String(Array.isArray(id) ? id[0] : id) : undefined);
+    const jobName = issueLabel || String(title ?? '').trim();
     const navigation = useNavigation();
     const { t, i18n } = useTranslation();
     const { user } = useUser();
@@ -324,9 +328,9 @@ export default function AssistDetailScreen() {
                 title={t('requestDetail.confirmOfferTitle')}
                 message={t('requestDetail.confirmOfferPending')}
                 highlight={isVideo
-                    ? { label: t('requestDetail.offerHighlight.video'), value: String(title ?? ''), icon: 'videocam-outline' }
+                    ? { label: t('requestDetail.offerHighlight.video'), value: jobName, icon: 'videocam-outline' }
                     : isImmediate
-                    ? { label: t('requestDetail.offerHighlight.immediate'), value: String(title ?? ''), icon: 'flash-outline' }
+                    ? { label: t('requestDetail.offerHighlight.immediate'), value: jobName, icon: 'flash-outline' }
                     : { label: t('requestDetail.offerHighlight.scheduled'), value: selectedDate ?? '', sub: selectedTime ?? undefined, icon: 'calendar-outline' }
                 }
                 confirmText={submitting ? t('requestDetail.sendingOffer') : t('requestDetail.confirmOfferYes')}
