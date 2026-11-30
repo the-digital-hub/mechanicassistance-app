@@ -25,7 +25,7 @@ Leyenda: ✅ hecho según el repo de análisis (a confirmar en producción) · �
 | **4. Perfil y reputación** | Y reseñas del perfil · Z otras certificaciones | Pantalla de revisión de certificaciones en el Hub, permisos del admin y push de vencimiento |
 | **5. Cuidado del vehículo** | — | **W** agente de recomendaciones |
 | **6. Notificaciones** | — | **AB** textos más completos |
-| **7. Citas y otros** | — | **AC** ocultar citas canceladas · **AD** actualizar la documentación |
+| **7. Citas y otros** | — | **AC** ocultar citas canceladas · **AZ** Hub: «esperando confirmación» en servicios en el lugar · **AD** actualizar la documentación |
 
 ---
 
@@ -197,6 +197,13 @@ Leyenda: ✅ hecho según el repo de análisis (a confirmar en producción) · �
 - **Qué se quiere (20-nov):** en la pestaña "Past" de las citas, el usuario puede **eliminar una cita cancelada** para no verla más. Hoy la app solo la oculta **en ese teléfono** (por cuenta): al reinstalar o entrar desde otro teléfono vuelve a aparecer. El servidor no tiene forma de ocultar una cita, y la otra parte y los registros deben seguir viéndola.
 - **Hacer:** un endpoint para que cada usuario oculte (soft delete por usuario) una cita **cancelada**, por ejemplo `POST /api/appointments/:id/hide` (y `DELETE …/hide` para deshacer); `GET /api/appointments` no devuelve las ocultas del usuario que las ocultó. Solo para citas canceladas; otro estado → 409.
 - **Cómo lo verificamos:** ocultar una cita cancelada, reinstalar la app o entrar desde otro teléfono y que no aparezca; la otra parte la sigue viendo.
+
+### [ ] AZ — El Hub dice «Completed» cuando el servicio en el lugar sigue esperando la confirmación del cliente
+- **Qué pasó (30-nov-2026, pedido inmediato AS-G8Y5SC):** el técnico cerró el servicio como resuelto y la visita quedó esperando la confirmación del dueño (plazo de 24 h: `confirmDeadline` 1-dic 1:01). En la app el técnico ve «Finalizada – Esperando confirmación del cliente», la cita sigue en «Trabajo en curso» y el chat cerrado: es lo esperado. En el **Hub** (detalle del pedido) el chip de arriba dice **«Completed»**, pero la pestaña Status dice **«Accepted»**, «Last updated» 12:25 y la línea de tiempo termina en «Job started» (12:29): **no aparece ni el cierre del técnico ni la espera**.
+- **Problema:** en un servicio en el lugar, el «esperando confirmación» vive en la **visita** (`outcome: resolved`, `closedAt`, `confirmDeadline`, sin `confirmedAt`), no en el estado de la cita (en videollamada sí es `awaiting_confirmation`). El Hub muestra el estado del pedido («Completed») y el de la cita («Accepted») sin esa etapa: alguien de soporte ve «Completed» cuando el cliente todavía no confirmó y el cobro no se hizo.
+- **Hacer:** (1) en el Hub, mostrar la etapa **«Esperando confirmación del cliente»** con `confirmDeadline` en la pestaña Status y en la línea de tiempo, con los eventos «Cerrado por el técnico», «Confirmado por el cliente / automático» (`confirmedBy: owner|auto`) y «Disputado»; (2) que el chip no diga «Completed» hasta que haya `confirmedAt` o una resolución (`capture`/`release`); si el backend marca el **pedido** como `completed` apenas cierra el técnico, decidir si es intencional y, si lo es, mostrar la etapa al lado; (3) opcional: un estado de la cita coherente para servicios en el lugar (como `awaiting_confirmation` en videollamada).
+- **Cómo lo verificamos:** cerrar un servicio en el lugar como técnico sin que el dueño confirme: el Hub muestra «Esperando confirmación» con la fecha límite y no «Completed»; al confirmar el dueño (o al vencer el plazo) pasa a «Completed» diciendo quién confirmó.
+- **Del lado de la app no cambia nada:** ya lee `confirmDeadline`, `confirmedAt` y `confirmedBy` de la visita (`OnSiteDAO`).
 
 ### [ ] AD — Actualizar la documentación (repo de análisis)
 - Documentar lo que se agregue de los puntos pendientes (S, E, R, V, W, AB, AC).
