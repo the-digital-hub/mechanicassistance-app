@@ -43,7 +43,7 @@ export default function AssistDetailScreen() {
     const router = useRouter();
     // The service named in the "send this offer?" card: the issues the owner reported, else the title (a blank title is no title).
     const issueLabel = useRequestIssueLabel(id ? String(Array.isArray(id) ? id[0] : id) : undefined);
-    const jobName = issueLabel || String(title ?? '').trim();
+    const jobName = issueLabel || String(title ?? '').trim() || String(notes ?? '').trim();
     const navigation = useNavigation();
     const { t, i18n } = useTranslation();
     const { user } = useUser();
@@ -331,6 +331,7 @@ export default function AssistDetailScreen() {
                     ? { label: t(isVideo ? 'requestDetail.offerHighlight.video' : 'requestDetail.offerHighlight.immediate'), value: jobName, icon: isVideo ? 'videocam-outline' : 'flash-outline', rows: [
                         { label: t('requestDetail.offerHighlight.rowService'), value: jobName },
                         { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(car ?? '').trim() },
+                        { label: t('requestDetail.offerHighlight.rowCost'), value: String(budget ?? '').trim() },
                         { label: t('requestDetail.offerHighlight.rowEta'), value: !isVideo && etaText ? etaText : '' },
                     ].filter((row) => row.value) }
                     : { label: t('requestDetail.offerHighlight.scheduled'), value: selectedDate ?? '', sub: selectedTime ?? undefined, icon: 'calendar-outline' }

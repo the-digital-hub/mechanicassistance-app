@@ -88,7 +88,7 @@ export default function RequestDetailScreen() {
     // The name of the service for the "send this offer?" card: the issues the owner reported (translated, as the page shows them), else the
     // request's title. A title that is only blanks counted as a title and left the card with nothing under the kind of assistance.
     const issueLabel = useRequestIssueLabel(id ? String(Array.isArray(id) ? id[0] : id) : undefined);
-    const jobName = issueLabel || String(title ?? '').trim();
+    const jobName = issueLabel || String(title ?? '').trim() || String(notes ?? '').trim();
     const navigation = useNavigation();
     const { user } = useUser();
     const { markOffered } = useAppointments();
