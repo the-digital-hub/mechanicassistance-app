@@ -387,12 +387,17 @@ export default function DashboardScreen() {
             });
         }
         // One job inside an alert (a page of its slider): the issue in bold and the vehicle under it.
-        const jobSlide = (job: { id: string; title?: string; car?: string }, extra?: Partial<AttentionSlide>): AttentionSlide => ({
+        const jobSlide = (job: { id: string; title?: string; car?: string; assistanceType?: string; type?: string }, extra?: Partial<AttentionSlide>): AttentionSlide => {
+            // A job with no title of its own (a held offer) says what kind of assistance it is instead of an empty line.
+            const kind = String(job.assistanceType ?? job.type ?? '').toLowerCase();
+            const kindLabel = ['immediate', 'scheduled', 'videocall', 'accident'].includes(kind) ? t(`appointments.detail.types.${kind}`) : '';
+            return {
             id: job.id,
-            title: splitJobTitle(job.title ?? '').main || job.title || '',
+            title: splitJobTitle(job.title ?? '').main || job.title || kindLabel,
             sub: job.car || undefined,
             ...extra,
-        });
+            };
+        };
     // A closed visit without its scanner report: the one thing worth reminding about here (the unread count is already on the bell).
         if (obdPending.length > 0) {
             attentionItems.push({
