@@ -501,7 +501,8 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
             )}
 
             {/* Footer: id + cancel, the same row everywhere */}
-            <RequestIdRow id={appointment.id} refCode={appointment.refCode} onCancel={!isPast ? guardPress(() => onCancel(appointment.id)) : undefined} style={{ marginTop: 10 }} />
+            {/* Once the service is finished (waiting for the customer, or disputed) there is nothing left to cancel: only the code. */}
+            <RequestIdRow id={appointment.id} refCode={appointment.refCode} onCancel={!isPast && state !== 'awaitingConfirmation' && state !== 'disputed' ? guardPress(() => onCancel(appointment.id)) : undefined} style={{ marginTop: 10 }} />
         </TouchableOpacity>
     );
 }
