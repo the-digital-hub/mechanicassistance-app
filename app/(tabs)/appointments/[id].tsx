@@ -1054,7 +1054,8 @@ export default function AppointmentDetailScreen() {
 
                                 {isVideoCall && (
                                     <>
-                                        <VideoCallWhenCard date={appointment.date} startNow={appointment.startNow} startedAt={appointment.startedAt} completedAt={appointment.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed', 'cancelled'].includes(appointment.status) ? (appointment.updatedAt ?? appointment.createdAt) : undefined)} live={videoCallLive} />
+                                        {/* Under way, the timer says it all: "When: Now" would only repeat it. */}
+                                        {videoCallLive && videoStartedAtMs !== null ? null : <VideoCallWhenCard date={appointment.date} startNow={appointment.startNow} startedAt={appointment.startedAt} completedAt={appointment.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed', 'cancelled'].includes(appointment.status) ? (appointment.updatedAt ?? appointment.createdAt) : undefined)} live={videoCallLive} />}
                                         {videoCallLive && <JoinVideoCallButton onPress={openVideoLobby} rejoin={videoStartedAtMs !== null && enteredCall} />}
                                         {/* Finish is the quiet one, right under Join. */}
                                         {videoCallLive && (
@@ -1338,7 +1339,7 @@ export default function AppointmentDetailScreen() {
                             {isVideoCall ? (
                                 <View className="mx-4 mt-3.5" style={{ gap: 10 }}>
                                     {/* When, in both roles: the owner has it in the same place, over the status. */}
-                                    {videoCallLive ? mechanicWhenCard : null}
+                                    {videoCallLive && videoStartedAtMs === null ? mechanicWhenCard : null}
                                     {videoCallLive ? (
                                         <>
                                             {/* Extra time the owner asked for: answered here too, not only inside the call. */}
