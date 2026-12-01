@@ -247,9 +247,10 @@ export function RecentActivityList({ items }: { items: ActivityItem[] }) {
                     onPress={h.onPress}
                     disabled={!h.onPress}
                     activeOpacity={0.7}
-                    className="flex-row items-center"
+                    className="flex-row items-start"
                     style={{ paddingHorizontal: 14, paddingVertical: 13, gap: 12, borderBottomWidth: i < items.length - 1 ? 1 : 0, borderBottomColor: C.borderSoft }}
                 >
+                    {/* The icon sits at the top, next to the kicker and the title, not centred against the whole entry. */}
                     <View className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: C.blueSoft }}>
                         <FileText size={17} color={C.blue} />
                     </View>
@@ -277,7 +278,7 @@ export function RecentActivityList({ items }: { items: ActivityItem[] }) {
                             </View>
                         ) : null}
                     </View>
-                    {h.amount ? <Text className="font-outfit-bold" style={{ fontSize: 17, letterSpacing: -0.2, color: C.text }}>{h.amount}</Text> : null}
+                    {h.amount ? <Text className="font-outfit-bold" style={{ fontSize: 17, letterSpacing: -0.2, color: C.text, alignSelf: 'center' }}>{h.amount}</Text> : null}
                 </TouchableOpacity>
             ))}
         </View>
