@@ -14,6 +14,8 @@ import { addressDAO } from '@/lib/dao/AddressDAO';
 import { userDAO } from '@/lib/dao/UserDAO';
 import { AppRole, OpenWork, UserData } from '@/lib/dao/interfaces';
 import { firebaseSignOut } from '@/lib/firebase/auth';
+import i18next from '@/lib/i18n';
+import { syncProfileLanguage } from '@/lib/i18n/profileLanguage';
 import { stopBackgroundLocation } from '@/lib/location/backgroundLocationTask';
 import { disablePush, forgetPushToken } from '@/lib/notifications/push';
 import React, {
@@ -70,6 +72,23 @@ export function UserProvider({ children }: { children: ReactNode }) {
     // MechanicStatusContext hit on the `mechanic_status` socket event.
     const userRef = useRef<UserData | null>(null);
     userRef.current = user;
+
+    /**
+     * Writes the app's language into the profile when it differs, so the emails the server sends come in the language
+     * the person uses (the server reads `User.language`; the app used to keep the choice only on the phone). After a
+     * sign-in or launch it is given the profile as read from the server, never the cached copy: a cached one without the
+     * field would overwrite a language set elsewhere. On a language change the person has just chosen, so the copy we
+     * hold is enough. Never throws.
+     */
+    const syncLanguage = useCallback(async (profile: UserData) => {
+        const written = await syncProfileLanguage(profile, i18next.language);
+        const current = userRef.current;
+        if (!written || !current || current.id !== profile.id) return;
+        const next = { ...current, language: written };
+        userRef.current = next;
+        setUser(next);
+        await saveCachedUser(next);
+    }, []);
 
     /**
      * Restores the session on startup.
@@ -159,6 +178,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
                 userRef.current = merged;
                 setUser(merged);
                 await saveCachedUser(merged);
+                void syncLanguage(merged);
             } catch (error) {
                 // The cached profile stays; this is only a refresh.
                 console.warn('[UserContext] Background profile refresh failed:', error);
@@ -170,7 +190,19 @@ export function UserProvider({ children }: { children: ReactNode }) {
         return () => {
             cancelled = true;
         };
-    }, []);
+    }, [syncLanguage]);
+
+    // The person picks another language in the app: the profile follows, so the next email speaks it too.
+    useEffect(() => {
+        const onChange = () => {
+            const current = userRef.current;
+            if (current) void syncLanguage(current);
+        };
+        i18next.on('languageChanged', onChange);
+        return () => {
+            i18next.off('languageChanged', onChange);
+        };
+    }, [syncLanguage]);
 
     /**
      * Tears down local state when the API client reports the session is
@@ -203,11 +235,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
             userRef.current = merged;
             setUser(merged);
             await saveCachedUser(merged);
+            void syncLanguage(merged);
         } catch (error) {
             // The login response stays; this is only a refresh.
             console.warn('[UserContext] Profile refresh after login failed:', error);
         }
-    }, []);
+    }, [syncLanguage]);
 
     /** Google/Apple sign-in. Phone sign-in uses `adoptSession` instead. */
     const login = useCallback(async (firebaseIdToken: string, phone?: string): Promise<boolean> => {

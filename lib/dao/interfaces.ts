@@ -355,6 +355,12 @@ export interface UserData {
     dob: string;
     profileImage?: string;
     /**
+     * `es` or `en`: the language of the emails sent to this person (and the one the server falls back to when it
+     * has to pick a language for them). The app writes it from its own language — see `lib/i18n/profileLanguage.ts`.
+     * Null until it is first written.
+     */
+    language?: 'es' | 'en' | null;
+    /**
      * Primary role. Kept as the narrow union because every screen branches on
      * it — the backend guarantees it stays one of these two for an app user.
      */
