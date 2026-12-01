@@ -15,6 +15,7 @@ import { MechanicVideoStatusTab } from '@/components/appointments/MechanicVideoS
 import { useOwnerReviewPending } from '@/components/appointments/OwnerReviewInline';
 import { OwnerReviewCard } from '@/components/appointments/OwnerReviewCard';
 import { VideoCallTimerCard } from '@/components/appointments/VideoCallTimerCard';
+import { defaultCaptionLanguage } from '@/components/video/CaptionsSheet';
 import { TranscriptCard } from '@/components/video/TranscriptCard';
 import { ExtensionRequestPanel } from '@/components/video/ExtensionRequestPanel';
 import { ExtendCallSheet } from '@/components/video/ExtendCallSheet';
@@ -62,6 +63,7 @@ import { MechanicOnSiteConfirmCard, OwnerOnSiteConfirmCard } from '@/components/
 import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
 import { onCancellationDisputePush } from '@/lib/notifications/push';
 import { contractedSeconds, DEFAULT_CALL_MINUTES } from '@/lib/video/callLength';
+import { syncTranscript } from '@/lib/video/transcriptSync';
 import { formatLocalDateTime, videoCallBookedLabel } from '@/lib/video/videoCallTime';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import type { AssistanceClientSummary, AssistanceOfferSummary, CancellationDispute } from '@/lib/dao/interfaces';
@@ -143,6 +145,11 @@ export default function AppointmentDetailScreen() {
     const { resolve: resolvePaymentCard } = usePaymentCards(isUserRole);
     // A video call is remote: no GPS, ETA, check-in or on-site close-out.
     const isVideoCall = (appointment?.assistanceType ?? appointment?.type) === 'videocall';
+    // Captions the phone heard but could not send (offline, app closed mid-call) go up when the appointment is opened.
+    React.useEffect(() => {
+        if (!appointment?.id || !isVideoCall || !user?.role) return;
+        void syncTranscript(appointment.id, isUserRole ? 'owner' : 'mechanic', defaultCaptionLanguage(i18n.language));
+    }, [appointment?.id, isVideoCall, isUserRole, user?.role, i18n.language]);
     // On-site: the mechanic's scanner read another vehicle's VIN (or the vehicle has none on file). The owner is told.
     const visitVinCheck = useVisitObdVinCheck(appointment?.id, isUserRole && !!appointment && !isVideoCall);
 

@@ -98,6 +98,12 @@ export interface VideoTranscript {
     appointmentId: string;
     language?: string;
     lines: { id: string; role: 'owner' | 'mechanic'; name?: string; text: string; at: string }[];
+    /** Who turned the captions on, and when. */
+    startedBy?: { role: 'owner' | 'mechanic'; at: string };
+    /** Days the server keeps the text (365 by default). */
+    retentionDays?: number;
+    /** Both sides agreed to the captions. */
+    consentOk?: boolean;
 }
 
 /** A block of extra time the owner can buy, priced for this call. */
