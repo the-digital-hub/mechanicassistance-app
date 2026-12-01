@@ -540,6 +540,18 @@ El técnico baja el PDF del estado de cuenta desde Earnings → Activity → fil
 
 ---
 
+## AZ — Aviso de que la otra persona salió de la videollamada (técnico y dueño)
+
+- **Qué hace falta:** que el servidor sepa quién está dentro de la sala de Daily y lo diga. Se puede resolver con el webhook de Daily `participant.left` / `participant.joined`, guardando por cita `{ ownerInRoom, mechanicInRoom, ownerLeftAt, mechanicLeftAt }`. Pedimos tres cosas:
+  1. `GET /appointments/:id/video` devuelve `ownerInRoom` y `mechanicInRoom` (booleanos).
+  2. Evento WebSocket `video_call_update` con `stage: "participant_left"` y `stage: "participant_joined"`, con `{ appointmentId, stage, role: "owner" | "mechanic" }`, para **ambos** lados.
+  3. Salir de la sala **no** cambia el estado de la cita (sigue `in_progress`, el reloj sigue corriendo); eso ya es así y no se toca.
+- **Por qué:** hoy la app no sabe que la otra persona colgó. En la cita, al técnico le sigue diciendo «Rejoin video call» (y al dueño igual) aunque no haya nadie del otro lado, y no hay forma de avisarlo.
+- **Qué hará la app cuando llegue:** en el detalle de la cita, mostrar «El cliente salió de la llamada» / «El técnico salió de la llamada» con el tiempo restante, y dejar el botón de volver a entrar en gris hasta que el otro regrese (mismo comportamiento que «Esperando al cliente» antes de empezar). Mientras no llegue, la app queda como está: Rejoin siempre disponible.
+- **Prueba:** técnico y dueño dentro; el dueño cuelga → en el teléfono del técnico aparece el aviso en segundos y Rejoin queda en gris; el dueño vuelve a entrar → el aviso desaparece y Rejoin se habilita. Lo mismo al revés.
+
+---
+
 ## Respuesta de backend del 25-nov-2026 (`devolucion-diego-pendientes-backend-2026-11-25.md`)
 
 **Hecho por backend y ya usado por la app (para verificar en el teléfono):**
