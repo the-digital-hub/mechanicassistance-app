@@ -229,7 +229,9 @@
           "label": "Locksmith",
           "desc": "Lockouts and key replacement"
         }
-      }
+      },
+      "rowDate": "Date",
+      "rowTime": "Time"
     },
     "groups": {
       "account": "Account",

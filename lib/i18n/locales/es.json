@@ -229,7 +229,9 @@
           "label": "Cerrajero",
           "desc": "Aperturas y reemplazo de llaves"
         }
-      }
+      },
+      "rowDate": "Fecha",
+      "rowTime": "Hora"
     },
     "groups": {
       "account": "Cuenta",

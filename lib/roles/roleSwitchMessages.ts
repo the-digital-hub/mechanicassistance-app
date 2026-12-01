@@ -77,7 +77,7 @@ export function alertOpenWork(openWork: OpenWork | undefined, t: TFunction, loca
         lines.push(t('profile.switchRole.ownerRequestsOpen', { count: openWork.ownerRequestsOpen }));
     }
     const next = openWork.upcomingMechanicJobs[0];
-    let highlight: { label: string; value: string; sub?: string; icon?: string } | undefined;
+    let highlight: { label: string; value: string; sub?: string; icon?: string; rows?: { label: string; value: string }[] } | undefined;
     if (next) {
         const when = next.date ? new Date(next.date) : null;
         if (when && !Number.isNaN(when.getTime())) {
@@ -87,6 +87,10 @@ export function alertOpenWork(openWork: OpenWork | undefined, t: TFunction, loca
                 value: when.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
                 sub: when.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
                 icon: 'calendar-outline',
+                rows: [
+                    { label: t('profile.switchRole.rowDate'), value: when.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) },
+                    { label: t('profile.switchRole.rowTime'), value: when.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) },
+                ],
             };
             lines.push(t('profile.switchRole.upcomingMechanicJobSwitch'));
         } else {
