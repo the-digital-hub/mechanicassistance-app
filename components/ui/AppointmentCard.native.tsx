@@ -272,21 +272,6 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
         ...(isVideoCall && extraMinutes > 0
             ? [{ icon: Timer, label: t('appointments.list.card.rows.extendedTime'), value: t('appointments.list.card.extendedTimeValue', { count: extraMinutes }) }]
             : []),
-        // A call that was transcribed: one more data row, with the button to read it.
-        ...(hasTranscript
-            ? [{
-                icon: FileText,
-                label: t('appointments.list.card.rows.transcript'),
-                node: (
-                    <TranscriptCard
-                        variant="row"
-                        appointmentId={appointment.id}
-                        role={isMechanic ? 'mechanic' : 'owner'}
-                        info={transcriptInfo}
-                    />
-                ),
-            }]
-            : []),
         // The owner knows which vehicle it was by its plate and VIN too: they sit with the vehicle as small badges (like the dashboard's
         // vehicle card), not as rows of their own.
         vehicleIds.plate || vehicleIds.vin
