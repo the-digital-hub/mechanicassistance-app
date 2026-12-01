@@ -56,7 +56,7 @@ export function QuoteWaitingCard({ request, onOpen, onDecline }: { request: Assi
                 </View>
                 <View className="flex-1" style={{ minWidth: 0 }}>
                     <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: INK.muted }}>{t('requestAssistance.header.scheduled').toUpperCase()}</Text>
-                    <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, color: INK.text }} numberOfLines={2}>{issue}</Text>
+                    <Text className="font-outfit-bold" style={{ fontSize: 15, lineHeight: 21, color: INK.text }} numberOfLines={2}>{issue}</Text>
                 </View>
             </View>
 
@@ -70,51 +70,55 @@ export function QuoteWaitingCard({ request, onOpen, onDecline }: { request: Assi
 
             <Divider />
 
+            {/* The deadline comes first: it is what the technician is waiting on. A divider goes between the lines, none after the last. */}
             <View style={{ gap: 12 }}>
-                {request.car ? (
-                    <Row icon={Car}>
-                        <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.vehicle')}</Text>
-                        <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: INK.text }} numberOfLines={1}>{request.car}</Text>
-                    </Row>
-                ) : null}
-                {request.car && (when.days || when.window) ? <Divider /> : null}
-                {when.days || when.window ? (
-                    <Row icon={Calendar}>
-                        <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.when')}</Text>
-                        {when.days ? <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: INK.text }}>{when.days}</Text> : null}
-                        {when.window ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: INK.muted }}>{when.window}</Text> : null}
-                    </Row>
-                ) : null}
-                {area && (request.car || when.days || when.window) ? <Divider /> : null}
-                {area ? (
-                    <Row icon={MapPin}>
-                        <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.area')}</Text>
-                        {request.zip ? <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: INK.text }} numberOfLines={1}>{t('scheduledProvider.quoteCard.zip', { zip: request.zip })}</Text> : null}
-                        {request.distance ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: INK.muted }} numberOfLines={1}>{t('scheduledProvider.quoteCard.away', { distance: request.distance })}</Text> : null}
-                    </Row>
-                ) : null}
-                {/* The amount sent is one more line of the card, not a box inside it. */}
-                {deadline && (request.car || when.days || when.window || area) ? <Divider /> : null}
-                {deadline ? (
-                    <Row icon={CalendarClock}>
-                        <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.deadline')}</Text>
-                        <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: INK.text }}>{deadline}</Text>
-                    </Row>
-                ) : null}
-                {sentAt && (request.car || when.days || when.window || area || deadline) ? <Divider /> : null}
-                {sentAt ? (
-                    <Row icon={Send}>
-                        <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.sentOn')}</Text>
-                        <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: INK.text }}>{sentAt}</Text>
-                    </Row>
-                ) : null}
-                {price && (request.car || when.days || when.window || area || deadline || sentAt) ? <Divider /> : null}
-                {price ? (
-                    <Row icon={DollarSign}>
-                        <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.sent')}</Text>
-                        <Text className="font-outfit-bold" style={{ fontSize: 22, lineHeight: 28, letterSpacing: -0.4, color: INK.blueDark }}>{price}</Text>
-                    </Row>
-                ) : null}
+                {[
+                    deadline ? (
+                        <Row key="deadline" icon={CalendarClock}>
+                            <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.deadline')}</Text>
+                            <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: INK.text }}>{deadline}</Text>
+                        </Row>
+                    ) : null,
+                    request.car ? (
+                        <Row key="car" icon={Car}>
+                            <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.vehicle')}</Text>
+                            <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: INK.text }} numberOfLines={1}>{request.car}</Text>
+                        </Row>
+                    ) : null,
+                    when.days || when.window ? (
+                        <Row key="when" icon={Calendar}>
+                            <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.when')}</Text>
+                            {when.days ? <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: INK.text }}>{when.days}</Text> : null}
+                            {when.window ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: INK.muted }}>{when.window}</Text> : null}
+                        </Row>
+                    ) : null,
+                    area ? (
+                        <Row key="area" icon={MapPin}>
+                            <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.area')}</Text>
+                            {request.zip ? <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: INK.text }} numberOfLines={1}>{t('scheduledProvider.quoteCard.zip', { zip: request.zip })}</Text> : null}
+                            {request.distance ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: INK.muted }} numberOfLines={1}>{t('scheduledProvider.quoteCard.away', { distance: request.distance })}</Text> : null}
+                        </Row>
+                    ) : null,
+                    sentAt ? (
+                        <Row key="sent" icon={Send}>
+                            <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.sentOn')}</Text>
+                            <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: INK.text }}>{sentAt}</Text>
+                        </Row>
+                    ) : null,
+                    price ? (
+                        <Row key="price" icon={DollarSign}>
+                            <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: INK.muted }}>{t('scheduledProvider.quoteCard.sent')}</Text>
+                            <Text className="font-outfit-bold" style={{ fontSize: 22, lineHeight: 28, letterSpacing: -0.4, color: INK.blueDark }}>{price}</Text>
+                        </Row>
+                    ) : null,
+                ]
+                    .filter((row): row is React.JSX.Element => row !== null)
+                    .map((row, i) => (
+                        <React.Fragment key={row.key}>
+                            {i > 0 ? <Divider /> : null}
+                            {row}
+                        </React.Fragment>
+                    ))}
             </View>
 
             <Divider />
