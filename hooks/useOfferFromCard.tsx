@@ -11,6 +11,7 @@ import { useVerifiedAction } from '@/hooks/useVerifiedAction';
 import { ApiError } from '@/lib/api/types';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
+import { useRequestIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { appAlert } from '@/lib/ui/appAlert';
 import { DEFAULT_CALL_MINUTES } from '@/lib/video/callLength';
 
@@ -28,6 +29,8 @@ export function useOfferFromCard() {
     const ensureAvailable = useAvailableToOffer();
     const [pending, setPending] = useState<{ request: AssistanceRequest; eta: string | null } | null>(null);
     const [submitting, setSubmitting] = useState(false);
+    // The service named in the confirmation: the issues the owner reported, else the title or the notes.
+    const issueLabel = useRequestIssueLabel(pending?.request.id);
 
     const warnTaken = (video = false) =>
         appAlert(t(video ? 'requestDetail.takenTitleVideo' : 'requestDetail.takenTitle'), t(video ? 'requestDetail.takenMessageVideo' : 'requestDetail.takenMessage'), [{ text: t('requestDetail.takenOk') }], { tone: 'warning', icon: 'people-outline' });
@@ -108,9 +111,29 @@ export function useOfferFromCard() {
             confirmTone="success"
             title={t(pendingVideo ? 'requestDetail.confirmVideoTitle' : 'requestDetail.confirmOfferTitle')}
             message={t('requestDetail.confirmOfferPending')}
-            highlight={pendingVideo
-                ? { label: t('requestDetail.offerHighlight.video'), value: [t('requestDetail.videoDurationValue', { count: pending?.request.durationMinutes || DEFAULT_CALL_MINUTES }), pending?.request.price ? `$${pending.request.price}` : ''].filter(Boolean).join(' · '), icon: 'videocam-outline' }
-                : { label: t('requestDetail.offerHighlight.immediate'), value: String(pending?.request.title ?? ''), icon: 'flash-outline' }}
+            highlight={(() => {
+                const r = pending?.request;
+                const jobName = issueLabel || String(r?.title ?? '').trim() || String(r?.notes ?? '').trim();
+                const rows = pendingVideo
+                    ? [
+                        { label: t('requestDetail.offerHighlight.rowService'), value: jobName },
+                        { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(r?.car ?? '').trim() },
+                        { label: t('requestDetail.offerHighlight.rowDuration'), value: t('requestDetail.videoDurationValue', { count: r?.durationMinutes || DEFAULT_CALL_MINUTES }) },
+                        { label: t('requestDetail.offerHighlight.rowCost'), value: r?.price ? `$${r.price}` : '' },
+                    ]
+                    : [
+                        { label: t('requestDetail.offerHighlight.rowService'), value: jobName },
+                        { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(r?.car ?? '').trim() },
+                        { label: t('requestDetail.offerHighlight.rowCost'), value: r?.price ? `$${r.price}` : String(r?.budget ?? '').trim() },
+                        { label: t('requestDetail.offerHighlight.rowEta'), value: pending?.eta ?? '' },
+                    ];
+                return {
+                    label: t(pendingVideo ? 'requestDetail.offerHighlight.video' : 'requestDetail.offerHighlight.immediate'),
+                    value: jobName,
+                    icon: (pendingVideo ? 'videocam-outline' : 'flash-outline') as 'videocam-outline',
+                    rows: rows.filter((row) => row.value),
+                };
+            })()}
             confirmText={submitting ? t('requestDetail.sendingOffer') : t(pendingVideo ? 'requestDetail.confirmVideo' : 'requestDetail.confirmOfferYes')}
             cancelText={t('requestDetail.cancel')}
         />
