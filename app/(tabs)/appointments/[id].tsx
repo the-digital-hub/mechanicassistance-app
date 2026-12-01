@@ -55,6 +55,7 @@ import { formatEtaTime, useAppointmentEta } from '@/hooks/useAppointmentEta';
 import { useOnSiteProgress, visitStage } from '@/hooks/useOnSiteProgress';
 import { useHeadOut } from '@/hooks/useHeadOut';
 import { useCustomerInRoom } from '@/hooks/useCustomerInRoom';
+import { useEnteredCall } from '@/hooks/useEnteredCall';
 import { useVideoCallState } from '@/hooks/useVideoCallState';
 import { ApiError } from '@/lib/api/types';
 import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
@@ -264,6 +265,7 @@ export default function AppointmentDetailScreen() {
                     : { title: t(appointment?.startNow ? 'appointments.videoCall.header.ready' : 'appointments.videoCall.header.booked'), icon: 'videocam', color: AO.blue };
     // Started = the other person joined the call (both phones report it).
     const videoStartedAtMs = videoState?.startedAtLocalMs ?? null;
+    const enteredCall = useEnteredCall(appointment?.id, isUserRole ? 'owner' : 'mechanic', isVideoCall && videoStartedAtMs !== null);
     // The time the call has (base + what the owner bought), as the server counts it.
     const videoLimitSeconds = contractedSeconds(videoState);
     // Owner, video call: the technician's rating is still to do once the call is closed and charged.
@@ -1053,7 +1055,7 @@ export default function AppointmentDetailScreen() {
                                 {isVideoCall && (
                                     <>
                                         <VideoCallWhenCard date={appointment.date} startNow={appointment.startNow} startedAt={appointment.startedAt} completedAt={appointment.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed', 'cancelled'].includes(appointment.status) ? (appointment.updatedAt ?? appointment.createdAt) : undefined)} live={videoCallLive} />
-                                        {videoCallLive && <JoinVideoCallButton onPress={openVideoLobby} rejoin={videoStartedAtMs !== null} />}
+                                        {videoCallLive && <JoinVideoCallButton onPress={openVideoLobby} rejoin={videoStartedAtMs !== null && enteredCall} />}
                                         {/* Finish is the quiet one, right under Join. */}
                                         {videoCallLive && (
                                             <QuietButton

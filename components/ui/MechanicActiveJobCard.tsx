@@ -9,6 +9,7 @@ import { canCancelBeforeStart } from '@/components/appointments/CancelRequestLin
 import { InfoRows } from '@/components/ui/CardInfoRows';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
 import type { Appointment } from '@/context/AppointmentsContext';
+import { useEnteredCall } from '@/hooks/useEnteredCall';
 import { useHeadOut } from '@/hooks/useHeadOut';
 import { useConfirmDeadlines } from '@/lib/dashboard/useConfirmDeadlines';
 import { useIssueLabel } from '@/lib/i18n/requestIssueLabel';
@@ -86,8 +87,9 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
     ].filter((row): row is NonNullable<typeof row> => row !== null);
 
     const openDetail = () => router.navigate(`/appointments/${appointment.id}`);
+    const enteredCall = useEnteredCall(appointment.id, 'mechanic', joinable && inRoom);
     const mainLabel = joinable
-        ? t(inRoom ? 'appointments.videoCall.rejoin' : 'appointments.videoCall.join')
+        ? t(inRoom && enteredCall ? 'appointments.videoCall.rejoin' : 'appointments.videoCall.join')
         : t('appointments.list.card.viewDetails');
 
     return (
