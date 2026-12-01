@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 const INK = { text: '#0B1530', orange: '#C26A0A', orangeText: '#8A5A12', soft: '#FFF4E5' };
 
 /**
- * The time left as blocks. Under a day: hours, minutes and seconds, so it visibly runs; from a day up: days, hours and minutes.
+ * The time left as blocks: days (only from a day up), hours, minutes and seconds, so it visibly runs.
  * Floors, so 23 h 59 min left never reads as "1 day 0 h 0 min".
  */
 function timeBlocks(left: number, t: (key: string) => string): { value: number; label: string }[] {
@@ -16,9 +16,8 @@ function timeBlocks(left: number, t: (key: string) => string): { value: number; 
     const minutes = Math.floor((total % 3600) / 60);
     const seconds = total % 60;
     const k = 'appointments.closeout';
-    return days > 0
-        ? [{ value: days, label: t(`${k}.confirmUnitDays`) }, { value: hours, label: t(`${k}.confirmUnitHours`) }, { value: minutes, label: t(`${k}.confirmUnitMinutes`) }]
-        : [{ value: hours, label: t(`${k}.confirmUnitHours`) }, { value: minutes, label: t(`${k}.confirmUnitMinutes`) }, { value: seconds, label: t(`${k}.confirmUnitSeconds`) }];
+    const rest = [{ value: hours, label: t(`${k}.confirmUnitHours`) }, { value: minutes, label: t(`${k}.confirmUnitMinutes`) }, { value: seconds, label: t(`${k}.confirmUnitSeconds`) }];
+    return days > 0 ? [{ value: days, label: t(`${k}.confirmUnitDays`) }, ...rest] : rest;
 }
 
 /** The time left until `deadline` as small blocks that tick (see `timeBlocks`). Nothing once past. */
@@ -32,13 +31,12 @@ export function CountdownBlocks({ deadline, tone = 'white', urgentUnderMinutes }
     const { t } = useTranslation();
     const [now, setNow] = React.useState(() => Date.now());
     const end = deadline ? Date.parse(deadline) : NaN;
-    // Under a day the seconds run, so it ticks every second; from a day up, the minute is the smallest block.
-    const fast = Number.isFinite(end) && end - now < 86_400_000;
+    // The seconds block runs, so it ticks every second.
     React.useEffect(() => {
         if (!deadline) return undefined;
-        const id = setInterval(() => setNow(Date.now()), fast ? 1000 : 30_000);
+        const id = setInterval(() => setNow(Date.now()), 1000);
         return () => clearInterval(id);
-    }, [deadline, fast]);
+    }, [deadline]);
     if (!Number.isFinite(end)) return null;
     const left = end - now;
     if (left <= 0) return null;
@@ -62,7 +60,7 @@ export function CountdownBlocks({ deadline, tone = 'white', urgentUnderMinutes }
 /**
  * How long the customer has to confirm the finished service, the same block on both sides (the technician's detail and close-out,
  * and the owner's last hours): the hourglass tile and a title, the time as small blocks (days, hours, minutes) and the date it
- * confirms by itself. Ticks every 30 s; nothing once past or without a deadline.
+ * confirms by itself. Ticks every second; nothing once past or without a deadline.
  */
 export function ConfirmCountdown({ deadline, title, note, style, testID }: {
     deadline: string | null | undefined;
@@ -75,13 +73,12 @@ export function ConfirmCountdown({ deadline, title, note, style, testID }: {
     const { t, i18n } = useTranslation();
     const [now, setNow] = React.useState(() => Date.now());
     const end = deadline ? Date.parse(deadline) : NaN;
-    // Under a day it ticks every second (the seconds block runs); from a day up, every 30 s.
-    const fast = Number.isFinite(end) && end - now < 86_400_000;
+    // The seconds block runs, so it ticks every second.
     React.useEffect(() => {
         if (!deadline) return undefined;
-        const id = setInterval(() => setNow(Date.now()), fast ? 1000 : 30_000);
+        const id = setInterval(() => setNow(Date.now()), 1000);
         return () => clearInterval(id);
-    }, [deadline, fast]);
+    }, [deadline]);
     if (!Number.isFinite(end)) return null;
     const left = end - now;
     if (left <= 0) return null;
