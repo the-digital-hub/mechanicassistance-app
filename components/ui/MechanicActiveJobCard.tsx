@@ -127,7 +127,10 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
 
             {/* The dot sits at the first line; the title and its explanation share one column, so they line up. */}
             <View className="flex-row items-start" style={{ marginTop: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.bg, gap: 10 }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.title, marginTop: 6 }} />
+                {/* The finished states (waiting for the customer, completed, not charged) carry no dot. */}
+                {state === 'awaitingConfirmation' || state === 'completed' || state === 'notCharged' ? null : (
+                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.title, marginTop: 6 }} />
+                )}
                 <View className="flex-1" style={{ gap: 3 }}>
                     <Text className="font-outfit-bold" style={{ fontSize: 15, lineHeight: 20, color: colors.title }}>
                         {t(`appointments.list.card.title.${stateTextKey(state, true)}`)}
