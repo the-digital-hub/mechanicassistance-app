@@ -320,15 +320,22 @@ export default function ScheduledRequestScreen() {
                                 <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted }}>{t('scheduledProvider.sent.sub')}</Text>
                             </View>
                         </View>
-                        <View className="flex-row items-center" style={{ gap: 12, padding: 12, borderRadius: 14, backgroundColor: SC.blueSoft }}>
-                            <View className="items-center justify-center" style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: '#FFFFFF' }}><Clock size={18} color={SC.blue} /></View>
-                            <View className="flex-1" style={{ minWidth: 0 }}>
-                                <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.9, color: SC.blue }}>{t('scheduledProvider.sent.decidesBy')}</Text>
-                                <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: SC.blueDark }}>{closesLabel}</Text>
+                        {/* The deadline and the time left in one panel: the day it closes with its status, and under it how long is left. */}
+                        <View style={{ padding: 12, borderRadius: 14, backgroundColor: SC.blueSoft }}>
+                            <View className="flex-row items-center" style={{ gap: 12 }}>
+                                <View className="items-center justify-center" style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: '#FFFFFF' }}><Clock size={18} color={SC.blue} /></View>
+                                <View className="flex-1" style={{ minWidth: 0 }}>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.9, color: SC.blue }}>{t('scheduledProvider.sent.decidesBy')}</Text>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: SC.blueDark }}>{closesLabel}</Text>
+                                </View>
+                                <Pill bg={SC.amberSoft} fg={SC.amberText}>{t('scheduledProvider.sent.waiting')}</Pill>
                             </View>
-                            <Pill bg={SC.amberSoft} fg={SC.amberText}>{t('scheduledProvider.sent.waiting')}</Pill>
+                            {request.offersCloseAt ? (
+                                <View style={{ marginTop: 10, paddingTop: 2, borderTopWidth: 1, borderTopColor: 'rgba(30,86,227,0.15)' }}>
+                                    <AttentionTimer inline spec={{ deadline: request.offersCloseAt, urgentUnderMinutes: 120, label: (time) => t('scheduledProvider.quoteCard.decides', { time }) }} />
+                                </View>
+                            ) : null}
                         </View>
-                        {request.offersCloseAt ? <AttentionTimer spec={{ deadline: request.offersCloseAt, urgentUnderMinutes: 120, label: (time) => t('scheduledProvider.quoteCard.decides', { time }) }} /> : null}
                     </View>
 
                     {/* The quote: each line with its icon, name over amount, then the total in its own block. */}
