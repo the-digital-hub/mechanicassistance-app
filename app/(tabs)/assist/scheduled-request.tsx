@@ -330,8 +330,9 @@ export default function ScheduledRequestScreen() {
                                 </View>
                                 <Pill bg={SC.amberSoft} fg={SC.amberText}>{t('scheduledProvider.sent.waiting')}</Pill>
                             </View>
+                            {/* The time left lines up with the text above (icon 38 + gap 12), not with the icon. */}
                             {request.offersCloseAt ? (
-                                <View style={{ marginTop: 10, paddingTop: 2, borderTopWidth: 1, borderTopColor: 'rgba(30,86,227,0.15)' }}>
+                                <View style={{ marginTop: 10, paddingTop: 2, paddingLeft: 50, borderTopWidth: 1, borderTopColor: 'rgba(30,86,227,0.15)' }}>
                                     <AttentionTimer inline spec={{ deadline: request.offersCloseAt, urgentUnderMinutes: 120, label: (time) => t('scheduledProvider.quoteCard.decides', { time }) }} />
                                 </View>
                             ) : null}
@@ -366,7 +367,7 @@ export default function ScheduledRequestScreen() {
                             <IconBox icon={DollarSign} size={36} />
                             <View className="flex-1" style={{ minWidth: 0 }}>
                                 <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 19, color: SC.text }}>{t('scheduledProvider.sent.total')}</Text>
-                                <Text className="font-outfit-bold" style={{ fontSize: 18, lineHeight: 24, color: SC.text }}>{money(sentPrice)}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 18, lineHeight: 24, color: SC.blueDark }}>{money(sentPrice)}</Text>
                             </View>
                         </View>
                     </View>
