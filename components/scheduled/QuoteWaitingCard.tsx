@@ -134,22 +134,23 @@ export function QuoteWaitingCard({ request, onOpen, onDecline }: { request: Assi
                 <Text className="font-outfit-bold text-white" style={TYPE.button}>{t('scheduledProvider.quoteCard.open')}</Text>
             </TouchableOpacity>
 
-            {onDecline ? (
-                // Quiet: a small red link, not a button (same as in the sent quote).
-                <TouchableOpacity
-                    onPress={() => onDecline(request.id)}
-                    accessibilityRole="button"
-                    hitSlop={{ top: 10, bottom: 10, left: 16, right: 16 }}
-                    className="self-center flex-row items-center"
-                    style={{ gap: 6, paddingVertical: 6 }}
-                    testID={`quote-decline-${request.id}`}
-                >
-                    <X size={14} color="#DC2626" />
-                    <Text className="font-outfit-semibold" style={{ fontSize: 14, color: '#DC2626' }}>{t('scheduledProvider.sent.cancelQuote')}</Text>
-                </TouchableOpacity>
-            ) : null}
-
-            <Text className="font-outfit-regular text-center" style={{ fontSize: 12, lineHeight: 16, color: INK.faint }} selectable>{refLabel(request.refCode, request.id)}</Text>
+            {/* The reference on the left, the quiet red "Cancel quote" on the right, in one line. */}
+            <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
+                <Text className="font-outfit-regular" style={{ fontSize: 12, lineHeight: 16, color: INK.faint }} selectable>{refLabel(request.refCode, request.id)}</Text>
+                {onDecline ? (
+                    <TouchableOpacity
+                        onPress={() => onDecline(request.id)}
+                        accessibilityRole="button"
+                        hitSlop={{ top: 10, bottom: 10, left: 16, right: 16 }}
+                        className="flex-row items-center"
+                        style={{ gap: 6, paddingVertical: 6 }}
+                        testID={`quote-decline-${request.id}`}
+                    >
+                        <X size={14} color="#DC2626" />
+                        <Text className="font-outfit-semibold" style={{ fontSize: 14, color: '#DC2626' }}>{t('scheduledProvider.sent.cancelQuote')}</Text>
+                    </TouchableOpacity>
+                ) : null}
+            </View>
         </View>
     );
 }
