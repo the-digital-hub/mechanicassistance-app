@@ -7,6 +7,9 @@ import { apiErrorCode } from '@/lib/payments/cardRequired';
 import { loadDeclined } from './declined';
 import { feedProblem, toFeedRequest, type FeedProblem } from './provider';
 
+/** How often the feed is asked again while its screen is open. */
+export const POLL_MS = 30000;
+
 /** Socket messages after which the feed may have changed. */
 const REFRESH_ON = ['new_request', 'assistance_update', 'appointment_update', 'socket_connect', 'app_resumed'];
 
@@ -50,6 +53,16 @@ export function useMarketplaceFeed(enabled: boolean, lastMessage: { type: string
     }, [enabled]);
 
     useFocusEffect(useCallback(() => { load(); }, [load]));
+
+    // The server announces nothing when a scheduled request is created (no `new_request`, no push), so a request would wait for the
+    // next focus or resume. While this screen is open, ask again every so often.
+    useFocusEffect(
+        useCallback(() => {
+            if (!enabled) return undefined;
+            const id = setInterval(() => { void load(); }, POLL_MS);
+            return () => clearInterval(id);
+        }, [enabled, load]),
+    );
 
     useEffect(() => {
         if (lastMessage && REFRESH_ON.includes(lastMessage.type)) load();

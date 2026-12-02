@@ -561,6 +561,16 @@ El técnico baja el PDF del estado de cuenta desde Earnings → Activity → fil
 
 ---
 
+## BE — Un pedido agendado nuevo no avisa a los técnicos: ni push ni evento en tiempo real
+
+- **Qué pasa hoy:** el técnico no recibe push cuando un cliente crea un pedido agendado, y el pedido tarda en aparecer en Dashboard y Requests hasta que se vuelve a abrir la pantalla.
+- **Por qué (según la documentación de análisis, a confirmar en el código):** `new_request` solo se emite cuando la solicitud **ya tiene precio** (`price IS NOT NULL`; con `priceBreakdownId` al crear, o al aplicar el precio después), y el push va a los técnicos disponibles a ≤100 millas. Un agendado se cotiza por marketplace y **no tiene precio**, así que ese camino nunca se dispara. El marketplace solo emite `assistance_update` por ofertas (`offers_closed`, `offer_selected`, `offer_not_selected`, `request_reopened`, `offer_reactivated`, presupuesto final); ninguno es «hay un pedido nuevo para cotizar».
+- **Qué hace falta:** al crear un pedido agendado (y al reabrirse, `request_reopened`), emitir `new_request` por tiempo real y push **a los prestadores elegibles** de ese pedido (habilitados en `marketplace_providers` para la categoría, dentro del alcance: taller 10 mi, domicilio ≤25 mi, identidad aprobada), no a «todos los disponibles a 100 millas». Texto sugerido: «Nueva solicitud agendada cerca tuyo» con el servicio y la fecha. `data`: `kind: "new_request"`, `requestId`, `assistanceType: "scheduled"`. Que no se guarde en la bandeja, como AF.
+- **Qué hizo la app mientras tanto:** mientras Dashboard o Requests están abiertos, vuelve a pedir el feed de agendados cada 30 segundos. No reemplaza el push (con la app cerrada no se entera).
+- **Prueba:** el dueño crea un pedido agendado; un técnico habilitado de la zona, con la app cerrada, recibe el push en segundos y al abrirlo lo ve en Requests; con la app abierta aparece sin tocar nada.
+
+---
+
 ## Respuesta de backend del 25-nov-2026 (`devolucion-diego-pendientes-backend-2026-11-25.md`)
 
 **Hecho por backend y ya usado por la app (para verificar en el teléfono):**
