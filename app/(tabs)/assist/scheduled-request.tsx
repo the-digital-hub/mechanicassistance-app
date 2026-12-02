@@ -52,7 +52,8 @@ export default function ScheduledRequestScreen() {
     const [request, setRequest] = useState<MarketplaceRequest | null>(null);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
-    const [view, setView] = useState<ViewId>('details');
+    // From "Send quote" on a card it starts on the quote itself, so no other screen (or title) shows first.
+    const [view, setView] = useState<ViewId>(quote ? 'quote' : 'details');
     const [q, setQ] = useState<QuoteDraft | null>(null);
     const [confirmed, setConfirmed] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -96,7 +97,8 @@ export default function ScheduledRequestScreen() {
             setQ((prev) => prev ?? (r ? blankQuote(r) : null));
             const status = r?.myOffer?.status;
             setView((cur) => {
-                if (cur !== 'details') return cur;
+                // Still on the screen it started on: "details", or the quote it opened with.
+                if (cur !== 'details' && !(cur === 'quote' && quote && !quoteOpened.current)) return cur;
                 if (!r) return 'closed';
                 if (status === 'accepted') return 'awarded';
                 if (status === 'not_selected') return 'notselected';
