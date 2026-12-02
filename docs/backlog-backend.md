@@ -540,7 +540,7 @@ El técnico baja el PDF del estado de cuenta desde Earnings → Activity → fil
 
 ---
 
-## AZ — Aviso de que la otra persona salió de la videollamada (técnico y dueño)
+## BC — Aviso de que la otra persona salió de la videollamada (técnico y dueño)
 
 - **Qué hace falta:** que el servidor sepa quién está dentro de la sala de Daily y lo diga. Se puede resolver con el webhook de Daily `participant.left` / `participant.joined`, guardando por cita `{ ownerInRoom, mechanicInRoom, ownerLeftAt, mechanicLeftAt }`. Pedimos tres cosas:
   1. `GET /appointments/:id/video` devuelve `ownerInRoom` y `mechanicInRoom` (booleanos).
