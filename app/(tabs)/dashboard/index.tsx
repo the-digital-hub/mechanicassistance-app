@@ -14,7 +14,8 @@ import { useAttentionState } from '@/lib/dashboard/useAttentionState';
 import { useScheduledAttention } from '@/lib/scheduled/useScheduledAttention';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
 import { hasSentQuote, quotesWaiting } from '@/lib/scheduled/quotes';
-import { parseRequestNotes } from '@/lib/scheduled/provider';
+import { ScheduledOfferPanel } from '@/components/scheduled/ScheduledOfferPanel';
+import { requestWhenParts } from '@/lib/scheduled/provider';
 import { connectDAO } from '@/lib/dao/ConnectDAO';
 import { UserRequestCard } from '@/components/ui/UserRequestCard';
 import { MechanicActiveJobCard } from '@/components/ui/MechanicActiveJobCard';
@@ -616,7 +617,7 @@ export default function DashboardScreen() {
                                 // Hide the street; show only city/state (+ zip) once.
                                 const addressParts = String(localizedAddress(request.address, t) || '').split(',').map((p) => p.trim()).filter(Boolean);
                                 // Scheduled: the wanted days and hours, read from the request's notes.
-                                const whenParts = request.type === 'scheduled' ? (() => { const n = parseRequestNotes(request.notes, request.date); return n.days || n.window ? n : null; })() : null;
+                                const whenParts = request.type === 'scheduled' ? requestWhenParts(request.notes, request.date, i18n.language) : null;
                                 const cityLine = addressParts.length > 1
                                     ? `${addressParts.slice(1).join(', ')}${request.zip ? ` · ${request.zip}` : ''}`
                                     : String(localizedAddress(request.address, t) || '');
@@ -735,7 +736,7 @@ export default function DashboardScreen() {
 
                                                     {whenParts.days ? <Text className="font-outfit-bold text-base text-gray-900">{whenParts.days}</Text> : null}
 
-                                                    {whenParts.window ? <Text className="font-outfit-bold text-base text-gray-900">{whenParts.window}</Text> : null}
+                                                    {whenParts.window ? <Text className="font-outfit-bold text-base text-gray-900">{whenParts.window}</Text> : whenParts.startTime ? <Text className="font-outfit-bold text-base text-gray-900">{t('scheduledProvider.startingAt', { time: whenParts.startTime })}</Text> : null}
 
                                                 </View>
 
@@ -745,7 +746,7 @@ export default function DashboardScreen() {
 
 
                                             {/* Address (blurred street, city/state shown) — none for a remote video call */}
-                                            {iconType !== 'video' && (
+                                            {iconType !== 'video' && request.type !== 'scheduled' && (
                                             <View className="flex-row px-5 py-4">
                                                 <View className="w-11 h-11 rounded-xl justify-center items-center mr-4" style={{ backgroundColor: '#E9F1FF' }}>
                                                     <Lock size={20} color="#0047AB" />
@@ -762,6 +763,8 @@ export default function DashboardScreen() {
                                             {/* Immediate: the zone, distance and ETA and "Send offer" are on the card itself; the rest keeps the detail screen. */}
                                             {request.type === 'immediate' || request.type === 'videocall' ? (
                                                 <ImmediateOfferPanel request={request} onSend={guard(startOffer)} onDecline={guard(handleDecline)} />
+                                            ) : request.type === 'scheduled' ? (
+                                                <ScheduledOfferPanel request={request} onSend={guard(() => router.push({ pathname: '/assist/scheduled-request' as never, params: { requestId: request.id, quote: '1' } }))} />
                                             ) : (
                                             <View className="gap-2 px-5 py-4 border-t border-gray-100">
                                                 <TouchableOpacity
@@ -803,7 +806,6 @@ export default function DashboardScreen() {
                                                         </Text>
                                                     </LinearGradient>
                                                 </TouchableOpacity>
-                                                {request.type !== 'scheduled' && (
                                                 <TouchableOpacity
                                                     className="items-center justify-center"
                                                     style={{ minHeight: 56, borderRadius: 14, backgroundColor: '#E6EAF2' }}
@@ -814,7 +816,6 @@ export default function DashboardScreen() {
                                                         {t('dashboard.mechanic.decline')}
                                                     </Text>
                                                 </TouchableOpacity>
-                                                )}
                                             </View>
                                             )}
                                         </View>

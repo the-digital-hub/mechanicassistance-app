@@ -4,7 +4,7 @@ import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
 import { FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ban, Calendar, Car, Check, Clock, DollarSign, Hourglass, Lock, MessageSquare, Send, ShieldCheck, Wrench, X, type LucideIcon } from 'lucide-react-native';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
@@ -45,7 +45,9 @@ export default function ScheduledRequestScreen() {
     const keyboardOpen = useKeyboardOpen();
     const { t, i18n } = useTranslation();
     const router = useRouter();
-    const { requestId, decline } = useLocalSearchParams<{ requestId: string; decline?: string }>();
+    const { requestId, decline, quote } = useLocalSearchParams<{ requestId: string; decline?: string; quote?: string }>();
+    // Coming from "Send quote" on a card: the quote opens by itself, once.
+    const quoteOpened = useRef(false);
 
     const [request, setRequest] = useState<MarketplaceRequest | null>(null);
     const [loading, setLoading] = useState(true);
@@ -101,6 +103,7 @@ export default function ScheduledRequestScreen() {
                 if (status === 'not_selected') return 'notselected';
                 if (status === 'expired' || status === 'withdrawn') return 'closed';
                 if (status === 'submitted') return decline ? 'decline' : 'sent';
+                if (quote && !quoteOpened.current) { quoteOpened.current = true; return 'quote'; }
                 return cur;
             });
         } catch (error) {

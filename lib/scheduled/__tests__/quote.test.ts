@@ -9,6 +9,7 @@ import {
     quoteProblem,
     quoteTotals,
     requestDays,
+    requestWhenParts,
     type QuoteDraft,
 } from '../provider';
 
@@ -192,5 +193,18 @@ describe('the parts charge in a quote', () => {
     });
     it('keeps the old wording when there is no parts charge', () => {
         expect(buildQuoteDescription({ ...base, partsIncluded: true })).toContain('Parts included in the prices.');
+    });
+});
+
+describe('requestWhenParts', () => {
+    it('gives the whole range and the hours', () => {
+        expect(requestWhenParts('Fri, Dec 4 – Sat, Dec 5 · 9:00 AM – 12:00 PM')).toEqual({ days: 'Fri, Dec 4 – Sat, Dec 5', window: '9:00 AM – 12:00 PM', startTime: '' });
+    });
+    it('falls back to the day of the date and the start time it carries', () => {
+        const date = new Date(2026, 11, 4, 13, 0).toISOString();
+        expect(requestWhenParts('Oil: please', date)).toEqual({ days: 'Fri, Dec 4', window: '', startTime: '1:00 PM' });
+    });
+    it('is null when the request says nothing', () => {
+        expect(requestWhenParts(null, null)).toBeNull();
     });
 });
