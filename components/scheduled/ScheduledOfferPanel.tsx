@@ -44,7 +44,7 @@ export function ScheduledOfferPanel({ request, onSend }: { request: AssistanceRe
                         end={{ x: 1, y: 0 }}
                         style={{ borderRadius: 14, minHeight: 56, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }}
                     >
-                        <Text className="text-white font-outfit-bold" style={TYPE.button}>{t('scheduledProvider.quote.send')}</Text>
+                        <Text className="text-white font-outfit-bold" style={TYPE.button}>{t('scheduledProvider.sendQuoteButton')}</Text>
                     </LinearGradient>
                 </TouchableOpacity>
             </View>

@@ -4902,6 +4902,7 @@
     },
     "title": "Solicitud programada",
     "eyebrow": "SOLICITUD PROGRAMADA",
+    "sendQuoteButton": "Enviar cotización",
     "awaitingQuote": "Esperando tu cotización",
     "sendQuote": "Enviá tu cotización",
     "sendQuoteCta": "Enviar cotización",
