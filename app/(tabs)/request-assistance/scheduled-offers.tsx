@@ -1,5 +1,5 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Calendar, Check, Clock, CreditCard, Minus, ShieldCheck, Star, Store } from 'lucide-react-native';
+import { Calendar, Check, Clock, CreditCard, Minus, ShieldCheck, Star, Store, Wrench } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -34,6 +34,9 @@ import { ChangeBadge } from '@/components/ui/ChangeBadge';
 import { refLabel } from '@/lib/refCode';
 
 type View_ = 'list' | 'compare' | 'detail' | 'pay' | 'done';
+/** Charges a quote carries next to its services (the parts, and the travel fee of older quotes): not services, so they do not count as coverage. */
+const isExtraCharge = (name: string) => name === 'Parts' || name === 'Travel fee';
+
 type SortId = 'coverage' | 'price' | 'date' | 'distance';
 
 const POLL_MS = 30000;
@@ -378,7 +381,7 @@ export default function ScheduledOffersScreen() {
     if (view === 'compare' && phase !== 'cancelled') {
         const quotedNames = (o: MarketplaceOffer) => new Set(splitQuoteDescription(o.description).items.filter((i) => i.quoted).map((i) => i.name));
         const coverage = (o: MarketplaceOffer) => {
-            const items = splitQuoteDescription(o.description).items.filter((i) => i.name !== 'Travel fee');
+            const items = splitQuoteDescription(o.description).items.filter((i) => !isExtraCharge(i.name));
             if (items.length === 0 || requested.length === 0) return null;
             const names = quotedNames(o);
             return requested.filter((n) => names.has(n)).length;
@@ -410,7 +413,9 @@ export default function ScheduledOffersScreen() {
                     {notice ? <Note tone="amber">{notice}</Note> : null}
                     {list.map((o, i) => {
                         const ok = canSelect(o, now);
-                        const items = splitQuoteDescription(o.description).items.filter((x) => x.name !== 'Travel fee');
+                        const all = splitQuoteDescription(o.description).items;
+                        const items = all.filter((x) => !isExtraCharge(x.name));
+                        const partsCharge = all.find((x) => x.name === 'Parts' && x.quoted && x.total !== null);
                         const cov = coverage(o);
                         const full = cov !== null && cov === requested.length;
                         const slot = formatSlot(o.proposedStart, o.proposedEnd, i18n.language);
@@ -448,6 +453,13 @@ export default function ScheduledOffersScreen() {
                                                 <Text className="font-outfit-bold" style={{ fontSize: 13, color: it.quoted ? SC.text : SC.muted }}>{it.quoted && it.total !== null ? money(it.total) : t('scheduledOffers.compare.notQuoted')}</Text>
                                             </View>
                                         ))}
+                                        {partsCharge ? (
+                                            <View className="flex-row items-center" style={{ gap: 8, paddingTop: 5, borderTopWidth: 1, borderTopColor: SC.borderSoft }}>
+                                                <Wrench size={14} color={SC.muted} style={{ marginHorizontal: 1 }} />
+                                                <Text className="font-outfit-semibold flex-1" style={{ fontSize: 13, color: SC.muted }}>{t('scheduledProvider.quote.partsPrice')}</Text>
+                                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.text }}>{money(partsCharge.total as number)}</Text>
+                                            </View>
+                                        ) : null}
                                     </View>
                                 ) : null}
                                 <View className="flex-row items-baseline justify-between" style={{ marginTop: 2, paddingTop: 10, borderTopWidth: 1, borderTopColor: SC.border, borderStyle: 'dashed' }}>
