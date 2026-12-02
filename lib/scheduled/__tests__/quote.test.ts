@@ -171,3 +171,12 @@ describe('availability written in other shapes', () => {
         expect(parseRequestNotes('Something', '2026-12-04T00:00:00.000Z').startTime).toBe('');
     });
 });
+
+describe('arrivalTimes with only a start', () => {
+    it('offers nothing before the start, then each hour until 6:00 PM', () => {
+        expect(arrivalTimes('', '1:00 PM')).toEqual([780, 840, 900, 960, 1020, 1080]);
+    });
+    it('still offers the whole day when nothing is known', () => {
+        expect(arrivalTimes('')).toHaveLength(11);
+    });
+});

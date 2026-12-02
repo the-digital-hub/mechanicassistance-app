@@ -60,13 +60,13 @@ export default function ScheduledRequestScreen() {
 
     const notes = useMemo(() => parseRequestNotes(request?.notes, request?.date), [request]);
     const days = useMemo(() => requestDays(notes.days, request?.date), [notes.days, request?.date]);
-    const times = useMemo(() => arrivalTimes(notes.window), [notes.window]);
+    const times = useMemo(() => arrivalTimes(notes.window, notes.startTime), [notes.window, notes.startTime]);
 
     /** A quote to start from: every requested service on, nothing priced, the first arrival that is still ahead. */
     const blankQuote = useCallback((r: MarketplaceRequest): QuoteDraft => {
         const n = parseRequestNotes(r.notes, r.date);
         const ds = requestDays(n.days, r.date);
-        const ts = arrivalTimes(n.window);
+        const ts = arrivalTimes(n.window, n.startTime);
         const names = (r.services ?? []).map((s) => s.name).filter(Boolean);
         const now = Date.now();
         const aheadAt = (key: string, m: number) => { const d = dateFromKey(key); d.setHours(Math.floor(m / 60), m % 60, 0, 0); return d.getTime() > now; };

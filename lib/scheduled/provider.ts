@@ -271,13 +271,22 @@ export function minutesOf(label: string): number {
 }
 
 /** Arrival times the technician can offer inside the owner's window: its start, then every full hour before its end. */
-export function arrivalTimes(window: string): number[] {
+export function arrivalTimes(window: string, startTime = ''): number[] {
     const [a, b] = window.split(' – ');
     const from = minutesOf(a ?? '');
     const to = minutesOf(b ?? '');
     // No readable window (the request did not carry one in a shape we know): the technician still has to be able to name an arrival,
     // so the day is offered from 8:00 AM to 6:00 PM, on the hour. The customer sees the exact time in the quote anyway.
-    if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) return Array.from({ length: 11 }, (_, i) => (8 + i) * 60);
+    if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) {
+        // Only the start is known (the request's own date): nothing before it is offered, then every full hour until 6:00 PM.
+        const start = minutesOf(startTime);
+        if (Number.isFinite(start)) {
+            const out = [start];
+            for (let m = (Math.floor(start / 60) + 1) * 60; m <= Math.max(18 * 60, start + 120) && out.length < 8; m += 60) out.push(m);
+            return out;
+        }
+        return Array.from({ length: 11 }, (_, i) => (8 + i) * 60);
+    }
     const out: number[] = [from];
     for (let m = (Math.floor(from / 60) + 1) * 60; m < to && out.length < 8; m += 60) out.push(m);
     return out;
