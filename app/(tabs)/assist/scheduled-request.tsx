@@ -68,14 +68,11 @@ export default function ScheduledRequestScreen() {
         const ds = requestDays(n.days, r.date);
         const ts = arrivalTimes(n.window);
         const names = (r.services ?? []).map((s) => s.name).filter(Boolean);
-        const today = new Date();
-        const dayKey = ds[0] ?? '';
-        const firstAhead = ts.find((m) => {
-            if (!dayKey) return false;
-            const d = dateFromKey(dayKey);
-            d.setHours(Math.floor(m / 60), m % 60, 0, 0);
-            return d.getTime() > today.getTime();
-        });
+        const now = Date.now();
+        const aheadAt = (key: string, m: number) => { const d = dateFromKey(key); d.setHours(Math.floor(m / 60), m % 60, 0, 0); return d.getTime() > now; };
+        // The first day that still has an arrival ahead (a day that is over is not offered); else the first day of the request.
+        const dayKey = ds.find((k) => ts.some((m) => aheadAt(k, m))) ?? ds[0] ?? '';
+        const firstAhead = dayKey ? ts.find((m) => aheadAt(dayKey, m)) : undefined;
         return {
             lines: (names.length ? names : [r.title || t('scheduledProvider.title')]).map((name) => ({ name, on: true, price: '' })),
             partsIncluded: true,
@@ -202,6 +199,14 @@ export default function ScheduledRequestScreen() {
         : null;
     const sentDuration = sentMinutes && sentMinutes > 0 ? `${+(sentMinutes / 60).toFixed(1)} h` : '—';
     const sentPrice = mine?.price ? amountOf(String(mine.price)) : sentTotal;
+    /** Is this arrival (a day of the request at a time of day) still ahead? One that has passed cannot be proposed. */
+    const slotAhead = (dayKey: string, minutes: number) => {
+        const d = dateFromKey(dayKey);
+        d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+        return d.getTime() > Date.now();
+    };
+    // The quote was sent with an arrival that has since gone by: the customer could no longer take it as it is.
+    const sentArrivalPassed = !!mine?.proposedStart && Date.parse(mine.proposedStart) <= Date.now();
     const slotOf = (iso?: string | null) => {
         const d = iso ? new Date(iso) : null;
         return d && !isNaN(d.getTime())
@@ -338,6 +343,13 @@ export default function ScheduledRequestScreen() {
                             ) : null}
                         </View>
                     </View>
+
+                    {sentArrivalPassed ? (
+                        <View className="flex-row" style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: SC.amberSoft }} testID="sent-arrival-passed">
+                            <Clock size={18} color={SC.amberText} style={{ marginTop: 2 }} />
+                            <Text className="font-outfit-semibold flex-1" style={{ fontSize: 14, lineHeight: 20, color: SC.amberText }}>{t('scheduledProvider.sent.arrivalPassed')}</Text>
+                        </View>
+                    ) : null}
 
                     {/* The quote: each line with its icon, name over amount, then the total in its own block. */}
                     {/* The title sits above the card, like "Request details" below. */}
@@ -519,9 +531,9 @@ export default function ScheduledRequestScreen() {
                                 <Text className="font-outfit-bold" style={{ fontSize: 15, color: SC.text }}>{t('scheduledProvider.quote.setArrival')}</Text>
                                 <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 19, color: SC.muted, marginTop: 3, marginBottom: 14 }}>{t('scheduledProvider.quote.setArrivalHint')}</Text>
                                 <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginBottom: 8 }}>{t('scheduledProvider.quote.day')}</Text>
-                                <Chips>{days.map((d) => <ChipBtn key={d} on={q.day === d} onPress={() => patch({ day: d })}>{dayLabel(d)}</ChipBtn>)}</Chips>
+                                <Chips>{days.map((d) => <ChipBtn key={d} on={q.day === d} disabled={!times.some((m) => slotAhead(d, m))} onPress={() => patch({ day: d })}>{dayLabel(d)}</ChipBtn>)}</Chips>
                                 <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 14, marginBottom: 8 }}>{t('scheduledProvider.quote.arrivalTime')}</Text>
-                                <Chips>{times.map((m) => <ChipBtn key={m} on={q.time === m} onPress={() => patch({ time: m })}>{formatMinutes(m)}</ChipBtn>)}</Chips>
+                                <Chips>{times.map((m) => <ChipBtn key={m} on={q.time === m} disabled={!!q.day && !slotAhead(q.day, m)} onPress={() => patch({ time: m })}>{formatMinutes(m)}</ChipBtn>)}</Chips>
                                 {!notes.window ? <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 19, color: SC.muted, marginTop: 8 }}>{t('scheduledProvider.quote.noWindowHint')}</Text> : null}
                                 <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 14, marginBottom: 8 }}>{t('scheduledProvider.quote.duration')}</Text>
                                 <Chips>{DURATIONS.map((d) => <ChipBtn key={d.id} on={q.durationId === d.id} onPress={() => patch({ durationId: d.id })}>{d.label}</ChipBtn>)}</Chips>
@@ -709,10 +721,10 @@ function Chips({ children }: { children: ReactNode }) {
     return <View className="flex-row flex-wrap" style={{ gap: 8 }}>{children}</View>;
 }
 
-function ChipBtn({ on, onPress, children }: { on: boolean; onPress: () => void; children: ReactNode }) {
+function ChipBtn({ on, onPress, children, disabled }: { on: boolean; onPress: () => void; children: ReactNode; disabled?: boolean }) {
     return (
-        <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} activeOpacity={0.8} style={{ paddingHorizontal: 13, paddingVertical: 9, borderRadius: 100, backgroundColor: on ? SC.blue : '#FFFFFF', borderWidth: on ? 0 : 1.5, borderColor: BORDER }}>
-            <Text className="font-outfit-bold" style={{ fontSize: 13, color: on ? '#FFFFFF' : SC.text }}>{children}</Text>
+        <TouchableOpacity onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ selected: on, disabled }} activeOpacity={0.8} style={{ paddingHorizontal: 13, paddingVertical: 9, borderRadius: 100, backgroundColor: on && !disabled ? SC.blue : '#FFFFFF', borderWidth: on && !disabled ? 0 : 1.5, borderColor: BORDER, opacity: disabled ? 0.4 : 1 }}>
+            <Text className="font-outfit-bold" style={{ fontSize: 13, color: on && !disabled ? '#FFFFFF' : SC.text }}>{children}</Text>
         </TouchableOpacity>
     );
 }

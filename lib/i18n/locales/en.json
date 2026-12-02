@@ -5005,6 +5005,7 @@
       "send": "Send quote"
     },
     "sent": {
+      "arrivalPassed": "The arrival time you proposed has already passed, so the customer can no longer accept this quote as it is. Cancel it if you can't make it.",
       "cancelQuote": "Cancel quote",
       "travel": "Travel fee",
       "notQuoted": "Not quoted",

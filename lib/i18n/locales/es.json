@@ -5005,6 +5005,7 @@
       "send": "Enviar cotización"
     },
     "sent": {
+      "arrivalPassed": "La hora de llegada que propusiste ya pasó, así que el cliente ya no puede aceptar este presupuesto tal como está. Cancelalo si no podés ir.",
       "cancelQuote": "Cancelar presupuesto",
       "travel": "Cargo por traslado",
       "notQuoted": "Sin cotizar",

@@ -552,6 +552,15 @@ El técnico baja el PDF del estado de cuenta desde Earnings → Activity → fil
 
 ---
 
+## BD — Un presupuesto agendado cuyo horario de llegada ya pasó no debe poder aceptarse
+
+- **Qué pasa hoy:** el técnico propone una llegada (`proposedStart`) y el dueño tiene hasta `offersCloseAt` para decidir. Si `offersCloseAt` es posterior a `proposedStart` (caso real: llegada el 2-dic a las 8:00 AM, plazo de respuesta el 2-dic a las 7:55 PM), el dueño puede aceptar el presupuesto cuando la hora de llegada ya pasó, y el servicio queda agendado hacia atrás.
+- **Qué hace falta:** (1) que el presupuesto venza en `min(offersCloseAt, proposedStart)`: pasado ese momento `myOffer.status` pasa a `expired`; (2) que aceptar un presupuesto con `proposedStart` pasado responda 409 con un código claro (por ejemplo `quote_slot_passed`) y no cree la cita; (3) que el dueño no vea esa oferta como aceptable (marcarla vencida); (4) al enviar, rechazar un `proposedStart` que no sea futuro (hoy responde `quote_slot_invalid`, confirmar que cubre "ya pasó").
+- **Qué hace la app mientras tanto:** al armar el presupuesto el técnico ya no puede elegir un día u hora que pasó (chips en gris) y se propone la primera llegada futura; si el presupuesto ya enviado tiene la llegada pasada, la pantalla «Quote sent» avisa que el cliente ya no puede aceptarlo así y que conviene cancelarlo.
+- **Prueba:** enviar un presupuesto con llegada dentro de 2 minutos y plazo de respuesta de 3 horas; pasados los 2 minutos, el dueño no debe poder aceptarlo y al técnico debe figurarle vencido.
+
+---
+
 ## Respuesta de backend del 25-nov-2026 (`devolucion-diego-pendientes-backend-2026-11-25.md`)
 
 **Hecho por backend y ya usado por la app (para verificar en el teléfono):**
