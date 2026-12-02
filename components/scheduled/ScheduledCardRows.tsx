@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 
 import { RequestIssueText } from '@/components/ui/RequestIssueText';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
+import { parseRequestNotes } from '@/lib/scheduled/provider';
 
 type WhenParts = { days: string; window: string; startTime: string } | null;
 
@@ -29,8 +30,15 @@ function Row({ icon: Icon, label, children, last }: { icon: typeof Car; label: s
  */
 export function ScheduledCardRows({ request, when }: { request: AssistanceRequest; when: WhenParts }) {
     const { t } = useTranslation();
+    const atShop = parseRequestNotes(request.notes, request.date).mode === 'workshop';
     return (
         <View>
+            {/* Where the work is done: at the customer's, or at a repair shop (the same pill as in the request's detail). */}
+            <View className="flex-row px-5 pt-3 pb-1">
+                <View style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 100, backgroundColor: '#EAF1FF' }} testID="scheduled-place">
+                    <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.6, color: '#1E56E3' }}>{t(atShop ? 'scheduledProvider.atShop' : 'scheduledProvider.atClient')}</Text>
+                </View>
+            </View>
             {when ? (
                 <Row icon={Calendar} label={t('appointments.list.card.rows.when')}>
                     {when.days ? <Text className="font-outfit-bold text-base text-gray-900">{when.days}</Text> : null}

@@ -11,6 +11,7 @@ import { RequestTypeTabs } from '@/components/dashboard/MechanicHomeBlocks';
 import { QuoteWaitingCard } from '@/components/scheduled/QuoteWaitingCard';
 import { RequestsFilterSheet } from '@/components/scheduled/RequestsFilterSheet';
 import { hasSentQuote, quotesWaiting } from '@/lib/scheduled/quotes';
+import { OffersLeftPill } from '@/components/scheduled/OffersLeftPill';
 import { ScheduledCardRows } from '@/components/scheduled/ScheduledCardRows';
 import { ScheduledOfferPanel } from '@/components/scheduled/ScheduledOfferPanel';
 import { requestWhenParts } from '@/lib/scheduled/provider';
@@ -415,6 +416,7 @@ export default function AssistanceRequestsScreen() {
                           </View>
                         ) : null}
                       </View>
+                        {request.type === 'scheduled' ? <OffersLeftPill offersCloseAt={request.offersCloseAt} /> : null}
                     </View>
 
                     {request.type === 'scheduled' ? <ScheduledCardRows request={request} when={whenParts} /> : (
