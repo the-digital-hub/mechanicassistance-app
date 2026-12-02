@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowUpRight } from 'lucide-react-native';
+import { ArrowUpRight, DollarSign } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -10,7 +10,7 @@ import { TYPE } from '@/lib/ui/type';
 
 /**
  * The bottom of a scheduled request's card in the technician's feed: the zone on a small map (a circle, never a pin), how far it is,
- * and the one action, "Send quote", which opens the quote itself: no detail screen in between.
+ * what is asked of them (a quote) and the one action, "Send quote", which opens the quote itself: no detail screen in between.
  */
 export function ScheduledOfferPanel({ request, onSend }: { request: AssistanceRequest; onSend: (request: AssistanceRequest) => void }) {
     const { t } = useTranslation();
@@ -36,6 +36,15 @@ export function ScheduledOfferPanel({ request, onSend }: { request: AssistanceRe
                     </View>
                 </View>
             ) : null}
+            <View className="flex-row items-center px-5 py-3" style={{ gap: 10 }} testID="request-budget">
+                <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#EAF1FF' }}>
+                    <DollarSign size={20} color="#1E56E3" />
+                </View>
+                <View className="flex-1">
+                    <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: '#6B7490' }}>{t('dashboard.mechanic.budget').toUpperCase()}</Text>
+                    <Text className="font-outfit-bold text-lg" style={{ color: '#0B1530' }}>{request.price ? `$${request.price}` : request.budget || t('scheduledProvider.awaitingQuote')}</Text>
+                </View>
+            </View>
             <View className="gap-2 px-5 py-4 border-t border-gray-100">
                 <TouchableOpacity onPress={() => onSend(request)} activeOpacity={0.8} accessibilityRole="button" testID="scheduled-send-quote">
                     <LinearGradient

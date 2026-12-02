@@ -1,4 +1,4 @@
-import { Calendar, Car, DollarSign, Gauge, Wrench } from 'lucide-react-native';
+import { Calendar, Car, Gauge, Wrench } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -25,7 +25,7 @@ function Row({ icon: Icon, label, children, last }: { icon: typeof Car; label: s
 
 /**
  * The rows of a scheduled request's card, in the order a technician decides by: when it is wanted (the whole range and the hours),
- * what is needed, the vehicle, and last what is asked of them: a quote.
+ * what is needed and the vehicle.
  */
 export function ScheduledCardRows({ request, when }: { request: AssistanceRequest; when: WhenParts }) {
     const { t } = useTranslation();
@@ -44,17 +44,14 @@ export function ScheduledCardRows({ request, when }: { request: AssistanceReques
             <Row icon={Wrench} label={t('dashboard.mechanic.assistanceNeeded')}>
                 <RequestIssueText requestId={request.id} fallback={request.title || request.notes} className="font-outfit-bold text-base text-gray-900" />
             </Row>
-            <Row icon={Car} label={t('dashboard.mechanic.vehicle')}>
+            <Row icon={Car} label={t('dashboard.mechanic.vehicle')} last={!request.vehicleCondition}>
                 <Text className="font-outfit-bold text-base text-gray-900">{request.car}</Text>
             </Row>
             {request.vehicleCondition ? (
-                <Row icon={Gauge} label={t('appointments.list.card.rows.condition').toUpperCase()}>
+                <Row icon={Gauge} label={t('appointments.list.card.rows.condition').toUpperCase()} last>
                     <Text className="font-outfit-bold text-base text-gray-900">{t(`requestAssistance.vehicleInformation.condition.${request.vehicleCondition}`, { defaultValue: request.vehicleCondition })}</Text>
                 </Row>
             ) : null}
-            <Row icon={DollarSign} label={t('dashboard.mechanic.budget')} last>
-                <Text className="font-outfit-bold text-base text-gray-900">{request.price ? `$${request.price}` : request.budget || t('scheduledProvider.awaitingQuote')}</Text>
-            </Row>
         </View>
     );
 }
