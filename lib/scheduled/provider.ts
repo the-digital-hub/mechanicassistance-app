@@ -243,7 +243,7 @@ export function parseRequestNotes(notes: string | null | undefined, date?: strin
  * What a card says about when a scheduled request is wanted: the days (the whole range) and the hours, or just the start when the
  * notes carry no window. `null` when the request says nothing about it.
  */
-export function requestWhenParts(notes: string | null | undefined, date: string | null | undefined, locale = 'en-US'): { days: string; window: string; startTime: string } | null {
+export function requestWhenParts(notes: string | null | undefined, date?: string | null, locale = 'en-US'): { days: string; window: string; startTime: string } | null {
     const n = parseRequestNotes(notes, date);
     const days = n.days || (calendarDate(date)?.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' }) ?? '');
     if (!days && !n.window && !n.startTime) return null;
