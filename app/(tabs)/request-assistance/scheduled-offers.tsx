@@ -454,15 +454,16 @@ export default function ScheduledOffersScreen() {
                                     <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted }}>{t('scheduledOffers.compare.yourTotal')}</Text>
                                     <Text className="font-outfit-bold" style={{ fontSize: 20, letterSpacing: -0.5, color: SC.blue }}>{money(totalOf(o))}</Text>
                                 </View>
-                                <View className="flex-row" style={{ gap: 10, paddingTop: 12, borderTopWidth: 1, borderTopColor: SC.borderSoft }}>
-                                    <View className="flex-1 flex-row items-center" style={{ gap: 7 }}>
+                                {/* Available and warranty, one under the other. */}
+                                <View style={{ gap: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: SC.borderSoft }}>
+                                    <View className="flex-row items-center" style={{ gap: 7 }}>
                                         <Calendar size={16} color={SC.blue} />
                                         <View className="flex-1">
                                             <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1, color: SC.muted }}>{t('scheduledOffers.compare.available')}</Text>
                                             <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 18, color: SC.text, marginTop: 1 }}>{slot || '—'}</Text>
                                         </View>
                                     </View>
-                                    <View className="flex-1 flex-row items-center" style={{ gap: 7 }}>
+                                    <View className="flex-row items-center" style={{ gap: 7 }}>
                                         <ShieldCheck size={16} color={SC.blue} />
                                         <View className="flex-1">
                                             <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1, color: SC.muted }}>{t('scheduledOffers.compare.warranty')}</Text>
