@@ -367,7 +367,7 @@ export default function ScheduledRequestScreen() {
                             <View key={item.name} className="flex-row items-center" style={{ gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: SC.borderSoft }}>
                                 <IconBox icon={item.name === 'Travel fee' ? Car : Wrench} size={36} />
                                 <View className="flex-1" style={{ minWidth: 0 }}>
-                                    <Text className="font-outfit-medium" style={{ fontSize: 14, lineHeight: 19, color: SC.muted }}>{item.name === 'Travel fee' ? t('scheduledProvider.sent.travel') : item.name}</Text>
+                                    <Text className="font-outfit-medium" style={{ fontSize: 14, lineHeight: 19, color: SC.muted }}>{item.name === 'Travel fee' ? t('scheduledProvider.sent.travel') : item.name === 'Parts' ? t('scheduledProvider.quote.partsPrice') : item.name}</Text>
                                     <Text className="font-outfit-bold" style={{ fontSize: 18, lineHeight: 24, color: item.quoted ? SC.text : SC.muted }}>
                                         {item.quoted ? money(item.total ?? 0) : t('scheduledProvider.sent.notQuoted')}
                                     </Text>
