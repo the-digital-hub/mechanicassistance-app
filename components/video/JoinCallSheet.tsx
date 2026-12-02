@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Modal, Platform, Pressable, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { VideoCallTimerCard } from '@/components/appointments/VideoCallTimerCard';
 import { GradientButton } from '@/components/appointments/VideoCallSections';
@@ -28,6 +29,7 @@ export function JoinCallSheet({ visible, appointmentId, onClose, onEnter }: {
     onEnter: (room: VideoRoomEntry) => void;
 }) {
     const { t } = useTranslation();
+    const insets = useSafeAreaInsets();
     const join = useVideoCallJoin(appointmentId, visible, onEnter);
     const { appointment, isUserRole, rejoin, minutes, callState } = join;
 
@@ -118,7 +120,7 @@ export function JoinCallSheet({ visible, appointmentId, onClose, onEnter }: {
                     </View>
                 </ScrollView>
 
-                <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 30, gap: 10, borderTopWidth: 1, borderTopColor: AO.borderSoft }}>
+                <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: Platform.OS === 'android' ? 16 + insets.bottom : 30, gap: 10, borderTopWidth: 1, borderTopColor: AO.borderSoft }}>
                     {/* The acceptance stays here, under the conditions and above the button: it never sits at the bottom of a long text. */}
                     <TouchableOpacity
                         onPress={() => !join.acceptedAt && join.setAccepted((v) => !v)}
