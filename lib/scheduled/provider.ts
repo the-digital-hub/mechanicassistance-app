@@ -79,7 +79,11 @@ export function normalizeAvailabilityLines(notes: string): string {
                 const days = range[1] === range[2] ? dayKeyLabel(range[1]) : `${dayKeyLabel(range[1])} – ${dayKeyLabel(range[2])}`;
                 return `${days} · ${range[3]} – ${range[4]}`;
             }
-            return line.replace(/(\d{1,2}:\d{2} [AP]M)\s*[-—]\s*(\d{1,2}:\d{2} [AP]M)(\s*[A-Z]{2,4})?\s*$/, '$1 – $2');
+            // A window written with a hyphen, "to", no minutes ("9 AM – 12 PM") or lower case ("9am-12pm") is put in the app's own shape.
+            return line.replace(
+                /(\d{1,2})(?::(\d{2}))?\s*([AaPp][Mm])\s*(?:[-–—]|to)\s*(\d{1,2})(?::(\d{2}))?\s*([AaPp][Mm])(\s*[A-Z]{2,4})?\s*$/,
+                (_m, h1, m1, a1, h2, m2, a2) => `${h1}:${m1 ?? '00'} ${String(a1).toUpperCase()} – ${h2}:${m2 ?? '00'} ${String(a2).toUpperCase()}`,
+            );
         })
         .join('\n');
 }
@@ -186,6 +190,8 @@ export interface RequestNotes {
     days: string;
     /** "8:00 AM – 12:00 PM"; empty when the notes carry none. */
     window: string;
+    /** "8:00 AM": the time of day the request's `date` carries, for when the notes name no window. Empty for a bare day. */
+    startTime: string;
     /** The owner's words for one service, by the service's name. */
     serviceNotes: Record<string, string>;
     other: string;
@@ -196,7 +202,7 @@ const WINDOW_LINE = /(\d{1,2}:\d{2} [AP]M) – (\d{1,2}:\d{2} [AP]M)\s*$/;
 
 /** Reads the free text the app writes (`buildNotes`): the window line, service details, other request, symptoms. */
 export function parseRequestNotes(notes: string | null | undefined, date?: string | null): RequestNotes {
-    const out: RequestNotes = { mode: 'onsite', days: '', window: '', serviceNotes: {}, other: '', symptoms: '' };
+    const out: RequestNotes = { mode: 'onsite', days: '', window: '', startTime: '', serviceNotes: {}, other: '', symptoms: '' };
     let last: { kind: 'service' | 'other' | 'symptoms'; key?: string } | null = null;
     for (const raw of (notesWithDay(notes, date) ?? '').split('\n')) {
         const line = raw.trim();
@@ -224,6 +230,11 @@ export function parseRequestNotes(notes: string | null | undefined, date?: strin
             else if (last?.kind === 'other') out.other += `\n${line}`;
             else if (last?.kind === 'service' && last.key) out.serviceNotes[last.key] += `\n${line}`;
         }
+    }
+    // No window in the notes: the request's own date still says when it starts, if it is more than a bare day.
+    if (!out.window && date && !/^\d{4}-\d{2}-\d{2}(?:T00:00:00(?:\.0+)?Z?)?$/.test(date)) {
+        const d = new Date(date);
+        if (!isNaN(d.getTime())) out.startTime = `${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() >= 12 ? 'PM' : 'AM'}`;
     }
     return out;
 }

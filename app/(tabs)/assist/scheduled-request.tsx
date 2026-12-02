@@ -240,7 +240,7 @@ export default function ScheduledRequestScreen() {
                             </View>
                         </View>
                     </View>
-                    <SummaryRow icon={Calendar} label={t('scheduledProvider.when')} value={whenLabel || '—'} sub={notes.window ? t('scheduledProvider.between', { window: notes.window }) : undefined} />
+                    <SummaryRow icon={Calendar} label={t('scheduledProvider.when')} value={whenLabel || '—'} sub={notes.window ? t('scheduledProvider.between', { window: notes.window }) : notes.startTime ? t('scheduledProvider.startingAt', { time: notes.startTime }) : undefined} />
                     <SummaryRow icon={Lock} label={notes.mode === 'workshop' ? t('scheduledProvider.locationShop') : t('scheduledProvider.locationClient')} value={request.zip || '—'} sub={t('scheduledProvider.areaHint')} last={!dist} />
                     {dist ? <SummaryRow icon={Clock} label={t('scheduledProvider.distance')} value={dist} last /> : null}
                 </View>
@@ -521,10 +521,10 @@ export default function ScheduledRequestScreen() {
                                         <IconBox icon={Calendar} size={30} />
                                         <Text className="font-outfit-bold flex-1" style={{ fontSize: 15, color: SC.text }}>{whenLabel || '—'}</Text>
                                     </View>
-                                    {notes.window ? (
+                                    {notes.window || notes.startTime ? (
                                         <View className="flex-row items-center" style={{ gap: 10 }}>
                                             <IconBox icon={Clock} size={30} />
-                                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: SC.text }}>{notes.window}</Text>
+                                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: SC.text }}>{notes.window || t('scheduledProvider.startingAt', { time: notes.startTime })}</Text>
                                         </View>
                                     ) : null}
                                 </View>

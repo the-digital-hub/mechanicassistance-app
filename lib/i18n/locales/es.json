@@ -4914,6 +4914,7 @@
     "services": "SERVICIOS",
     "servicesRequested": "SERVICIOS PEDIDOS",
     "when": "CUÁNDO",
+    "startingAt": "Desde las {{time}}",
     "between": "Entre {{window}}",
     "locationClient": "UBICACIÓN · DONDE ESTÁ EL CLIENTE",
     "locationShop": "UBICACIÓN · CERCA DE ESTA ZONA",

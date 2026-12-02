@@ -155,3 +155,19 @@ describe('the offer', () => {
         expect(items.find((i) => i.name === 'Wheel alignment')?.quoted).toBe(false);
     });
 });
+
+describe('availability written in other shapes', () => {
+    it('reads a window without minutes, lower case or with "to"', () => {
+        expect(parseRequestNotes('Fri, Dec 4 · 9 AM – 12 PM').window).toBe('9:00 AM – 12:00 PM');
+        expect(parseRequestNotes('Fri, Dec 4 · 9am-12pm').window).toBe('9:00 AM – 12:00 PM');
+        expect(parseRequestNotes('Fri, Dec 4 · 10:00 AM to 7:00 PM').window).toBe('10:00 AM – 7:00 PM');
+    });
+    it('falls back to the time the request date carries when the notes name no window', () => {
+        const p = parseRequestNotes('Synthetic Oil & Filter Change: please', new Date(2026, 11, 4, 10, 30).toISOString());
+        expect(p.window).toBe('');
+        expect(p.startTime).toBe('10:30 AM');
+    });
+    it('shows no start time for a bare day', () => {
+        expect(parseRequestNotes('Something', '2026-12-04T00:00:00.000Z').startTime).toBe('');
+    });
+});

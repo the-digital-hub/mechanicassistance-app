@@ -4913,6 +4913,7 @@
     "services": "SERVICES",
     "servicesRequested": "SERVICES REQUESTED",
     "when": "WHEN",
+    "startingAt": "From {{time}}",
     "between": "Between {{window}}",
     "locationClient": "LOCATION · AT THE CUSTOMER'S",
     "locationShop": "LOCATION · NEAR THIS AREA",
