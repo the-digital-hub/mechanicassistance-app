@@ -180,3 +180,17 @@ describe('arrivalTimes with only a start', () => {
         expect(arrivalTimes('')).toHaveLength(11);
     });
 });
+
+describe('the parts charge in a quote', () => {
+    const base: QuoteDraft = { lines: [{ name: 'Oil', on: true, price: '500' }], partsIncluded: false, travelFee: '', day: '2026-12-04', time: 780, durationId: '2h', warrantyId: '90d', message: '' };
+    it('adds the parts to the total and writes them as their own line', () => {
+        const q = { ...base, partsPrice: '200', travelFee: '60' };
+        expect(quoteTotals(q).total).toBe(760);
+        const d = buildQuoteDescription(q);
+        expect(d).toContain('Parts: $200.00.');
+        expect(d).toContain('"serviceName":"Parts"');
+    });
+    it('keeps the old wording when there is no parts charge', () => {
+        expect(buildQuoteDescription({ ...base, partsIncluded: true })).toContain('Parts included in the prices.');
+    });
+});

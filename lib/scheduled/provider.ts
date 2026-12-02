@@ -318,6 +318,8 @@ export interface QuoteLine {
 export interface QuoteDraft {
     lines: QuoteLine[];
     partsIncluded: boolean;
+    /** What the technician charges for the parts, apart from the services; empty when there is none. */
+    partsPrice?: string;
     travelFee: string;
     /** `YYYY-MM-DD` of the arrival day. */
     day: string;
@@ -336,6 +338,7 @@ export const amountOf = (raw: string): number => {
 
 export interface QuoteTotals {
     subtotal: number;
+    parts: number;
     travel: number;
     total: number;
     priced: QuoteLine[];
@@ -348,12 +351,14 @@ export interface QuoteTotals {
 export function quoteTotals(q: QuoteDraft): QuoteTotals {
     const priced = q.lines.filter((l) => l.on && amountOf(l.price) > 0);
     const subtotal = priced.reduce((s, l) => s + amountOf(l.price), 0);
+    const parts = amountOf(q.partsPrice ?? '');
     const travel = amountOf(q.travelFee);
     const missingPrice = q.lines.some((l) => l.on && amountOf(l.price) <= 0);
     return {
         subtotal,
+        parts,
         travel,
-        total: subtotal + travel,
+        total: subtotal + parts + travel,
         priced,
         notIncluded: q.lines.filter((l) => !l.on).map((l) => l.name),
         missingPrice,
@@ -375,7 +380,7 @@ export function buildQuoteDescription(q: QuoteDraft): string {
     const t = quoteTotals(q);
     const lines = [`Quote for: ${t.priced.map((l) => l.name).join(', ')}.`];
     if (t.notIncluded.length) lines.push(`Not included: ${t.notIncluded.join(', ')}.`);
-    lines.push(q.partsIncluded ? 'Parts included in the prices.' : 'Parts supplied by the customer.');
+    lines.push(t.parts > 0 ? `Parts: $${t.parts.toFixed(2)}.` : q.partsIncluded ? 'Parts included in the prices.' : 'Parts supplied by the customer.');
     if (t.travel > 0) lines.push(`Travel fee: $${t.travel.toFixed(2)}.`);
     if (q.message.trim()) lines.push(q.message.trim());
     const block = {
@@ -385,6 +390,7 @@ export function buildQuoteDescription(q: QuoteDraft): string {
                 status: l.on ? 'quoted' : 'not_quoted',
                 ...(l.on ? { laborPrice: amountOf(l.price), itemTotal: amountOf(l.price) } : {}),
             })),
+            ...(t.parts > 0 ? [{ serviceName: 'Parts', status: 'quoted', laborPrice: t.parts, itemTotal: t.parts }] : []),
             ...(t.travel > 0 ? [{ serviceName: 'Travel fee', status: 'quoted', laborPrice: t.travel, itemTotal: t.travel }] : []),
         ],
     };

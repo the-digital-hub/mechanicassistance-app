@@ -76,6 +76,7 @@ export default function ScheduledRequestScreen() {
         return {
             lines: (names.length ? names : [r.title || t('scheduledProvider.title')]).map((name) => ({ name, on: true, price: '' })),
             partsIncluded: true,
+            partsPrice: '',
             travelFee: '',
             day: dayKey,
             time: firstAhead ?? ts[0] ?? null,
@@ -357,7 +358,7 @@ export default function ScheduledRequestScreen() {
                         <Text className="font-outfit-bold flex-1" style={{ fontSize: 12, letterSpacing: 1.2, color: SC.muted }}>{t('scheduledProvider.sent.yourQuote').toUpperCase()}</Text>
                         {sentItems.length > 0 ? (
                             <Text className="font-outfit-semibold" style={{ fontSize: 13, color: SC.muted }}>
-                                {t('scheduledProvider.sent.servicesCount', { quoted: sentItems.filter((i) => i.quoted && i.name !== 'Travel fee').length, total: sentItems.filter((i) => i.name !== 'Travel fee').length })}
+                                {t('scheduledProvider.sent.servicesCount', { quoted: sentItems.filter((i) => i.quoted && i.name !== 'Travel fee' && i.name !== 'Parts').length, total: sentItems.filter((i) => i.name !== 'Travel fee' && i.name !== 'Parts').length })}
                             </Text>
                         ) : null}
                     </View>
@@ -507,6 +508,11 @@ export default function ScheduledRequestScreen() {
                                     </View>
                                     <Switch on={q.partsIncluded} label={t('scheduledProvider.quote.parts')} onChange={(partsIncluded) => patch({ partsIncluded })} />
                                 </View>
+                                <View style={{ paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: SC.borderSoft }}>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 14, color: SC.text }}>{t('scheduledProvider.quote.partsPrice')} <Text className="font-outfit-regular" style={{ color: SC.mutedLight }}>{t('scheduledProvider.optional')}</Text></Text>
+                                    <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.muted, marginTop: 2 }}>{t('scheduledProvider.quote.partsPriceHint')}</Text>
+                                    <View style={{ marginTop: 8 }}>{money2(q.partsPrice ?? '', (partsPrice) => patch({ partsPrice }), t('scheduledProvider.quote.partsPrice'))}</View>
+                                </View>
                                 <View style={{ paddingVertical: 12 }}>
                                     <Text className="font-outfit-bold" style={{ fontSize: 14, color: SC.text }}>{t('scheduledProvider.quote.travel')} <Text className="font-outfit-regular" style={{ color: SC.mutedLight }}>{t('scheduledProvider.optional')}</Text></Text>
                                     <View style={{ marginTop: 8 }}>{money2(q.travelFee, (travelFee) => patch({ travelFee }), t('scheduledProvider.quote.travel'))}</View>
@@ -562,6 +568,7 @@ export default function ScheduledRequestScreen() {
                                 {q.lines.map((l) => (
                                     <ReviewLine key={l.name} label={l.name} value={l.on ? money(amountOf(l.price)) : t('scheduledProvider.review.notIncluded')} dim={!l.on} />
                                 ))}
+                                {totals.parts > 0 ? <ReviewLine icon={Wrench} label={t('scheduledProvider.quote.partsPrice')} value={money(totals.parts)} /> : null}
                                 {totals.travel > 0 ? <ReviewLine icon={Car} label={t('scheduledProvider.quote.travel')} value={money(totals.travel)} /> : null}
                                 {/* Same total as in the sent quote: a firm rule, then the row with its icon. */}
                                 <View style={{ marginHorizontal: 16, height: 2, borderRadius: 1, backgroundColor: '#C9D2E3' }} />
@@ -579,7 +586,7 @@ export default function ScheduledRequestScreen() {
                                 <SummaryRow icon={Calendar} label={t('scheduledProvider.review.arrival')} value={`${slotDay} · ${q.time !== null ? formatMinutes(q.time) : '—'}`} />
                                 <SummaryRow icon={Clock} label={t('scheduledProvider.review.duration')} value={DURATIONS.find((d) => d.id === q.durationId)?.label ?? ''} />
                                 <SummaryRow icon={ShieldCheck} label={t('scheduledProvider.review.warranty')} value={t(`scheduledProvider.warranties.${q.warrantyId}`)} />
-                                <SummaryRow icon={Wrench} label={t('scheduledProvider.review.parts')} value={q.partsIncluded ? t('scheduledProvider.review.partsIn') : t('scheduledProvider.review.partsCustomer')} last />
+                                <SummaryRow icon={Wrench} label={t('scheduledProvider.review.parts')} value={totals.parts > 0 ? t('scheduledProvider.review.partsSeparate') : q.partsIncluded ? t('scheduledProvider.review.partsIn') : t('scheduledProvider.review.partsCustomer')} last />
                             </View>
                             {q.message.trim() ? (
                                 <View style={{ ...CARD_STYLE, padding: 14 }}>
