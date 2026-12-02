@@ -576,7 +576,7 @@ export default function ScheduledRequestScreen() {
                                     <IconBox icon={DollarSign} size={36} />
                                     <View className="flex-1" style={{ minWidth: 0 }}>
                                         <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 19, color: SC.text }}>{t('scheduledProvider.sent.total')}</Text>
-                                        <Text className="font-outfit-bold" style={{ fontSize: 18, lineHeight: 24, color: SC.text }}>{money(totals.total)}</Text>
+                                        <Text className="font-outfit-bold" style={{ fontSize: 18, lineHeight: 24, color: SC.blueDark }}>{money(totals.total)}</Text>
                                     </View>
                                 </View>
                             </View>
