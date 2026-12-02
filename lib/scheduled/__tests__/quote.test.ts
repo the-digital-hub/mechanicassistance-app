@@ -22,7 +22,6 @@ const draft = (extra: Partial<QuoteDraft> = {}): QuoteDraft => ({
         { name: 'Wheel alignment', on: false, price: '' },
     ],
     partsIncluded: true,
-    travelFee: '',
     day: '2026-11-20',
     time: 13 * 60,
     durationId: '2h',
@@ -105,8 +104,8 @@ describe('days and times', () => {
 });
 
 describe('quote totals', () => {
-    it('adds the services that are on and the travel fee', () => {
-        const t = quoteTotals(draft({ travelFee: '25' }));
+    it('adds the services that are on and the parts', () => {
+        const t = quoteTotals(draft({ partsPrice: '25' }));
         expect(t.subtotal).toBeCloseTo(275.5);
         expect(t.total).toBeCloseTo(300.5);
         expect(t.notIncluded).toEqual(['Wheel alignment']);
@@ -127,7 +126,7 @@ describe('quote totals', () => {
 
 describe('the offer', () => {
     it('sends one final price with the slot and the warranty', () => {
-        const o = buildQuoteOffer(draft({ travelFee: '24.50' }));
+        const o = buildQuoteOffer(draft({ partsPrice: '24.50' }));
         expect(o.quoteType).toBe('final');
         expect(o.price).toBe('300.00');
         expect(o.warrantyDays).toBe(90);
@@ -142,7 +141,7 @@ describe('the offer', () => {
     });
 
     it('writes a description the owner app can read back as service lines', () => {
-        const d = buildQuoteDescription(draft({ travelFee: '25', message: 'I bring my own tools' }));
+        const d = buildQuoteDescription(draft({ partsPrice: '25', message: 'I bring my own tools' }));
         const { text, items } = splitQuoteDescription(d);
         expect(text).toContain('Quote for: Tire rotation, Brake pads.');
         expect(text).toContain('Not included: Wheel alignment.');
@@ -151,7 +150,7 @@ describe('the offer', () => {
         expect(items.filter((i) => i.quoted).map((i) => [i.name, i.total])).toEqual([
             ['Tire rotation', 60],
             ['Brake pads', 215.5],
-            ['Travel fee', 25],
+            ['Parts', 25],
         ]);
         expect(items.find((i) => i.name === 'Wheel alignment')?.quoted).toBe(false);
     });
@@ -183,10 +182,10 @@ describe('arrivalTimes with only a start', () => {
 });
 
 describe('the parts charge in a quote', () => {
-    const base: QuoteDraft = { lines: [{ name: 'Oil', on: true, price: '500' }], partsIncluded: false, travelFee: '', day: '2026-12-04', time: 780, durationId: '2h', warrantyId: '90d', message: '' };
+    const base: QuoteDraft = { lines: [{ name: 'Oil', on: true, price: '500' }], partsIncluded: false, day: '2026-12-04', time: 780, durationId: '2h', warrantyId: '90d', message: '' };
     it('adds the parts to the total and writes them as their own line', () => {
-        const q = { ...base, partsPrice: '200', travelFee: '60' };
-        expect(quoteTotals(q).total).toBe(760);
+        const q = { ...base, partsPrice: '200' };
+        expect(quoteTotals(q).total).toBe(700);
         const d = buildQuoteDescription(q);
         expect(d).toContain('Parts: $200.00.');
         expect(d).toContain('"serviceName":"Parts"');
