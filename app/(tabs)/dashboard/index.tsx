@@ -14,6 +14,7 @@ import { useAttentionState } from '@/lib/dashboard/useAttentionState';
 import { useScheduledAttention } from '@/lib/scheduled/useScheduledAttention';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
 import { hasSentQuote, quotesWaiting } from '@/lib/scheduled/quotes';
+import { ScheduledCardRows } from '@/components/scheduled/ScheduledCardRows';
 import { ScheduledOfferPanel } from '@/components/scheduled/ScheduledOfferPanel';
 import { requestWhenParts } from '@/lib/scheduled/provider';
 import { connectDAO } from '@/lib/dao/ConnectDAO';
@@ -670,6 +671,8 @@ export default function DashboardScreen() {
                                                 </View>
                                             </View>
 
+                                            {request.type === 'scheduled' ? <ScheduledCardRows request={request} when={whenParts} /> : (
+                                            <>
                                             {/* Budget */}
                                             <View className="flex-row items-center px-5 py-4 border-b border-gray-100">
                                                 <View className="w-11 h-11 rounded-xl justify-center items-center mr-4" style={{ backgroundColor: '#E9F1FF' }}>
@@ -678,7 +681,7 @@ export default function DashboardScreen() {
                                                 <View className="flex-1">
                                                     <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('dashboard.mechanic.budget')}</Text>
                                                     <Text className="font-outfit-bold text-base text-gray-900">
-                                                        {request.price ? `$${request.price}` : request.budget || (request.type === 'scheduled' ? t('scheduledProvider.sendQuote') : t('dashboard.mechanic.priceCalculating'))}
+                                                        {request.price ? `$${request.price}` : request.budget || t('dashboard.mechanic.priceCalculating')}
                                                     </Text>
                                                 </View>
                                             </View>
@@ -714,7 +717,7 @@ export default function DashboardScreen() {
                                                 </View>
                                                 <View className="flex-1">
                                                     <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('dashboard.mechanic.assistanceNeeded')}</Text>
-                                                    <RequestIssueText requestId={request.id} fallback={request.type === 'scheduled' ? (request.title || request.notes) : (request.notes || request.title)} className="font-outfit-bold text-base text-gray-900" />
+                                                    <RequestIssueText requestId={request.id} fallback={request.notes || request.title} className="font-outfit-bold text-base text-gray-900" />
                                                 </View>
                                             </View>
 
@@ -744,6 +747,9 @@ export default function DashboardScreen() {
 
                                             )}
 
+
+                                            </>
+                                            )}
 
                                             {/* Address (blurred street, city/state shown) — none for a remote video call */}
                                             {iconType !== 'video' && request.type !== 'scheduled' && (

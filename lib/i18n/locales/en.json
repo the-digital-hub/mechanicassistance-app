@@ -4901,6 +4901,7 @@
     },
     "title": "Scheduled request",
     "eyebrow": "SCHEDULED REQUEST",
+    "awaitingQuote": "Awaiting your quote",
     "sendQuote": "Send your quote",
     "sendQuoteCta": "Send a quote",
     "back": "Back to requests",
