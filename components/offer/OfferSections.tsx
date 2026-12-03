@@ -234,20 +234,41 @@ export interface SummaryRow {
     strong?: boolean;
 }
 
-export function RequestSummaryRows({ rows }: { rows: SummaryRow[] }) {
+/**
+ * `large` draws the rows like those of the appointment's other tabs (the `DetailRow`): a 44 px icon tile, a small uppercase label and a
+ * 16 px value, with room around. The default is the compact version the offer screens use.
+ */
+export function RequestSummaryRows({ rows, large }: { rows: SummaryRow[]; large?: boolean }) {
     return (
-        <View style={[card, { overflow: 'hidden' }]}>
+        <View style={[card, { overflow: 'hidden' }, large ? { borderRadius: 20 } : null]}>
             {rows.map((r, i) => (
                 <View
                     key={r.label}
                     className="flex-row items-center"
-                    style={{ gap: 12, paddingHorizontal: 14, paddingVertical: 11, borderBottomWidth: i < rows.length - 1 ? 1 : 0, borderBottomColor: AO.borderSoft }}
+                    style={{
+                        gap: large ? 16 : 12,
+                        paddingHorizontal: large ? 20 : 14,
+                        paddingVertical: large ? 16 : 11,
+                        minHeight: large ? 77 : undefined,
+                        borderBottomWidth: i < rows.length - 1 ? 1 : 0,
+                        borderBottomColor: AO.borderSoft,
+                    }}
                 >
-                    <IconTile name={r.icon} tone={r.tone} />
+                    {large ? (
+                        <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: r.tone === 'green' ? AO.greenSoft : AO.blueSoft, alignItems: 'center', justifyContent: 'center' }}>
+                            <Ionicons name={r.icon} size={20} color={r.tone === 'green' ? AO.greenText : AO.blue} />
+                        </View>
+                    ) : (
+                        <IconTile name={r.icon} tone={r.tone} />
+                    )}
                     <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text className="font-outfit-medium" style={{ fontSize: 13, lineHeight: 17, color: AO.muted }}>{r.label}</Text>
+                        {large ? (
+                            <Text className="font-outfit-semibold text-xs tracking-widest uppercase" style={{ color: AO.muted, marginBottom: 2 }}>{r.label}</Text>
+                        ) : (
+                            <Text className="font-outfit-medium" style={{ fontSize: 13, lineHeight: 17, color: AO.muted }}>{r.label}</Text>
+                        )}
                         {typeof r.value === 'string' ? (
-                            <Text className="font-outfit-bold" style={{ fontSize: r.strong ? 16 : 15, lineHeight: 20, marginTop: 1, color: r.tone === 'green' ? AO.greenText : AO.text }}>{r.value}</Text>
+                            <Text className="font-outfit-bold" style={{ fontSize: large ? 16 : r.strong ? 16 : 15, lineHeight: large ? 22 : 20, marginTop: large ? 0 : 1, color: r.tone === 'green' ? AO.greenText : AO.text }}>{r.value}</Text>
                         ) : (
                             <View style={{ marginTop: 2, alignItems: 'flex-start' }}>{r.value}</View>
                         )}

@@ -62,7 +62,8 @@ export function isPastState(state: CardState): boolean {
 
 /** Status banner colours (bg / small label / state / hint) per state. */
 export const BANNER_COLORS: Record<CardState, { bg: string; label: string; title: string; hint: string }> = {
-    pending: { bg: '#FFF4E8', label: '#F59E0B', title: '#EA580C', hint: '#FB923C' },
+    // "Waiting for a technician" and "Waiting for quotes" are the same kind of wait: one colour for both.
+    pending: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
     offered: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
     waitingQuotes: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
     quotesClosed: { bg: '#FFF4E8', label: '#F59E0B', title: '#EA580C', hint: '#FB923C' },
@@ -72,7 +73,7 @@ export const BANNER_COLORS: Record<CardState, { bg: string; label: string; title
     scheduled: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
     awaitingConfirmation: { bg: '#FFF4E8', label: '#F59E0B', title: '#EA580C', hint: '#FB923C' },
     disputed: { bg: '#FDECEC', label: '#E58A8A', title: '#C53030', hint: '#E53E3E' },
-    completed: { bg: '#EEF0F4', label: '#9CA3AF', title: '#4B5563', hint: '#9CA3AF' },
+    completed: { bg: '#E7F6EE', label: '#6BAF8A', title: '#15803D', hint: '#22A35A' },
     notCharged: { bg: '#EEF0F4', label: '#9CA3AF', title: '#4B5563', hint: '#9CA3AF' },
     canceled: { bg: '#EEF0F4', label: '#9CA3AF', title: '#4B5563', hint: '#9CA3AF' },
 };

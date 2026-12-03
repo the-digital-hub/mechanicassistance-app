@@ -415,7 +415,7 @@ export function OwnerTechnicianPanel({ mechanic }: { mechanic: Mechanic | null }
                     )}
                 </View>
             )}
-            <RequestSummaryRows rows={rows.filter((r): r is SummaryRow => r !== null)} />
+            <RequestSummaryRows large rows={rows.filter((r): r is SummaryRow => r !== null)} />
         </View>
     );
 }
@@ -456,7 +456,7 @@ export function OwnerBudgetPanel({ total, payment, totalLabel, video, extendedMi
     const paymentRow: SummaryRow | null = payment !== undefined ? { icon: 'card-outline', label: t(`${K}.rows.payment`), value: payment } : null;
     const shown = lines.filter((r): r is SummaryRow => r !== null);
     if (!grandTotal) {
-        return <RequestSummaryRows rows={paymentRow ? [...shown, paymentRow] : shown} />;
+        return <RequestSummaryRows large rows={paymentRow ? [...shown, paymentRow] : shown} />;
     }
     return (
         <View style={[card, { overflow: 'hidden' }]} testID="owner-budget-total-card">
@@ -580,7 +580,7 @@ export function ClientInfoPanel({ client }: { client: ClientLike }) {
 
     return (
         <View testID="mechanic-client-panel">
-            <RequestSummaryRows rows={visible} />
+            <RequestSummaryRows large rows={visible} />
         </View>
     );
 }

@@ -30,3 +30,14 @@ export function detailsLocked(job: RevealJob | null | undefined, now: number = D
     const opens = detailsOpenAt(job);
     return !!opens && now < opens.getTime();
 }
+
+/** Time left until the details open, as days and hours, hours and minutes, or minutes: what the countdown pill shows. */
+export function revealCountdown(opensAt: Date | null, now: number = Date.now()): { key: 'leftDays' | 'leftHours' | 'leftMinutes'; d: number; h: number; m: number } | null {
+    if (!opensAt) return null;
+    const left = Math.max(0, opensAt.getTime() - now);
+    const totalMin = Math.ceil(left / 60000);
+    const d = Math.floor(totalMin / 1440);
+    const h = Math.floor((totalMin % 1440) / 60);
+    const m = totalMin % 60;
+    return { key: d > 0 ? 'leftDays' : h > 0 ? 'leftHours' : 'leftMinutes', d, h, m };
+}

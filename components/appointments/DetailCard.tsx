@@ -30,15 +30,17 @@ interface DetailRowProps {
     label: string;
     value: React.ReactNode;
     last?: boolean;
+    /** Icon at the top of a tall value (a list), instead of centred next to it. */
+    alignTop?: boolean;
     /** A small badge under the value that does something with it (e.g. open the address in Maps). */
     action?: { label: string; icon: IconName; onPress: () => void };
 }
 
 /** Icon tile + uppercase label + bold value, separated by a hairline. */
-export function DetailRow({ icon, label, value, last, action }: DetailRowProps) {
+export function DetailRow({ icon, label, value, last, action, alignTop }: DetailRowProps) {
     return (
         <View
-            className={`flex-row px-5 py-4 ${action ? 'items-start' : 'items-center'}`}
+            className={`flex-row px-5 py-4 ${action || alignTop ? 'items-start' : 'items-center'}`}
             style={[{ minHeight: 77 }, last ? undefined : { borderBottomWidth: 1, borderBottomColor: '#EEF2FA' }]}
         >
             <View
@@ -51,9 +53,11 @@ export function DetailRow({ icon, label, value, last, action }: DetailRowProps) 
                 <Text className="font-outfit-semibold text-xs tracking-widest uppercase mb-0.5" style={{ color: '#6B7490' }}>
                     {label}
                 </Text>
-                <Text className="font-outfit-bold text-base" style={{ color: '#0B1530' }}>
-                    {value}
-                </Text>
+                {typeof value === 'string' || typeof value === 'number' ? (
+                    <Text className="font-outfit-bold text-base" style={{ color: '#0B1530' }}>
+                        {value}
+                    </Text>
+                ) : value}
                 {action ? (
                     <TouchableOpacity
                         onPress={action.onPress}

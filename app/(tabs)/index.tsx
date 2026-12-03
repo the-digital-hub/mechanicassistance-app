@@ -431,7 +431,6 @@ export default function ProfileScreen() {
             key: 'switchRole',
             icon: ArrowLeftRight,
             label: t('profile.switchRole.menu'),
-            value: roleName(currentRole),
             action: () => setShowRoleSheet(true),
             busy: isSwitchingRole,
           };

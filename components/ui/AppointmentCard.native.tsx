@@ -392,7 +392,6 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
             {!compactOffer ? (
                 <>
             <View className="flex-row items-center mt-3" style={{ gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: status.bg }}>
-                <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: status.title }} />
                 <Text className="font-outfit-bold text-[12px] uppercase" style={{ color: status.title, letterSpacing: 0.8 }}>
                     {t(`appointments.list.card.status.${stateTextKey(state, isMechanic)}`)}
                 </Text>

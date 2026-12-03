@@ -2,8 +2,11 @@ import { appAlert } from '@/lib/ui/appAlert';
 import { formatRequestNotes } from '@/lib/scheduled/provider';
 import { useAcceptedSlot } from '@/lib/scheduled/slot';
 import { isFarScheduled } from '@/lib/scheduled/timing';
-import { REVEAL_HOURS_BEFORE, detailsLocked, detailsOpenAt } from '@/lib/scheduled/reveal';
-import { RevealNotice } from '@/components/scheduled/RevealNotice';
+import { CalendarClock, Lock, MapPin } from 'lucide-react-native';
+import { coarseAddress } from '@/lib/maps/approximateLocation';
+import { formatZonedDateTime } from '@/lib/video/videoCallTime';
+import { detailsLocked, detailsOpenAt } from '@/lib/scheduled/reveal';
+import { RevealNotice, useRevealLeft } from '@/components/scheduled/RevealNotice';
 import { RequestAgainButton } from '@/components/scheduled/RequestAgainButton';
 import { FinalQuoteBanner } from '@/components/scheduled/FinalQuoteBanner';
 import { CancellationDisputeBanner } from '@/components/appointments/CancellationDisputeBanner';
@@ -723,6 +726,10 @@ export default function AppointmentDetailScreen() {
     // Technician, scheduled job still far away: no address, no client, no "Head out" yet (so the two sides cannot meet outside the app).
     const detailsClosed = !isUserRole && !isVideoCall && detailsLocked(appointment);
     const detailsOpensAt = detailsOpenAt(appointment);
+    const revealLeft = useRevealLeft(detailsClosed ? detailsOpensAt : null);
+    const startsAt = appointment.date ? new Date(appointment.date) : null;
+    // Only the area (city, state, zip), never the street: the address itself stays locked until it opens.
+    const revealArea = detailsClosed && appointment.address ? coarseAddress(appointment.address, appointment.zip) : '';
     const awaitingHeadOut = !isVideoCall && appointment.status === 'accepted' && !departed && !detailsClosed;
     // Mechanic: who the client is, for the header card and the Client tab.
     const clientFallbackName = [client?.name, client?.surname].filter(Boolean).join(' ') || null;
@@ -799,7 +806,7 @@ export default function AppointmentDetailScreen() {
                 return appointment.status === 'accepted' ? (
                     <CheckInCodeCard appointmentId={appointment.id} status={appointment.status} />
                 ) : (
-                    <RequestSummaryRows rows={[{ icon: 'checkmark-circle-outline', label: t('appointments.ownerAccepted.tabs.checkin'), value: t('appointments.ownerAccepted.checkInDone'), tone: 'green' }]} />
+                    <RequestSummaryRows large rows={[{ icon: 'checkmark-circle-outline', label: t('appointments.ownerAccepted.tabs.checkin'), value: t('appointments.ownerAccepted.checkInDone'), tone: 'green' }]} />
                 );
             case 'info': {
                 const issues = appointment.vehicleIssues?.map((i) => i.name).join(', ');
@@ -831,7 +838,7 @@ export default function AppointmentDetailScreen() {
                 ].filter((r): r is NonNullable<typeof r> => r !== null);
                 return (
                     <View style={{ gap: 12 }}>
-                        <RequestSummaryRows rows={rows} />
+                        <RequestSummaryRows large rows={rows} />
                         <AttachmentCard photos={appointment.photos} title={t('appointments.ownerAccepted.mediaTitle', { count: parseAttachments(appointment.photos).length })} />
                     </View>
                 );
@@ -1254,11 +1261,40 @@ export default function AppointmentDetailScreen() {
                                 </Text>
                                 <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490', marginTop: 6 }} testID="status-description">
                                     {detailsClosed
-                                        ? t('scheduledProvider.reveal.statusSub', { hours: REVEAL_HOURS_BEFORE })
+                                        ? t('scheduledProvider.reveal.statusShort')
                                         : awaitingHeadOut
                                         ? t('appointments.detail.headOutPrompt')
                                         : `${t('appointments.detail.leftAtShort', { time: departedAt ? formatEtaTime(departedAt) : '--' })} · ${t('appointments.detail.clientNotified')}`}
                                 </Text>
+                                {detailsClosed && revealLeft ? (
+                                    <View style={{ marginTop: 14, borderRadius: 16, backgroundColor: '#FFFFFF', overflow: 'hidden' }} testID="status-reveal">
+                                        {startsAt ? (
+                                            <View className="flex-row items-center" style={{ gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#EEF2FA' }}>
+                                                <CalendarClock size={22} color="#1E56E3" />
+                                                <View className="flex-1">
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 0.8, color: '#6B7490' }}>{t('scheduledProvider.reveal.stepJob').toUpperCase()}</Text>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, color: '#0B1530' }}>{formatZonedDateTime(startsAt, i18n.language)}</Text>
+                                                </View>
+                                            </View>
+                                        ) : null}
+                                        {revealArea ? (
+                                            <View className="flex-row items-center" style={{ gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#EEF2FA' }}>
+                                                <MapPin size={22} color="#1E56E3" />
+                                                <View className="flex-1">
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 0.8, color: '#6B7490' }}>{t('appointments.list.card.rows.location').toUpperCase()}</Text>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, color: '#0B1530' }}>{revealArea}</Text>
+                                                </View>
+                                            </View>
+                                        ) : null}
+                                        <View className="flex-row items-center" style={{ gap: 12, paddingVertical: 12, paddingHorizontal: 14 }}>
+                                            <Lock size={22} color="#1E56E3" />
+                                            <View className="flex-1">
+                                                <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 0.8, color: '#6B7490' }}>{t('scheduledProvider.reveal.rowLabel').toUpperCase()}</Text>
+                                                <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, color: '#0B1530' }}>{t('scheduledProvider.reveal.opensIn', { left: revealLeft })}</Text>
+                                            </View>
+                                        </View>
+                                    </View>
+                                ) : null}
                             </LinearGradient>
                             )}
 
@@ -1415,7 +1451,7 @@ export default function AppointmentDetailScreen() {
                             ) : null}
 
                             {/* On-site check-in — the critical next step once the mechanic arrives */}
-                            {!isVideoCall && appointment.status !== 'completed' && !isCancelled && !awaitingHeadOut && !onSiteClosePending ? (
+                            {!isVideoCall && appointment.status !== 'completed' && !isCancelled && !awaitingHeadOut && !onSiteClosePending && !detailsClosed ? (
                                 <View className="mt-3.5">
                                     <MechanicArrivalCard
                                         inProgress={appointment.status === 'in_progress'}

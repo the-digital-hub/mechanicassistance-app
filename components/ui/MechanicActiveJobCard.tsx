@@ -14,6 +14,7 @@ import { useHeadOut } from '@/hooks/useHeadOut';
 import { useConfirmDeadlines } from '@/lib/dashboard/useConfirmDeadlines';
 import { useIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { detailsLocked, detailsOpenAt } from '@/lib/scheduled/reveal';
+import { useRevealLeft } from '@/components/scheduled/RevealNotice';
 import { splitJobTitle } from '@/lib/ui/jobTitle';
 import { TYPE } from '@/lib/ui/type';
 import { formatLocalDateTime, formatZonedDateTime } from '@/lib/video/videoCallTime';
@@ -55,6 +56,7 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
     // A scheduled job that is still far away keeps the address, the client and "Head out" closed until shortly before it.
     const locked = detailsLocked(appointment);
     const opensAt = detailsOpenAt(appointment);
+    const revealLeft = useRevealLeft(locked ? opensAt : null);
     const canHeadOut = appointment.status === 'accepted' && !isVideoCall && !departed && !locked;
     const canCancel = canCancelBeforeStart(appointment.status);
 
@@ -87,7 +89,7 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
         awaiting && confirmDeadline ? { key: 'confirmBy', label: t('appointments.list.card.rows.confirmBy'), Icon: CalendarClock, value: formatLocalDateTime(confirmDeadline, i18n.language), sub: new Date(confirmDeadline).getTime() > Date.now() ? timeLeftFromNow(new Date(confirmDeadline), t) : undefined, stacked: true } : null,
         appointment.car ? { key: 'vehicle', label: t('appointments.list.card.rows.vehicle'), Icon: Car, value: appointment.car } : null,
         conditionLabel && !isVideoCall ? { key: 'condition', label: t('appointments.list.card.rows.condition'), Icon: Gauge, value: conditionLabel } : null,
-        locked && opensAt ? { key: 'reveal', label: t('scheduledProvider.reveal.rowLabel'), Icon: Lock, value: t('scheduledProvider.reveal.rowValue', { when: formatZonedDateTime(opensAt, i18n.language) }) } : null,
+        locked && opensAt ? { key: 'reveal', label: t('scheduledProvider.reveal.rowLabel'), Icon: Lock, value: revealLeft ? t('scheduledProvider.reveal.opensIn', { left: revealLeft }) : t('scheduledProvider.reveal.rowValue', { when: formatZonedDateTime(opensAt, i18n.language) }), sub: formatZonedDateTime(opensAt, i18n.language), stacked: true } : null,
         appointment.address && !isVideoCall && !locked ? { key: 'location', label: t('appointments.list.card.rows.location'), Icon: MapPin, value: appointment.address } : null,
     ].filter((row): row is NonNullable<typeof row> => row !== null);
 
@@ -196,7 +198,8 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
                         </LinearGradient>
                     </TouchableOpacity>
                 )}
-                {joinable && !canHeadOut ? (
+                {/* With nothing else to do (not head out, not join) "View details" is the main action: solid blue. Under "Head out" it is the quiet one. */}
+                {!canHeadOut ? (
                     <TouchableOpacity onPress={openDetail} activeOpacity={0.85} accessibilityRole="button" testID="active-job-join">
                         <LinearGradient
                             colors={['#2B66F8', '#081E72']}
@@ -209,12 +212,12 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
                     </TouchableOpacity>
                 ) : (
                     <TouchableOpacity
-                        style={{ borderRadius: 14, minHeight: 54, paddingHorizontal: 8, backgroundColor: '#EAF1FF', alignItems: 'center', justifyContent: 'center' }}
+                        style={{ borderRadius: 14, minHeight: 54, paddingHorizontal: 8, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}
                         onPress={openDetail}
                         activeOpacity={0.85}
                         accessibilityRole="button"
                     >
-                        <Text className="font-outfit-semibold text-center" style={{ ...TYPE.button, color: '#1E56E3' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                        <Text className="font-outfit-semibold text-center" style={{ ...TYPE.button, color: '#4A5470' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                             {mainLabel}
                         </Text>
                     </TouchableOpacity>
