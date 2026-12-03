@@ -5073,6 +5073,15 @@
       "title": "Quote withdrawn",
       "sub": "The customer can no longer select your quote."
     },
+    "reveal": {
+      "title": "Address and client open later",
+      "body": "The address and the client's details are shown {{hours}} hours before the appointment, from {{when}}. Until then you can see what the job is and when it is.",
+      "short": "Address and client open at {{when}}",
+      "rowLabel": "Address and client",
+      "rowValue": "Open at {{when}}",
+      "statusTitle": "Scheduled",
+      "statusSub": "Everything is confirmed. The address and the client open {{hours}} hours before."
+    },
     "expiredQuote": {
       "title": "Your quote expired",
       "sub": "A quote expires when the arrival time you proposed begins, and this request is no longer taking quotes.",

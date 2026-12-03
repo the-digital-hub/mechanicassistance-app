@@ -5073,6 +5073,15 @@
       "title": "Cotización retirada",
       "sub": "El cliente ya no puede elegir tu cotización."
     },
+    "reveal": {
+      "title": "La dirección y el cliente se abren más tarde",
+      "body": "La dirección y los datos del cliente se muestran {{hours}} horas antes de la cita, desde {{when}}. Hasta entonces ves qué trabajo es y cuándo.",
+      "short": "La dirección y el cliente se abren a las {{when}}",
+      "rowLabel": "Dirección y cliente",
+      "rowValue": "Se abren {{when}}",
+      "statusTitle": "Agendado",
+      "statusSub": "Todo está confirmado. La dirección y el cliente se abren {{hours}} horas antes."
+    },
     "expiredQuote": {
       "title": "Tu cotización venció",
       "sub": "Una cotización vence cuando empieza la hora de llegada que propusiste, y este pedido ya no recibe cotizaciones.",

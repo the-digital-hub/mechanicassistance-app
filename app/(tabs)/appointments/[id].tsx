@@ -2,6 +2,8 @@ import { appAlert } from '@/lib/ui/appAlert';
 import { formatRequestNotes } from '@/lib/scheduled/provider';
 import { useAcceptedSlot } from '@/lib/scheduled/slot';
 import { isFarScheduled } from '@/lib/scheduled/timing';
+import { REVEAL_HOURS_BEFORE, detailsLocked, detailsOpenAt } from '@/lib/scheduled/reveal';
+import { RevealNotice } from '@/components/scheduled/RevealNotice';
 import { RequestAgainButton } from '@/components/scheduled/RequestAgainButton';
 import { FinalQuoteBanner } from '@/components/scheduled/FinalQuoteBanner';
 import { CancellationDisputeBanner } from '@/components/appointments/CancellationDisputeBanner';
@@ -710,7 +712,10 @@ export default function AppointmentDetailScreen() {
             ? { latitude: appointment.locationLat, longitude: appointment.locationLng }
             : null;
     const ownerMechanicName = offer?.mechanic.displayName ?? t('requestAssistance.mechanicFound.technicianFallback');
-    const awaitingHeadOut = !isVideoCall && appointment.status === 'accepted' && !departed;
+    // Technician, scheduled job still far away: no address, no client, no "Head out" yet (so the two sides cannot meet outside the app).
+    const detailsClosed = !isUserRole && !isVideoCall && detailsLocked(appointment);
+    const detailsOpensAt = detailsOpenAt(appointment);
+    const awaitingHeadOut = !isVideoCall && appointment.status === 'accepted' && !departed && !detailsClosed;
     // Mechanic: who the client is, for the header card and the Client tab.
     const clientFallbackName = [client?.name, client?.surname].filter(Boolean).join(' ') || null;
     const panelClient = clientSummary?.client ?? (client ? { displayName: clientFallbackName, profileImage: client.profileImage ?? null } : null);
@@ -944,7 +949,7 @@ export default function AppointmentDetailScreen() {
     const renderMechanicOnSitePanel = () => {
         switch (mechTab) {
             case 'status':
-                return <MechanicAssistanceInfoTab appointment={appointment} section="trip" />;
+                return detailsClosed ? <RevealNotice opensAt={detailsOpensAt} /> : <MechanicAssistanceInfoTab appointment={appointment} section="trip" />;
             case 'info':
                 return (
                     <View style={{ gap: 12 }}>
@@ -958,7 +963,7 @@ export default function AppointmentDetailScreen() {
             case 'mechanic':
                 return (
                     <View style={{ gap: 12 }}>
-                        <ClientInfoPanel client={panelClient} />
+                        {detailsClosed ? <RevealNotice opensAt={detailsOpensAt} /> : <ClientInfoPanel client={panelClient} />}
                         {/* Rating the client belongs to the end of the job: it only exists once the request is closed. */}
                         {appointment.status === 'completed' ? (
                             <ClientReviewCard
@@ -1176,13 +1181,13 @@ export default function AppointmentDetailScreen() {
                             </View>
 
                             {/* The client, with chat and call — the counterpart of the owner's technician card */}
-                            <View className="mx-4 mt-3">
+                            {detailsClosed ? null : <View className="mx-4 mt-3">
                                 <MechanicClientCard
                                     client={panelClient}
                                     chat={chatAvailability(appointment.status)}
                                     onMessage={() => router.push(`/chat/${appointment.id}`)}
                                 />
-                            </View>
+                            </View>}
 
                             {/* Cancelled after heading out: what the mechanic gets for the trip */}
                             {isCancelled && cancellationDispute && (
@@ -1232,14 +1237,16 @@ export default function AppointmentDetailScreen() {
                                 <View className="flex-row items-center self-start" style={{ gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100, backgroundColor: 'rgba(30,86,227,0.10)' }}>
                                     <PulseDot color="#10B981" size={7} />
                                     <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: '#1E56E3' }} testID="status-value">
-                                        {awaitingHeadOut ? t('appointments.detail.readyBadge') : t('appointments.detail.onTheWayBadge')}
+                                        {detailsClosed ? t('scheduledProvider.reveal.statusTitle').toUpperCase() : awaitingHeadOut ? t('appointments.detail.readyBadge') : t('appointments.detail.onTheWayBadge')}
                                     </Text>
                                 </View>
                                 <Text className="font-outfit-bold" style={{ fontSize: 26, lineHeight: 31, letterSpacing: -0.7, color: '#0B2A8E', marginTop: 12 }}>
-                                    {awaitingHeadOut ? t('appointments.detail.acceptedTitle') : t('appointments.detail.onTheWayTitle')}
+                                    {detailsClosed ? t('appointments.detail.acceptedTitle') : awaitingHeadOut ? t('appointments.detail.acceptedTitle') : t('appointments.detail.onTheWayTitle')}
                                 </Text>
                                 <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490', marginTop: 6 }} testID="status-description">
-                                    {awaitingHeadOut
+                                    {detailsClosed
+                                        ? t('scheduledProvider.reveal.statusSub', { hours: REVEAL_HOURS_BEFORE })
+                                        : awaitingHeadOut
                                         ? t('appointments.detail.headOutPrompt')
                                         : `${t('appointments.detail.leftAtShort', { time: departedAt ? formatEtaTime(departedAt) : '--' })} · ${t('appointments.detail.clientNotified')}`}
                                 </Text>

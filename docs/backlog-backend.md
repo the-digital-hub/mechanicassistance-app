@@ -599,3 +599,14 @@ Juan Pablo construye la web del dueño sobre este backend. Los pedidos (CORS y s
 ## AU · hecho (25-nov-2026, build 143)
 
 `/api/legal/policies` (lista con `accepted`, `pending`, `hasPending`), `/policies/:id` y `/policies/:id/accept`: la pantalla Perfil → Política de privacidad los usa y el menú dice «Actualizar» con una versión pendiente. Para verificar con la primera política publicada: texto completo visible, «Aceptar» registra y la fila deja de decir «Actualizar». Pendiente de definir: el texto que se acepta antes de crear la cuenta (el registro no tiene endpoint público).
+
+---
+
+## BF — Un agendado lejano no debe mostrar al técnico la dirección ni los datos del cliente
+
+- **Para qué:** que técnico y dueño no se puedan contactar fuera de la app y llevarse el trabajo («puentear»). Hoy, apenas el dueño acepta un presupuesto agendado, el técnico ve la dirección completa, el nombre del cliente y puede tocar «Head out», aunque el servicio sea dentro de días.
+- **Regla propuesta:** en un pedido agendado confirmado (`accepted`/`scheduled`), hasta **2 horas antes de la llegada acordada** (`proposedStart` del presupuesto aceptado), el técnico solo recibe la zona (ciudad y zip, como en el feed), sin calle, número ni coordenadas exactas, y sin nombre, foto, teléfono ni calificación del cliente. Desde 2 horas antes (o si ya inició la visita) recibe todo. Es la misma ventana de 2 h con que la app ya pasa un agendado de «Scheduled» a «Getting ready».
+- **Qué hace falta en backend:** aplicar la regla **en la respuesta**, no solo en la pantalla: `GET /appointments`, `GET /assistance/:id`, `GET /assistance/:id/client-summary`, el chat del pedido y los eventos de socket no deben traer la dirección exacta ni los datos del cliente antes de la hora. Con `departedAt` (Head out) rechazar con 409 `details_not_open` antes de la ventana. Que la ventana (2 h) sea configurable y que cuente desde `proposedStart`.
+- **Chat y llamadas:** mientras los datos estén cerrados, el chat entre ambos (si existe antes de la ventana) debe filtrar teléfonos, mails y direcciones, o abrirse a la misma hora. Pendiente de definir con producto.
+- **Qué hizo la app:** con la misma regla (2 h), oculta en el técnico el nombre del cliente, la pestaña Client, la dirección, el mapa, «View in Maps» y «Head out», y muestra «La dirección y el cliente se abren a las HH:MM». Es solo la pantalla: sin el cambio del backend, los datos siguen llegando en la respuesta.
+- **Prueba:** aceptar un agendado para dentro de 3 días: la respuesta del técnico trae solo ciudad y zip y no trae el cliente. A 2 h de la llegada trae la dirección y el cliente.

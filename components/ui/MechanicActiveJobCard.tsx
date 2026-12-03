@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { Car, CalendarClock, Gauge, MapPin, Navigation, Wrench, Zap } from 'lucide-react-native';
+import { Car, CalendarClock, Gauge, Lock, MapPin, Navigation, Wrench, Zap } from 'lucide-react-native';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
@@ -13,6 +13,7 @@ import { useEnteredCall } from '@/hooks/useEnteredCall';
 import { useHeadOut } from '@/hooks/useHeadOut';
 import { useConfirmDeadlines } from '@/lib/dashboard/useConfirmDeadlines';
 import { useIssueLabel } from '@/lib/i18n/requestIssueLabel';
+import { detailsLocked, detailsOpenAt } from '@/lib/scheduled/reveal';
 import { splitJobTitle } from '@/lib/ui/jobTitle';
 import { TYPE } from '@/lib/ui/type';
 import { formatLocalDateTime, formatZonedDateTime } from '@/lib/video/videoCallTime';
@@ -51,7 +52,10 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
 
     const isVideoCall = (appointment.assistanceType ?? appointment.type) === 'videocall';
     const departed = !!(appointment.departedAt ?? departedNow);
-    const canHeadOut = appointment.status === 'accepted' && !isVideoCall && !departed;
+    // A scheduled job that is still far away keeps the address, the client and "Head out" closed until shortly before it.
+    const locked = detailsLocked(appointment);
+    const opensAt = detailsOpenAt(appointment);
+    const canHeadOut = appointment.status === 'accepted' && !isVideoCall && !departed && !locked;
     const canCancel = canCancelBeforeStart(appointment.status);
 
     const state = getCardState({ ...appointment, departedAt: appointment.departedAt ?? departedNow });
@@ -83,7 +87,8 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
         awaiting && confirmDeadline ? { key: 'confirmBy', label: t('appointments.list.card.rows.confirmBy'), Icon: CalendarClock, value: formatLocalDateTime(confirmDeadline, i18n.language), sub: new Date(confirmDeadline).getTime() > Date.now() ? timeLeftFromNow(new Date(confirmDeadline), t) : undefined, stacked: true } : null,
         appointment.car ? { key: 'vehicle', label: t('appointments.list.card.rows.vehicle'), Icon: Car, value: appointment.car } : null,
         conditionLabel && !isVideoCall ? { key: 'condition', label: t('appointments.list.card.rows.condition'), Icon: Gauge, value: conditionLabel } : null,
-        appointment.address && !isVideoCall ? { key: 'location', label: t('appointments.list.card.rows.location'), Icon: MapPin, value: appointment.address } : null,
+        locked && opensAt ? { key: 'reveal', label: t('scheduledProvider.reveal.rowLabel'), Icon: Lock, value: t('scheduledProvider.reveal.rowValue', { when: formatZonedDateTime(opensAt, i18n.language) }) } : null,
+        appointment.address && !isVideoCall && !locked ? { key: 'location', label: t('appointments.list.card.rows.location'), Icon: MapPin, value: appointment.address } : null,
     ].filter((row): row is NonNullable<typeof row> => row !== null);
 
     const openDetail = () => router.navigate(`/appointments/${appointment.id}`);
