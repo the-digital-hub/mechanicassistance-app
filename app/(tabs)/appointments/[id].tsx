@@ -247,6 +247,14 @@ export default function AppointmentDetailScreen() {
         closed: appointment?.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed'].includes(appointment?.status ?? '') ? (appointment?.updatedAt ?? appointment?.createdAt) : undefined),
     };
     // The technician's "When" card of a video call: over the join buttons while the call is open, and under how it ended once it is over.
+    const videoWhen = appointment ? {
+        date: appointment.date,
+        startNow: appointment.startNow,
+        startedAt: appointment.startedAt,
+        completedAt: appointment.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed', 'cancelled'].includes(appointment.status) ? (appointment.updatedAt ?? appointment.createdAt) : undefined),
+    } : undefined;
+    // These statuses show their own card, which carries the "When" inside it.
+    const videoStatusCardHasWhen = ['awaiting_confirmation', 'disputed', 'completed'].includes(videoState?.status ?? '');
     const mechanicWhenCard = appointment ? (
         <VideoCallWhenCard date={appointment.date} startNow={appointment.startNow} startedAt={appointment.startedAt} completedAt={appointment.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed', 'cancelled'].includes(appointment.status) ? (appointment.updatedAt ?? appointment.createdAt) : undefined)} live={false} />
     ) : null;
@@ -1061,7 +1069,7 @@ export default function AppointmentDetailScreen() {
                                 {isVideoCall && (
                                     <>
                                         {/* Under way, the timer says it all: "When: Now" would only repeat it. */}
-                                        {videoCallLive && videoStartedAtMs !== null ? null : <VideoCallWhenCard date={appointment.date} startNow={appointment.startNow} startedAt={appointment.startedAt} completedAt={appointment.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed', 'cancelled'].includes(appointment.status) ? (appointment.updatedAt ?? appointment.createdAt) : undefined)} live={videoCallLive} />}
+                                        {(videoCallLive && videoStartedAtMs !== null) || (!videoCallLive && videoStatusCardHasWhen) ? null : <VideoCallWhenCard date={appointment.date} startNow={appointment.startNow} startedAt={appointment.startedAt} completedAt={appointment.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed', 'cancelled'].includes(appointment.status) ? (appointment.updatedAt ?? appointment.createdAt) : undefined)} live={videoCallLive} />}
                                         {videoCallLive && <JoinVideoCallButton onPress={openVideoLobby} rejoin={videoStartedAtMs !== null && enteredCall} />}
                                         {/* Finish is the quiet one, right under Join. */}
                                         {videoCallLive && (
@@ -1091,6 +1099,7 @@ export default function AppointmentDetailScreen() {
                                         {videoState && (
                                             <OwnerVideoCallStatusCard
                                                 state={videoState}
+                                                when={videoWhen}
                                                 mechanicName={ownerMechanicName}
                                                 busy={videoBusy}
                                                 onConfirm={confirmVideoCall}
@@ -1347,7 +1356,6 @@ export default function AppointmentDetailScreen() {
                             {isVideoCall ? (
                                 <View className="mx-4 mt-3.5" style={{ gap: 10 }}>
                                     {/* When, in both roles: the owner has it in the same place, over the status. */}
-                                    {videoCallLive && videoStartedAtMs === null ? mechanicWhenCard : null}
                                     {videoCallLive ? (
                                         <>
                                             {/* Extra time the owner asked for: answered here too, not only inside the call. */}
@@ -1363,7 +1371,7 @@ export default function AppointmentDetailScreen() {
                                                 <>
                                                     {/* Joining waits for the customer: until they open the room the button is grey and the card says so;
                                                         once they are in, it turns green and "Join" opens the conditions to accept before connecting. */}
-                                                    {customerInRoom ? <CustomerInRoomCard /> : <WaitingForCustomerCard />}
+                                                    {customerInRoom ? <CustomerInRoomCard when={videoWhen} /> : <WaitingForCustomerCard when={videoWhen} />}
                                                     <JoinVideoCallButton onPress={openVideoLobby} disabled={!customerInRoom} />
                                                 </>
                                             ) : (
@@ -1382,8 +1390,8 @@ export default function AppointmentDetailScreen() {
                                         </>
                                     ) : videoState ? (
                                         <>
-                                            <MechanicVideoCallStatusCard state={videoState} />
-                                            {mechanicWhenCard}
+                                            <MechanicVideoCallStatusCard state={videoState} when={videoWhen} />
+                                            {videoStatusCardHasWhen ? null : mechanicWhenCard}
                                             {/* Closed: the rating of the customer is right here, open, ready to send. */}
                                             {videoStatus === 'completed' ? (
                                                 <View className="mt-3.5">
