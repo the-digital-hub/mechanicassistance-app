@@ -191,21 +191,13 @@ export function UserRequestCard({
                 </View>
             </View>
 
-            {/* Status strip */}
-            <View
-                className="flex-row items-center"
-                style={{ marginTop: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: badge.bg }}
-            >
-                <View style={{ width: 7, height: 7, borderRadius: 3.5, backgroundColor: badge.dot, marginRight: 8 }} />
-                <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: badge.color }}>
+            {/* Status block: the state over its explanation, which may take as many lines as it needs. */}
+            <View style={{ marginTop: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, backgroundColor: badge.bg, gap: 3 }}>
+                <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: badge.color }}>
                     {badge.label.toUpperCase()}
                 </Text>
-                <Text
-                    className="font-outfit-regular"
-                    style={{ flex: 1, fontSize: 13, color: badge.color, marginLeft: 8 }}
-                    numberOfLines={1}
-                >
-                    · {badge.detail}
+                <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: badge.color }}>
+                    {badge.detail}
                 </Text>
             </View>
 
