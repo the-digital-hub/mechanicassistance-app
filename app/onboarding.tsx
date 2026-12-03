@@ -14,6 +14,7 @@ import {
   PanResponder,
   Easing,
   Image,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -389,7 +390,8 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
     shadowRadius: 14,
-    elevation: 8,
+    // Android draws elevation as a grey rectangle (shadowColor is ignored), which shows as a dirty halo under a white button on the blue welcome.
+    elevation: Platform.OS === "android" ? 0 : 8,
   },
   ctaText: { ...TYPE.button, color: "#1E56E3", fontFamily: FONT.bold },
   secondary: {

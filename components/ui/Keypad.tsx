@@ -108,15 +108,18 @@ export function NumericKeypad({ onKeyPress, onDelete, onSubmit }: { onKeyPress: 
     ];
 
     return (
-        <View className="bg-[#1F2937] pb-8 pt-4">
+        <View className="bg-[#EEF1F7] pb-8 pt-4">
             <View className="flex-row flex-wrap px-4">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, '.', 0].map((num) => (
+                {/* The code is digits only: the empty slot keeps 0 and delete in the usual phone-pad place. */}
+                {[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0].map((num, i) => num === '' ? (
+                    <View key={`gap-${i}`} className="w-[33.33%] h-20" />
+                ) : (
                     <TouchableOpacity
                         key={num}
                         onPress={() => onKeyPress(num.toString())}
                         className="w-[33.33%] h-20 justify-center items-center"
                     >
-                        <Text className="text-white text-3xl font-outfit-light">{num}</Text>
+                        <Text className="text-[#0B1530] text-3xl font-outfit-medium">{num}</Text>
                     </TouchableOpacity>
                 ))}
 
@@ -124,7 +127,7 @@ export function NumericKeypad({ onKeyPress, onDelete, onSubmit }: { onKeyPress: 
                     onPress={onDelete}
                     className="w-[33.33%] h-20 justify-center items-center"
                 >
-                    <Delete size={28} color="white" />
+                    <Delete size={28} color="#4A5470" />
                 </TouchableOpacity>
             </View>
 
