@@ -457,20 +457,20 @@ export function WeeklyEarnings({
 
 /**
  * Immediate / Scheduled / Video segmented control, each with its request count.
- * A tab keeps the width it has when all `slots` are shown, so with fewer tabs the
- * control shrinks instead of stretching them across the screen.
+ * The tabs share the whole width equally: two or three fill the row (a lone tab is not shown by the screens that use this).
  */
 export function RequestTypeTabs<T extends string>({
     tabs,
     selected,
     onSelect,
-    slots = 3,
+    slots,
     horizontalInset = 48,
 }: {
     /** `alert`: the count stays red while the tab is not selected (it asks for a decision). */
     tabs: { id: T; label: string; count: number; alert?: boolean }[];
     selected: T;
     onSelect: (id: T) => void;
+    /** Number of equal parts the row is split into; by default the number of tabs. */
     slots?: number;
     /** Screen width not available to the control (side padding of the screen). */
     horizontalInset?: number;
@@ -481,7 +481,8 @@ export function RequestTypeTabs<T extends string>({
     const PAD = 4;
     const GAP = 4;
     const full = room > 0 ? room : width - horizontalInset;
-    const tabWidth = Math.floor((full - PAD * 2 - GAP * (slots - 1)) / slots);
+    const parts = Math.max(1, slots ?? tabs.length);
+    const tabWidth = Math.floor((full - PAD * 2 - GAP * (parts - 1)) / parts);
     const containerWidth = tabs.length * tabWidth + (tabs.length - 1) * GAP + PAD * 2;
     return (
         <View onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && w !== room) setRoom(w); }} style={{ alignSelf: 'stretch' }}>

@@ -196,7 +196,7 @@ export function UserRequestCard({
                 <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: badge.color }}>
                     {badge.label.toUpperCase()}
                 </Text>
-                <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: badge.color }}>
+                <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#4A5470' }}>
                     {badge.detail}
                 </Text>
             </View>
