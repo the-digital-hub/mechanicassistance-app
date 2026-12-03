@@ -3,7 +3,7 @@ import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { EmergencyRow, MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
 import { AseCta, AttentionList, AvailabilityCard, EarnNudgeStrip, RequestTypeTabs, SectionTitle, TodayBlock, WeeklyEarnings, type AttentionItem } from '@/components/dashboard/MechanicHomeBlocks';
 import { attentionKey, visibleAttention } from '@/lib/dashboard/attention';
-import { pendingRatings, RATING_WINDOW_DAYS } from '@/lib/dashboard/pendingRatings';
+import { pendingRatings } from '@/lib/dashboard/pendingRatings';
 import { useConfirmDeadlines } from '@/lib/dashboard/useConfirmDeadlines';
 import { onSiteDAO } from '@/lib/dao/OnSiteDAO';
 import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
@@ -69,12 +69,6 @@ const getTimeGreetingKey = (): string => {
     return 'dashboard.greeting.night';
 };
 
-
-/** The soonest a rating still owed stops being possible: the oldest finished job plus the rating window. */
-const ratingDeadline = (list: readonly Appointment[]): string | undefined => {
-    const ends = list.map((a) => Date.parse(a.completedAt ?? a.updatedAt ?? '') + RATING_WINDOW_DAYS * 86_400_000).filter(Number.isFinite);
-    return ends.length ? new Date(Math.min(...ends)).toISOString() : undefined;
-};
 
 // Horizontal padding of the user dashboard.
 const DASHBOARD_PADDING_X = 20;
@@ -453,7 +447,6 @@ export default function DashboardScreen() {
                 count: toRate.length,
                 sub: t('dashboard.mechanic.attention.rate.sub'),
                 cta: t('dashboard.mechanic.attention.rate.cta'),
-                timer: ratingDeadline(toRate) ? { deadline: ratingDeadline(toRate)!, urgentUnderMinutes: 3 * 1440, label: (time) => t('dashboard.attention.timer.rate', { time }) } : undefined,
                 // They open right here: a card per customer, side by side.
                 onPress: () => setRatingOpen(true),
             });
@@ -1222,7 +1215,6 @@ export default function DashboardScreen() {
             count: toRate.length,
             sub: t('dashboard.user.attention.rate.sub'),
             cta: t('dashboard.user.attention.rate.cta'),
-            timer: ratingDeadline(toRate) ? { deadline: ratingDeadline(toRate)!, urgentUnderMinutes: 3 * 1440, label: (time) => t('dashboard.attention.timer.rate', { time }) } : undefined,
             // They open right here: a card per service, side by side.
             onPress: () => setRatingOpen(true),
         });
