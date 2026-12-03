@@ -782,7 +782,8 @@ function Outcome({ icon: Icon, tone = 'blue', title, sub, children, footer }: { 
     const c = { blue: [SC.blueSoft, SC.blue], green: [SC.greenSoft, SC.greenText], amber: [SC.amberSoft, SC.amberText] }[tone];
     return (
         <View className="flex-1">
-            <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 32, paddingBottom: 20, alignItems: 'center', gap: 16 }}>
+            {/* Centered in the space above the footer, so a short message does not hang from the top. */}
+            <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 32, alignItems: 'center', gap: 16 }}>
                 <View className="items-center justify-center" style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: c[0] }}><Icon size={34} color={c[1]} /></View>
                 <View>
                     <Text className="font-outfit-bold text-center" style={{ fontSize: 24, letterSpacing: -0.6, lineHeight: 29, color: SC.text }}>{title}</Text>
