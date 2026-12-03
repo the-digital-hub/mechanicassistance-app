@@ -2283,7 +2283,12 @@
         "professional": "Professional",
         "fair_price": "Fair price",
         "clear_explanation": "Explained clearly",
-        "friendly": "Friendly"
+        "friendly": "Friendly",
+        "clear_diagnosis": "Clear diagnosis",
+        "problem_solved": "Problem solved",
+        "clean_work": "Clean work",
+        "expert_knowledge": "Technical expertise",
+        "certified_mechanic": "Certified technician"
       },
       "commentPh": "Tell us more (optional)…",
       "submit": "Submit review",
