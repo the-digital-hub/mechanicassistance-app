@@ -1,10 +1,15 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
-import { Banknote, Calendar, Car, CheckCircle2, CreditCard, Info, ReceiptText, RotateCcw, Timer, Wallet, Wrench, type LucideIcon } from 'lucide-react-native';
+import { Info } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { Body, Card, FlowHeader, OS } from '@/components/on-site/ui';
+import { getTypeBar } from '@/components/ui/appointmentCardTheme';
+import { Stars } from '@/components/offer/OfferSections';
+import { TicketReceipt, type TicketRow, type TicketSection } from '@/components/receipt/TicketReceipt';
+import { coarseAddress } from '@/lib/maps/approximateLocation';
+import { isRemoteAddress, localizedAddress } from '@/lib/ui/remoteAddress';
+import { useIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { useUser } from '@/context/UserContext';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
@@ -22,20 +27,6 @@ const money = (v?: string | null) => {
     const n = Number(v);
     return `$${Number.isFinite(n) ? n.toFixed(2) : '0.00'}`;
 };
-
-function IconRow({ icon: Icon, label, value, danger, last }: { icon: LucideIcon; label: string; value: string; danger?: boolean; last?: boolean }) {
-    return (
-        <View className="flex-row items-center px-4 py-3" style={{ gap: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: OS.borderSoft }}>
-            <View className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: danger ? OS.redSoft : OS.blueSoft }}>
-                <Icon size={18} color={danger ? OS.red : OS.blue} />
-            </View>
-            <View className="flex-1">
-                <Text className="font-outfit-medium" style={{ fontSize: 14, lineHeight: 18, color: OS.muted }}>{label}</Text>
-                <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: danger ? OS.red : OS.text, marginTop: 1 }}>{value}</Text>
-            </View>
-        </View>
-    );
-}
 
 /** What the owner paid for one finished job, from the billing payment of that request. */
 function OwnerReceipt({ id }: { id: string }) {
@@ -73,7 +64,6 @@ function OwnerReceipt({ id }: { id: string }) {
     const when = formatLocalDateTime(appointment?.completedAt ?? appointment?.updatedAt, i18n.language);
     const method = payment?.method === 'wallet' ? t(`${k}.owner.methodWallet`) : payment ? t(`${k}.owner.methodCard`) : null;
 
-    const isWallet = payment?.method === 'wallet';
     const refunded = refundedTotal > 0;
     // What each charge was for, in the words of this job: on a video call the extra charge is the time that was added.
     const isVideoCall = appointment?.type === 'videocall';
@@ -92,53 +82,38 @@ function OwnerReceipt({ id }: { id: string }) {
                 <View className="flex-1 items-center justify-center"><ActivityIndicator color={OS.blue} /></View>
             ) : (
                 <Body>
-                    <LinearGradient
-                        colors={['#2B66F8', '#081E72']}
-                        start={{ x: 0, y: 1 }}
-                        end={{ x: 1, y: 0 }}
-                        style={{ borderRadius: 20, padding: 20, marginHorizontal: 15, marginTop: 14 }}
-                    >
-                        <View className="flex-row items-center" style={{ gap: 10 }}>
-                            <View className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.18)' }}>
-                                <ReceiptText size={20} color="#FFFFFF" />
-                            </View>
-                            <Text className="font-outfit-bold uppercase" style={{ fontSize: 12, letterSpacing: 1.2, color: 'rgba(255,255,255,0.8)' }}>{t(`${k}.owner.paidTitle`)}</Text>
-                        </View>
-                        <Text className="font-outfit-bold" style={{ fontSize: 38, letterSpacing: -1, color: '#FFFFFF', marginTop: 10, marginLeft: 46 }}>{money(String(paid))}</Text>
-                        <View className="flex-row items-center" style={{ gap: 8, marginTop: 8, marginLeft: 46 }}>
-                            {appointment?.refCode ? (
-                                <Text className="font-outfit-medium" style={{ fontSize: 14, color: 'rgba(255,255,255,0.85)' }}>{appointment.refCode}</Text>
-                            ) : null}
-                            {payment ? (
-                                <View className="flex-row items-center" style={{ gap: 4, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.18)' }}>
-                                    {statusOk ? <CheckCircle2 size={14} color="#FFFFFF" /> : null}
-                                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: '#FFFFFF' }}>
-                                        {t(`${k}.owner.paymentStatus.${statusKey}`, { defaultValue: statusKey })}
-                                    </Text>
-                                </View>
-                            ) : null}
-                        </View>
-                    </LinearGradient>
-
-                    <Card>
-                        {appointment?.title ? <IconRow icon={Wrench} label={t(`${k}.owner.service`)} value={appointment.title} /> : null}
-                        {appointment?.car ? <IconRow icon={Car} label={t(`${k}.owner.vehicle`)} value={appointment.car} /> : null}
-                        {when ? <IconRow icon={Calendar} label={t(`${k}.owner.date`)} value={when} last /> : null}
-                    </Card>
-
                     {payment ? (
-                        <Card>
-                            <Text className="font-outfit-bold uppercase px-4 pt-3" style={{ fontSize: 12, letterSpacing: 1.2, color: OS.mutedLight }}>{t(`${k}.owner.payment`)}</Text>
-                            {method ? <IconRow icon={isWallet ? Wallet : CreditCard} label={t(`${k}.owner.paidWith`)} value={method} last={charges.length <= 1 && !refunded} /> : null}
-                            {charges.length > 1
-                                ? charges.map((c, i) => (
-                                      <IconRow key={c.id} icon={Banknote} label={purposeLabel(c.purpose)} value={money(c.amountCharged)} last={i === charges.length - 1 && !refunded} />
-                                  ))
-                                : null}
-                            {refunded ? (
-                                <IconRow icon={RotateCcw} label={t(`${k}.owner.refunded`)} value={`-${money(String(refundedTotal))}`} danger last />
-                            ) : null}
-                        </Card>
+                        <TicketReceipt
+                            brandLabel="Mechanic Assistance"
+                            title={t(`${k}.title`)}
+                            refCode={appointment?.refCode}
+                            dateLabel={when}
+                            sections={[
+                                {
+                                    key: 'job',
+                                    title: t(`${k}.jobTitle`),
+                                    rows: [
+                                        ...(appointment?.title ? [{ key: 'svc', label: t(`${k}.owner.service`), value: appointment.title }] : []),
+                                        ...(appointment?.car ? [{ key: 'car', label: t(`${k}.owner.vehicle`), value: appointment.car }] : []),
+                                        ...(when ? [{ key: 'date', label: t(`${k}.owner.date`), value: when }] : []),
+                                    ],
+                                },
+                                {
+                                    key: 'pay',
+                                    title: t(`${k}.owner.payment`),
+                                    rows: [
+                                        ...(method ? [{ key: 'method', label: t(`${k}.owner.paidWith`), value: method }] : []),
+                                        ...(charges.length > 1 ? charges.map((c) => ({ key: c.id, label: purposeLabel(c.purpose), value: money(c.amountCharged) })) : []),
+                                        ...(refunded ? [{ key: 'refund', label: t(`${k}.owner.refunded`), value: `-${money(String(refundedTotal))}`, danger: true }] : []),
+                                    ],
+                                },
+                            ]}
+                            totalLabel={t(`${k}.owner.paidTitle`)}
+                            totalValue={money(String(paid))}
+                            statusLabel={t(`${k}.owner.paymentStatus.${statusKey}`, { defaultValue: statusKey })}
+                            statusOk={statusOk}
+                            footer={t(`${k}.thanks`)}
+                        />
                     ) : (
                         <Card>
                             <View className="flex-row items-center p-4" style={{ gap: 12 }}>
@@ -198,6 +173,71 @@ function MechanicReceipt({ id }: { id: string }) {
     const { total, extension } = mechanicReceiptTotals(breakdown, appointment?.budget, earning?.netAmount);
     const when = formatLocalDateTime(appointment?.completedAt ?? appointment?.updatedAt, i18n.language);
     const statusKey = earning?.status;
+    // The job, in the technician's words: its kind, where it was, when it started and ended and how long it took.
+    const kind = appointment ? t(getTypeBar(appointment).labelKey) : '';
+    const startedAt = formatLocalDateTime(appointment?.startedAt, i18n.language);
+    const minutes = appointment?.startedAt && appointment?.completedAt
+        ? Math.round((Date.parse(appointment.completedAt) - Date.parse(appointment.startedAt)) / 60000)
+        : 0;
+    const duration = minutes > 0 ? (minutes >= 60 ? t(`${k}.durationValue`, { h: Math.floor(minutes / 60), m: minutes % 60 }) : t(`${k}.durationShort`, { m: minutes })) : '';
+    const issueLabel = useIssueLabel(appointment?.vehicleIssues);
+    const isVideo = appointment?.type === 'videocall';
+    const conditionLabel = appointment?.vehicleCondition ? t(`requestAssistance.vehicleInformation.condition.${appointment.vehicleCondition}`, { defaultValue: '' }) : '';
+    // Where it was: a video call has no place; for the rest the technician sees the area, not the street.
+    const place = !appointment?.address ? '' : isRemoteAddress(appointment.address)
+        ? String(localizedAddress(appointment.address, t))
+        : coarseAddress(appointment.address, appointment.zip) || '';
+    const stars = (n?: number | null) => (n && n > 0 ? (
+        <View className="flex-row items-center" style={{ gap: 6, marginTop: 3 }}>
+            <Stars rating={n} size={14} />
+            <Text className="font-outfit-bold" style={{ fontSize: 15, color: OS.text }}>{n}/5</Text>
+        </View>
+    ) : (
+        <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 22, color: OS.muted, marginTop: 1 }}>{t('appointments.list.card.notRated')}</Text>
+    ));
+    const jobRows: TicketRow[] = [
+        ...((issueLabel || appointment?.title) ? [{ key: 'service', label: t(`${k}.owner.service`), value: issueLabel || appointment?.title || '' }] : []),
+        ...(kind ? [{ key: 'kind', label: t(`${k}.kind`), value: kind }] : []),
+        ...(appointment?.car ? [{ key: 'car', label: t(`${k}.owner.vehicle`), value: appointment.car }] : []),
+        ...(!isVideo && conditionLabel ? [{ key: 'cond', label: t('appointments.list.card.rows.condition'), value: conditionLabel }] : []),
+        ...(place ? [{ key: 'where', label: t(`${k}.location`), value: place }] : []),
+        ...(startedAt ? [{ key: 'start', label: t(`${k}.started`), value: startedAt }] : []),
+        ...(when ? [{ key: 'end', label: t(`${k}.completed`), value: when }] : []),
+        ...(duration ? [{ key: 'dur', label: t(`${k}.duration`), value: duration }] : []),
+    ];
+    const ratingRows: TicketRow[] = [
+        { key: 'rateIn', label: t('appointments.list.card.rows.ratingFromCustomer'), node: stars(appointment?.reviewRating) },
+        { key: 'rateOut', label: t('appointments.list.card.rows.ratingFromMechanic'), node: stars(appointment?.clientRating) },
+    ];
+    const earnedOn = formatLocalDateTime(earning?.createdAt, i18n.language);
+    const paidOn = statusKey === 'settled' ? formatLocalDateTime(earning?.settledAt, i18n.language) : '';
+
+    const sections: TicketSection[] = [
+        { key: 'job', title: t(`${k}.jobTitle`), rows: jobRows },
+        { key: 'ratings', title: t(`${k}.ratingsTitle`), rows: ratingRows },
+        ...(breakdown
+            ? [{
+                key: 'earn',
+                title: t(`${k}.yourService`),
+                rows: [
+                    { key: 'val', label: t(`${k}.serviceValue`), value: money(breakdown.total) },
+                    ...(extension > 0 ? [{ key: 'ext', label: t(`${k}.extendedTime`), value: money(extension.toFixed(2)) }] : []),
+                ],
+            }]
+            : []),
+        ...(earning
+            ? [{
+                key: 'payout',
+                title: t(`${k}.payoutTitle`),
+                rows: [
+                    { key: 'st', label: t(`${k}.status`), value: t(`${k}.statusValue.${earning.status}`) },
+                    ...(earnedOn ? [{ key: 'on', label: t(`${k}.earnedOn`), value: earnedOn }] : []),
+                    ...(paidOn ? [{ key: 'paid', label: t(`${k}.paidOutOn`), value: paidOn }] : []),
+                ],
+                note: t(`${k}.mechanicStatusHint.${earning.status}`),
+            }]
+            : []),
+    ];
 
     return (
         <View className="flex-1" style={{ backgroundColor: OS.page }}>
@@ -206,54 +246,19 @@ function MechanicReceipt({ id }: { id: string }) {
                 <View className="flex-1 items-center justify-center"><ActivityIndicator color={OS.blue} /></View>
             ) : (
                 <Body>
-                    <LinearGradient
-                        colors={['#2B66F8', '#081E72']}
-                        start={{ x: 0, y: 1 }}
-                        end={{ x: 1, y: 0 }}
-                        style={{ borderRadius: 20, padding: 20, marginHorizontal: 15, marginTop: 14 }}
-                    >
-                        <View className="flex-row items-center" style={{ gap: 10 }}>
-                            <View className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.18)' }}>
-                                <ReceiptText size={20} color="#FFFFFF" />
-                            </View>
-                            <Text className="font-outfit-bold uppercase" style={{ fontSize: 12, letterSpacing: 1.2, color: 'rgba(255,255,255,0.8)' }}>{t(`${k}.earnings`)}</Text>
-                        </View>
-                        <Text className="font-outfit-bold" style={{ fontSize: 38, letterSpacing: -1, color: '#FFFFFF', marginTop: 10, marginLeft: 46 }}>{money(String(total))}</Text>
-                        <View className="flex-row items-center" style={{ gap: 8, marginTop: 8, marginLeft: 46 }}>
-                            {appointment?.refCode ? (
-                                <Text className="font-outfit-medium" style={{ fontSize: 14, color: 'rgba(255,255,255,0.85)' }}>{appointment.refCode}</Text>
-                            ) : null}
-                            {statusKey ? (
-                                <View className="flex-row items-center" style={{ gap: 4, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.18)' }}>
-                                    {statusKey === 'settled' ? <CheckCircle2 size={14} color="#FFFFFF" /> : null}
-                                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: '#FFFFFF' }}>{t(`${k}.statusValue.${statusKey}`)}</Text>
-                                </View>
-                            ) : null}
-                        </View>
-                    </LinearGradient>
-
-                    <Card>
-                        {appointment?.title ? <IconRow icon={Wrench} label={t(`${k}.owner.service`)} value={appointment.title} /> : null}
-                        {appointment?.car ? <IconRow icon={Car} label={t(`${k}.owner.vehicle`)} value={appointment.car} /> : null}
-                        {when ? <IconRow icon={Calendar} label={t(`${k}.owner.date`)} value={when} last /> : null}
-                    </Card>
-
-                    {breakdown || earning ? (
-                        <Card>
-                            <Text className="font-outfit-bold uppercase px-4 pt-3 pb-1" style={{ fontSize: 12, letterSpacing: 1.2, color: OS.mutedLight }}>{t(`${k}.yourService`)}</Text>
-                            {breakdown ? (
-                                <>
-                                    <IconRow icon={ReceiptText} label={t(`${k}.serviceValue`)} value={money(breakdown.total)} last={extension <= 0 && !statusKey} />
-                                    {extension > 0 ? (
-                                        <IconRow icon={Timer} label={t(`${k}.extendedTime`)} value={money(extension.toFixed(2))} last={!statusKey} />
-                                    ) : null}
-                                </>
-                            ) : null}
-
-                            {statusKey ? (
-                                <IconRow icon={Wallet} label={t(`${k}.status`)} value={t(`${k}.statusValue.${statusKey}`)} last />
-                            ) : null}
-                        </Card>
+                    {breakdown || earning || total > 0 ? (
+                        <TicketReceipt
+                            brandLabel="Mechanic Assistance"
+                            title={t(`${k}.title`)}
+                            refCode={appointment?.refCode}
+                            dateLabel={when}
+                            sections={sections}
+                            totalLabel={t(`${k}.totalEarned`)}
+                            totalValue={money(String(total))}
+                            statusLabel={statusKey ? t(`${k}.statusValue.${statusKey}`) : undefined}
+                            statusOk={statusKey === 'settled'}
+                            footer={t(`${k}.thanks`)}
+                        />
                     ) : (
                         <Card>
                             <View className="flex-row items-center p-4" style={{ gap: 12 }}>
