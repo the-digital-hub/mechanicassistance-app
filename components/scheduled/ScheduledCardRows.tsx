@@ -1,4 +1,4 @@
-import { Calendar, Car, Gauge, Wrench } from 'lucide-react-native';
+import { Calendar, Car, Clock, Gauge, Wrench } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -31,6 +31,9 @@ function Row({ icon: Icon, label, children, last }: { icon: typeof Car; label: s
 export function ScheduledCardRows({ request, when }: { request: AssistanceRequest; when: WhenParts }) {
     const { t } = useTranslation();
     const atShop = parseRequestNotes(request.notes, request.date).mode === 'workshop';
+    // How long the request still takes quotes: until its offers window closes.
+    const closes = request.offersCloseAt ? new Date(request.offersCloseAt) : null;
+    const hoursLeft = closes && !isNaN(closes.getTime()) ? Math.max(0, Math.round((closes.getTime() - Date.now()) / 3600000)) : null;
     return (
         <View>
             {/* Where the work is done: at the customer's, or at a repair shop (the same pill as in the request's detail). */}
@@ -47,6 +50,11 @@ export function ScheduledCardRows({ request, when }: { request: AssistanceReques
                     ) : when.startTime ? (
                         <Text className="font-outfit-bold text-base text-gray-900">{t('scheduledProvider.startingAt', { time: when.startTime })}</Text>
                     ) : null}
+                </Row>
+            ) : null}
+            {hoursLeft !== null ? (
+                <Row icon={Clock} label={t('scheduledProvider.quoteCard.decidesLabel')}>
+                    <Text className="font-outfit-bold text-base text-gray-900" testID="offers-left">{t('scheduledProvider.hoursLeft', { count: hoursLeft })}</Text>
                 </Row>
             ) : null}
             <Row icon={Wrench} label={t('dashboard.mechanic.assistanceNeeded')}>

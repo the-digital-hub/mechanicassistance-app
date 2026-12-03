@@ -14,7 +14,6 @@ import { useAttentionState } from '@/lib/dashboard/useAttentionState';
 import { useScheduledAttention } from '@/lib/scheduled/useScheduledAttention';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
 import { hasSentQuote, quotesWaiting } from '@/lib/scheduled/quotes';
-import { OffersLeftPill } from '@/components/scheduled/OffersLeftPill';
 import { ScheduledCardRows } from '@/components/scheduled/ScheduledCardRows';
 import { ScheduledOfferPanel } from '@/components/scheduled/ScheduledOfferPanel';
 import { requestWhenParts } from '@/lib/scheduled/provider';
@@ -670,7 +669,6 @@ export default function DashboardScreen() {
                                                         )}
                                                     </View>
                                                 </View>
-                                                {request.type === 'scheduled' ? <OffersLeftPill offersCloseAt={request.offersCloseAt} /> : null}
                                             </View>
 
                                             {request.type === 'scheduled' ? <ScheduledCardRows request={request} when={whenParts} /> : (

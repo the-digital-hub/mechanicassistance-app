@@ -191,14 +191,13 @@ export function ChoiceCard({
                 </View>
             ) : null}
             <View className="flex-1">
-                <View className="flex-row items-center" style={{ gap: 8 }}>
-                    {badge ? (
-                        <View className="rounded-full" style={{ paddingHorizontal: 8, paddingVertical: 2, backgroundColor: SC.blueSoft }}>
-                            <Text className="font-outfit-bold" style={{ ...TYPE.caption, color: SC.blue }}>{badge}</Text>
-                        </View>
-                    ) : null}
-                    <Text className="font-outfit-bold flex-1" style={{ ...TYPE.group, color: SC.text }} numberOfLines={2}>{title}</Text>
-                </View>
+                {/* The badge (Home, Office...) over the title: one column, so a long address gets the whole width. */}
+                {badge ? (
+                    <View className="self-start rounded-full" style={{ paddingHorizontal: 8, paddingVertical: 2, backgroundColor: SC.blueSoft, marginBottom: 4 }}>
+                        <Text className="font-outfit-bold" style={{ ...TYPE.caption, color: SC.blue }}>{badge}</Text>
+                    </View>
+                ) : null}
+                <Text className="font-outfit-bold" style={{ ...TYPE.group, color: SC.text }} numberOfLines={3}>{title}</Text>
                 {sub ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 2 }}>{sub}</Text> : null}
                 {detail}
             </View>
