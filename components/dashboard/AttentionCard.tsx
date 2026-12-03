@@ -40,11 +40,6 @@ export type AttentionCardData = {
 
 const TONES = { amber: { bg: '#FCE8BD', fg: '#8A5200', soft: '#FFFAF0' }, blue: { bg: '#DCE7FA', fg: '#1E56E3', soft: '#F5F8FE' } } as const;
 const INK = { text: '#0B1530', muted: '#6B7490' };
-/** How much text still fits beside the action pill (characters); beyond it the pill goes under the text. */
-const STACK_TITLE = 30;
-const STACK_SUB = 32;
-const STACK_BODY = 36;
-
 /** The one action of an alert, small, at the end of the line of what it is about: the line itself is the button, the pill says what it does. */
 function ActionPill({ label, tone, stacked }: { label: string; tone: { bg: string; fg: string; soft: string }; /** Under the text, at its end, instead of beside it. */ stacked?: boolean }) {
     return (
@@ -67,11 +62,8 @@ export function AttentionCard({ item, dismissLabel, onDismiss, restore }: {
     const tone = TONES[item.tone];
     const Icon = item.icon;
     const slides = item.slides ?? [];
-    // Short text leaves room for the action beside it; long text gets the whole width and the action goes under it, at the end. Decided for the
-    // whole card, so its pages (and their dots) keep one look while you swipe.
-    const stacked = slides.length > 0
-        ? slides.some((s) => s.title.length > STACK_TITLE || (s.sub?.length ?? 0) > STACK_SUB)
-        : (item.sub?.length ?? 0) > STACK_BODY;
+    // The action always sits under the text, at its end: every card keeps the same look, whatever its text length.
+    const stacked = true;
     const lines = stacked ? { title: 3, sub: 2 } : { title: 2, sub: 1 };
     const rowStyle = stacked
         ? { gap: 10, backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 14, paddingVertical: 11, paddingHorizontal: 12 } as const
