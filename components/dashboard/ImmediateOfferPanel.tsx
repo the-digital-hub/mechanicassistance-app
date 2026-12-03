@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
 
-import { FixedLocationMap } from '@/components/ui/FixedLocationMap';
+import { CollapsibleMap } from '@/components/ui/CollapsibleMap';
 import { useRequestRoute } from '@/hooks/useRequestRoute';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { TYPE } from '@/lib/ui/type';
@@ -27,9 +27,7 @@ export function ImmediateOfferPanel({ request, onSend }: {
     return (
         <View>
             {hasLocation && !isVideo ? (
-                <View className="px-5 pb-1">
-                    <FixedLocationMap latitude={request.locationLat as number} longitude={request.locationLng as number} approximate seed={request.id} height={110} />
-                </View>
+                <CollapsibleMap latitude={request.locationLat as number} longitude={request.locationLng as number} seed={request.id} />
             ) : null}
             {!isVideo && (etaText || distKm !== null) ? (
                 <View className="flex-row px-5 py-3" style={{ gap: 12 }}>

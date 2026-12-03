@@ -15,7 +15,7 @@ const INK = { text: '#0B1530', muted: '#6B7490', faint: '#9CA3AF', blue: '#1E56E
 
 /** A thin separator with rounded ends, between the blocks of the card. */
 function Divider() {
-    return <View style={{ height: 2, borderRadius: 1, backgroundColor: INK.line }} />;
+    return <View style={{ height: 1, marginHorizontal: -16, backgroundColor: '#F3F4F6' }} />;
 }
 
 /** A line of the card: its icon in a small tile and the text next to it. */
@@ -48,7 +48,7 @@ function DecidesIn({ deadline }: { deadline: string }) {
         <View style={{ gap: 4, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#FFF7EC' }} accessibilityLabel={t('scheduledProvider.quoteCard.decidesIn', { left: `${h} h ${m} min` })}>
             <View className="flex-row items-center" style={{ gap: 8 }}>
                 <Clock size={16} color="#8A5A12" />
-                <Text className="font-outfit-semibold uppercase" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.6, color: '#8A5A12' }}>{t('scheduledProvider.quoteCard.decidesLabel')}</Text>
+                <Text className="font-outfit-semibold" style={{ fontSize: 13, lineHeight: 17, color: '#8A5A12' }}>{t('scheduledProvider.quoteCard.decidesLabel')}</Text>
             </View>
             <View className="flex-row items-baseline" style={{ gap: 4 }}>
                 <Text className="font-outfit-bold" style={{ fontSize: 32, lineHeight: 38, letterSpacing: -0.8, color: '#B45309', fontVariant: ['tabular-nums'] }}>{pad2(h)}:{pad2(m)}</Text>

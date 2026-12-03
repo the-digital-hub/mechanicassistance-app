@@ -4,7 +4,7 @@ import React from 'react';
 import { ImmediateOfferPanel } from '../ImmediateOfferPanel';
 
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-jest.mock('lucide-react-native', () => ({ ArrowUpRight: 'ArrowUpRight', Clock: 'Clock' }));
+jest.mock('lucide-react-native', () => ({ ArrowUpRight: 'ArrowUpRight', Clock: 'Clock', MapPin: 'MapPin', ChevronDown: 'ChevronDown', ChevronUp: 'ChevronUp' }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('@/components/ui/FixedLocationMap', () => ({ FixedLocationMap: 'FixedLocationMap' }));
 jest.mock('@/hooks/useRequestRoute', () => ({ useRequestRoute: () => ({ distKm: 3.2, etaText: '9 min' }) }));

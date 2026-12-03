@@ -2851,6 +2851,8 @@
     }
   },
   "requestDetail": {
+    "showMap": "Ver zona en el mapa",
+    "hideMap": "Ocultar mapa",
     "headerTitle": "Detalles de la solicitud",
     "badge": "DETALLES DE LA SOLICITUD",
     "title": "Revisá antes de aceptar",

@@ -338,6 +338,7 @@ export default function AssistDetailScreen() {
                 }
                 confirmText={submitting ? t('requestDetail.sendingOffer') : t('requestDetail.confirmOfferYes')}
                 cancelText={t('requestDetail.cancel')}
+                hideCancel
             />
         </View>
     );

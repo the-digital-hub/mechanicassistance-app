@@ -35,6 +35,8 @@ interface ConfirmationModalProps {
   iconColor?: string;
   confirmText?: string;
   cancelText?: string;
+  /** No Cancel button: the dialog closes by tapping outside it. */
+  hideCancel?: boolean;
   confirmButtonColor?: string;
   /** `success` (green): the dialog's button finishes a process (sends the offer, confirms). */
   confirmTone?: "primary" | "success";
@@ -98,6 +100,7 @@ export function ConfirmationModal({
   iconColor = "#EF4444",
   confirmText = "Yes",
   cancelText = "No",
+  hideCancel = false,
   confirmButtonColor = "#0047AB",
   highlight,
   confirmTone = "primary",
@@ -150,6 +153,17 @@ export function ConfirmationModal({
         </Animated.View>
 
         <Animated.View style={[styles.modal, animatedStyle]}>
+          {hideCancel ? (
+            <TouchableOpacity
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel={cancelText}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              style={{ position: "absolute", top: 12, right: 12, width: 32, height: 32, borderRadius: 16, backgroundColor: "#EEF0F4", alignItems: "center", justifyContent: "center", zIndex: 1 }}
+            >
+              <Ionicons name="close" size={18} color="#4A5470" />
+            </TouchableOpacity>
+          ) : null}
           {liveIcon ? (
             <LiveIcon icon={Icon} color={iconColor} />
           ) : (
@@ -181,9 +195,11 @@ export function ConfirmationModal({
               </LinearGradient>
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={onClose} style={styles.cancelButton}>
-              <Text style={styles.cancelButtonText}>{cancelText}</Text>
-            </TouchableOpacity>
+            {hideCancel ? null : (
+              <TouchableOpacity onPress={onClose} style={styles.cancelButton}>
+                <Text style={styles.cancelButtonText}>{cancelText}</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </Animated.View>
       </View>

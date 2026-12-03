@@ -126,7 +126,7 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
                     <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: '#6B7490' }} testID="active-job-type">
                         {t(typeBar.labelKey).toUpperCase()}
                     </Text>
-                    <Text className="font-outfit-bold" style={{ fontSize: 18, lineHeight: 23, letterSpacing: -0.3, color: '#0B1530', marginTop: 1 }} numberOfLines={2}>
+                    <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 21, letterSpacing: -0.3, color: '#0B1530', marginTop: 1 }} numberOfLines={2}>
                         {jobTitle}
                     </Text>
                 </View>
@@ -135,10 +135,10 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
             {/* The status block: its title and its explanation, with no dot. */}
             <View className="flex-row items-start" style={{ marginTop: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.bg, gap: 10 }}>
                 <View className="flex-1" style={{ gap: 3 }}>
-                    <Text className="font-outfit-bold" style={{ fontSize: 15, lineHeight: 20, color: colors.title }}>
+                    <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 19, color: colors.title }}>
                         {t(`appointments.list.card.title.${stateTextKey(state, true)}`)}
                     </Text>
-                    <Text className="font-outfit-regular" style={{ fontSize: 15, lineHeight: 21, color: '#4A5470' }}>
+                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: '#4A5470' }}>
                         {t(`appointments.list.card.status.${stateTextKey(state, true)}Hint`)}
                     </Text>
                 </View>

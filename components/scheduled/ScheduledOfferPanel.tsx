@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
 
-import { FixedLocationMap } from '@/components/ui/FixedLocationMap';
+import { CollapsibleMap } from '@/components/ui/CollapsibleMap';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { TYPE } from '@/lib/ui/type';
 
@@ -21,9 +21,7 @@ export function ScheduledOfferPanel({ request, onSend }: { request: AssistanceRe
     return (
         <View>
             {hasLocation ? (
-                <View className="px-5 pb-1">
-                    <FixedLocationMap latitude={request.locationLat as number} longitude={request.locationLng as number} approximate seed={request.id} height={110} />
-                </View>
+                <CollapsibleMap latitude={request.locationLat as number} longitude={request.locationLng as number} seed={request.id} />
             ) : null}
             {request.distance ? (
                 <View className="flex-row items-center px-5 py-3" style={{ gap: 10 }} testID="request-distance">

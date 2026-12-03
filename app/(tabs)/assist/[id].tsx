@@ -715,6 +715,7 @@ export default function RequestDetailScreen() {
                 }
                 confirmText={submitting ? t('requestDetail.sendingOffer') : t(isVideo ? 'requestDetail.confirmVideo' : 'requestDetail.confirmOfferYes')}
                 cancelText={t('requestDetail.cancel')}
+                hideCancel
             />
         </View>
     );

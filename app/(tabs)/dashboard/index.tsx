@@ -169,6 +169,7 @@ export default function DashboardScreen() {
         attention.dismiss(key);
         setUndo({ id: `${key}:${Date.now()}`, key });
     };
+    const [activeJobsCollapsed, setActiveJobsCollapsed] = useState(false);
     const [requestTab, setRequestTab] = useState<'immediate' | 'scheduled' | 'video'>('immediate');
     const [requestPage, setRequestPage] = useState(0);
     // null until the Stripe payout account has been read; only a confirmed "cannot be paid yet" raises the alert.
@@ -544,10 +545,12 @@ export default function DashboardScreen() {
                     {/* Active jobs — otherwise only reachable from the Appointments tab */}
                     {activeJobs.length > 0 && (
                         <View className="mb-4">
-                            <Text className="font-outfit-bold" style={{ ...TYPE.section, color: '#0B1530', marginBottom: 12 }}>
-                                {t('dashboard.mechanic.activeJob.title', { count: activeJobs.length })}
-                            </Text>
-                            {activeJobs.map((job) => (
+                            <SectionTitle
+                                title={t('dashboard.mechanic.activeJob.title', { count: activeJobs.length })}
+                                collapsed={activeJobsCollapsed}
+                                onToggle={() => setActiveJobsCollapsed((v) => !v)}
+                            />
+                            {!activeJobsCollapsed && activeJobs.map((job) => (
                                 <MechanicActiveJobCard key={job.id} appointment={job} />
                             ))}
                         </View>

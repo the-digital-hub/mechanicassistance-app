@@ -57,6 +57,9 @@ function ListeningChip({ label }: { label: string }) {
 const QUOTE_SORTS = ['closing', 'closingLate', 'sentNew', 'sentOld', 'highest', 'lowest'] as const;
 type QuoteSort = (typeof QUOTE_SORTS)[number];
 
+// The last feed this technician loaded, kept while the app runs: another account never sees it (it is keyed by the user).
+const feedCache: { userId: string | null; items: AssistanceRequest[] } = { userId: null, items: [] };
+
 export default function AssistanceRequestsScreen() {
   const tabInset = useTabBarInset();
   const router = useRouter();
@@ -66,9 +69,10 @@ export default function AssistanceRequestsScreen() {
   const { user, isLoading: userLoading } = useUser();
   const { lastMessage } = useSocket();
   const { mechanicStatus } = useMechanicStatus();
-  const [requests, setRequests] = useState<AssistanceRequest[]>([]);
+  // The feed of the last visit: coming back to the tab shows it at once while it refreshes (no spinner, no empty screen).
+  const [requests, setRequests] = useState<AssistanceRequest[]>(feedCache.userId === user?.id ? feedCache.items : []);
   const marketplaceFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!(feedCache.userId === user?.id && feedCache.items.length > 0));
   const [searchQuery, setSearchQuery] = useState('');
   // "Your quotes" is a filter of its own; the dashboard's quotes alert lands on it.
   const { filter: filterParam } = useLocalSearchParams<{ filter?: string }>();
@@ -150,13 +154,24 @@ export default function AssistanceRequestsScreen() {
     return t('dashboard.timeAgo.days', { count: days });
   };
 
+  // The spinner is for the first load only: coming back to the tab, a socket event or a change of status refresh the feed in the
+  // background, with the cards that are already there still on screen (they used to vanish behind a full-screen spinner each time).
+  const loadedOnce = useRef(feedCache.userId === user?.id && feedCache.items.length > 0);
   const loadRequests = useCallback(async () => {
     if (!user?.id) return;
-    setIsLoading(true);
+    if (!loadedOnce.current) setIsLoading(true);
     try {
       // Shared with the dashboard: both mechanic feeds must ask the backend
       // the same question, geo center included.
       const data = await assistanceDAO.getAll(await buildMechanicFeedFilters());
+      // The cards go on screen now; the vehicle issues (a second service) fill in when they arrive.
+      setRequests((prev) => data.map((req) => {
+        const known = prev.find((p) => p.id === req.id)?.vehicleIssues;
+        return known ? { ...req, vehicleIssues: known } : req;
+      }));
+      feedCache.userId = user.id; feedCache.items = data;
+      loadedOnce.current = true;
+      setIsLoading(false);
       // Best-effort: vehicle issues live in the pricing service, not on
       // assistance_requests. A failed fetch for one request must not block
       // the rest of the feed from loading.
@@ -168,9 +183,11 @@ export default function AssistanceRequestsScreen() {
       }
       const withIssues = data.map((req) => (byId[req.id] ? { ...req, vehicleIssues: byId[req.id] } : req));
       setRequests(withIssues);
+      feedCache.items = withIssues;
     } catch (e) {
       console.error('Failed to load assistance requests', e);
     } finally {
+      loadedOnce.current = true;
       setIsLoading(false);
     }
   }, [user?.id]);

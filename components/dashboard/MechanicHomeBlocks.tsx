@@ -286,7 +286,6 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
                                     {label ? <Text className="font-outfit-bold uppercase" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: tone.label }}>{label}</Text> : null}
                                     <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: C.text }}>{text}</Text>
                                 </View>
-                                {onPress ? <ChevronRight size={18} color={C.mutedLight} /> : null}
                                 {onDismiss ? (
                                     <TouchableOpacity onPress={onDismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel="Not now" testID={`tip-dismiss-${key}`} style={{ position: 'absolute', top: -4, right: 8 }}>
                                         <X size={16} color={C.mutedLight} />

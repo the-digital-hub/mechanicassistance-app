@@ -136,6 +136,7 @@ export function useOfferFromCard() {
             })()}
             confirmText={submitting ? t('requestDetail.sendingOffer') : t(pendingVideo ? 'requestDetail.confirmVideo' : 'requestDetail.confirmOfferYes')}
             cancelText={t('requestDetail.cancel')}
+            hideCancel
         />
     );
 

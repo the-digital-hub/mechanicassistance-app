@@ -2850,6 +2850,8 @@
     }
   },
   "requestDetail": {
+    "showMap": "Show area on map",
+    "hideMap": "Hide map",
     "headerTitle": "Request Details",
     "badge": "REQUEST DETAILS",
     "title": "Review before you accept",
