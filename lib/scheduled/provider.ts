@@ -423,3 +423,31 @@ export function quoteProblem(q: QuoteDraft, now: Date = new Date()): 'services' 
     if (!slot || Date.parse(slot.start) <= now.getTime()) return 'arrival';
     return null;
 }
+
+/**
+ * Notes written by another system in one run ("[SCHEDULED ASSISTANCE] | Modality: Mobile / On-site | Disponibilidad: Rango 2026-12-07 al
+ * 2026-12-11 (9:00 AM - 5:00 PM EST) | Zona horaria: America/New_York | Required services: Oil change") are put one fact per line, with no
+ * tags or separators, and the availability in the app's own shape. A line already in that shape (or any note without " | ") is left alone.
+ */
+export function formatRequestNotes(notes: string | null | undefined): string {
+    if (!notes) return '';
+    const out: string[] = [];
+    const add = (line: string) => {
+        const l = line.trim();
+        if (l && !out.includes(l)) out.push(l);
+    };
+    for (const raw of notes.split('\n')) {
+        if (!raw.includes(' | ') && !/^\s*\[[^\]]*\]\s*$/.test(raw)) {
+            add(raw);
+            continue;
+        }
+        for (const part of raw.split(/\s*\|\s*/)) {
+            const seg = part.trim();
+            if (!seg || /^\[[^\]]*\]$/.test(seg)) continue;
+            const avail = seg.match(/^(?:Disponibilidad|Availability):\s*(.+)$/i);
+            if (avail) add(normalizeAvailabilityLines(avail[1]));
+            else add(seg.replace(/^Zona horaria:/i, 'Time zone:'));
+        }
+    }
+    return out.join('\n');
+}

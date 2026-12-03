@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { formatRequestNotes } from '@/lib/scheduled/provider';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -100,7 +101,7 @@ export function MechanicAssistanceInfoTab({ appointment, section, videoSection }
                         <DetailRow
                             icon="document-text-outline"
                             label={t('appointments.detail.info.notes')}
-                            value={appointment.notes || t('appointments.detail.info.noNotes')}
+                            value={formatRequestNotes(appointment.notes) || t('appointments.detail.info.noNotes')}
                             last
                         />
                     </DetailCard>
@@ -121,7 +122,7 @@ export function MechanicAssistanceInfoTab({ appointment, section, videoSection }
                     <DetailRow
                         icon="document-text-outline"
                         label={t('appointments.detail.info.notes')}
-                        value={appointment.notes || t('appointments.detail.info.noNotes')}
+                        value={formatRequestNotes(appointment.notes) || t('appointments.detail.info.noNotes')}
                     />
                     <DetailRow
                         icon="cash-outline"
@@ -185,7 +186,7 @@ export function MechanicAssistanceInfoTab({ appointment, section, videoSection }
                     <DetailRow
                         icon="document-text-outline"
                         label={t('appointments.detail.info.notes')}
-                        value={appointment.notes || t('appointments.detail.info.noNotes')}
+                        value={formatRequestNotes(appointment.notes) || t('appointments.detail.info.noNotes')}
                         last
                     />
                 </DetailCard>

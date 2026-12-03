@@ -207,3 +207,14 @@ describe('requestWhenParts', () => {
         expect(requestWhenParts(null, null)).toBeNull();
     });
 });
+
+describe('formatRequestNotes', () => {
+    const { formatRequestNotes } = require('../provider');
+    it('puts a run-on note one fact per line, without tags or separators', () => {
+        const raw = 'Mon, Dec 7 – Fri, Dec 11 · 9:00 AM – 5:00 PM\n[SCHEDULED ASSISTANCE] | Modality: Mobile / On-site | Disponibilidad: Rango 2026-12-07 al 2026-12-11 (9:00 AM - 5:00 PM EST) | Zona horaria: America/New_York | Required services: Synthetic Oil & Filter Change';
+        expect(formatRequestNotes(raw)).toBe('Mon, Dec 7 – Fri, Dec 11 · 9:00 AM – 5:00 PM\nModality: Mobile / On-site\nTime zone: America/New_York\nRequired services: Synthetic Oil & Filter Change');
+    });
+    it('leaves ordinary notes alone', () => {
+        expect(formatRequestNotes('Fri, Dec 4 · 9:00 AM – 12:00 PM\nOil: low')).toBe('Fri, Dec 4 · 9:00 AM – 12:00 PM\nOil: low');
+    });
+});

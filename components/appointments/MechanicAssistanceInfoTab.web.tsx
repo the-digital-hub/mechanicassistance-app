@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { formatRequestNotes } from '@/lib/scheduled/provider';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -118,7 +119,7 @@ export function MechanicAssistanceInfoTab({ appointment, section }: MechanicAssi
                 <DetailRow
                     icon="document-text-outline"
                     label={t('appointments.detail.info.notes')}
-                    value={appointment.notes || t('appointments.detail.info.noNotes')}
+                    value={formatRequestNotes(appointment.notes) || t('appointments.detail.info.noNotes')}
                     last
                 />
             </DetailCard>

@@ -1,4 +1,5 @@
 import { appAlert } from '@/lib/ui/appAlert';
+import { formatRequestNotes } from '@/lib/scheduled/provider';
 import { useAcceptedSlot } from '@/lib/scheduled/slot';
 import { isFarScheduled } from '@/lib/scheduled/timing';
 import { RequestAgainButton } from '@/components/scheduled/RequestAgainButton';
@@ -811,7 +812,7 @@ export default function AppointmentDetailScreen() {
                         ? { icon: 'speedometer-outline' as const, label: t('appointments.list.card.rows.condition'), value: t(`requestAssistance.vehicleInformation.condition.${appointment.vehicleCondition}`, { defaultValue: appointment.vehicleCondition }) }
                         : null,
                     issues ? { icon: 'construct-outline' as const, label: t('appointments.ownerAccepted.rows.issue'), value: issues } : null,
-                    appointment.notes ? { icon: 'document-text-outline' as const, label: t('appointments.ownerAccepted.rows.notes'), value: appointment.notes } : null,
+                    appointment.notes ? { icon: 'document-text-outline' as const, label: t('appointments.ownerAccepted.rows.notes'), value: formatRequestNotes(appointment.notes) } : null,
                     appointment.address ? { icon: 'location-outline' as const, label: t('appointments.ownerAccepted.rows.location'), value: localizedAddress(appointment.address, t) } : null,
                     posted ? { icon: 'calendar-outline' as const, label: t('appointments.ownerAccepted.rows.posted'), value: posted } : null,
                 ].filter((r): r is NonNullable<typeof r> => r !== null);
