@@ -12,15 +12,13 @@ jest.mock('@/hooks/useRequestRoute', () => ({ useRequestRoute: () => ({ distKm: 
 const request = { id: 'r1', type: 'immediate', title: 'Tire Assistance', car: 'Ford', address: 'x', locationLat: 25.1, locationLng: -80.2 } as never;
 
 describe('ImmediateOfferPanel', () => {
-    it('shows the distance and ETA on the card and sends the offer with that ETA in one tap', () => {
+    it('shows the distance and ETA on the card and sends the offer with that ETA in one tap, with no Decline under it', () => {
         const onSend = jest.fn();
-        const onDecline = jest.fn();
-        const tree = render(<ImmediateOfferPanel request={request} onSend={onSend} onDecline={onDecline} />);
+        const tree = render(<ImmediateOfferPanel request={request} onSend={onSend} />);
         expect(tree.getByText('2.0 mi')).toBeTruthy();
         expect(tree.getByText('9 min')).toBeTruthy();
         fireEvent.press(tree.getByTestId('request-send-offer'));
         expect(onSend).toHaveBeenCalledWith(request, '9 min');
-        fireEvent.press(tree.getByText('dashboard.mechanic.decline'));
-        expect(onDecline).toHaveBeenCalledWith('r1');
+        expect(tree.queryByText('dashboard.mechanic.decline')).toBeNull();
     });
 });

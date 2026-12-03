@@ -95,7 +95,7 @@ export const KeyboardAwareScrollView = React.forwardRef<ScrollView, ScrollViewPr
         <ScrollView
             ref={setRefs}
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="interactive"
+            keyboardDismissMode="on-drag"
             {...rest}
             onLayout={onLayout}
             // The room for the keyboard is what lets the content scroll high enough, even when it is short.

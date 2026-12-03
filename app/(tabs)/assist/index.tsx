@@ -12,6 +12,8 @@ import { QuoteWaitingCard } from '@/components/scheduled/QuoteWaitingCard';
 import { RequestsFilterSheet } from '@/components/scheduled/RequestsFilterSheet';
 import { hasSentQuote, quotesWaiting } from '@/lib/scheduled/quotes';
 import { ScheduledCardRows } from '@/components/scheduled/ScheduledCardRows';
+import { VideoCallCardRows } from '@/components/dashboard/VideoCallCardRows';
+import { ImmediateCardRows } from '@/components/dashboard/ImmediateCardRows';
 import { ScheduledOfferPanel } from '@/components/scheduled/ScheduledOfferPanel';
 import { requestWhenParts } from '@/lib/scheduled/provider';
 import { buildMechanicFeedFilters } from '@/lib/mechanic-feed';
@@ -417,7 +419,7 @@ export default function AssistanceRequestsScreen() {
                       </View>
                     </View>
 
-                    {request.type === 'scheduled' ? <ScheduledCardRows request={request} when={whenParts} /> : (
+                    {request.type === 'scheduled' ? <ScheduledCardRows request={request} when={whenParts} /> : request.type === 'videocall' ? <VideoCallCardRows request={request} /> : request.type === 'immediate' ? <ImmediateCardRows request={request} /> : (
                     <>
                     {/* Budget */}
                     <View className="flex-row items-center px-5 py-4 border-b border-gray-100">
@@ -514,7 +516,7 @@ export default function AssistanceRequestsScreen() {
 
                     {/* Immediate: the zone, distance, ETA and "Send offer" are on the card itself, as in the dashboard. */}
                     {request.type === 'immediate' || request.type === 'videocall' ? (
-                      <ImmediateOfferPanel request={request} onSend={guard(startOffer)} onDecline={guard(handleDecline)} />
+                      <ImmediateOfferPanel request={request} onSend={guard(startOffer)} />
                     ) : request.type === 'scheduled' ? (
                       <ScheduledOfferPanel request={request} onSend={guard(() => router.push({ pathname: '/assist/scheduled-request' as never, params: { requestId: request.id, quote: '1' } }))} />
                     ) : (

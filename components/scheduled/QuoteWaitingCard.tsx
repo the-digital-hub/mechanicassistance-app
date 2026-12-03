@@ -1,12 +1,12 @@
-import { Calendar, CalendarClock, Car, DollarSign, MapPin, Send, X } from 'lucide-react-native';
+import { Calendar, CalendarClock, Car, Clock, DollarSign, MapPin, Send, X } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
 
-import { CountdownBlocks } from '@/components/ui/ConfirmCountdown';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { refLabel } from '@/lib/refCode';
 import { parseRequestNotes } from '@/lib/scheduled/provider';
+import { countdownParts } from '@/components/scheduled/WaitingHub';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import { TYPE } from '@/lib/ui/type';
 import { splitJobTitle } from '@/lib/ui/jobTitle';
@@ -26,6 +26,34 @@ function Row({ icon: Icon, children }: { icon: typeof Car; children: React.React
                 <Icon size={16} color={INK.blue} />
             </View>
             <View className="flex-1" style={{ minWidth: 0 }}>{children}</View>
+        </View>
+    );
+}
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/**
+ * The time the customer has left to decide, the way the owner sees the quote window run: hours and minutes big, the seconds small and
+ * ticking, with the label over it. One compact panel, not a row of boxes.
+ */
+function DecidesIn({ deadline }: { deadline: string }) {
+    const { t } = useTranslation();
+    const [now, setNow] = React.useState(() => Date.now());
+    React.useEffect(() => {
+        const id = setInterval(() => setNow(Date.now()), 1000);
+        return () => clearInterval(id);
+    }, []);
+    const { h, m, s } = countdownParts(deadline, now);
+    return (
+        <View style={{ gap: 4, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#FFF7EC' }} accessibilityLabel={t('scheduledProvider.quoteCard.decidesIn', { left: `${h} h ${m} min` })}>
+            <View className="flex-row items-center" style={{ gap: 8 }}>
+                <Clock size={16} color="#8A5A12" />
+                <Text className="font-outfit-semibold uppercase" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.6, color: '#8A5A12' }}>{t('scheduledProvider.quoteCard.decidesLabel')}</Text>
+            </View>
+            <View className="flex-row items-baseline" style={{ gap: 4 }}>
+                <Text className="font-outfit-bold" style={{ fontSize: 32, lineHeight: 38, letterSpacing: -0.8, color: '#B45309', fontVariant: ['tabular-nums'] }}>{pad2(h)}:{pad2(m)}</Text>
+                <Text className="font-outfit-bold" style={{ fontSize: 18, color: '#B45309', fontVariant: ['tabular-nums'] }}>:{pad2(s)}</Text>
+            </View>
         </View>
     );
 }
@@ -60,13 +88,8 @@ export function QuoteWaitingCard({ request, onOpen, onDecline }: { request: Assi
                 </View>
             </View>
 
-            {/* The time left for the customer to decide, in a soft panel of its own: the label and the ticking blocks (days, hours, minutes). */}
-            {request.offersCloseAt ? (
-                <View style={{ gap: 8, padding: 12, borderRadius: 14, backgroundColor: '#FFF7EC' }}>
-                    <Text className="font-outfit-semibold uppercase" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.6, color: '#8A5A12' }}>{t('scheduledProvider.quoteCard.decidesLabel')}</Text>
-                    <CountdownBlocks deadline={request.offersCloseAt} tone="white" urgentUnderMinutes={120} />
-                </View>
-            ) : null}
+            {/* The time left for the customer to decide, in one line. */}
+            {request.offersCloseAt ? <DecidesIn deadline={request.offersCloseAt} /> : null}
 
             <Divider />
 

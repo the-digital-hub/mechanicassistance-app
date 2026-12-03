@@ -64,11 +64,11 @@ describe('KeyboardAwareScrollView', () => {
         jest.useRealTimers();
     });
 
-    it('keeps buttons tappable with the keyboard open and lets a drag dismiss it', () => {
+    it('keeps buttons tappable with the keyboard open and dismisses it as soon as the content is dragged', () => {
         const { UNSAFE_getByType } = render(<KeyboardAwareScrollView><Text>content</Text></KeyboardAwareScrollView>);
         const { ScrollView } = require('react-native');
         const props = UNSAFE_getByType(ScrollView).props;
         expect(props.keyboardShouldPersistTaps).toBe('handled');
-        expect(props.keyboardDismissMode).toBe('interactive');
+        expect(props.keyboardDismissMode).toBe('on-drag');
     });
 });

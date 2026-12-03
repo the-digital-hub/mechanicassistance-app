@@ -34,3 +34,37 @@ export function useReadableAddress(address: string | undefined, lat?: number, ln
     }, [needs, lat, lng]);
     return needs && resolved ? resolved : address;
 }
+
+/** The cities already looked up, by coordinates: a list of requests does not ask twice for the same place. */
+const cityCache = new Map<string, string | null>();
+
+/** "Weston, FL" from a reverse geocode, or null when the phone cannot name the place. Only the city and the state: never the street. */
+export async function cityStateFromCoords(lat: number, lng: number): Promise<string | null> {
+    const key = `${lat.toFixed(3)},${lng.toFixed(3)}`;
+    if (cityCache.has(key)) return cityCache.get(key) ?? null;
+    let text: string | null = null;
+    try {
+        const [a] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lng });
+        text = a ? [a.city || a.subregion, a.region].filter(Boolean).join(', ') || null : null;
+    } catch {
+        text = null;
+    }
+    cityCache.set(key, text);
+    return text;
+}
+
+/**
+ * The city and state ("Weston, FL") of a request that only came with a zip, looked up from its coordinates. Nothing until it arrives,
+ * and nothing at all when `enabled` is false (the address already names the city) or the phone cannot name the place.
+ */
+export function useCityState(lat: number | undefined, lng: number | undefined, enabled: boolean): string | null {
+    const [city, setCity] = useState<string | null>(null);
+    const can = enabled && typeof lat === 'number' && typeof lng === 'number';
+    useEffect(() => {
+        if (!can) return;
+        let live = true;
+        cityStateFromCoords(lat as number, lng as number).then((v) => { if (live) setCity(v); });
+        return () => { live = false; };
+    }, [can, lat, lng]);
+    return can ? city : null;
+}

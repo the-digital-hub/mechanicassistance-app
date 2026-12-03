@@ -329,6 +329,8 @@ export interface QuoteLine {
 export interface QuoteDraft {
     lines: QuoteLine[];
     partsIncluded: boolean;
+    /** How the parts are handled, as the technician picks it: inside the prices, charged on their own or supplied by the customer. */
+    partsMode?: 'included' | 'separate' | 'customer';
     /** What the technician charges for the parts, apart from the services; empty when there is none. */
     partsPrice?: string;
     /** `YYYY-MM-DD` of the arrival day. */
@@ -416,9 +418,11 @@ export function buildQuoteOffer(q: QuoteDraft): OfferInput {
 }
 
 /** Why a quote cannot be sent yet. */
-export function quoteProblem(q: QuoteDraft, now: Date = new Date()): 'services' | 'prices' | 'arrival' | null {
+export function quoteProblem(q: QuoteDraft, now: Date = new Date()): 'services' | 'prices' | 'parts' | 'arrival' | null {
     const t = quoteTotals(q);
     if (!t.valid) return t.priced.length === 0 && !t.missingPrice ? 'services' : 'prices';
+    // Parts charged on their own need their amount: without it the quote would read as if the customer supplies them.
+    if (q.partsMode === 'separate' && t.parts <= 0) return 'parts';
     const slot = arrivalSlot(q);
     if (!slot || Date.parse(slot.start) <= now.getTime()) return 'arrival';
     return null;
