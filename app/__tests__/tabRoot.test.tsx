@@ -6,7 +6,7 @@ import { Text } from 'react-native';
 import { showTabRoot } from '@/lib/navigation/showTabRoot';
 
 // A tab with a stack inside, wired like the app's Requests tab: tapping it must show the list, whatever the stack holds.
-const withList = {
+const withList: Record<string, unknown> = {
     '(tabs)/_layout': () => (
         <Tabs>
             <Tabs.Screen name="dashboard/index" options={{ title: 'dash' }} />
@@ -37,14 +37,14 @@ const tapRequestsTab = async () => {
 const openRequest = () => act(async () => { router.push({ pathname: '/assist/scheduled-request' as never, params: { requestId: String(Math.random()) } }); });
 
 describe('tapping a tab with screens stacked inside it', () => {
-    const cases: [string, typeof withList, string, number][] = [
+    const cases: [string, Record<string, unknown>, string, number][] = [
         ['a request over the list', withList, '/assist', 1],
         ['two requests over the list', withList, '/assist', 2],
         ['a request alone in the stack', withoutList, '/assist/scheduled-request', 0],
         ['two requests alone in the stack', withoutList, '/assist/scheduled-request', 1],
     ];
     it.each(cases)('%s: shows the list, and back leaves the tab instead of reopening a request', async (_name, tree, url, pushes) => {
-        renderRouter(tree, { initialUrl: url });
+        renderRouter(tree as never, { initialUrl: url });
         for (let i = 0; i < pushes; i += 1) await openRequest();
         await tapRequestsTab();
         expect(where()).toBe('LIST');
@@ -53,7 +53,7 @@ describe('tapping a tab with screens stacked inside it', () => {
     });
 
     it('from another tab', async () => {
-        renderRouter(withoutList, { initialUrl: '/assist/scheduled-request' });
+        renderRouter(withoutList as never, { initialUrl: '/assist/scheduled-request' });
         await act(async () => { router.navigate('/dashboard' as never); });
         expect(where()).toBe('DASHBOARD');
         await tapRequestsTab();
