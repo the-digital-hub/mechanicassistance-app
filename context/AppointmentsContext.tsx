@@ -34,7 +34,10 @@ export const IN_FLIGHT_STATUSES: AppointmentStatus[] = ['scheduled', 'accepted',
 
 /** "$70.00" for a priced video call; null for anything else or while it has no price. */
 function videoCallBudget(req: AssistanceRequest, forMechanic: boolean): string | null {
-    if (req.type !== 'videocall' && req.assistanceType !== 'videocall') return null;
+    const isVideo = req.type === 'videocall' || req.assistanceType === 'videocall';
+    // A scheduled job: the technician always sees what they quoted (the provider's total), never the customer's price with the fee.
+    const isScheduled = req.type === 'scheduled' || req.assistanceType === 'scheduled';
+    if (!isVideo && !(isScheduled && forMechanic && req.providerBreakdown?.total)) return null;
     const amount = Number((forMechanic ? req.providerBreakdown?.total : null) ?? req.price);
     return Number.isFinite(amount) && amount > 0 ? `$${amount.toFixed(2)}` : null;
 }
