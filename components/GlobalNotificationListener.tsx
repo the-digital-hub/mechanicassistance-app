@@ -53,7 +53,10 @@ export function GlobalNotificationListener() {
             const kind = r.assistanceType === 'witness' ? 'accident' : r.type === 'videocall' ? 'videocall' : r.type === 'scheduled' ? 'scheduled' : 'immediate';
             // The stored title keeps the catalog names in the customer's language: what is wrong is read from the catalog in this person's.
             const issue = (await resolveRequestIssueLabel(requestId, i18n.language)) || splitJobTitle(r.title).main;
-            const money = r.price ? `$${r.price}` : '';
+            // The technician sees what they earn / quoted (the provider's total), never the customer's price with the fee.
+            // A scheduled job without that total shows no cost rather than the customer's price.
+            const own = r.providerBreakdown?.total ? `$${r.providerBreakdown.total}` : '';
+            const money = own || (kind === 'scheduled' ? '' : r.price ? `$${r.price}` : '');
             const rows = [
                 { label: t('requestDetail.offerHighlight.rowService'), value: issue || '' },
                 { label: t('requestDetail.offerHighlight.rowVehicle'), value: r.car || '' },
