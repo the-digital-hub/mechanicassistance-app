@@ -353,3 +353,17 @@ export function draftFromRequest(req: {
         services: Array.from(new Set((req.services ?? []).map((s) => s.code))).slice(0, MAX_SERVICES),
     };
 }
+
+/** The days on one line and the hours under them ("Fri, Nov 20 – Sun, Nov 22" / "12:30 PM – 4:30 PM"), the way the review and the sent screens show the window. */
+export function windowText(draft: ScheduledDraft, now: Date, todayLabel: string): string {
+    const days = draft.date ? daysLabel(draft) : '—';
+    const today = draft.dateMode === 'exact' && draft.date && isSameDay(draft.date, now) ? ` (${todayLabel})` : '';
+    const hours = draft.fromMin != null && draft.toMin != null ? `\n${formatMinutes(draft.fromMin)} – ${formatMinutes(draft.toMin)}` : '';
+    return `${days}${today}${hours}`;
+}
+
+/** The vehicle and, under it, its mileage with thousands separators ("118,500 mi"). */
+export function vehicleText(name: string, mileage: string): string {
+    const miles = parseInt(String(mileage).replace(/\D/g, ''), 10);
+    return Number.isFinite(miles) && miles > 0 ? `${name}\n${miles.toLocaleString('en-US')} mi` : name;
+}

@@ -49,6 +49,8 @@ import {
     earliestMinutes,
     formatMinutes,
     isSameDay,
+    vehicleText,
+    windowText,
     MAX_EVIDENCE,
     MAX_SERVICES,
     timeSlots,
@@ -680,14 +682,6 @@ function ReviewRow({ icon: Icon, label, value, onEdit, last }: { icon: LucideIco
     );
 }
 
-/** "Fri, Nov 20 (today) · 12:30 PM – 4:30 PM", the way the review and the sent screens show the window. */
-export function windowText(draft: ScheduledDraft, now: Date, todayLabel: string): string {
-    const days = draft.date ? daysLabel(draft) : '—';
-    const today = draft.dateMode === 'exact' && draft.date && isSameDay(draft.date, now) ? ` (${todayLabel})` : '';
-    const hours = draft.fromMin != null && draft.toMin != null ? ` · ${formatMinutes(draft.fromMin)} – ${formatMinutes(draft.toMin)}` : '';
-    return `${days}${today}${hours}`;
-}
-
 export function ReviewStep({
     draft,
     services,
@@ -723,7 +717,7 @@ export function ReviewStep({
         <View style={{ gap: 16 }}>
             <StepHead eyebrow={t('scheduled.review.eyebrow')} title={t('scheduled.review.title')} sub={t('scheduled.review.sub')} />
             <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
-                <ReviewRow icon={Car} label={t('scheduled.review.vehicle')} value={draft.mileage ? `${draft.vehicleName} · ${draft.mileage} mi` : draft.vehicleName} onEdit={() => goTo(1)} />
+                <ReviewRow icon={Car} label={t('scheduled.review.vehicle')} value={vehicleText(draft.vehicleName, draft.mileage)} onEdit={() => goTo(1)} />
                 <ReviewRow icon={MapPin} label={t('scheduled.review.location')} value={locationLabel} onEdit={() => goTo(2)} />
                 {shop ? null : <ReviewRow icon={User} label={t('scheduled.review.contact')} value={contact} onEdit={() => goTo(2)} />}
                 <ReviewRow icon={Wrench} label={t('scheduled.review.services')} value={serviceLines || '—'} onEdit={() => goTo(3)} />

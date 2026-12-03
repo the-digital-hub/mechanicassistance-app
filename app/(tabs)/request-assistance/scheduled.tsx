@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
-import { AvailabilityStep, itemName, windowText, LocationStep, ReviewStep, SentStep, ServicesStep, VehicleStep } from '@/components/scheduled/Steps';
+import { AvailabilityStep, itemName, LocationStep, ReviewStep, SentStep, ServicesStep, VehicleStep } from '@/components/scheduled/Steps';
 import { Footer, Note, SC, WizardHeader } from '@/components/scheduled/ui';
 import { Timeline } from '@/components/ui/RequestSteps';
 import { useAppointments } from '@/context/AppointmentsContext';
@@ -37,6 +37,8 @@ import {
     saveDraft,
     SCHEDULED_STEPS,
     stepIsValid,
+    vehicleText,
+    windowText,
     type ScheduledDraft,
     type ScheduledLocation,
 } from '@/lib/scheduled/draft';
@@ -382,7 +384,7 @@ export default function ScheduledRequestScreen() {
                 <WizardHeader title={t('scheduled.title')} />
                 <SentStep
                     refCode={sent.refCode}
-                    vehicle={draft.mileage ? `${draft.vehicleName} · ${draft.mileage} mi` : draft.vehicleName}
+                    vehicle={vehicleText(draft.vehicleName, draft.mileage)}
                     when={windowText(draft, now, t('scheduled.review.today'))}
                     onView={() => router.replace({ pathname: '/request-assistance/scheduled-offers', params: { requestId: sent.id } })}
                 />
