@@ -526,9 +526,7 @@ export default function ProfileScreen() {
                   </View>
                 ) : null}
                 {item.value ? (
-                  <View className="px-2.5 py-1 rounded-full mr-2" style={{ backgroundColor: '#EAF1FF' }}>
-                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: '#1E56E3' }} numberOfLines={1}>{item.value}</Text>
-                  </View>
+                  <Text className="font-outfit-bold mr-2" style={{ fontSize: 13, color: '#1E56E3' }} numberOfLines={1}>{item.value}</Text>
                 ) : null}
                 {item.busy ? (
                   <ActivityIndicator color="#0047AB" />
