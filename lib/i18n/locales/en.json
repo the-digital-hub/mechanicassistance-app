@@ -240,6 +240,7 @@
     "pending": {
       "count_one": "{{count}} pending",
       "count_other": "{{count}} pending",
+      "new": "New",
       "verify": "Verify",
       "missing": "Missing",
       "pay": "Pay",

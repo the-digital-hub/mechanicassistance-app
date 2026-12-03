@@ -240,6 +240,7 @@
     "pending": {
       "count_one": "{{count}} pendiente",
       "count_other": "{{count}} pendientes",
+      "new": "Nuevo",
       "verify": "Verificar",
       "missing": "Falta",
       "pay": "Pagar",

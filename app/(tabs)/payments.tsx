@@ -1,7 +1,8 @@
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import * as Sharing from 'expo-sharing';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
@@ -12,7 +13,9 @@ import { EarningsSummaryCards } from '@/components/earnings/EarningsSummaryCards
 import { MembershipActivityRow, MembershipEarningsCard } from '@/components/earnings/MembershipEarnings';
 import { PayoutAccountCard } from '@/components/earnings/PayoutAccountCard';
 import { PayoutHistory } from '@/components/earnings/PayoutHistory';
+import { useUser } from '@/context/UserContext';
 import { earningsDAO } from '@/lib/dao/EarningsDAO';
+import { markPaymentsSeen } from '@/lib/payments/newPayments';
 import type { EarningsFilters } from '@/lib/dao/interfaces';
 import { useConnectStatus, useEarnings, usePayouts } from '@/lib/payments/useEarnings';
 import { TYPE } from '@/lib/ui/type';
@@ -53,6 +56,9 @@ export default function PaymentsScreen() {
 
     const connect = useConnectStatus();
     const earnings = useEarnings(query);
+    // Opening the Wallet: the payments in it are seen, so the badge in the profile menu goes away.
+    const { user } = useUser();
+    useFocusEffect(useCallback(() => { if (user?.id) void markPaymentsSeen(user.id); }, [user?.id]));
     const { payouts, reload: reloadPayouts } = usePayouts();
 
     const refresh = async () => {

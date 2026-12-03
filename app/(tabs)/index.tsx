@@ -2,6 +2,7 @@ import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { FONT } from '@/lib/ui/fonts';
 import { SwitchRoleSheet } from '@/components/profile/SwitchRoleSheet';
 import { AseStatusBadge } from '@/components/ui/AseStatusBadge';
+import { useNewPayment } from '@/hooks/useNewPayment';
 import { VerificationBadge } from '@/components/ui/VerificationBadge';
 import { useUser } from '@/context/UserContext';
 import { useAppointments } from '@/context/AppointmentsContext';
@@ -43,6 +44,7 @@ export default function ProfileScreen() {
   const { user, isLoading, updateUser, logout, switchRole } = useUser();
   const { mechanicStatus, setMechanicStatus, isUpdatingStatus } = useMechanicStatus();
   const pending = useProfilePending(user);
+  const newPayment = useNewPayment(user?.id, user?.role === 'mechanic');
   const { t, i18n } = useTranslation();
 
   // Technician menu groups that are currently open (Account, Professional profile).
@@ -459,7 +461,7 @@ export default function ProfileScreen() {
                 ...(pending.identity ? [{ key: 'identity', icon: ShieldCheck, label: t('profile.menu.identity'), route: '/verify-identity', badge: t('profile.pending.verify') }] : []),
               ],
             },
-            { key: 'wallet', icon: CreditCard, label: t('profile.menu.wallet'), route: '/payments' },
+            { key: 'wallet', icon: CreditCard, label: t('profile.menu.wallet'), route: '/payments', badge: newPayment ? t('profile.pending.new') : undefined },
             { key: 'promotions', icon: BadgePercent, label: t('profile.menu.promotions'), route: '/promotions' },
             { key: 'help', icon: HelpCircle, label: t('profile.menu.help'), route: '/help' },
             { key: 'settings', icon: Settings, label: t('profile.menu.settings'), route: '/settings' },
