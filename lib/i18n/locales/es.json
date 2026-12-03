@@ -5072,6 +5072,12 @@
       "title": "Cotización retirada",
       "sub": "El cliente ya no puede elegir tu cotización."
     },
+    "expiredQuote": {
+      "title": "Tu cotización venció",
+      "sub": "Una cotización vence cuando empieza la hora de llegada que propusiste, y este pedido ya no recibe cotizaciones.",
+      "subOpen": "Una cotización vence cuando empieza la hora de llegada que propusiste. El pedido todavía recibe cotizaciones: podés enviar una nueva.",
+      "sendNew": "Enviar una nueva cotización"
+    },
     "expired": {
       "title": "La ventana de cotización cerró",
       "sub": "Esta solicitud dejó de recibir cotizaciones antes de que enviaras la tuya.",

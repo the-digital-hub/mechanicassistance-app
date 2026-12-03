@@ -16,6 +16,7 @@ import { apiErrorCode } from '@/lib/payments/cardRequired';
 import { declineRequest } from '@/lib/scheduled/declined';
 import { dateFromKey, formatMinutes } from '@/lib/scheduled/draft';
 import { money, parseSentQuote, splitQuoteDescription } from '@/lib/scheduled/offers';
+import { TYPE } from '@/lib/ui/type';
 import { refLabel } from '@/lib/refCode';
 import {
     amountOf,
@@ -305,11 +306,37 @@ export default function ScheduledRequestScreen() {
         );
     }
     if (view === 'closed') {
+        // The technician's own quote expired (the server expires a quote when the arrival it proposed begins) while the request may still take quotes.
+        const ownExpired = mine?.status === 'expired';
+        const windowOpen = !!closes && closes.getTime() > Date.now();
+        const withdrawn = mine?.status === 'withdrawn';
+        const title = withdrawn ? t('scheduledProvider.withdrawn.title') : ownExpired ? t('scheduledProvider.expiredQuote.title') : t('scheduledProvider.expired.title');
+        const sub = withdrawn ? t('scheduledProvider.withdrawn.sub') : ownExpired ? t(windowOpen ? 'scheduledProvider.expiredQuote.subOpen' : 'scheduledProvider.expiredQuote.sub') : t('scheduledProvider.expired.sub');
+        const rows: [string, string][] = ownExpired
+            ? [
+                ...(mine?.proposedStart ? [[t('scheduledProvider.sentRows.arrival'), slotOf(mine.proposedStart)] as [string, string]] : []),
+                ...(mine?.price ? [[t('scheduledProvider.sentRows.quote'), money(mine.price)] as [string, string]] : []),
+                [t('scheduledProvider.expired.request'), refLabel(request.refCode, request.id)],
+            ]
+            : [[t('scheduledProvider.expired.closed'), closesLabel], [t('scheduledProvider.expired.request'), refLabel(request.refCode, request.id)]];
         return (
             <View className="flex-1" style={{ backgroundColor: SC.page }}>
                 {header}
-                <Outcome icon={Hourglass} tone="amber" title={mine?.status === 'withdrawn' ? t('scheduledProvider.withdrawn.title') : t('scheduledProvider.expired.title')} sub={mine?.status === 'withdrawn' ? t('scheduledProvider.withdrawn.sub') : t('scheduledProvider.expired.sub')} footer={<Primary label={t('scheduledProvider.back')} onPress={toRequests} />}>
-                    <KV rows={[[t('scheduledProvider.expired.closed'), closesLabel], [t('scheduledProvider.expired.request'), refLabel(request.refCode, request.id)]]} />
+                <Outcome
+                    icon={Hourglass}
+                    tone="amber"
+                    title={title}
+                    sub={sub}
+                    footer={ownExpired && windowOpen ? (
+                        <View style={{ gap: 10 }}>
+                            <Primary label={t('scheduledProvider.expiredQuote.sendNew')} onPress={() => setView('quote')} />
+                            <TouchableOpacity onPress={toRequests} activeOpacity={0.8} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 56, borderRadius: 14, backgroundColor: '#E6EAF2' }}>
+                                <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t('scheduledProvider.back')}</Text>
+                            </TouchableOpacity>
+                        </View>
+                    ) : <Primary label={t('scheduledProvider.back')} onPress={toRequests} />}
+                >
+                    <KV rows={rows} />
                 </Outcome>
             </View>
         );

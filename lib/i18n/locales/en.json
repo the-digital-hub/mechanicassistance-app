@@ -5072,6 +5072,12 @@
       "title": "Quote withdrawn",
       "sub": "The customer can no longer select your quote."
     },
+    "expiredQuote": {
+      "title": "Your quote expired",
+      "sub": "A quote expires when the arrival time you proposed begins, and this request is no longer taking quotes.",
+      "subOpen": "A quote expires when the arrival time you proposed begins. The request is still taking quotes: you can send a new one.",
+      "sendNew": "Send a new quote"
+    },
     "expired": {
       "title": "The quote window closed",
       "sub": "This request stopped accepting quotes before you sent yours.",
