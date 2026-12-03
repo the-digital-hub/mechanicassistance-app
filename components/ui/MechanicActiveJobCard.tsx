@@ -83,7 +83,7 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
     const conditionLabel = appointment.vehicleCondition ? t(`requestAssistance.vehicleInformation.condition.${appointment.vehicleCondition}`, { defaultValue: '' }) : '';
     const rows: { key: string; label: string; Icon: typeof Car; value: string; sub?: string; stacked?: boolean }[] = [
         topic ? { key: 'issue', label: t('appointments.list.card.rows.issue'), Icon: Wrench, value: topic } : null,
-        hasTime ? { key: 'when', label: t('appointments.list.card.rows.when'), Icon: CalendarClock, value: whenLabel, sub: future ? relativeFromNow(at!, t) : undefined } : null,
+        hasTime ? { key: 'when', label: t('appointments.list.card.rows.when'), Icon: CalendarClock, value: whenLabel, sub: future ? relativeFromNow(at!, t) : undefined, stacked: true } : null,
         awaiting && confirmDeadline ? { key: 'confirmBy', label: t('appointments.list.card.rows.confirmBy'), Icon: CalendarClock, value: formatLocalDateTime(confirmDeadline, i18n.language), sub: new Date(confirmDeadline).getTime() > Date.now() ? timeLeftFromNow(new Date(confirmDeadline), t) : undefined, stacked: true } : null,
         appointment.car ? { key: 'vehicle', label: t('appointments.list.card.rows.vehicle'), Icon: Car, value: appointment.car } : null,
         conditionLabel && !isVideoCall ? { key: 'condition', label: t('appointments.list.card.rows.condition'), Icon: Gauge, value: conditionLabel } : null,
