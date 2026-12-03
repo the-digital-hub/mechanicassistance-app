@@ -477,12 +477,15 @@ export function RequestTypeTabs<T extends string>({
     horizontalInset?: number;
 }) {
     const { width } = useWindowDimensions();
+    // The room the control really has: on a tablet the app sits in a column narrower than the window, so the window's width would push the last tab out.
+    const [room, setRoom] = useState(0);
     const PAD = 4;
     const GAP = 4;
-    const full = width - horizontalInset;
+    const full = room > 0 ? room : width - horizontalInset;
     const tabWidth = Math.floor((full - PAD * 2 - GAP * (slots - 1)) / slots);
     const containerWidth = tabs.length * tabWidth + (tabs.length - 1) * GAP + PAD * 2;
     return (
+        <View onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && w !== room) setRoom(w); }} style={{ alignSelf: 'stretch' }}>
         <View className="flex-row" style={{ padding: PAD, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: C.borderSoft, gap: GAP, width: containerWidth, maxWidth: '100%' }} accessibilityRole="tablist">
             {tabs.map((tab) => {
                 const on = tab.id === selected;
@@ -504,6 +507,7 @@ export function RequestTypeTabs<T extends string>({
                     </TouchableOpacity>
                 );
             })}
+        </View>
         </View>
     );
 }

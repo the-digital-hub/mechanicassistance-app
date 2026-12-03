@@ -6,6 +6,8 @@ import { Calendar, Clock, LucideIcon, ShieldCheck, Video } from 'lucide-react-na
 export type CardState =
     | 'pending'
     | 'offered'
+    | 'waitingQuotes'
+    | 'quotesClosed'
     | 'ready'
     | 'enRoute'
     | 'inProgress'
@@ -16,12 +18,17 @@ export type CardState =
     | 'notCharged'
     | 'canceled';
 
-export function getCardState(appointment: Pick<Appointment, 'status' | 'type' | 'assistanceType' | 'currentStatus' | 'departedAt' | 'date'>): CardState {
+export function getCardState(appointment: Pick<Appointment, 'status' | 'type' | 'assistanceType' | 'currentStatus' | 'departedAt' | 'date' | 'offersCloseAt'>): CardState {
     const { status } = appointment;
     // A video call is remote: nobody is "en route" to it.
     if (status === 'accepted' && (appointment.assistanceType ?? appointment.type) === 'videocall') return 'scheduled';
     switch (status) {
         case 'pending':
+            // A scheduled request is not "waiting for a technician" (that is the immediate one): it waits for quotes, until the window to receive them closes.
+            if ((appointment.assistanceType ?? appointment.type) === 'scheduled') {
+                const end = appointment.offersCloseAt ? Date.parse(appointment.offersCloseAt) : NaN;
+                return Number.isFinite(end) && end <= Date.now() ? 'quotesClosed' : 'waitingQuotes';
+            }
             return 'pending';
         case 'offered':
             return 'offered';
@@ -57,6 +64,8 @@ export function isPastState(state: CardState): boolean {
 export const BANNER_COLORS: Record<CardState, { bg: string; label: string; title: string; hint: string }> = {
     pending: { bg: '#FFF4E8', label: '#F59E0B', title: '#EA580C', hint: '#FB923C' },
     offered: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
+    waitingQuotes: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
+    quotesClosed: { bg: '#FFF4E8', label: '#F59E0B', title: '#EA580C', hint: '#FB923C' },
     ready: { bg: '#FFF4E8', label: '#F59E0B', title: '#EA580C', hint: '#FB923C' },
     enRoute: { bg: '#E7F6EE', label: '#6BAF8A', title: '#15803D', hint: '#22A35A' },
     inProgress: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
