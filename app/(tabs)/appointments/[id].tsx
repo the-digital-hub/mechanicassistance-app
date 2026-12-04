@@ -788,6 +788,7 @@ export default function AppointmentDetailScreen() {
                             polyline={polyline}
                             shop={isShop}
                             shopDate={appointment.date ?? null}
+                            shopInfo={offer?.shop ?? null}
                         />
                         )}
                         {/* The technician is on the way: show the code here too, right under the map
@@ -1066,6 +1067,7 @@ export default function AppointmentDetailScreen() {
 
                                 <OwnerMechanicCard
                                     shop={isShop}
+                                    shopInfo={offer?.shop ?? null}
                                     mechanic={offer?.mechanic ?? null}
                                     chat={chatAvailability(appointment.status)}
                                     onMessage={() => router.push(`/chat/${appointment.id}`)}

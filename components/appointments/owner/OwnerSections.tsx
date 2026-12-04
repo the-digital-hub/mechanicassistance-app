@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, LayoutAnimation, Text, TouchableOpacity, View } from 'react-native';
+import { Image, LayoutAnimation, Linking, Platform, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { OwnerRouteMap } from './OwnerRouteMap';
 import { type ChatAvailability } from '@/lib/chat/chatAvailability';
@@ -19,6 +19,15 @@ import { type ChatAvailability } from '@/lib/chat/chatAvailability';
 const K = 'appointments.ownerAccepted';
 
 type Mechanic = AssistanceOfferSummary['mechanic'];
+export type Shop = NonNullable<AssistanceOfferSummary['shop']>;
+
+/** Opens the shop in the phone's maps: by coordinates when known, else by its address. */
+function openShopInMaps(shop: Shop) {
+    const hasCoords = typeof shop.lat === 'number' && typeof shop.lng === 'number';
+    const q = hasCoords ? `${shop.lat},${shop.lng}` : encodeURIComponent(shop.address ?? '');
+    const url = Platform.OS === 'ios' ? `http://maps.apple.com/?daddr=${q}` : `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+    Linking.openURL(url).catch(() => undefined);
+}
 
 export type OwnerTab = 'status' | 'checkin' | 'info' | 'obd' | 'mechanic' | 'budget';
 
@@ -58,7 +67,7 @@ function ChatButton({ onPress, availability, label, testID }: { onPress: () => v
 }
 
 /** The assigned technician, with a chat button: contact goes through the in-app chat, there is no call button. */
-export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open', shop = false }: { mechanic: Mechanic | null; onMessage: () => void; chat?: ChatAvailability; /** The work is done at the provider's shop: it is the repair shop that was assigned. */ shop?: boolean }) {
+export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open', shop = false, shopInfo = null }: { mechanic: Mechanic | null; onMessage: () => void; chat?: ChatAvailability; /** The work is done at the provider's shop: it is the repair shop that was assigned. */ shop?: boolean; shopInfo?: Shop | null }) {
     const { t } = useTranslation();
     return (
         <View style={[card, { borderRadius: 16, padding: 10, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }]} testID="owner-mechanic-card">
@@ -77,10 +86,13 @@ export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open', shop = f
                 <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: AO.muted }}>{t(shop ? `${K}.assignedShop` : `${K}.assignedTechnician`)}</Text>
                 <View className="flex-row items-center" style={{ gap: 6, marginTop: 1 }}>
                     <Text className="font-outfit-bold" numberOfLines={1} style={{ fontSize: 15, color: AO.text, letterSpacing: -0.2, flexShrink: 1 }}>
-                        {mechanic?.displayName ?? t('requestAssistance.mechanicFound.technicianFallback')}
+                        {(shop && shopInfo?.name) || (mechanic?.displayName ?? t('requestAssistance.mechanicFound.technicianFallback'))}
                     </Text>
                     {mechanic?.avgRating != null && <Stars rating={mechanic.avgRating} />}
                 </View>
+                {shop && shopInfo?.address ? (
+                    <Text className="font-outfit-regular" numberOfLines={2} style={{ fontSize: 13, lineHeight: 18, color: AO.muted, marginTop: 2 }} testID="owner-shop-address">{shopInfo.address}</Text>
+                ) : null}
             </View>
             <ChatButton onPress={onMessage} availability={chat} label={t(`${K}.message`)} testID="owner-message-button" />
         </View>
@@ -157,7 +169,8 @@ function EtaRing({ progress, children }: { progress: number; children: React.Rea
     );
 }
 
-export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaTime, loading, mechanicName, destination, mechanicCoords, polyline, shop = false, shopDate = null }: {
+export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaTime, loading, mechanicName, destination, mechanicCoords, polyline, shop = false, shopDate = null, shopInfo = null }: {
+    shopInfo?: Shop | null;
     /** In-shop work: the owner brings the vehicle on the agreed day and time. Nobody heads out, so there is no route, map or "getting ready". */
     shop?: boolean;
     /** The agreed day and time at the shop (ISO). */
@@ -219,12 +232,23 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
                             <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: AO.blue }} />
                             <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1, color: AO.blue }}>{t(`${K}.shopPill`)}</Text>
                         </View>
-                        <Text className="font-outfit-bold" style={{ fontSize: 18, color: AO.text, letterSpacing: -0.4, marginTop: 8 }}>{t(`${K}.shopTitle`, { name: mechanicName })}</Text>
+                        <Text className="font-outfit-bold" style={{ fontSize: 18, color: AO.text, letterSpacing: -0.4, marginTop: 8 }}>{t(`${K}.shopTitle`, { name: shopInfo?.name || mechanicName })}</Text>
                         <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted, marginTop: 2 }} testID="owner-eta-shop">
                             {shopDate ? t(`${K}.shopHint`, { date: formatLocalDateTime(shopDate, i18n.language) }) : t(`${K}.shopHintNoDate`)}
                         </Text>
                     </View>
                 </View>
+                {shopInfo?.address ? (
+                    <View style={{ marginTop: 14, gap: 10 }}>
+                        <View className="flex-row items-start" style={{ gap: 8 }}>
+                            <Ionicons name="location-outline" size={18} color={AO.red} style={{ marginTop: 1 }} />
+                            <Text className="font-outfit-semibold" style={{ flex: 1, fontSize: 15, lineHeight: 21, color: AO.text }}>{shopInfo.address}</Text>
+                        </View>
+                        <TouchableOpacity onPress={() => openShopInMaps(shopInfo)} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 14, backgroundColor: AO.blueSoft }} testID="owner-shop-directions">
+                            <Text className="font-outfit-bold" style={{ fontSize: 14, color: AO.blue }}>{t(`${K}.shopDirections`)}</Text>
+                        </TouchableOpacity>
+                    </View>
+                ) : null}
             </View>
         );
     }

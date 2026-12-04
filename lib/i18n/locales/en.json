@@ -2366,6 +2366,7 @@
       "title": "Assistance accepted",
       "assignedTechnician": "ASSIGNED TECHNICIAN",
       "assignedShop": "ASSIGNED REPAIR SHOP",
+      "shopDirections": "Get directions",
       "shopPill": "AT THE SHOP",
       "shopTitle": "Bring your vehicle to {{name}}",
       "shopHint": "Be there on {{date}}, the day and time you both agreed on.",

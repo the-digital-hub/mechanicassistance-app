@@ -2367,6 +2367,7 @@
       "title": "Asistencia aceptada",
       "assignedTechnician": "TÉCNICO ASIGNADO",
       "assignedShop": "TALLER ASIGNADO",
+      "shopDirections": "Cómo llegar",
       "shopPill": "EN EL TALLER",
       "shopTitle": "Llevá tu vehículo a {{name}}",
       "shopHint": "Estate ahí el {{date}}, el día y la hora que acordaron los dos.",

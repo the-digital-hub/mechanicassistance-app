@@ -617,6 +617,14 @@ export interface AssistanceOfferSummary {
         /** Verified, current certifications besides ASE (manufacturer, industry, other). Optional: older backends don't send it. */
         certifications?: { name?: string | null; issuer?: string | null }[];
     };
+    /** In-shop work only: where the owner takes the vehicle. Optional: the backend does not send it yet (MA-684). */
+    shop?: {
+        name?: string | null;
+        /** One line, ready to show ("920 Golden Cane Dr, Weston, FL 33327"). */
+        address?: string | null;
+        lat?: number | null;
+        lng?: number | null;
+    } | null;
     /** Dollar amounts as strings ("180.00"); null when the request has no stored breakdown. */
     breakdown: { service: string; fees: string; taxes: string; total: string } | null;
 }
