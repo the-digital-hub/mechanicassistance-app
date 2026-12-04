@@ -616,6 +616,8 @@ export default function AppointmentDetailScreen() {
         }
     };
     // The header follows the close-out while it is pending.
+    // The owner chose in-shop work: it is a repair shop, the owner takes the vehicle there on the agreed day and time, and nobody heads out.
+    const isShop = isUserRole && !isVideoCall && appointment?.type === 'scheduled' && parseRequestNotes(appointment?.notes).mode === 'workshop';
     const onSiteHeader: { title?: string; icon?: IconName; color?: string } =
         onSiteStatus === 'awaiting_confirmation'
             ? { title: t('appointments.videoCall.status.awaitingConfirmation'), icon: 'help', color: AO.orange }
@@ -626,7 +628,8 @@ export default function AppointmentDetailScreen() {
                     ? { title: t('appointments.videoCall.mechanic.completedTitle'), icon: 'checkmark', color: AO.green }
                     : onSiteStatus === 'started' || onSiteStatus === 'in_progress'
                         ? { title: t('appointments.list.card.status.inProgress'), icon: 'construct-outline', color: AO.blue }
-                        : {};
+                        // Accepted: the title says what kind of assistance it is (in shop, scheduled at the owner's place, or a technician coming now).
+                        : { title: t(isShop ? 'appointments.ownerAccepted.titleShop' : appointment?.type === 'scheduled' ? 'appointments.ownerAccepted.titleScheduled' : 'appointments.ownerAccepted.titleImmediate') };
     const onSiteClosePending = !isVideoCall && (onSiteStatus === 'awaiting_confirmation' || onSiteStatus === 'disputed');
 
     // Mechanic: the help is done; the owner is asked to confirm.
@@ -730,8 +733,6 @@ export default function AppointmentDetailScreen() {
     const ownerMechanicName = offer?.mechanic.displayName ?? t('requestAssistance.mechanicFound.technicianFallback');
     // Technician, scheduled job still far away: no address, no client, no "Head out" yet (so the two sides cannot meet outside the app).
     const startsAt = appointment.date ? new Date(appointment.date) : null;
-    // The owner chose in-shop work: it is a repair shop, the owner takes the vehicle there on the agreed day and time, and nobody heads out.
-    const isShop = !isUserRole ? false : !isVideoCall && appointment.type === 'scheduled' && parseRequestNotes(appointment.notes).mode === 'workshop';
     // Only the area (city, state, zip), never the street: the address itself stays locked until it opens.
     const revealArea = detailsClosed && appointment.address ? coarseAddress(appointment.address, appointment.zip) : '';
     const awaitingHeadOut = !isVideoCall && appointment.status === 'accepted' && !departed && !detailsClosed;
