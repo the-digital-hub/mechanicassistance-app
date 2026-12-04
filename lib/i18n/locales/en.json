@@ -339,6 +339,7 @@
         "pending": "Looking for a technician",
         "offered": "Technician found",
         "accepted": "Technician assigned",
+        "acceptedShop": "Repair shop assigned",
         "started": "Service underway",
         "awaitingConfirmation": "The technician finished — confirm it",
         "disputed": "Support is reviewing it",

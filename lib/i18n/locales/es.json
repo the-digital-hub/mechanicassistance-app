@@ -339,6 +339,7 @@
         "pending": "Buscando mecánico",
         "offered": "Mecánico encontrado",
         "accepted": "Técnico asignado",
+        "acceptedShop": "Taller asignado",
         "started": "Servicio en marcha",
         "awaitingConfirmation": "El mecánico finalizó — confirmala",
         "disputed": "Soporte lo está revisando",

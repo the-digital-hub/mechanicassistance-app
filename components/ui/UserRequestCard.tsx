@@ -61,6 +61,9 @@ export function UserRequestCard({
 
     const waitingForQuotes = type === 'scheduled' && status === 'pending' && !(offersCloseAt && Date.parse(offersCloseAt) <= Date.now());
     const quotesReceived = useOpenOfferCount(id, waitingForQuotes);
+    const inShop = type === 'scheduled' && parseRequestNotes(notes).mode === 'workshop';
+    const radiusMatch = inShop ? notes?.match(/within (\d+) mile/)?.[1] : undefined;
+    const shopRadius = radiusMatch ? parseInt(radiusMatch, 10) : null;
     const isWitness = assistanceType === 'witness' || type === 'witness';
     const canCancel = !!onCancel && (status === 'pending' || status === 'offered');
 
@@ -93,7 +96,7 @@ export function UserRequestCard({
             case 'accepted':
                 return {
                     label: t('dashboard.user.requestStatus.accepted'),
-                    detail: t('dashboard.user.requestStatusDetail.accepted'),
+                    detail: t(inShop ? 'dashboard.user.requestStatusDetail.acceptedShop' : 'dashboard.user.requestStatusDetail.accepted'),
                     bg: '#E7F8F1', color: '#0E8A5F', dot: '#10B981',
                 };
             case 'started':
@@ -149,9 +152,6 @@ export function UserRequestCard({
 
     const badge = getStatusBadge();
 
-    const inShop = type === 'scheduled' && parseRequestNotes(notes).mode === 'workshop';
-    const radiusMatch = inShop ? notes?.match(/within (\d+) mile/)?.[1] : undefined;
-    const shopRadius = radiusMatch ? parseInt(radiusMatch, 10) : null;
     const infoRows = [
         car ? { key: 'vehicle', Icon: Car, label: t('dashboard.user.requestVehicleLabel'), value: car } : null,
         // In-shop scheduled work has no "my location": it says the modality (and how far the owner will go) instead.
