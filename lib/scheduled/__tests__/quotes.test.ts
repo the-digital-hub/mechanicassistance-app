@@ -26,3 +26,15 @@ describe('quotes sent on scheduled requests', () => {
         expect(quotesWaiting([a, c, gone, b], now).map((r) => r.id)).toEqual(['b', 'a', 'c']);
     });
 });
+
+describe('replyDeadline', () => {
+    const { replyDeadline } = require('../quotes');
+    it('never runs past the day and hour the job is wanted', () => {
+        expect(replyDeadline('2026-12-06T21:13:00.000Z', '2026-12-04T23:30:00.000Z')).toBe('2026-12-04T23:30:00.000Z');
+    });
+    it('keeps the window when it closes first, or when the date has no hour', () => {
+        expect(replyDeadline('2026-12-03T21:13:00.000Z', '2026-12-04T23:30:00.000Z')).toBe('2026-12-03T21:13:00.000Z');
+        expect(replyDeadline('2026-12-06T21:13:00.000Z', '2026-12-04')).toBe('2026-12-06T21:13:00.000Z');
+        expect(replyDeadline(null, '2026-12-04T23:30:00.000Z')).toBeNull();
+    });
+});

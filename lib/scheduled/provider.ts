@@ -1,4 +1,5 @@
 import type { AssistanceRequest, MarketplaceRequest, OfferInput } from '@/lib/dao/interfaces';
+import { replyDeadline } from '@/lib/scheduled/quotes';
 
 /** Providers need at least this many characters in the quote's description. */
 export const MIN_DESCRIPTION = 10;
@@ -116,7 +117,7 @@ export function toFeedRequest(m: MarketplaceRequest): AssistanceRequest {
         status: 'pending',
         locationLat: typeof lat === 'number' ? lat : undefined,
         locationLng: typeof lng === 'number' ? lng : undefined,
-        offersCloseAt: m.offersCloseAt ?? null,
+        offersCloseAt: replyDeadline(m.offersCloseAt, m.date),
         myQuote: m.myOffer ? { price: m.myOffer.price ?? null, status: m.myOffer.status ?? null, validUntil: m.myOffer.validUntil ?? null, createdAt: m.myOffer.createdAt ?? null } : null,
     };
 }

@@ -1,4 +1,5 @@
 import { useUser } from '@/context/UserContext';
+import { replyDeadline } from '@/lib/scheduled/quotes';
 import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import { pricingDAO } from '@/lib/dao/PricingDAO';
@@ -238,7 +239,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
                     updatedAt: (req as any).updatedAt,
                     createdAt: req.createdAt,
                     offerExpiresAt: req.status === 'offered' ? req.offerExpiresAt ?? null : null,
-                    offersCloseAt: req.offersCloseAt ?? null,
+                    offersCloseAt: req.type === 'scheduled' ? replyDeadline(req.offersCloseAt, req.date) : req.offersCloseAt ?? null,
                     // `photos` holds `{url,type,note}` objects now, and plain URL
                     // strings on older rows. `parseAttachments` is the one reader
                     // that handles both; hand-rolling it here crashed with
