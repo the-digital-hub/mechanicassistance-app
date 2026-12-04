@@ -357,6 +357,7 @@
       "cancelFailedTitle": "No se pudo cancelar",
       "cancelFailedMessage": "Probá de nuevo en un momento.",
       "requestVehicleLabel": "Vehículo",
+      "requestWindowLabel": "Cierran las ofertas",
       "requestLocationLabel": "Ubicación",
       "requestCta": {
         "title": "Pedir asistencia",

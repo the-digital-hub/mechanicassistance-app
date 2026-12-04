@@ -8,6 +8,7 @@ import type { AppointmentStatus } from '@/context/AppointmentsContext';
 import type { AssistanceType } from '@/lib/dao/interfaces';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useOpenOfferCount } from '@/hooks/useOpenOfferCount';
+import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import { parseRequestNotes } from '@/lib/scheduled/provider';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
 
@@ -51,7 +52,7 @@ export function UserRequestCard({
     onPress,
     onCancel,
 }: UserRequestCardProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const heldUntil = useMemo(() => {
         const ms = status === 'offered' && offerExpiresAt ? new Date(offerExpiresAt).getTime() : NaN;
         return Number.isFinite(ms) ? ms : null;
@@ -158,6 +159,10 @@ export function UserRequestCard({
         inShop
             ? { key: 'modality', Icon: Store, label: t('scheduledOffers.hub.modality'), value: shopRadius !== null ? t('scheduledOffers.hub.modeShopWithin', { count: shopRadius }) : t('scheduledOffers.hub.modeShop') }
             : address ? { key: 'location', Icon: MapPin, label: t('dashboard.user.requestLocationLabel'), value: address } : null,
+        // A scheduled request still taking quotes says when the window closes (a quote that came in can still be picked until then).
+        waitingForQuotes && offersCloseAt
+            ? { key: 'closes', Icon: Clock, label: t('dashboard.user.requestWindowLabel'), value: formatLocalDateTime(offersCloseAt, i18n.language) }
+            : null,
     ].filter((row): row is NonNullable<typeof row> => row !== null);
 
     return (
