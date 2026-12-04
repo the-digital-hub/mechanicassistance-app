@@ -1,5 +1,5 @@
 import { appAlert } from '@/lib/ui/appAlert';
-import { formatRequestNotes } from '@/lib/scheduled/provider';
+import { formatRequestNotes, parseRequestNotes } from '@/lib/scheduled/provider';
 import { useAcceptedSlot } from '@/lib/scheduled/slot';
 import { isFarScheduled } from '@/lib/scheduled/timing';
 import { CalendarClock, Lock, MapPin } from 'lucide-react-native';
@@ -730,6 +730,8 @@ export default function AppointmentDetailScreen() {
     const ownerMechanicName = offer?.mechanic.displayName ?? t('requestAssistance.mechanicFound.technicianFallback');
     // Technician, scheduled job still far away: no address, no client, no "Head out" yet (so the two sides cannot meet outside the app).
     const startsAt = appointment.date ? new Date(appointment.date) : null;
+    // The owner chose in-shop work: it is a repair shop, the owner takes the vehicle there on the agreed day and time, and nobody heads out.
+    const isShop = !isUserRole ? false : !isVideoCall && appointment.type === 'scheduled' && parseRequestNotes(appointment.notes).mode === 'workshop';
     // Only the area (city, state, zip), never the street: the address itself stays locked until it opens.
     const revealArea = detailsClosed && appointment.address ? coarseAddress(appointment.address, appointment.zip) : '';
     const awaitingHeadOut = !isVideoCall && appointment.status === 'accepted' && !departed && !detailsClosed;
@@ -784,11 +786,13 @@ export default function AppointmentDetailScreen() {
                             destination={ownerDestination}
                             mechanicCoords={mechanicCoords}
                             polyline={polyline}
+                            shop={isShop}
+                            shopDate={appointment.date ?? null}
                         />
                         )}
                         {/* The technician is on the way: show the code here too, right under the map
                             (above the timeline), so the owner is already holding the QR / PIN when they arrive (it is also in Check-in). */}
-                        {appointment.status === 'accepted' && departed && (
+                        {appointment.status === 'accepted' && (departed || isShop) && (
                             <CheckInCodeCard appointmentId={appointment.id} status={appointment.status} />
                         )}
                         {/* Step by step, as on a video call. The server announces head-out, check-in and close; the steps between are asked for. */}
@@ -799,6 +803,7 @@ export default function AppointmentDetailScreen() {
                                 stage={visitStage(ownerVisit)}
                                 minutesAway={minutesAway}
                                 arrivedAt={ownerVisit?.checkedInAt ?? appointment.startedAt ?? null}
+                                shop={isShop}
                             />
                         )}
                         {appointment.status === 'completed' && <BackToDashboardButton onPress={backToDashboard} />}
@@ -1060,6 +1065,7 @@ export default function AppointmentDetailScreen() {
                                 <FinalQuoteBanner requestId={appointment.id} enabled={appointment.type === 'scheduled' && !isCancelled} />
 
                                 <OwnerMechanicCard
+                                    shop={isShop}
                                     mechanic={offer?.mechanic ?? null}
                                     chat={chatAvailability(appointment.status)}
                                     onMessage={() => router.push(`/chat/${appointment.id}`)}
@@ -1135,10 +1141,11 @@ export default function AppointmentDetailScreen() {
                                     hideCheckIn={isVideoCall}
                                     showObd={isVideoCall}
                                     obdDot={obdDot}
+                                    labels={isShop ? { mechanic: t('appointments.ownerAccepted.tabs.shop') } : undefined}
                                 />
 
                                 {!isVideoCall && ownerTab === 'status' && appointment.status === 'accepted' && (
-                                    <CheckInBanner onPress={() => openOwnerTab('checkin')} />
+                                    <CheckInBanner shop={isShop} onPress={() => openOwnerTab('checkin')} />
                                 )}
 
                                 <View testID="tab-content-container">{renderOwnerPanel()}</View>

@@ -58,7 +58,7 @@ function ChatButton({ onPress, availability, label, testID }: { onPress: () => v
 }
 
 /** The assigned technician, with a chat button: contact goes through the in-app chat, there is no call button. */
-export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open' }: { mechanic: Mechanic | null; onMessage: () => void; chat?: ChatAvailability }) {
+export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open', shop = false }: { mechanic: Mechanic | null; onMessage: () => void; chat?: ChatAvailability; /** The work is done at the provider's shop: it is the repair shop that was assigned. */ shop?: boolean }) {
     const { t } = useTranslation();
     return (
         <View style={[card, { borderRadius: 16, padding: 10, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }]} testID="owner-mechanic-card">
@@ -74,7 +74,7 @@ export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open' }: { mech
                 </LinearGradient>
             )}
             <View style={{ flex: 1, minWidth: 0 }}>
-                <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: AO.muted }}>{t(`${K}.assignedTechnician`)}</Text>
+                <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: AO.muted }}>{t(shop ? `${K}.assignedShop` : `${K}.assignedTechnician`)}</Text>
                 <View className="flex-row items-center" style={{ gap: 6, marginTop: 1 }}>
                     <Text className="font-outfit-bold" numberOfLines={1} style={{ fontSize: 15, color: AO.text, letterSpacing: -0.2, flexShrink: 1 }}>
                         {mechanic?.displayName ?? t('requestAssistance.mechanicFound.technicianFallback')}
@@ -128,7 +128,7 @@ export function OwnerTabs({ active, onChange, checkInDot, hideCheckIn = false, s
     );
 }
 
-export function CheckInBanner({ onPress }: { onPress: () => void }) {
+export function CheckInBanner({ onPress, shop = false }: { onPress: () => void; shop?: boolean }) {
     const { t } = useTranslation();
     return (
         <TouchableOpacity onPress={onPress} className="flex-row items-center" style={{ gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14, backgroundColor: AO.blueSofter, borderWidth: 1, borderColor: AO.blueSoft }} testID="owner-checkin-banner">
@@ -136,7 +136,7 @@ export function CheckInBanner({ onPress }: { onPress: () => void }) {
                 <Ionicons name="qr-code-outline" size={18} color={AO.blue} />
             </View>
             <Text className="font-outfit-regular" style={{ flex: 1, fontSize: 13, color: AO.text, lineHeight: 17 }}>
-                <Text className="font-outfit-bold">{t(`${K}.checkInBannerBold`)}</Text> {t(`${K}.checkInBannerRest`)}
+                <Text className="font-outfit-bold">{t(`${K}.checkInBannerBold`)}</Text> {t(shop ? `${K}.checkInBannerRestShop` : `${K}.checkInBannerRest`)}
             </Text>
             <Ionicons name="chevron-forward" size={14} color={AO.blue} />
         </TouchableOpacity>
@@ -157,7 +157,11 @@ function EtaRing({ progress, children }: { progress: number; children: React.Rea
     );
 }
 
-export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaTime, loading, mechanicName, destination, mechanicCoords, polyline }: {
+export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaTime, loading, mechanicName, destination, mechanicCoords, polyline, shop = false, shopDate = null }: {
+    /** In-shop work: the owner brings the vehicle on the agreed day and time. Nobody heads out, so there is no route, map or "getting ready". */
+    shop?: boolean;
+    /** The agreed day and time at the shop (ISO). */
+    shopDate?: string | null;
     status: string;
     /** A scheduled service still days away (ISO): shown as "scheduled for" instead of "getting ready". */
     scheduledFor?: string | null;
@@ -202,6 +206,28 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
         : onSite
             ? t(`${K}.onSiteTitle`)
             : t(`${K}.doneTitle`);
+
+    if (shop && status === 'accepted') {
+        return (
+            <View style={[card, { padding: 16 }]} testID="owner-eta-card">
+                <View className="flex-row items-center" style={{ gap: 16 }}>
+                    <EtaRing progress={0.05}>
+                        <Ionicons name="storefront-outline" size={30} color={AO.blue} />
+                    </EtaRing>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                        <View className="flex-row items-center self-start" style={{ gap: 6, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: AO.blueSoft }}>
+                            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: AO.blue }} />
+                            <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1, color: AO.blue }}>{t(`${K}.shopPill`)}</Text>
+                        </View>
+                        <Text className="font-outfit-bold" style={{ fontSize: 18, color: AO.text, letterSpacing: -0.4, marginTop: 8 }}>{t(`${K}.shopTitle`, { name: mechanicName })}</Text>
+                        <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted, marginTop: 2 }} testID="owner-eta-shop">
+                            {shopDate ? t(`${K}.shopHint`, { date: formatLocalDateTime(shopDate, i18n.language) }) : t(`${K}.shopHintNoDate`)}
+                        </Text>
+                    </View>
+                </View>
+            </View>
+        );
+    }
 
     return (
         <View style={[card, { padding: 16, paddingBottom: 14 }]} testID="owner-eta-card">
@@ -266,7 +292,9 @@ type TimelineState = 'done' | 'current' | 'pending';
  * the vehicle being checked, the fix, the close-out. Says what is happening now and what comes next.
  * The server announces head-out, check-in and close; the steps between check-in and close are read from the visit.
  */
-export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arrivedAt }: {
+export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arrivedAt, shop = false }: {
+    /** In-shop work: the owner goes to the shop, so the "on the way" step is about bringing the vehicle. */
+    shop?: boolean;
     status: string;
     departed: boolean;
     stage: VisitStage;
@@ -275,6 +303,7 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
 }) {
     const { t, i18n } = useTranslation();
     const P = `${K}.timeline`;
+    const S = shop ? `${P}Shop` : P;
     const onSite = status === 'in_progress' || status === 'started';
     const closing = status === 'awaiting_confirmation' || status === 'disputed';
     const completed = status === 'completed';
@@ -292,17 +321,17 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
     const arrivedSub = arrivedAt ? formatLocalDateTime(arrivedAt, i18n.language) : t(`${P}.arrivedSub`);
 
     const steps: { key: string; title: string; sub: string }[] = [
-        { key: 'accepted', title: t(`${P}.accepted`), sub: t(`${P}.acceptedSub`) },
+        { key: 'accepted', title: t(`${P}.accepted`), sub: t(`${S}.acceptedSub`) },
         {
             key: 'route',
-            title: t(`${P}.route`),
+            title: t(`${S}.route`),
             sub: current > 1
-                ? t(`${P}.routeDone`)
-                : departed
+                ? t(`${S}.routeDone`)
+                : departed && !shop
                 ? minutesAway !== null ? t(`${P}.routeMinAway`, { count: minutesAway }) : t(`${P}.routeOn`)
-                : t(`${P}.routeReady`),
+                : t(`${S}.routeReady`),
         },
-        { key: 'arrived', title: t(`${P}.arrived`), sub: current > 2 ? arrivedSub : t(`${P}.arrivedSub`) },
+        { key: 'arrived', title: t(`${S}.arrived`), sub: current > 2 ? arrivedSub : t(`${S}.arrivedSub`) },
         { key: 'inspecting', title: t(`${P}.inspecting`), sub: current === 3 ? t(`${P}.inspectingNow`) : current > 3 ? t(`${P}.inspectingDone`) : t(`${P}.inspectingLater`) },
         { key: 'fixing', title: t(`${P}.fixing`), sub: current === 4 ? t(`${P}.fixingNow`) : current > 4 ? t(`${P}.fixingDone`) : t(`${P}.fixingLater`) },
         {

@@ -2365,6 +2365,12 @@
       "mediaTitle_other": "Photos & video ({{count}})",
       "title": "Assistance accepted",
       "assignedTechnician": "ASSIGNED TECHNICIAN",
+      "assignedShop": "ASSIGNED REPAIR SHOP",
+      "shopPill": "AT THE SHOP",
+      "shopTitle": "Bring your vehicle to {{name}}",
+      "shopHint": "Be there on {{date}}, the day and time you both agreed on.",
+      "shopHintNoDate": "Be there on the day and time you both agreed on.",
+      "checkInBannerRestShop": "The repair shop will scan it when you arrive.",
       "message": "Message",
       "call": "Call",
       "tabs": {
@@ -2372,6 +2378,7 @@
         "checkin": "Check-in",
         "info": "Details",
         "mechanic": "Technician",
+        "shop": "Repair shop",
         "budget": "Budget",
         "obd": "OBD"
       },
@@ -2440,6 +2447,14 @@
       "firstRequest": "First request",
       "extendedTimeValueAmount": "+{{minutes}} min · ${{amount}}",
       "extendedTimeValue": "+{{minutes}} min added",
+      "timelineShop": {
+        "acceptedSub": "Your repair shop is assigned",
+        "route": "Bring your vehicle",
+        "routeDone": "You got to the shop",
+        "routeReady": "Be there on the agreed day and time",
+        "arrived": "Check-in at the shop",
+        "arrivedSub": "Share your QR or PIN when you get there"
+      },
       "timeline": {
         "title": "Assistance timeline",
         "accepted": "Assistance accepted",

@@ -2366,6 +2366,12 @@
       "mediaTitle_other": "Fotos y video ({{count}})",
       "title": "Asistencia aceptada",
       "assignedTechnician": "TÉCNICO ASIGNADO",
+      "assignedShop": "TALLER ASIGNADO",
+      "shopPill": "EN EL TALLER",
+      "shopTitle": "Llevá tu vehículo a {{name}}",
+      "shopHint": "Estate ahí el {{date}}, el día y la hora que acordaron los dos.",
+      "shopHintNoDate": "Estate ahí el día y la hora que acordaron los dos.",
+      "checkInBannerRestShop": "El taller lo va a escanear cuando llegues.",
       "message": "Mensaje",
       "call": "Llamar",
       "tabs": {
@@ -2373,6 +2379,7 @@
         "checkin": "Check-in",
         "info": "Detalles",
         "mechanic": "Técnico",
+        "shop": "Taller",
         "budget": "Presupuesto",
         "obd": "OBD"
       },
@@ -2441,6 +2448,14 @@
       "firstRequest": "Primer pedido",
       "extendedTimeValueAmount": "+{{minutes}} min · ${{amount}}",
       "extendedTimeValue": "+{{minutes}} min sumados",
+      "timelineShop": {
+        "acceptedSub": "Tu taller está asignado",
+        "route": "Llevá tu vehículo",
+        "routeDone": "Llegaste al taller",
+        "routeReady": "Estate ahí el día y la hora acordados",
+        "arrived": "Check-in en el taller",
+        "arrivedSub": "Mostrá tu QR o PIN cuando llegues"
+      },
       "timeline": {
         "title": "Cronología de la asistencia",
         "accepted": "Asistencia aceptada",
