@@ -56,6 +56,14 @@ export default function RequestDetailScreen() {
         return () => { cancelled = true; };
     }, [id, needsFetch]);
 
+    // A scheduled request has its own screen (the feed opens it there). A tapped push only carries the id, so once loaded it is sent there
+    // too, instead of showing it in this older layout.
+    const router = useRouter();
+    const scheduledId = fetched?.type === 'scheduled' ? fetched.id : null;
+    useEffect(() => {
+        if (scheduledId) router.replace({ pathname: '/assist/scheduled-request' as never, params: { requestId: scheduledId } });
+    }, [scheduledId, router]);
+
     const field = (key: keyof AssistanceRequest) => {
         const fromParams = params[key as string];
         if (fromParams !== undefined && fromParams !== '') return fromParams;
@@ -84,7 +92,6 @@ export default function RequestDetailScreen() {
             return '';
         }
     }, [vehicleIssues]);
-    const router = useRouter();
     // The name of the service for the "send this offer?" card: the issues the owner reported (translated, as the page shows them), else the
     // request's title. A title that is only blanks counted as a title and left the card with nothing under the kind of assistance.
     const issueLabel = useRequestIssueLabel(id ? String(Array.isArray(id) ? id[0] : id) : undefined);
