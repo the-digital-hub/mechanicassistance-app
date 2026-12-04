@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Car, ClipboardList, Clock, MapPin, ShieldCheck } from 'lucide-react-native';
+import { Car, ClipboardList, Clock, MapPin, ShieldCheck, Store } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -7,6 +7,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import type { AppointmentStatus } from '@/context/AppointmentsContext';
 import type { AssistanceType } from '@/lib/dao/interfaces';
 import { useCountdown } from '@/hooks/useCountdown';
+import { parseRequestNotes } from '@/lib/scheduled/provider';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
 
 interface UserRequestCardProps {
@@ -18,6 +19,8 @@ interface UserRequestCardProps {
     title: string;
     car?: string;
     address?: string;
+    /** The request's notes: a scheduled one says there whether it is done at the owner's place or in a shop. */
+    notes?: string;
     status: AppointmentStatus;
     /** While `offered`: when the hold on the technician's offer ends (ISO). The time left shows on the card. */
     offerExpiresAt?: string | null;
@@ -40,6 +43,7 @@ export function UserRequestCard({
     title,
     car,
     address,
+    notes,
     status,
     offerExpiresAt,
     offersCloseAt,
@@ -135,9 +139,15 @@ export function UserRequestCard({
 
     const badge = getStatusBadge();
 
+    const inShop = type === 'scheduled' && parseRequestNotes(notes).mode === 'workshop';
+    const radiusMatch = inShop ? notes?.match(/within (\d+) mile/)?.[1] : undefined;
+    const shopRadius = radiusMatch ? parseInt(radiusMatch, 10) : null;
     const infoRows = [
         car ? { key: 'vehicle', Icon: Car, label: t('dashboard.user.requestVehicleLabel'), value: car } : null,
-        address ? { key: 'location', Icon: MapPin, label: t('dashboard.user.requestLocationLabel'), value: address } : null,
+        // In-shop scheduled work has no "my location": it says the modality (and how far the owner will go) instead.
+        inShop
+            ? { key: 'modality', Icon: Store, label: t('scheduledOffers.hub.modality'), value: shopRadius !== null ? t('scheduledOffers.hub.modeShopWithin', { count: shopRadius }) : t('scheduledOffers.hub.modeShop') }
+            : address ? { key: 'location', Icon: MapPin, label: t('dashboard.user.requestLocationLabel'), value: address } : null,
     ].filter((row): row is NonNullable<typeof row> => row !== null);
 
     return (

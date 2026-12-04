@@ -1357,6 +1357,7 @@ export default function DashboardScreen() {
                                 title={item.title}
                                 car={item.car}
                                 address={item.address}
+                                notes={item.notes}
                                 status={item.status}
                                 offerExpiresAt={item.offerExpiresAt}
                                 offersCloseAt={item.offersCloseAt}
