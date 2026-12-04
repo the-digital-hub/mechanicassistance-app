@@ -331,7 +331,9 @@
         "awaitingConfirmation": "Confirm it",
         "disputed": "Under review",
         "windowClosed": "Offers closed",
-        "waitingQuotes": "Waiting for quotes"
+        "waitingQuotes": "Waiting for quotes",
+        "quotesReceived_one": "{{count}} offer received",
+        "quotesReceived_other": "{{count}} offers received"
       },
       "requestStatusDetail": {
         "pending": "Looking for a technician",
@@ -341,7 +343,8 @@
         "awaitingConfirmation": "The technician finished — confirm it",
         "disputed": "Support is reviewing it",
         "windowClosed": "The time to receive offers ended",
-        "waitingQuotes": "Providers can quote until the window closes"
+        "waitingQuotes": "Providers can quote until the window closes",
+        "quotesReceived": "Compare them and pick the one you like"
       },
       "offerHeldHint": "Confirm it before the hold ends.",
       "viewRequest": "View request",
@@ -1273,6 +1276,8 @@
           "offered": "Service offered",
           "offeredHint": "Tap to view offer",
           "waitingQuotes": "Waiting for quotes",
+          "quotesReceived_one": "{{count}} offer received",
+          "quotesReceived_other": "{{count}} offers received",
           "waitingQuotesHint": "Providers can quote until the window closes",
           "quotesClosed": "Offers closed",
           "quotesClosedHint": "The time to receive offers ended",

@@ -7,6 +7,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import type { AppointmentStatus } from '@/context/AppointmentsContext';
 import type { AssistanceType } from '@/lib/dao/interfaces';
 import { useCountdown } from '@/hooks/useCountdown';
+import { useOpenOfferCount } from '@/hooks/useOpenOfferCount';
 import { parseRequestNotes } from '@/lib/scheduled/provider';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
 
@@ -58,6 +59,8 @@ export function UserRequestCard({
     const heldLeft = useCountdown(heldUntil);
     const heldTime = `${Math.floor(heldLeft / 60)}:${String(heldLeft % 60).padStart(2, '0')}`;
 
+    const waitingForQuotes = type === 'scheduled' && status === 'pending' && !(offersCloseAt && Date.parse(offersCloseAt) <= Date.now());
+    const quotesReceived = useOpenOfferCount(id, waitingForQuotes);
     const isWitness = assistanceType === 'witness' || type === 'witness';
     const canCancel = !!onCancel && (status === 'pending' || status === 'offered');
 
@@ -123,6 +126,13 @@ export function UserRequestCard({
                         };
                     }
                     // While the window is open a scheduled request is not "searching for a technician" (that is the immediate one): it waits for quotes.
+                    if (quotesReceived > 0) {
+                        return {
+                            label: t('dashboard.user.requestStatus.quotesReceived', { count: quotesReceived }),
+                            detail: t('dashboard.user.requestStatusDetail.quotesReceived'),
+                            bg: '#E7F6EE', color: '#15803D', dot: '#22A35A',
+                        };
+                    }
                     return {
                         label: t('dashboard.user.requestStatus.waitingQuotes'),
                         detail: t('dashboard.user.requestStatusDetail.waitingQuotes'),

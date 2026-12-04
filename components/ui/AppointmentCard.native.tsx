@@ -17,6 +17,7 @@ import { shareServiceReportPdf } from '@/components/on-site/FinalReportActions';
 import { appAlert } from '@/lib/ui/appAlert';
 import { LinearGradient } from 'expo-linear-gradient';
 import { formatLocalDateTime, videoCallBookedLabel } from '@/lib/video/videoCallTime';
+import { useOpenOfferCount } from '@/hooks/useOpenOfferCount';
 import { BANNER_COLORS, getCardState, getTypeBar, isPastState, stateTextKey } from './appointmentCardTheme';
 import { FixedLocationMap } from './FixedLocationMap';
 import { ScrollPressGuardContext } from '@/hooks/useScrollPressGuard';
@@ -161,7 +162,9 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
     const isPast = isPastState(state);
     // A canceled job has no detail screen to open: its card and CTA stay inert.
     const isCanceled = state === 'canceled';
-    const status = BANNER_COLORS[state];
+    // The owner's scheduled request that already has quotes says so, in green: it is waiting for their answer, not for providers.
+    const quotesReceived = useOpenOfferCount(appointment.id, !isMechanic && state === 'waitingQuotes');
+    const status = BANNER_COLORS[quotesReceived > 0 ? 'completed' : state];
     const typeBar = getTypeBar(appointment);
     const TypeIcon = typeBar.icon;
 
@@ -393,7 +396,9 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
                 <>
             <View className="flex-row items-center mt-3" style={{ gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: status.bg }}>
                 <Text className="font-outfit-bold text-[12px] uppercase" style={{ color: status.title, letterSpacing: 0.8 }}>
-                    {t(`appointments.list.card.status.${stateTextKey(state, isMechanic)}`)}
+                    {quotesReceived > 0
+                        ? t('appointments.list.card.status.quotesReceived', { count: quotesReceived })
+                        : t(`appointments.list.card.status.${stateTextKey(state, isMechanic)}`)}
                 </Text>
             </View>
                 </>

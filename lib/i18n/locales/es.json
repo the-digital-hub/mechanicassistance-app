@@ -331,7 +331,9 @@
         "awaitingConfirmation": "Confirmala",
         "disputed": "En revisión",
         "windowClosed": "Ofertas cerradas",
-        "waitingQuotes": "Esperando cotizaciones"
+        "waitingQuotes": "Esperando cotizaciones",
+        "quotesReceived_one": "{{count}} oferta recibida",
+        "quotesReceived_other": "{{count}} ofertas recibidas"
       },
       "requestStatusDetail": {
         "pending": "Buscando mecánico",
@@ -341,7 +343,8 @@
         "awaitingConfirmation": "El mecánico finalizó — confirmala",
         "disputed": "Soporte lo está revisando",
         "windowClosed": "Terminó el tiempo para recibir ofertas",
-        "waitingQuotes": "Los prestadores pueden cotizar hasta que cierre el plazo"
+        "waitingQuotes": "Los prestadores pueden cotizar hasta que cierre el plazo",
+        "quotesReceived": "Compará y elegí la que más te guste"
       },
       "offerHeldHint": "Confirmala antes de que termine la reserva.",
       "viewRequest": "Ver solicitud",
@@ -1274,6 +1277,8 @@
           "offered": "Servicio ofertado",
           "offeredHint": "Tocá para ver la oferta",
           "waitingQuotes": "Esperando cotizaciones",
+          "quotesReceived_one": "{{count}} oferta recibida",
+          "quotesReceived_other": "{{count}} ofertas recibidas",
           "waitingQuotesHint": "Los prestadores pueden cotizar hasta que cierre el plazo",
           "quotesClosed": "Ofertas cerradas",
           "quotesClosedHint": "Terminó el plazo para recibir ofertas",
