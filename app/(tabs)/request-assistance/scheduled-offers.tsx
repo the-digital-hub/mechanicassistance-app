@@ -458,19 +458,24 @@ export default function ScheduledOffersScreen() {
                                 {items.length > 0 ? (
                                     <View style={{ gap: 14 }}>
                                         {items.map((it) => (
-                                            <View key={it.name} className="flex-row items-center" style={{ gap: 12 }}>
+                                            <View key={it.name} className="flex-row items-start" style={{ gap: 12 }}>
                                                 <View className="items-center justify-center" style={{ width: 24, height: 24, borderRadius: 8, backgroundColor: it.quoted ? SC.blue : '#E8ECF4' }}>
                                                     {it.quoted ? <Check size={15} color="#FFFFFF" strokeWidth={3} /> : <Minus size={15} color="#5A6482" strokeWidth={3} />}
                                                 </View>
-                                                <Text className="font-outfit-semibold flex-1" style={{ fontSize: 16, lineHeight: 21, color: it.quoted ? SC.text : SC.muted }}>{it.name}</Text>
-                                                <Text className="font-outfit-bold" style={{ fontSize: 16, color: it.quoted ? SC.text : SC.muted }}>{it.quoted && it.total !== null ? money(it.total) : t('scheduledOffers.compare.notQuoted')}</Text>
+                                                {/* One column: the service, and what it costs right under it. */}
+                                                <View className="flex-1">
+                                                    <Text className="font-outfit-semibold" style={{ fontSize: 16, lineHeight: 21, color: it.quoted ? SC.text : SC.muted }}>{it.name}</Text>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: it.quoted ? SC.text : SC.muted, marginTop: 2 }}>{it.quoted && it.total !== null ? money(it.total) : t('scheduledOffers.compare.notQuoted')}</Text>
+                                                </View>
                                             </View>
                                         ))}
                                         {partsCharge ? (
-                                            <View className="flex-row items-center" style={{ gap: 12 }}>
+                                            <View className="flex-row items-start" style={{ gap: 12 }}>
                                                 <View className="items-center justify-center" style={{ width: 24, height: 24 }}><Wrench size={18} color={SC.muted} /></View>
-                                                <Text className="font-outfit-semibold flex-1" style={{ fontSize: 16, lineHeight: 21, color: SC.muted }}>{t('scheduledProvider.quote.partsPrice')}</Text>
-                                                <Text className="font-outfit-bold" style={{ fontSize: 16, color: SC.text }}>{money(partsCharge.total as number)}</Text>
+                                                <View className="flex-1">
+                                                    <Text className="font-outfit-semibold" style={{ fontSize: 16, lineHeight: 21, color: SC.muted }}>{t('scheduledProvider.quote.partsPrice')}</Text>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: SC.text, marginTop: 2 }}>{money(partsCharge.total as number)}</Text>
+                                                </View>
                                             </View>
                                         ) : null}
                                     </View>
