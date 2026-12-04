@@ -692,6 +692,11 @@ export default function AppointmentDetailScreen() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [appointment, id]);
 
+    // A hook, so it sits above the early returns below (a screen that renders fewer hooks than before crashes).
+    const detailsClosed = !!appointment && !isUserRole && !isVideoCall && detailsLocked(appointment);
+    const detailsOpensAt = appointment ? detailsOpenAt(appointment) : null;
+    const revealLeft = useRevealLeft(detailsClosed ? detailsOpensAt : null);
+
     if (!appointment) {
         if (appointmentsLoading || reloading) {
             return (
@@ -724,9 +729,6 @@ export default function AppointmentDetailScreen() {
             : null;
     const ownerMechanicName = offer?.mechanic.displayName ?? t('requestAssistance.mechanicFound.technicianFallback');
     // Technician, scheduled job still far away: no address, no client, no "Head out" yet (so the two sides cannot meet outside the app).
-    const detailsClosed = !isUserRole && !isVideoCall && detailsLocked(appointment);
-    const detailsOpensAt = detailsOpenAt(appointment);
-    const revealLeft = useRevealLeft(detailsClosed ? detailsOpensAt : null);
     const startsAt = appointment.date ? new Date(appointment.date) : null;
     // Only the area (city, state, zip), never the street: the address itself stays locked until it opens.
     const revealArea = detailsClosed && appointment.address ? coarseAddress(appointment.address, appointment.zip) : '';
