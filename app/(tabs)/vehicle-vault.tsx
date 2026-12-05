@@ -255,8 +255,8 @@ function VehicleVaultScreen() {
                 {vehicle && state === 'ready' ? (
                     <>
                         <View className="flex-row" style={{ gap: 8, marginBottom: 12 }}>
-                            {summary.services != null ? <Stat label={t('vault.stat.services')} value={String(summary.services)} /> : null}
                             {summary.mileage != null ? <Stat label={t('vault.stat.mileage')} value={miles(summary.mileage)} /> : null}
+                            {summary.services != null ? <Stat label={t('vault.stat.services')} value={String(summary.services)} /> : null}
                             {summary.lastServiceAt ? <Stat label={t('vault.stat.lastService')} value={dateOf(summary.lastServiceAt)} /> : null}
                         </View>
 
