@@ -75,6 +75,9 @@ export default function AssistanceRequestsScreen() {
   // The feed of the last visit: coming back to the tab shows it at once while it refreshes (no spinner, no empty screen).
   const [requests, setRequests] = useState<AssistanceRequest[]>(feedCache.userId === user?.id ? feedCache.items : []);
   const marketplaceFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage);
+  // Only its first load holds the screen back: a later (failed) reload must not bring the spinner back.
+  const marketplaceReady = useRef(false);
+  if (!marketplaceFeed.loading) marketplaceReady.current = true;
   const [isLoading, setIsLoading] = useState(!(feedCache.userId === user?.id && feedCache.items.length > 0));
   const [searchQuery, setSearchQuery] = useState('');
   // "Your quotes" is a filter of its own; the dashboard's quotes alert lands on it.
@@ -255,9 +258,11 @@ export default function AssistanceRequestsScreen() {
     });
   }, [visibleRequests, searchQuery, typeFilter, getServiceTypeLabel]);
 
-  if (userLoading || isLoading) {
+  // The scheduled requests and the quotes come from a second call: the list waits for both on the first load. Shown with only the first,
+  // the screen filled in twice and the second batch pushed everything down (the jump).
+  if (userLoading || isLoading || (!marketplaceReady.current && marketplaceFeed.loading)) {
     return (
-      <View className="flex-1 bg-white justify-center items-center">
+      <View className="flex-1 justify-center items-center" style={{ backgroundColor: '#F6F8FC' }}>
         <ActivityIndicator size="large" color="#0047AB" />
       </View>
     );
