@@ -1484,6 +1484,16 @@ export default function DashboardScreen() {
                                 />
                             </View>
                         )}
+                        {/* The partner offer, last: the same blue card the technician's dashboard ends with. */}
+                        <View style={{ marginTop: 24, marginBottom: 8 }}>
+                            <AseCta
+                                icon={ScanLine}
+                                badge={t('promotions.innova.eyebrow')}
+                                title={t('promotions.innova.title')}
+                                subtitle={t('promotions.innova.body')}
+                                onPress={() => router.push('/(tabs)/promotions' as never)}
+                            />
+                        </View>
                     </View>
                 )}
             </KeyboardAwareScrollView>

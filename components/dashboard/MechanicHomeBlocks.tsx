@@ -533,7 +533,7 @@ export function AttentionList({ items, hideLabel, onDismiss, restore }: { items:
 }
 
 /** Blue card inviting the technician to add an ASE certification. */
-export function AseCta({ badge, title, subtitle, onPress }: { badge: string; title: string; subtitle: string; onPress: () => void }) {
+export function AseCta({ badge, title, subtitle, onPress, icon: Icon = Award }: { badge: string; title: string; subtitle: string; onPress: () => void; /** The big icon of the card (the certification award by default). */ icon?: LucideIcon }) {
     return (
         <TouchableOpacity
             onPress={onPress}
@@ -543,7 +543,7 @@ export function AseCta({ badge, title, subtitle, onPress }: { badge: string; tit
         >
             <LinearGradient colors={['#2F6BFF', '#1E56E3', '#0B2A8E', '#061A66']} locations={[0, 0.38, 0.8, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <View className="items-center justify-center" style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.15)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' }}>
-                    <Award size={28} color="#FFFFFF" />
+                    <Icon size={28} color="#FFFFFF" />
                 </View>
                 <View className="flex-1">
                     <View className="flex-row items-center self-start rounded-full" style={{ gap: 5, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', marginBottom: 6 }}>
