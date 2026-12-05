@@ -143,7 +143,8 @@ function ScheduledRequestScreen() {
         notselected: t('scheduledProvider.titles.closed'),
         closed: t('scheduledProvider.titles.closed'),
     };
-    const BACK: Partial<Record<ViewId, ViewId>> = { quote: 'details', review: 'quote', decline: 'details' };
+    // Opened straight on the quote ("Quote this job" on a card): there is no summary screen behind it to go back to, back leaves.
+    const BACK: Partial<Record<ViewId, ViewId>> = { ...(quote ? {} : { quote: 'details' as ViewId }), review: 'quote', decline: 'details' };
     const onBack = () => {
         setNotice(null);
         const prev = BACK[view];
