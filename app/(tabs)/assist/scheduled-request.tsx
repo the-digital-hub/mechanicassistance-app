@@ -8,7 +8,7 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
-import { CARD_STYLE, Note, SC, StepHead, TextField, WizardHeader } from '@/components/scheduled/ui';
+import { CARD_STYLE, Note, SC, StepHead, TextField, VehicleIdsRow, WizardHeader } from '@/components/scheduled/ui';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import type { MarketplaceRequest } from '@/lib/dao/interfaces';
 import { parseAttachments } from '@/lib/media/attachments';
@@ -519,7 +519,8 @@ function ScheduledRequestScreen() {
                                 <IconBox icon={Car} size={44} />
                                 <View className="flex-1" style={{ minWidth: 0 }}>
                                     <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, letterSpacing: -0.3, color: SC.text }} numberOfLines={2}>{vehicle}</Text>
-                                    {request.vehicle?.vin ? <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: SC.mutedLight }} numberOfLines={1}>{`VIN ${request.vehicle.vin}`}</Text> : null}
+                                    {/* The VIN as a badge, like the vehicle cards elsewhere (the plate is never shown to the technician). */}
+                                    <VehicleIdsRow plate={null} vin={request.vehicle?.vin} plateLabel="" />
                                 </View>
                             </View>
 
