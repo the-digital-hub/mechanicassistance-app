@@ -115,3 +115,14 @@ export function dropRepeatedMileage(items: readonly VaultItem[]): VaultItem[] {
     }
     return items.filter((i) => !drop.has(i.id));
 }
+
+/**
+ * A calendar day (`YYYY-MM-DD`, or an ISO date-time) as text in the user's language, without the one-day shift a UTC midnight suffers in
+ * timezones behind UTC. Null when it is not a date.
+ */
+export function formatDay(value: string | null | undefined, locale: string): string | null {
+    const m = value ? /^(\d{4})-(\d{2})-(\d{2})/.exec(value) : null;
+    if (!m) return null;
+    const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
+}

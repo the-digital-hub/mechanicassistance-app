@@ -4416,6 +4416,7 @@
     },
     "recalls": {
       "heading": "Retiros de seguridad",
+      "reportedOn": "Reportado el {{date}}",
       "title_one": "{{count}} retiro de seguridad para revisar",
       "title_other": "{{count}} retiros de seguridad para revisar",
       "body": "Fuente: NHTSA, la Administración Nacional de Seguridad del Tráfico en las Carreteras de EE. UU. Publicados para esta marca, modelo y año. Consultá en una concesionaria si el tuyo está afectado.",

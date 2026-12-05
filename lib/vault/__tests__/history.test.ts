@@ -1,5 +1,5 @@
 import type { VaultItem } from '@/lib/dao/VehicleVaultDAO';
-import { countByType, dropRepeatedMileage, documentExpiry, filterItems, mergePages, normalizeSummary, parseCostCents, parseMileage, toDay } from '@/lib/vault/history';
+import { countByType, dropRepeatedMileage, formatDay, documentExpiry, filterItems, mergePages, normalizeSummary, parseCostCents, parseMileage, toDay } from '@/lib/vault/history';
 
 const item = (id: string, type: VaultItem['type'], at: string, mileage?: number): VaultItem => ({ id, type, at, mileage });
 
@@ -58,5 +58,17 @@ describe('dropRepeatedMileage', () => {
             item('m1', 'mileage', '2026-11-01', 12000),
         ];
         expect(dropRepeatedMileage(items).map((i) => i.id)).toEqual(['s1', 'm3', 'm1']);
+    });
+});
+
+describe('formatDay', () => {
+    it('shows the calendar day as written, in the given language', () => {
+        expect(formatDay('2026-08-25', 'en')).toBe('Aug 25, 2026');
+        expect(formatDay('2026-08-25T00:00:00.000Z', 'en')).toBe('Aug 25, 2026');
+        expect(formatDay('2026-08-25', 'es')).toMatch(/25/);
+    });
+    it('is null for anything else', () => {
+        expect(formatDay(null, 'en')).toBeNull();
+        expect(formatDay('28/11/2023', 'en')).toBeNull();
     });
 });

@@ -4,6 +4,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 
 import { OwnerSheet } from '@/components/dashboard/OwnerHomeBlocks';
 import type { VaultRecall } from '@/lib/dao/VehicleVaultDAO';
+import { formatDay } from '@/lib/vault/history';
 
 function Flag({ text, danger }: { text: string; danger?: boolean }) {
     return (
@@ -26,10 +27,7 @@ function Block({ label, text, lines }: { label: string; text?: string | null; li
 /** The safety recalls published for the vehicle's make, model and year, read right here. */
 export function RecallsSheet({ visible, recalls, onClose, focusId }: { visible: boolean; recalls: VaultRecall[]; onClose: () => void; /** The recall to open expanded (the one tapped in the list), if any. */ focusId?: string | null }) {
     const { t, i18n } = useTranslation();
-    const day = (iso?: string | null) => {
-        const d = iso ? new Date(iso) : null;
-        return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric', year: 'numeric' }) : null;
-    };
+    const day = (iso?: string | null) => formatDay(iso, i18n.language);
     // The official texts are long: each recall opens on its risk and expands to the full account.
     const [openId, setOpenId] = useState<string | null>(focusId ?? null);
     React.useEffect(() => { if (visible) setOpenId(focusId ?? null); }, [visible, focusId]);
@@ -50,7 +48,7 @@ export function RecallsSheet({ visible, recalls, onClose, focusId }: { visible: 
                         ) : null}
                         <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#0B1530' }}>{r.component || t('vault.recalls.noComponent')}</Text>
                         <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690', marginTop: 1 }}>
-                            {[r.campaignNumber, day(r.reportDate)].filter(Boolean).join(' · ')}
+                            {[r.campaignNumber, day(r.reportedOn) ? t('vault.recalls.reportedOn', { date: day(r.reportedOn) }) : null].filter(Boolean).join(' · ')}
                         </Text>
                         <Block label={t('vault.recalls.risk')} text={r.consequence} lines={open ? undefined : 3} />
                         {open ? <Block label={t('vault.recalls.what')} text={r.summary} /> : null}

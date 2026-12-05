@@ -4415,6 +4415,7 @@
     },
     "recalls": {
       "heading": "Safety recalls",
+      "reportedOn": "Reported {{date}}",
       "title_one": "{{count}} safety recall to check",
       "title_other": "{{count}} safety recalls to check",
       "body": "Source: NHTSA, the U.S. National Highway Traffic Safety Administration. Published for this make, model and year. Ask a dealer whether yours is affected.",

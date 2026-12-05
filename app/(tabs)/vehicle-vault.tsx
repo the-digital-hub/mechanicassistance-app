@@ -18,7 +18,7 @@ import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { vehicleVaultDAO, type VaultDocument, type VaultDocumentKind, type VaultItem, type VaultRecalls } from '@/lib/dao/VehicleVaultDAO';
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import { nextSteps } from '@/lib/vault/nextStep';
-import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
+import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, formatDay, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
 import { Car, Check, FileText, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react-native';
 
 const CARD = { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E3E8F2' } as const;
@@ -300,7 +300,7 @@ export default function VehicleVaultScreen() {
                                                         </View>
                                                         <View style={{ flex: 1, minWidth: 0 }}>
                                                             <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#0B1530' }} numberOfLines={2}>{r.component || t('vault.recalls.noComponent')}</Text>
-                                                            {r.campaignNumber ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{r.campaignNumber}</Text> : null}
+                                                            {r.campaignNumber ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{[r.campaignNumber, formatDay(r.reportedOn, i18n.language) ? t('vault.recalls.reportedOn', { date: formatDay(r.reportedOn, i18n.language) }) : null].filter(Boolean).join(' · ')}</Text> : null}
                                                         </View>
                                                         <Ionicons name="chevron-forward" size={16} color="#9AA3B8" />
                                                     </TouchableOpacity>

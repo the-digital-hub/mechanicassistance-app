@@ -63,7 +63,8 @@ export interface VaultDocumentInput {
 
 export interface VaultRecall {
     campaignNumber?: string | null;
-    reportDate?: string | null;
+    /** The day NHTSA received the report, `YYYY-MM-DD`. */
+    reportedOn?: string | null;
     component?: string | null;
     summary?: string | null;
     consequence?: string | null;
