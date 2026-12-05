@@ -272,7 +272,8 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
     return (
         <View style={{ paddingTop: 14, paddingBottom: pages > 1 ? 12 : 14, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: C.borderSoft }} testID="earn-nudge">
             <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
-                <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onSwipeEnd} scrollEventThrottle={16} bounces={false} scrollEnabled={pages > 1}>
+                {/* Pages of different heights share the tallest one's room; each sits in the middle of it, so a short tip does not hang from the top. */}
+                <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onSwipeEnd} scrollEventThrottle={16} bounces={false} scrollEnabled={pages > 1} contentContainerStyle={{ alignItems: 'center' }}>
                     {pageList.map(({ key, icon: Icon, tone, label, text, cta, live, onPress, onDismiss, testID, a11y }) => {
                         // Layout written out (not a className): a Pressable with a style function does not take NativeWind's row, and the text ran off the page.
                         const pageStyle = { width: width || undefined, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: 14, gap: 12, minHeight: 48 };

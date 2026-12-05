@@ -171,7 +171,8 @@ export default function VehicleVaultScreen() {
     const openAdd = (kind: VaultDocumentKind | null) => () => { setAddPreset(kind); setAddOpen(true); };
     const tips = nextSteps({ items, docs, lastServiceAt: summary.lastServiceAt, recallCount }).map((st) => {
         const key = st.kind === 'docExpiring' ? `docExpiring:${st.title}` : st.kind;
-        const dated = st.kind === 'schedule' && st.lastServiceAt ? formatDay(st.lastServiceAt, i18n.language) : null;
+        // A timestamp of the last service: shown in the owner's own day, the same as the "Last service" figure above.
+        const dated = st.kind === 'schedule' && st.lastServiceAt ? dateOf(st.lastServiceAt) || null : null;
         const text = t(`vault.next.${st.kind}.text`, {
             count: 'count' in st ? st.count : 0,
             months: 'months' in st ? st.months : 0,
@@ -186,10 +187,10 @@ export default function VehicleVaultScreen() {
             case 'video': return { key, icon: Video, label, text, cta: t('vault.next.video.cta'), onPress: toVideo };
             case 'due': return { key, icon: CalendarClock, label, text, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
             case 'schedule': return { key, icon: CalendarClock, label, text, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
-            case 'recalls': return { key, icon: TriangleAlert, label, text, onPress: () => { setRecallFocus(null); setRecallsOpen(true); } };
-            case 'docExpiring': return { key, icon: FileText, label, text, onPress: openAdd('insurance') };
-            case 'noInsurance': return { key, icon: ShieldCheck, label, text, onPress: openAdd('insurance') };
-            default: return { key, icon: FileText, label, text, onPress: openAdd(null) };
+            case 'recalls': return { key, icon: TriangleAlert, label, text, cta: t('vault.next.recalls.cta'), onPress: () => { setRecallFocus(null); setRecallsOpen(true); } };
+            case 'docExpiring': return { key, icon: FileText, label, text, cta: t('vault.next.docExpiring.cta'), onPress: openAdd('insurance') };
+            case 'noInsurance': return { key, icon: ShieldCheck, label, text, cta: t('vault.next.noInsurance.cta'), onPress: openAdd('insurance') };
+            default: return { key, icon: FileText, label, text, cta: t('vault.next.empty.cta'), onPress: openAdd(null) };
         }
     });
 
