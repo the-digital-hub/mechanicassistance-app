@@ -119,8 +119,8 @@ export function ObdReportSheet({ item, onClose }: { item: VaultItem | null; onCl
 
                 {requestId && report?.documentKey ? (
                     <>
-                        <TouchableOpacity onPress={openFile} disabled={opening} activeOpacity={0.8} accessibilityRole="button" style={{ minHeight: 48, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }} testID="vault-obd-file">
-                            {opening ? <ActivityIndicator color="#4A5470" /> : <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>{t('vault.obd.openFile')}</Text>}
+                        <TouchableOpacity onPress={openFile} disabled={opening} activeOpacity={0.8} accessibilityRole="button" style={{ minHeight: 48, borderRadius: BUTTON_RADIUS, backgroundColor: '#1E56E3', alignItems: 'center', justifyContent: 'center' }} testID="vault-obd-file">
+                            {opening ? <ActivityIndicator color="#FFFFFF" /> : <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#FFFFFF' }}>{t('vault.obd.openFile')}</Text>}
                         </TouchableOpacity>
                         {fileError ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#D14343' }}>{t('vault.obd.openFileError')}</Text> : null}
                     </>
