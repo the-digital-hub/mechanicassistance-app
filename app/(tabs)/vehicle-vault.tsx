@@ -43,9 +43,9 @@ const ICON: Record<VaultItem['type'], keyof typeof Ionicons.glyphMap> = {
 function Stat({ label, value }: { label: string; value: string }) {
     return (
         // A soft blue tint with a thin blue line, like the tiles of the vehicle care card on the dashboard.
-        <View style={{ ...CARD, flex: 1, padding: 12, backgroundColor: '#F4F8FF', borderColor: '#DCE8FF' }}>
+        <View style={{ ...CARD, flex: 1, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: '#F4F8FF', borderColor: '#DCE8FF' }}>
             <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{label}</Text>
-            <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 23, color: '#0B1530', marginTop: 2 }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+            <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 21, color: '#0B1530', marginTop: 0 }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
         </View>
     );
 }
