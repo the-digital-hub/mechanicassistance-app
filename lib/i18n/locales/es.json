@@ -4418,7 +4418,7 @@
       "heading": "Retiros de seguridad",
       "title_one": "{{count}} retiro de seguridad para revisar",
       "title_other": "{{count}} retiros de seguridad para revisar",
-      "body": "Publicados para esta marca, modelo y año. Consultá en una concesionaria si el tuyo está afectado.",
+      "body": "Fuente: NHTSA, la Administración Nacional de Seguridad del Tráfico en las Carreteras de EE. UU. Publicados para esta marca, modelo y año. Consultá en una concesionaria si el tuyo está afectado.",
       "sheetTitle": "Retiros de seguridad",
       "parkIt": "No manejar",
       "parkOutside": "Estacionar afuera",
@@ -4429,7 +4429,7 @@
       "fix": "La solución",
       "more": "Ver todos los detalles",
       "less": "Ver menos",
-      "source": "Textos tal como los publica NHTSA, en inglés."
+      "source": "Datos de la NHTSA (nhtsa.gov), la agencia de seguridad vehicular del gobierno de EE. UU. Textos tal como se publican, en inglés."
     },
     "add": {
       "button": "Agregar servicio o documento",
