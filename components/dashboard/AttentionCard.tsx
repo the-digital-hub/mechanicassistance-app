@@ -62,8 +62,8 @@ export function AttentionCard({ item, dismissLabel, onDismiss, restore }: {
     const tone = TONES[item.tone];
     const Icon = item.icon;
     const slides = item.slides ?? [];
-    // The action always sits under the text, at its end: every card keeps the same look, whatever its text length.
-    const stacked = true;
+    // Text and action on one line (text left, action right): no empty band under the text; a long text wraps to two lines.
+    const stacked = false;
     const lines = stacked ? { title: 3, sub: 2 } : { title: 2, sub: 1 };
     // No card inside the card: the text sits straight on the alert, at the card's left edge like the icon, and the action at its end.
     const rowStyle = stacked
