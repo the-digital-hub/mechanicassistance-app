@@ -130,20 +130,9 @@ export function EmergencyRow({ label, items, horizontalInset = 40, collapsed = f
     if (items.length === 0) return null;
     return (
         <View>
-            <TouchableOpacity
-                onPress={onToggle}
-                disabled={!onToggle}
-                activeOpacity={0.7}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: !collapsed }}
-                className="flex-row items-center justify-between"
-                style={{ marginTop: 16, marginBottom: collapsed ? 0 : 8 }}
-                testID="additional-services-toggle"
-            >
-                <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: C.muted }}>{label}</Text>
-                {onToggle ? (collapsed ? <ChevronRight size={18} color={C.mutedLight} /> : <ChevronDown size={18} color={C.mutedLight} />) : null}
-            </TouchableOpacity>
+            <View style={{ marginTop: 20 }}>
+                <OwnerSectionTitle title={label} collapsed={collapsed} onToggle={onToggle} />
+            </View>
             {collapsed ? null : <View className="flex-row flex-wrap" style={{ gap: GAP }}>
                 {items.map((e) => {
                     const Icon = e.icon;
