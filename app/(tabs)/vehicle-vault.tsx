@@ -202,30 +202,24 @@ function VehicleVaultScreen() {
     const maintenance = upcomingMaintenance({ items, mileage: summary.mileage });
     const tips = nextSteps({ items, docs, lastServiceAt: summary.lastServiceAt, recallCount, tiresMissing: !!vehicle && !vehicle.frontTires }).map((st) => {
         const key = st.kind === 'docExpiring' ? `docExpiring:${st.title}` : st.kind;
-        // A timestamp of the last service: shown in the owner's own day, the same as the "Last service" figure above.
-        const dated = st.kind === 'schedule' && st.lastServiceAt ? dateOf(st.lastServiceAt) || null : null;
+        // The key number of the tip (codes, recalls, months, days) goes inside its sentence: no badge next to the label.
+        const count = st.kind === 'obd' || st.kind === 'recalls' ? st.count : st.kind === 'due' ? st.months : st.kind === 'docExpiring' ? st.days : undefined;
         const text = t(`vault.next.${st.kind}.text`, {
             title: 'title' in st ? st.title : '',
             context: st.kind === 'docExpiring' && st.expired ? 'expired' : undefined,
+            count,
         });
-        // The key figure of the tip goes in a badge on its label line, not inside the sentence.
-        const figure =
-            st.kind === 'obd' || st.kind === 'recalls' ? t(`vault.next.${st.kind}.figure`, { count: st.count })
-            : st.kind === 'due' ? t('vault.next.due.figure', { count: st.months })
-            : st.kind === 'docExpiring' ? t(st.expired ? 'vault.next.docExpiring.figure_expired' : 'vault.next.docExpiring.figure', { count: st.days })
-            : dated ? t('vault.next.schedule.figure', { date: dated })
-            : undefined;
         const label = t(`vault.next.${st.kind}.label`);
         switch (st.kind) {
-            case 'obd': return { key, icon: Video, label, text, figure, cta: t('vault.next.video.cta'), onPress: toVideo };
-            case 'video': return { key, icon: Video, label, text, figure, cta: t('vault.next.video.cta'), onPress: toVideo };
-            case 'due': return { key, icon: CalendarClock, label, text, figure, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
-            case 'schedule': return { key, icon: CalendarClock, label, text, figure, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
-            case 'recalls': return { key, icon: TriangleAlert, label, text, figure, cta: t('vault.next.recalls.cta'), onPress: () => { setRecallFocus(null); setRecallsOpen(true); } };
-            case 'docExpiring': return { key, icon: FileText, label, text, figure, cta: t('vault.next.docExpiring.cta'), onPress: openAdd('insurance') };
-            case 'tireSize': return { key, icon: CircleDot, label, text, figure, cta: t('vault.next.tireSize.cta'), onPress: () => router.push({ pathname: '/(tabs)/vehicles', params: { edit: vehicle?.id ?? '', section: 'tires' } } as never) };
-            case 'noInsurance': return { key, icon: ShieldCheck, label, text, figure, cta: t('vault.next.noInsurance.cta'), onPress: openAdd('insurance') };
-            default: return { key, icon: FileText, label, text, figure, cta: t('vault.next.empty.cta'), onPress: openAdd(null) };
+            case 'obd': return { key, icon: Video, label, text, cta: t('vault.next.video.cta'), onPress: toVideo };
+            case 'video': return { key, icon: Video, label, text, cta: t('vault.next.video.cta'), onPress: toVideo };
+            case 'due': return { key, icon: CalendarClock, label, text, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
+            case 'schedule': return { key, icon: CalendarClock, label, text, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
+            case 'recalls': return { key, icon: TriangleAlert, label, text, cta: t('vault.next.recalls.cta'), onPress: () => { setRecallFocus(null); setRecallsOpen(true); } };
+            case 'docExpiring': return { key, icon: FileText, label, text, cta: t('vault.next.docExpiring.cta'), onPress: openAdd('insurance') };
+            case 'tireSize': return { key, icon: CircleDot, label, text, cta: t('vault.next.tireSize.cta'), onPress: () => router.push({ pathname: '/(tabs)/vehicles', params: { edit: vehicle?.id ?? '', section: 'tires' } } as never) };
+            case 'noInsurance': return { key, icon: ShieldCheck, label, text, cta: t('vault.next.noInsurance.cta'), onPress: openAdd('insurance') };
+            default: return { key, icon: FileText, label, text, cta: t('vault.next.empty.cta'), onPress: openAdd(null) };
         }
     });
 

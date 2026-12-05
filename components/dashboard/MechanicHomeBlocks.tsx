@@ -294,7 +294,7 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
                                             ) : null}
                                         </View>
                                     ) : null}
-                                    <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: C.text }}>{text}</Text>
+                                    <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: C.text }} numberOfLines={3}>{text}</Text>
                                     {cta ? (
                                         <View className="flex-row items-center self-start" style={{ gap: 4, marginTop: 8, minHeight: 32, paddingLeft: 14, paddingRight: 10, borderRadius: 100, backgroundColor: C.blue }}>
                                             <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#FFFFFF' }}>{cta}</Text>
