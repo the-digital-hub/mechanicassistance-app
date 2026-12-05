@@ -121,7 +121,7 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                         accessibilityRole="button"
                         accessibilityLabel={t('vehicles.form.design.scanVin')}
                         testID="vin-scan-icon"
-                        style={{ height: 52, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.55)' }}
+                        style={{ height: 52, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.55)' }}
                     >
                         <Ionicons name="barcode-outline" size={22} color="#FFFFFF" />
                         <Text className="font-outfit-bold" style={{ ...TYPE.body, color: '#FFFFFF' }}>{t('vehicles.form.design.scanVin')}</Text>
@@ -140,8 +140,8 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: 8,
-                        backgroundColor: ready ? '#10B981' : 'rgba(255,255,255,0.08)',
-                        opacity: ready ? 1 : 0.7,
+                        backgroundColor: ready ? '#10B981' : 'rgba(255,255,255,0.28)',
+                        opacity: 1,
                     }}
                 >
                     <AVIcon name="search" color={buttonInk} />
