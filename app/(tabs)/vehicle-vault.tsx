@@ -9,6 +9,7 @@ import { OwnerSectionTitle, OwnerSheet, RequestFilterChips, SheetOption } from '
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { VehicleTitle } from '@/components/ui/VehicleTitle';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
+import { PagerRow } from '@/components/ui/PagerRow';
 import { AddVaultSheet } from '@/components/vault/AddVaultSheet';
 import { ObdReportSheet } from '@/components/vault/ObdReportSheet';
 import { RecallsSheet } from '@/components/vault/RecallsSheet';
@@ -17,11 +18,10 @@ import type { Vehicle } from '@/lib/dao/interfaces';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { vehicleVaultDAO, type VaultDocument, type VaultDocumentKind, type VaultItem, type VaultRecalls } from '@/lib/dao/VehicleVaultDAO';
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
-import { TYPE } from '@/lib/ui/type';
 import { assistanceTypeRoute, codeFor, useAssistanceTypeCatalog } from '@/lib/assistance-types';
 import { nextSteps } from '@/lib/vault/nextStep';
 import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, formatDay, paginate, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
-import { CalendarClock, Car, ChevronLeft, ChevronRight, FileText, ShieldCheck, TriangleAlert, Video } from 'lucide-react-native';
+import { CalendarClock, Car, FileText, ShieldCheck, TriangleAlert, Video } from 'lucide-react-native';
 
 const CARD = { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E3E8F2' } as const;
 const PAGE = 50;
@@ -84,10 +84,11 @@ export default function VehicleVaultScreen() {
 
     const vehicle = vehicles.find((v) => v.id === vehicleId) ?? null;
 
+    const userId = user?.id;
     const load = useCallback(async () => {
-        if (!user?.id) return;
+        if (!userId) return;
         try {
-            const list = await vehicleDAO.getByUser(user.id);
+            const list = await vehicleDAO.getByUser(userId);
             setVehicles(list);
             const id = (idRef.current && list.some((v) => v.id === idRef.current) ? idRef.current : null) ?? list[0]?.id ?? null;
             idRef.current = id;
@@ -108,7 +109,7 @@ export default function VehicleVaultScreen() {
         } catch {
             setState('error');
         }
-    }, [user?.id]);
+    }, [userId]);
 
     useFocusEffect(useCallback(() => { void load(); }, [load]));
 
@@ -132,6 +133,8 @@ export default function VehicleVaultScreen() {
     const counts = useMemo(() => countByType(visibleItems), [visibleItems]);
     const shown = useMemo(() => filterItems(visibleItems, filter), [visibleItems, filter]);
     const pager = paginate(shown, page, PAGE_SIZE);
+    const [recallsPage, setRecallsPage] = useState(0);
+    const recallPager = paginate(recalls?.recalls ?? [], recallsPage, PAGE_SIZE);
     // A new page of the history starts at the top of the list, not wherever the pager was.
     const goToPage = (n: number) => { setPage(n); scrollRef.current?.scrollTo({ y: Math.max(0, historyY.current - 12), animated: true }); };
     const chips = VAULT_FILTERS
@@ -287,39 +290,21 @@ export default function VehicleVaultScreen() {
                             </View>
                         )}
                         {shown.length > PAGE_SIZE || nextBefore ? (
-                            // The same pager as the technician's earnings (payments): round white buttons with a blue edge, the range between them.
-                            <View className="flex-row items-center justify-between mt-3 mb-2" testID="vault-pager">
-                                <TouchableOpacity
-                                    onPress={() => goToPage(pager.page - 1)}
-                                    disabled={pager.page === 0}
-                                    className="w-11 h-11 rounded-full items-center justify-center bg-white border"
-                                    style={{ borderColor: '#BFD3F5', opacity: pager.page === 0 ? 0.4 : 1 }}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={t('vault.pager.prev')}
-                                    testID="vault-pager-prev"
-                                >
-                                    <ChevronLeft size={20} color="#0047AB" />
-                                </TouchableOpacity>
-                                <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: '#4B5563' }}>
-                                    {t('vault.pager.range', { from: pager.from, to: pager.to, total: pager.total })}{nextBefore ? '+' : ''}
-                                </Text>
-                                <TouchableOpacity
-                                    onPress={async () => {
-                                        const last = pager.page >= pager.pages - 1;
-                                        // On the last loaded page, more is fetched from the backend first.
-                                        if (last && nextBefore) await loadMore();
-                                        goToPage(pager.page + 1);
-                                    }}
-                                    disabled={(pager.page >= pager.pages - 1 && !nextBefore) || loadingMore}
-                                    className="w-11 h-11 rounded-full items-center justify-center bg-white border"
-                                    style={{ borderColor: '#BFD3F5', opacity: pager.page >= pager.pages - 1 && !nextBefore ? 0.4 : 1 }}
-                                    accessibilityRole="button"
-                                    accessibilityLabel={t('vault.pager.next')}
-                                    testID="vault-pager-next"
-                                >
-                                    {loadingMore ? <ActivityIndicator color="#0047AB" /> : <ChevronRight size={20} color="#0047AB" />}
-                                </TouchableOpacity>
-                            </View>
+                            <PagerRow
+                                testID="vault-pager"
+                                rangeText={`${t('vault.pager.range', { from: pager.from, to: pager.to, total: pager.total })}${nextBefore ? '+' : ''}`}
+                                canPrev={pager.page > 0}
+                                // On the last loaded page, "next" fetches more from the backend first.
+                                canNext={pager.page < pager.pages - 1 || !!nextBefore}
+                                loading={loadingMore}
+                                onPrev={() => goToPage(pager.page - 1)}
+                                onNext={async () => {
+                                    if (pager.page >= pager.pages - 1 && nextBefore) await loadMore();
+                                    goToPage(pager.page + 1);
+                                }}
+                                prevLabel={t('vault.pager.prev')}
+                                nextLabel={t('vault.pager.next')}
+                            />
                         ) : null}
 
                             </>
@@ -360,7 +345,7 @@ export default function VehicleVaultScreen() {
                                     <>
                                         <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: '#6B7690', marginBottom: 10 }}>{t('vault.recalls.body')}</Text>
                                         <View style={{ ...CARD, paddingHorizontal: 14 }}>
-                                            {(recalls?.recalls ?? []).map((r, idx) => {
+                                            {recallPager.items.map((r, idx) => {
                                                 const id = r.campaignNumber ?? String(idx);
                                                 return (
                                                     <TouchableOpacity key={id} onPress={() => { setRecallFocus(id); setRecallsOpen(true); }} activeOpacity={0.7} accessibilityRole="button" style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 12, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: '#EDF0F6' }}>
@@ -377,6 +362,18 @@ export default function VehicleVaultScreen() {
                                                 );
                                             })}
                                         </View>
+                                        {(recalls?.recalls.length ?? 0) > PAGE_SIZE ? (
+                                            <PagerRow
+                                                testID="recalls-pager"
+                                                rangeText={t('vault.pager.range', { from: recallPager.from, to: recallPager.to, total: recallPager.total })}
+                                                canPrev={recallPager.page > 0}
+                                                canNext={recallPager.page < recallPager.pages - 1}
+                                                onPrev={() => setRecallsPage(recallPager.page - 1)}
+                                                onNext={() => setRecallsPage(recallPager.page + 1)}
+                                                prevLabel={t('vault.pager.prev')}
+                                                nextLabel={t('vault.pager.next')}
+                                            />
+                                        ) : null}
                                     </>
                                 ) : null}
                             </View>
