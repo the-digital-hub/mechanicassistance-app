@@ -40,8 +40,17 @@ type ViewId = 'details' | 'quote' | 'review' | 'sent' | 'decline' | 'declined' |
 const DECLINE_REASONS = ['far', 'dates', 'services', 'other'] as const;
 const BORDER = '#E4EAF5';
 
+/**
+ * The tab navigator keeps a screen it already has and only swaps its params, so a second "Quote this job" would have landed on whatever the
+ * first visit left (details, a sent quote). Keyed by what it was opened with, the screen starts over every time it is opened.
+ */
+export default function ScheduledRequestRoute() {
+    const { requestId, quote, decline } = useLocalSearchParams<{ requestId: string; decline?: string; quote?: string }>();
+    return <ScheduledRequestScreen key={`${requestId ?? ''}|${quote ?? ''}|${decline ?? ''}`} />;
+}
+
 /** Provider side of a scheduled request, as in the design: details → quote → review → sent, plus the outcomes. */
-export default function ScheduledRequestScreen() {
+function ScheduledRequestScreen() {
     // The fixed bar (total + Review) steps aside while typing: behind the keyboard it was only a blur.
     const keyboardOpen = useKeyboardOpen();
     const { t, i18n } = useTranslation();
