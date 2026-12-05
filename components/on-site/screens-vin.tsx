@@ -10,7 +10,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 
 import type { OnSiteVisit } from '@/lib/dao/OnSiteDAO';
 import { allowAutoRotation, lockLandscape, lockPortrait } from '@/lib/orientation';
-import { pinchZoom, startZoom } from '@/lib/onsite/cameraZoom';
+import { pinchZoom } from '@/lib/onsite/cameraZoom';
 import { backCameraZoomInfo, canReadText, recognizeText } from '@/modules/vin-text';
 import { compareVins, declaredVin, extractVin, extractVinFromText, isValidVin, normalizeVin, vinCheckDigitOk, type VinCapture } from '@/lib/onsite/vin';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -62,10 +62,11 @@ function VinScannerBody({ onClose, onVin }: { onClose: () => void; onVin: (vin: 
     const [found, setFound] = React.useState<string | null>(null);
     // The flashlight, for a sticker in a dark door jamb. It goes off by itself when the scanner closes.
     const [torch, setTorch] = React.useState(false);
-    // Zoom like the Camera app: the virtual back camera (it switches lenses and focuses close up by itself), starting on the main
-    // lens, and a pinch of two fingers anywhere on the picture zooms it.
+    // Zoom like the Camera app: the virtual back camera (it switches lenses and focuses close up by itself), starting on its widest view
+    // and a pinch of two fingers anywhere on the picture zooms it.
     const zoomInfo = React.useMemo(() => backCameraZoomInfo(), []);
-    const [zoom, setZoom] = React.useState(() => startZoom(zoomInfo));
+    // Starts at 0: the widest the camera gives, no zoom at all (the main lens' "1x" already looked zoomed in on the phone).
+    const [zoom, setZoom] = React.useState(0);
     const zoomRef = React.useRef(zoom);
     zoomRef.current = zoom;
     const pinch = React.useRef<{ d0: number; z0: number } | null>(null);
