@@ -100,15 +100,15 @@ export function RequestAssistanceCta({ title, subtitle, onPress }: { title: stri
             accessibilityRole="button"
             style={{ borderRadius: 24, backgroundColor: C.blue, shadowColor: C.blue, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.32, shadowRadius: 14, elevation: 6 }}
         >
-            <LinearGradient colors={['#2F6BFF', '#1E56E3', '#0B2A8E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, minHeight: 120, paddingHorizontal: 20, paddingVertical: 28, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                <View className="items-center justify-center" style={{ width: 58, height: 58, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.18)' }}>
-                    <Wrench size={29} color="#FFFFFF" />
+            <LinearGradient colors={['#2F6BFF', '#1E56E3', '#0B2A8E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, minHeight: 128, paddingHorizontal: 20, paddingVertical: 30, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <View className="items-center justify-center" style={{ width: 60, height: 60, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.18)' }}>
+                    <Wrench size={30} color="#FFFFFF" />
                 </View>
                 <View className="flex-1">
-                    <Text className="font-outfit-bold" style={{ fontSize: 21, letterSpacing: -0.4, color: '#FFFFFF' }} numberOfLines={1} adjustsFontSizeToFit>{title}</Text>
-                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 18, color: 'rgba(255,255,255,0.88)', marginTop: 3 }}>{subtitle}</Text>
+                    <Text className="font-outfit-bold" style={{ fontSize: 22, letterSpacing: -0.5, color: '#FFFFFF' }} numberOfLines={1} adjustsFontSizeToFit>{title}</Text>
+                    <Text className="font-outfit-regular" style={{ fontSize: 15, lineHeight: 19, color: 'rgba(255,255,255,0.88)', marginTop: 3 }}>{subtitle}</Text>
                 </View>
-                <View className="items-center justify-center" style={{ width: 32, height: 32, borderRadius: 11, backgroundColor: '#FFFFFF' }}>
+                <View className="items-center justify-center" style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: '#FFFFFF' }}>
                     <ChevronRight size={19} color={C.blueDark} />
                 </View>
             </LinearGradient>
