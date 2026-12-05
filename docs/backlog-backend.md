@@ -610,3 +610,23 @@ Juan Pablo construye la web del dueño sobre este backend. Los pedidos (CORS y s
 - **Chat y llamadas:** mientras los datos estén cerrados, el chat entre ambos (si existe antes de la ventana) debe filtrar teléfonos, mails y direcciones, o abrirse a la misma hora. Pendiente de definir con producto.
 - **Qué hizo la app:** con la misma regla (2 h), oculta en el técnico el nombre del cliente, la pestaña Client, la dirección, el mapa, «View in Maps» y «Head out», y muestra «La dirección y el cliente se abren a las HH:MM». Es solo la pantalla: sin el cambio del backend, los datos siguen llegando en la respuesta.
 - **Prueba:** aceptar un agendado para dentro de 3 días: la respuesta del técnico trae solo ciudad y zip y no trae el cliente. A 2 h de la llegada trae la dirección y el cliente.
+
+
+---
+
+## BG — Una videollamada cerrada sigue `accepted` en `/video` y con `elapsedSeconds` congelado (MA-685)
+
+- **Qué pasa:** AS-EGXSW8 figura Completed (pago capturado) en el Hub y aun así `GET /api/appointments/:id/video` devuelve `status: accepted` con `elapsedSeconds` ≈ 114 (lo que duró). La app arma el inicio como «ahora menos `elapsedSeconds`», así que muestra un reloj que arranca de nuevo cada vez que se abre.
+- **Qué falta:** que al cerrar la solicitud (técnico, confirmación del dueño o automática, cancelación) el estado de `/video` pase a terminado y deje de devolver `elapsedSeconds` como si corriera; que una llamada pasada de su tiempo se corte sola en el servidor; y que pedido y llamada avancen juntos.
+- **Qué hizo la app:** si la solicitud ya está cerrada (estado final o `completedAt`), no muestra reloj ni «Join» aunque `/video` diga `accepted`. Es una defensa, no el arreglo.
+
+## BH — El feed del técnico devuelve agendados con la ventana de cotizaciones vencida (MA-686)
+
+- **Qué pasa:** `GET /marketplace/requests` sigue devolviendo agendados cuyo `offersCloseAt` ya pasó (visto: pedido para el 3-dic, listado el 5-dic con «0 h left»), que ya no se pueden cotizar.
+- **Qué falta:** no devolverlos; pasarlos a un estado terminal (`expired`) al vencerse la ventana; y pasar a `expired` las cotizaciones enviadas sobre ellos.
+- **Qué hizo la app:** los oculta de «New requests» (dashboard y Requests). Defensa; otros clientes siguen recibiéndolos.
+
+## BI — Edad mínima de 16 años para el dueño del vehículo
+
+- **Qué cambió en la app:** el registro acepta dueños desde los 16 años (mecánicos, desde los 18); valida el día exacto del cumpleaños y manda `dob` como siempre.
+- **Qué falta:** confirmar que el backend (Users/Auth) no rechaza `dob` de menores de 18 para el rol de dueño, y que no hay otra validación de edad. Términos de uso, política de privacidad y cuestionarios de edad de App Store y Google Play siguen diciendo «18+» y los revisa quien lleva lo legal.
