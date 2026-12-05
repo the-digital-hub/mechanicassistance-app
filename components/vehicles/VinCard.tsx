@@ -113,7 +113,7 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                     }}
                 />
                 </View>
-                {/* The camera, said in words: a soft tile with the barcode icon and what it does, above the lookup. */}
+                {/* The camera, said in words: a translucent tile with a white outline, the barcode icon and what it does, above the lookup (not white: the card is blue). */}
                 {onScan ? (
                     <TouchableOpacity
                         onPress={onScan}
@@ -121,10 +121,10 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                         accessibilityRole="button"
                         accessibilityLabel={t('vehicles.form.design.scanVin')}
                         testID="vin-scan-icon"
-                        style={{ height: 52, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#FFFFFF' }}
+                        style={{ height: 52, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.55)' }}
                     >
-                        <Ionicons name="barcode-outline" size={22} color={AV.blue} />
-                        <Text className="font-outfit-bold" style={{ ...TYPE.body, color: AV.blue }}>{t('vehicles.form.design.scanVin')}</Text>
+                        <Ionicons name="barcode-outline" size={22} color="#FFFFFF" />
+                        <Text className="font-outfit-bold" style={{ ...TYPE.body, color: '#FFFFFF' }}>{t('vehicles.form.design.scanVin')}</Text>
                     </TouchableOpacity>
                 ) : null}
                 <TouchableOpacity
@@ -140,8 +140,8 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: 8,
-                        backgroundColor: ready ? '#10B981' : 'rgba(255,255,255,0.22)',
-                        opacity: ready ? 1 : 0.85,
+                        backgroundColor: ready ? '#10B981' : 'rgba(255,255,255,0.08)',
+                        opacity: ready ? 1 : 0.7,
                     }}
                 >
                     <AVIcon name="search" color={buttonInk} />
