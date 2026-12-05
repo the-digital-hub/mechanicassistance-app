@@ -352,7 +352,7 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
     // Once the assistance is over nobody needs the whole path: it stays folded, and opens on tap.
     const [open, setOpen] = React.useState(!completed);
     React.useEffect(() => { setOpen(!completed); }, [completed]);
-    const arrivedSub = arrivedAt ? formatLocalDateTime(arrivedAt, i18n.language) : t(`${P}.arrivedSub`);
+    const arrivedSub = arrivedAt ? formatLocalDateTime(arrivedAt, i18n.language) : t(`${K}.checkInAt`);
 
     const allSteps: { key: string; title: string; sub: string }[] = [
         { key: 'accepted', title: t(`${P}.accepted`), sub: t(`${S}.acceptedSub`) },
