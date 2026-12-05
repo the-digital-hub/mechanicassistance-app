@@ -24,14 +24,15 @@ function Block({ label, text, lines }: { label: string; text?: string | null; li
 }
 
 /** The safety recalls published for the vehicle's make, model and year, read right here. */
-export function RecallsSheet({ visible, recalls, onClose }: { visible: boolean; recalls: VaultRecall[]; onClose: () => void }) {
+export function RecallsSheet({ visible, recalls, onClose, focusId }: { visible: boolean; recalls: VaultRecall[]; onClose: () => void; /** The recall to open expanded (the one tapped in the list), if any. */ focusId?: string | null }) {
     const { t, i18n } = useTranslation();
     const day = (iso?: string | null) => {
         const d = iso ? new Date(iso) : null;
         return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric', year: 'numeric' }) : null;
     };
     // The official texts are long: each recall opens on its risk and expands to the full account.
-    const [openId, setOpenId] = useState<string | null>(null);
+    const [openId, setOpenId] = useState<string | null>(focusId ?? null);
+    React.useEffect(() => { if (visible) setOpenId(focusId ?? null); }, [visible, focusId]);
     return (
         <OwnerSheet visible={visible} title={t('vault.recalls.sheetTitle')} subtitle={t('vault.recalls.body')} onClose={onClose} scrollBody>
             <View style={{ gap: 10 }}>

@@ -4415,6 +4415,7 @@
       "expired": "Vencido"
     },
     "recalls": {
+      "heading": "Retiros de seguridad",
       "title_one": "{{count}} retiro de seguridad para revisar",
       "title_other": "{{count}} retiros de seguridad para revisar",
       "body": "Publicados para esta marca, modelo y año. Consultá en una concesionaria si el tuyo está afectado.",

@@ -66,6 +66,9 @@ export default function VehicleVaultScreen() {
     const [recallsOpen, setRecallsOpen] = useState(false);
     const [addPreset, setAddPreset] = useState<VaultDocumentKind | null>(null);
     const [historyCollapsed, setHistoryCollapsed] = useState(false);
+    // The recalls are secondary: folded until asked for.
+    const [recallsCollapsed, setRecallsCollapsed] = useState(true);
+    const [recallFocus, setRecallFocus] = useState<string | null>(null);
     const [obdItem, setObdItem] = useState<VaultItem | null>(null);
 
     const vehicle = vehicles.find((v) => v.id === vehicleId) ?? null;
@@ -161,7 +164,7 @@ export default function VehicleVaultScreen() {
         switch (st.kind) {
             case 'obd': return { key, icon: Wrench, label, text, onPress: toRequest };
             case 'due': return { key, icon: Wrench, label, text, onPress: toRequest };
-            case 'recalls': return { key, icon: TriangleAlert, label, text, onPress: () => setRecallsOpen(true) };
+            case 'recalls': return { key, icon: TriangleAlert, label, text, onPress: () => { setRecallFocus(null); setRecallsOpen(true); } };
             case 'docExpiring': return { key, icon: FileText, label, text, onPress: () => { setAddPreset('insurance'); setAddOpen(true); } };
             case 'noInsurance': return { key, icon: ShieldCheck, label, text, onPress: () => { setAddPreset('insurance'); setAddOpen(true); } };
             case 'empty': return { key, icon: FileText, label, text, onPress: () => { setAddPreset(null); setAddOpen(true); } };
@@ -282,11 +285,31 @@ export default function VehicleVaultScreen() {
                         ) : null}
 
                         {recallCount > 0 ? (
-                            <TouchableOpacity onPress={() => setRecallsOpen(true)} activeOpacity={0.8} accessibilityRole="button" style={{ marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 }} testID="vault-recalls">
-                                <Ionicons name="warning-outline" size={16} color="#8A5200" />
-                                <Text className="font-outfit-medium" style={{ flex: 1, fontSize: 14, color: '#6B7690' }}>{t('vault.recalls.title', { count: recallCount })}</Text>
-                                <Ionicons name="chevron-forward" size={16} color="#9AA3B8" />
-                            </TouchableOpacity>
+                            <View style={{ marginTop: 20 }} testID="vault-recalls">
+                                <OwnerSectionTitle title={t('vault.recalls.heading')} badge={recallCount} badgeTone="neutral" collapsed={recallsCollapsed} onToggle={() => setRecallsCollapsed((v) => !v)} />
+                                {!recallsCollapsed ? (
+                                    <>
+                                        <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: '#6B7690', marginBottom: 10 }}>{t('vault.recalls.body')}</Text>
+                                        <View style={{ ...CARD, paddingHorizontal: 14 }}>
+                                            {(recalls?.recalls ?? []).map((r, idx) => {
+                                                const id = r.campaignNumber ?? String(idx);
+                                                return (
+                                                    <TouchableOpacity key={id} onPress={() => { setRecallFocus(id); setRecallsOpen(true); }} activeOpacity={0.7} accessibilityRole="button" style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 12, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: '#EDF0F6' }}>
+                                                        <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: '#FFF1D6', alignItems: 'center', justifyContent: 'center' }}>
+                                                            <Ionicons name="warning-outline" size={19} color="#8A5200" />
+                                                        </View>
+                                                        <View style={{ flex: 1, minWidth: 0 }}>
+                                                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#0B1530' }} numberOfLines={2}>{r.component || t('vault.recalls.noComponent')}</Text>
+                                                            {r.campaignNumber ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{r.campaignNumber}</Text> : null}
+                                                        </View>
+                                                        <Ionicons name="chevron-forward" size={16} color="#9AA3B8" />
+                                                    </TouchableOpacity>
+                                                );
+                                            })}
+                                        </View>
+                                    </>
+                                ) : null}
+                            </View>
                         ) : null}
 
                         <TouchableOpacity onPress={() => { setAddPreset(null); setAddOpen(true); }} activeOpacity={0.85} accessibilityRole="button" style={{ marginTop: 12 }} testID="vault-add">
@@ -306,7 +329,7 @@ export default function VehicleVaultScreen() {
                     ))}
                 </View>
             </OwnerSheet>
-            <RecallsSheet visible={recallsOpen} recalls={recalls?.recalls ?? []} onClose={() => setRecallsOpen(false)} />
+            <RecallsSheet focusId={recallFocus} visible={recallsOpen} recalls={recalls?.recalls ?? []} onClose={() => setRecallsOpen(false)} />
             <ObdReportSheet item={obdItem} onClose={() => setObdItem(null)} />
             <AddVaultSheet preset={addPreset} visible={addOpen} onClose={() => setAddOpen(false)} vehicleId={vehicleId} onSaved={() => void load()} />
         </View>

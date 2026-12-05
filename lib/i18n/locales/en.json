@@ -4414,6 +4414,7 @@
       "expired": "Expired"
     },
     "recalls": {
+      "heading": "Safety recalls",
       "title_one": "{{count}} safety recall to check",
       "title_other": "{{count}} safety recalls to check",
       "body": "Published for this make, model and year. Ask a dealer whether yours is affected.",
