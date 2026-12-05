@@ -274,7 +274,7 @@ export function UserRequestCard({
             )}
 
             {/* Actions */}
-            <View className="flex-row gap-3" style={{ marginTop: 6 }}>
+            <View className="flex-row gap-3" style={{ marginTop: infoRows.length > 0 ? 6 : 14 }}>
                 <TouchableOpacity
                     onPress={onPress}
                     activeOpacity={0.85}
