@@ -1,7 +1,7 @@
 import { AttentionCards, type AttentionCardData } from '@/components/dashboard/AttentionCard';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Calendar, Car, Check, ChevronDown, ChevronRight, Clock, FileText, Pencil, Star, Wrench, X, type LucideIcon } from 'lucide-react-native';
+import { Calendar, Check, ChevronDown, ChevronRight, Clock, FileText, Pencil, Star, Wrench, X, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { TYPE } from '@/lib/ui/type';
@@ -204,10 +204,7 @@ export function VehicleCareCard({
     return (
         <View style={{ ...CARD, borderWidth: 1.5, borderColor: '#BFD3F5', overflow: 'hidden' }}>
             <LinearGradient colors={['#DCE8FF', '#F4F8FF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
-                <TouchableOpacity onPress={onSwitch} disabled={!canSwitch} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingVertical: 18, paddingHorizontal: 18, gap: 14 }}>
-                    <View className="items-center justify-center" style={{ width: 48, height: 48, borderRadius: 15, backgroundColor: C.blue }}>
-                        <Car size={26} color="#FFFFFF" />
-                    </View>
+                <TouchableOpacity onPress={onSwitch} disabled={!canSwitch} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingVertical: 20, paddingHorizontal: 20, gap: 12 }}>
                     <View className="flex-1" style={{ gap: 8 }}>
                         <Text className="font-outfit-bold" style={{ fontSize: 17, letterSpacing: -0.3, color: C.blueDark }} numberOfLines={1}>{name}</Text>
                         {ids}
