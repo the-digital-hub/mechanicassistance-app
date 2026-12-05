@@ -321,6 +321,7 @@
         "accidentTitle": "Accident",
         "accidentSubtitle": "Support"
       },
+      "requestGroups": {"all": "All", "ongoing": "Ongoing", "upcoming": "Upcoming", "quotes": "Quotes", "searching": "Searching"},
       "activeRequestTitle": "Your active request!",
       "noActiveRequests": "No active requests at the moment",
       "requestStatus": {

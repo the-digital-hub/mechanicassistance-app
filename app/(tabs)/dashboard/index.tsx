@@ -1,8 +1,9 @@
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
-import { MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
+import { MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, RequestFilterChips, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
 import { AseCta, AttentionList, AvailabilityCard, EarnNudgeStrip, RequestTypeTabs, SectionTitle, TodayBlock, WeeklyEarnings, type AttentionItem } from '@/components/dashboard/MechanicHomeBlocks';
 import { attentionKey, visibleAttention } from '@/lib/dashboard/attention';
+import { groupRequests, type RequestGroup } from '@/lib/dashboard/requestGroups';
 import { pendingRatings } from '@/lib/dashboard/pendingRatings';
 import { useConfirmDeadlines } from '@/lib/dashboard/useConfirmDeadlines';
 import { onSiteDAO } from '@/lib/dao/OnSiteDAO';
@@ -170,6 +171,8 @@ export default function DashboardScreen() {
         setUndo({ id: `${key}:${Date.now()}`, key });
     };
     const [activeJobsCollapsed, setActiveJobsCollapsed] = useState(false);
+    // Which group of the owner's open requests is shown ('all' = every group, each under its own header).
+    const [requestFilter, setRequestFilter] = useState<RequestGroup | 'all'>('all');
     const [requestTab, setRequestTab] = useState<'immediate' | 'scheduled' | 'video'>('immediate');
     const [requestPage, setRequestPage] = useState(0);
     // null until the Stripe payout account has been read; only a confirmed "cannot be paid yet" raises the alert.
@@ -1034,6 +1037,9 @@ export default function DashboardScreen() {
     }
 
     const activeRequests = getActiveRequests();
+    const requestGroups = groupRequests(activeRequests);
+    // A filter whose group emptied (the request was accepted, cancelled…) falls back to everything.
+    const shownFilter: RequestGroup | 'all' = requestFilter === 'all' || requestGroups.some((g) => g.group === requestFilter) ? requestFilter : 'all';
 
     if (isLoadingAppointments && !loadedAppointmentsOnce.current && activeRequests.length === 0) {
         return (
@@ -1334,24 +1340,45 @@ export default function DashboardScreen() {
                 {activeRequests.length > 0 && (
                     <View style={{ marginTop: 24 }}>
                         <OwnerSectionTitle title={t('dashboard.user.activeRequestTitle', { count: activeRequests.length })} />
-                        {activeRequests.map((item) => (
-                            <UserRequestCard
-                                key={item.id}
-                                id={item.id}
-                                refCode={item.refCode}
-                                type={item.type}
-                                assistanceType={item.assistanceType}
-                                title={item.title}
-                                car={item.car}
-                                address={item.address}
-                                notes={item.notes}
-                                status={item.status}
-                                offerExpiresAt={item.offerExpiresAt}
-                                offersCloseAt={item.offersCloseAt}
-                                onPress={guard(() => openRequest(item))}
-                                onCancel={guard(() => cancelRequest(item.id))}
+                        {requestGroups.length > 1 ? (
+                            <RequestFilterChips
+                                selected={shownFilter}
+                                onSelect={setRequestFilter}
+                                chips={[
+                                    { id: 'all' as const, label: t('dashboard.user.requestGroups.all'), count: activeRequests.length },
+                                    ...requestGroups.map((g) => ({ id: g.group, label: t(`dashboard.user.requestGroups.${g.group}`), count: g.items.length })),
+                                ]}
                             />
-                        ))}
+                        ) : null}
+                        {requestGroups
+                            .filter((g) => shownFilter === 'all' || g.group === shownFilter)
+                            .map((g) => (
+                                <View key={g.group}>
+                                    {shownFilter === 'all' && requestGroups.length > 1 ? (
+                                        <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 1, color: '#8C96AE', marginTop: 6, marginBottom: 8 }}>
+                                            {t(`dashboard.user.requestGroups.${g.group}`).toUpperCase()} · {g.items.length}
+                                        </Text>
+                                    ) : null}
+                                    {g.items.map((item) => (
+                                        <UserRequestCard
+                                            key={item.id}
+                                            id={item.id}
+                                            refCode={item.refCode}
+                                            type={item.type}
+                                            assistanceType={item.assistanceType}
+                                            title={item.title}
+                                            car={item.car}
+                                            address={item.address}
+                                            notes={item.notes}
+                                            status={item.status}
+                                            offerExpiresAt={item.offerExpiresAt}
+                                            offersCloseAt={item.offersCloseAt}
+                                            onPress={guard(() => openRequest(item))}
+                                            onCancel={guard(() => cancelRequest(item.id))}
+                                        />
+                                    ))}
+                                </View>
+                            ))}
                     </View>
                 )}
 

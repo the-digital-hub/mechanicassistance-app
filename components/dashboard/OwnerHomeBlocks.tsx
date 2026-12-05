@@ -3,7 +3,7 @@ import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Calendar, Check, ChevronDown, ChevronRight, Clock, FileText, Pencil, Star, Wrench, X, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { TYPE } from '@/lib/ui/type';
 import { KeyboardSheetScroll } from '@/components/ui/KeyboardSheetScroll';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
@@ -113,6 +113,34 @@ export function RequestAssistanceCta({ title, subtitle, onPress }: { title: stri
                 </View>
             </LinearGradient>
         </TouchableOpacity>
+    );
+}
+
+/** Filter chips for the owner's open requests: "All" plus one per group that has something, each with its count. */
+export function RequestFilterChips<T extends string>({ chips, selected, onSelect }: { chips: { id: T; label: string; count: number }[]; selected: T; onSelect: (id: T) => void }) {
+    return (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12, marginHorizontal: -4 }} contentContainerStyle={{ paddingHorizontal: 4, gap: 8 }} accessibilityRole="tablist">
+            {chips.map((chip) => {
+                const on = chip.id === selected;
+                return (
+                    <TouchableOpacity
+                        key={chip.id}
+                        onPress={() => onSelect(chip.id)}
+                        activeOpacity={0.8}
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: on }}
+                        className="flex-row items-center"
+                        style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 100, gap: 8, backgroundColor: on ? C.blue : '#E6EAF2' }}
+                        testID={`request-filter-${chip.id}`}
+                    >
+                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: on ? '#FFFFFF' : '#4A5470' }}>{chip.label}</Text>
+                        <View className="items-center justify-center rounded-full" style={{ minWidth: 22, height: 22, paddingHorizontal: 6, backgroundColor: on ? 'rgba(255,255,255,0.24)' : '#FFFFFF' }}>
+                            <Text className="font-outfit-bold" style={{ fontSize: 13, color: on ? '#FFFFFF' : '#4A5470' }}>{chip.count}</Text>
+                        </View>
+                    </TouchableOpacity>
+                );
+            })}
+        </ScrollView>
     );
 }
 
