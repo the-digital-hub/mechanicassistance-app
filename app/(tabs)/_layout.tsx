@@ -544,6 +544,14 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="vehicle-vault"
+        options={{
+          tabBarItemStyle: { display: "none" },
+          title: t('vault.header'),
+          headerLeft: () => <HeaderBackButton onPress={() => goBackOr(router, "/(tabs)")} />,
+        }}
+      />
+      <Tabs.Screen
         name="addresses"
         options={{
           tabBarItemStyle: { display: "none" },

@@ -4356,6 +4356,98 @@
     "screenBadge": "VERIFICACIÓN",
     "notNow": "Ahora no"
   },
+  "vault": {
+    "header": "Bóveda del vehículo",
+    "title": "Bóveda del vehículo",
+    "link": "Bóveda del vehículo: historial y documentos",
+    "timeline": "Historial",
+    "documents": "Documentos",
+    "miles": "{{miles}} mi",
+    "retry": "Reintentar",
+    "loadMore": "Ver anteriores",
+    "loadFailed": "No pudimos cargar el historial. Intentá de nuevo.",
+    "addedByYou": "Cargado por vos",
+    "expiresOn": "Vence el {{date}}",
+    "noVehicle": {
+      "title": "Primero agregá un vehículo",
+      "body": "La bóveda guarda el historial de cada vehículo que registres."
+    },
+    "empty": {
+      "title": "Todavía no hay nada",
+      "body": "Acá aparecen los servicios hechos con la app, las actualizaciones de kilometraje y lo que cargues vos."
+    },
+    "stat": {
+      "services": "Servicios",
+      "mileage": "Kilometraje",
+      "lastService": "Último servicio"
+    },
+    "filter": {
+      "all": "Todo",
+      "service": "Servicios",
+      "mileage": "Kilometraje",
+      "obd": "OBD",
+      "manual": "Cargado por vos",
+      "document": "Documentos"
+    },
+    "item": {
+      "service": "Servicio",
+      "mileage": "Kilometraje actualizado a {{miles}} mi",
+      "mileageNoValue": "Kilometraje actualizado",
+      "obd": "Reporte OBD",
+      "manual": "Servicio cargado",
+      "document": "Documento agregado"
+    },
+    "assistance": {"immediate": "Asistencia inmediata", "scheduled": "Servicio programado", "videocall": "Videollamada"},
+    "docKind": {
+      "registration": "Registro",
+      "insurance": "Seguro",
+      "invoice": "Factura",
+      "inspection": "Inspección",
+      "other": "Otro"
+    },
+    "expiry": {
+      "valid": "Vigente",
+      "soon_one": "Queda {{count}} día",
+      "soon_other": "Quedan {{count}} días",
+      "expired": "Vencido"
+    },
+    "recalls": {
+      "title_one": "{{count}} retiro de seguridad para revisar",
+      "title_other": "{{count}} retiros de seguridad para revisar",
+      "body": "Publicados para esta marca, modelo y año. Consultá en una concesionaria si el tuyo está afectado."
+    },
+    "add": {
+      "button": "Agregar servicio o documento",
+      "title": "Agregar a tu bóveda",
+      "subtitle": "Un servicio hecho en otro lado.",
+      "subtitleDoc": "Un documento para guardar con este vehículo.",
+      "mode": {
+        "service": "Servicio",
+        "repair": "Reparación",
+        "inspection": "Inspección",
+        "document": "Documento"
+      },
+      "docKind": "Tipo de documento",
+      "what": "Qué se hizo",
+      "whatPlaceholder": "Cambio de aceite y filtro",
+      "docTitle": "Nombre",
+      "docTitlePlaceholder": "Póliza de seguro 2026",
+      "date": "Fecha",
+      "mileage": "Kilometraje",
+      "provider": "Taller o persona",
+      "cost": "Costo",
+      "optional": "Opcional",
+      "chooseFile": "Elegí un PDF o una foto",
+      "fileChosen": "Archivo elegido",
+      "addExpiry": "Agregar fecha de vencimiento",
+      "hasExpiry": "Tiene fecha de vencimiento",
+      "expires": "Vence",
+      "save": "Guardar",
+      "saveDoc": "Guardar documento",
+      "cancel": "Cancelar",
+      "failed": "No pudimos guardarlo. Revisá tu conexión e intentá de nuevo."
+    }
+  },
   "common": {
     "updateRequired": {
       "title": "Actualización necesaria",

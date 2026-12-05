@@ -180,7 +180,12 @@ export function VehicleCareCard({
     mileageText,
     mileageCta,
     onMileage,
+    vaultLabel,
+    onVault,
 }: {
+    /** The way into the vehicle's full history. */
+    vaultLabel?: string;
+    onVault?: () => void;
     name: ReactNode;
     /** Plate + VIN badges under the name. */
     ids?: ReactNode;
@@ -212,6 +217,13 @@ export function VehicleCareCard({
                     <Text className="font-outfit-bold" style={{ fontSize: 14, color: C.blue }}>{mileageCta}</Text>
                 </TouchableOpacity>
             </View>
+            {onVault && vaultLabel ? (
+                <TouchableOpacity onPress={onVault} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingHorizontal: 20, paddingVertical: 12, gap: 10, borderTopWidth: 1, borderTopColor: C.borderSoft }} testID="vehicle-vault-link">
+                    <FileText size={18} color={C.blue} />
+                    <Text className="font-outfit-bold flex-1" style={{ fontSize: 15, color: C.text }}>{vaultLabel}</Text>
+                    <ChevronRight size={18} color={C.mutedLight} />
+                </TouchableOpacity>
+            ) : null}
         </View>
     );
 }

@@ -16,7 +16,7 @@ const WHITE_PATHS = /^\/(request-assistance(\/.+)?|assist\/scheduled.*|dashboard
  * The main tabs: here the bar floats over the content (transparent row, the page scrolls under it and shows through blurred). Every other screen
  * keeps the bar in its own row, because they end in a fixed footer that must sit above it.
  */
-const OVERLAY_PATHS = /^\/(dashboard|assist|appointments|notifications|membership|payments|payment-cards|payment-activity|personal-info|promotions|settings(\/language)?)?$/;
+const OVERLAY_PATHS = /^\/(dashboard|assist|appointments|notifications|membership|payments|payment-cards|payment-activity|vehicle-vault|personal-info|promotions|settings(\/language)?)?$/;
 
 /** How far the fade starts above the bar, so the content melts into the page instead of ending in a line. */
 const FADE_REACH = 14;

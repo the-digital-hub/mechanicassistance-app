@@ -1,0 +1,283 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+
+import { OwnerSheet, RequestFilterChips, SheetOption } from '@/components/dashboard/OwnerHomeBlocks';
+import { VehicleIdsRow } from '@/components/scheduled/ui';
+import { VehicleTitle } from '@/components/ui/VehicleTitle';
+import { useTabBarInset } from '@/components/ui/RoundedTabBar';
+import { AddVaultSheet } from '@/components/vault/AddVaultSheet';
+import { useUser } from '@/context/UserContext';
+import type { Vehicle } from '@/lib/dao/interfaces';
+import { vehicleDAO } from '@/lib/dao/VehicleDAO';
+import { vehicleVaultDAO, type VaultDocument, type VaultItem, type VaultRecalls } from '@/lib/dao/VehicleVaultDAO';
+import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
+import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
+import { Car } from 'lucide-react-native';
+
+const CARD = { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E3E8F2' } as const;
+const PAGE = 50;
+
+const ICON: Record<VaultItem['type'], keyof typeof Ionicons.glyphMap> = {
+    service: 'construct-outline',
+    mileage: 'speedometer-outline',
+    obd: 'hardware-chip-outline',
+    manual: 'create-outline',
+    document: 'document-text-outline',
+};
+
+function Stat({ label, value }: { label: string; value: string }) {
+    return (
+        <View style={{ ...CARD, flex: 1, padding: 12 }}>
+            <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{label}</Text>
+            <Text className="font-outfit-bold" style={{ fontSize: 20, color: '#0B1530', marginTop: 2 }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+        </View>
+    );
+}
+
+/** The vehicle's history: its summary, any safety recalls, the timeline with filters, and the documents the owner keeps. */
+export default function VehicleVaultScreen() {
+    const { t, i18n } = useTranslation();
+    const { user } = useUser();
+    const inset = useTabBarInset();
+    const { vehicleId: paramId } = useLocalSearchParams<{ vehicleId?: string }>();
+
+    const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+    const [vehicleId, setVehicleId] = useState<string | null>(paramId ?? null);
+    // The vehicle on screen, kept in a ref too so `load` does not change (and refetch) each time it picks one.
+    const idRef = useRef<string | null>(paramId ?? null);
+    const [items, setItems] = useState<VaultItem[]>([]);
+    const [nextBefore, setNextBefore] = useState<string | null>(null);
+    const [summaryRaw, setSummaryRaw] = useState<Record<string, unknown> | null>(null);
+    const [docs, setDocs] = useState<VaultDocument[]>([]);
+    const [recalls, setRecalls] = useState<VaultRecalls | null>(null);
+    const [filter, setFilter] = useState<VaultFilter>('all');
+    const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const [addOpen, setAddOpen] = useState(false);
+
+    const vehicle = vehicles.find((v) => v.id === vehicleId) ?? null;
+
+    const load = useCallback(async () => {
+        if (!user?.id) return;
+        try {
+            const list = await vehicleDAO.getByUser(user.id);
+            setVehicles(list);
+            const id = (idRef.current && list.some((v) => v.id === idRef.current) ? idRef.current : null) ?? list[0]?.id ?? null;
+            idRef.current = id;
+            setVehicleId(id);
+            if (!id) { setState('ready'); return; }
+            const [history, documents, rec] = await Promise.all([
+                vehicleVaultDAO.getHistory(id, { limit: PAGE }),
+                vehicleVaultDAO.listDocuments(id).catch(() => [] as VaultDocument[]),
+                // Recalls are an extra: if they cannot be read, the screen simply leaves them out.
+                vehicleVaultDAO.getRecalls(id).catch(() => null),
+            ]);
+            setItems(history.items ?? []);
+            setNextBefore(history.nextBefore ?? null);
+            setSummaryRaw(history.summary ?? null);
+            setDocs(Array.isArray(documents) ? documents : []);
+            setRecalls(rec);
+            setState('ready');
+        } catch {
+            setState('error');
+        }
+    }, [user?.id]);
+
+    useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+    const loadMore = async () => {
+        if (!vehicleId || !nextBefore || loadingMore) return;
+        setLoadingMore(true);
+        try {
+            const page = await vehicleVaultDAO.getHistory(vehicleId, { limit: PAGE, before: nextBefore });
+            setItems((cur) => mergePages(cur, page.items ?? []));
+            setNextBefore(page.nextBefore ?? null);
+        } catch {
+            /* the button stays: tapping it again retries */
+        } finally {
+            setLoadingMore(false);
+        }
+    };
+
+    const summary = useMemo(() => normalizeSummary(summaryRaw, items), [summaryRaw, items]);
+    // The same odometer figure repeated by several requests is noise: the timeline keeps the first of each.
+    const visibleItems = useMemo(() => dropRepeatedMileage(items), [items]);
+    const counts = useMemo(() => countByType(visibleItems), [visibleItems]);
+    const shown = useMemo(() => filterItems(visibleItems, filter), [visibleItems, filter]);
+    const chips = VAULT_FILTERS
+        .filter((f) => f === 'all' || counts[f] > 0)
+        .map((f) => ({ id: f, label: t(`vault.filter.${f}`), count: f === 'all' ? visibleItems.length : counts[f as keyof typeof counts] }));
+
+    const dateOf = (iso: string) => {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleDateString(i18n.language, d.getFullYear() === new Date().getFullYear() ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+    const miles = (n: number) => t('vault.miles', { miles: n.toLocaleString('en-US') });
+
+    const titleOf = (i: VaultItem) => {
+        if (i.type === 'mileage') return i.mileage != null ? t('vault.item.mileage', { miles: i.mileage.toLocaleString('en-US') }) : t('vault.item.mileageNoValue');
+        const raw = i.title?.trim();
+        // A service can arrive titled with the bare assistance type ("immediate"): say it in words.
+        if (raw && /^(immediate|scheduled|videocall|video_call)$/i.test(raw)) return t(`vault.assistance.${raw.toLowerCase().replace('_', '')}`);
+        return raw || t(`vault.item.${i.type}`);
+    };
+    const subOf = (i: VaultItem) => {
+        const parts: string[] = [];
+        if (i.type === 'obd') {
+            const codes = (i.details as { codes?: unknown } | null | undefined)?.codes;
+            // The title already lists the codes when it says "OBD codes: …": do not repeat them under it.
+            if (Array.isArray(codes) && codes.length && !(i.title ?? '').includes(String(codes[0]))) parts.push(codes.slice(0, 4).join(', '));
+        }
+        const provider = (i.details as { provider?: unknown } | null | undefined)?.provider;
+        if (typeof provider === 'string' && provider) parts.push(provider);
+        if (i.type !== 'mileage' && i.mileage != null) parts.push(miles(i.mileage));
+        return parts.join(' · ');
+    };
+
+    if (state === 'loading') {
+        return <View className="flex-1 items-center justify-center" style={{ backgroundColor: '#F6F8FC' }}><ActivityIndicator color="#0047AB" /></View>;
+    }
+
+    const recallCount = recalls?.status === 'ok' ? recalls.recalls.length : 0;
+
+    return (
+        <View style={{ flex: 1, backgroundColor: '#F6F8FC' }}>
+            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 + inset }} showsVerticalScrollIndicator={false}>
+                {vehicle ? (
+                    <TouchableOpacity onPress={() => vehicles.length > 1 && setPickerOpen(true)} disabled={vehicles.length < 2} activeOpacity={0.8} accessibilityRole="button" style={{ ...CARD, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
+                        <View style={{ flex: 1 }}>
+                            <Text className="font-outfit-bold" style={{ fontSize: 17, color: '#0B1530' }} numberOfLines={1}><VehicleTitle vehicle={vehicle} /></Text>
+                            <VehicleIdsRow plate={vehicle.plate} vin={vehicle.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} />
+                        </View>
+                        {vehicles.length > 1 ? <Ionicons name="chevron-down" size={20} color="#6B7690" /> : null}
+                    </TouchableOpacity>
+                ) : (
+                    <View style={{ ...CARD, padding: 18 }}>
+                        <Text className="font-outfit-bold" style={{ fontSize: 17, color: '#0B1530' }}>{t('vault.noVehicle.title')}</Text>
+                        <Text className="font-outfit-regular" style={{ fontSize: 15, color: '#6B7690', marginTop: 4 }}>{t('vault.noVehicle.body')}</Text>
+                    </View>
+                )}
+
+                {state === 'error' ? (
+                    <View style={{ ...CARD, padding: 18, marginBottom: 12 }}>
+                        <Text className="font-outfit-regular" style={{ fontSize: 15, color: '#6B7690' }}>{t('vault.loadFailed')}</Text>
+                        <TouchableOpacity onPress={() => { setState('loading'); void load(); }} activeOpacity={0.8} accessibilityRole="button" style={{ marginTop: 12, minHeight: 48, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}>
+                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>{t('vault.retry')}</Text>
+                        </TouchableOpacity>
+                    </View>
+                ) : null}
+
+                {vehicle && state === 'ready' ? (
+                    <>
+                        <View className="flex-row" style={{ gap: 8, marginBottom: 12 }}>
+                            {summary.services != null ? <Stat label={t('vault.stat.services')} value={String(summary.services)} /> : null}
+                            {summary.mileage != null ? <Stat label={t('vault.stat.mileage')} value={miles(summary.mileage)} /> : null}
+                            {summary.lastServiceAt ? <Stat label={t('vault.stat.lastService')} value={dateOf(summary.lastServiceAt)} /> : null}
+                        </View>
+
+                        {recallCount > 0 ? (
+                            <TouchableOpacity
+                                onPress={() => void Linking.openURL(`https://www.nhtsa.gov/recalls?vin=${encodeURIComponent(vehicle.vin ?? '')}`)}
+                                activeOpacity={0.85}
+                                accessibilityRole="link"
+                                style={{ backgroundColor: '#FFF4E5', borderRadius: 16, borderWidth: 1, borderColor: '#F6D9A8', padding: 14, flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginBottom: 12 }}
+                                testID="vault-recalls"
+                            >
+                                <Ionicons name="warning-outline" size={22} color="#8A5200" />
+                                <View style={{ flex: 1 }}>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#6B3F00' }}>{t('vault.recalls.title', { count: recallCount })}</Text>
+                                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: '#8A5200', marginTop: 2 }}>{t('vault.recalls.body')}</Text>
+                                </View>
+                                <Ionicons name="open-outline" size={18} color="#8A5200" />
+                            </TouchableOpacity>
+                        ) : null}
+
+                        {visibleItems.length > 0 && chips.length > 2 ? <RequestFilterChips selected={filter} onSelect={setFilter} chips={chips} /> : null}
+
+                        <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 1, color: '#8C96AE', marginTop: 6, marginBottom: 8 }}>{t('vault.timeline').toUpperCase()}{visibleItems.length ? ` · ${shown.length}` : ''}</Text>
+                        {shown.length === 0 ? (
+                            <View style={{ ...CARD, padding: 18 }}>
+                                <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#0B1530' }}>{t('vault.empty.title')}</Text>
+                                <Text className="font-outfit-regular" style={{ fontSize: 15, color: '#6B7690', marginTop: 4 }}>{t('vault.empty.body')}</Text>
+                            </View>
+                        ) : (
+                            <View style={{ ...CARD, paddingHorizontal: 14 }}>
+                                {shown.map((i, idx) => (
+                                    <View key={i.id} style={{ flexDirection: 'row', gap: 12, paddingVertical: 12, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: '#EDF0F6' }}>
+                                        <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: '#EAF1FF', alignItems: 'center', justifyContent: 'center' }}>
+                                            <Ionicons name={ICON[i.type]} size={19} color="#1E56E3" />
+                                        </View>
+                                        <View style={{ flex: 1, minWidth: 0 }}>
+                                            <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#0B1530' }}>{titleOf(i)}</Text>
+                                            {subOf(i) ? <Text className="font-outfit-regular" style={{ fontSize: 14, color: '#6B7690', marginTop: 1 }}>{subOf(i)}</Text> : null}
+                                            {i.type === 'manual' ? (
+                                                <View style={{ alignSelf: 'flex-start', marginTop: 6, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: '#EAF1FF' }}>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: '#1E56E3' }}>{t('vault.addedByYou')}</Text>
+                                                </View>
+                                            ) : null}
+                                        </View>
+                                        <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{dateOf(i.at)}</Text>
+                                    </View>
+                                ))}
+                            </View>
+                        )}
+                        {nextBefore ? (
+                            <TouchableOpacity onPress={loadMore} disabled={loadingMore} activeOpacity={0.8} accessibilityRole="button" style={{ marginTop: 12, minHeight: 48, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}>
+                                {loadingMore ? <ActivityIndicator color="#4A5470" /> : <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>{t('vault.loadMore')}</Text>}
+                            </TouchableOpacity>
+                        ) : null}
+
+                        {docs.length > 0 ? (
+                            <>
+                                <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 1, color: '#8C96AE', marginTop: 20, marginBottom: 8 }}>{t('vault.documents').toUpperCase()} · {docs.length}</Text>
+                                <View style={{ ...CARD, paddingHorizontal: 14 }}>
+                                    {docs.map((d, idx) => {
+                                        const ex = documentExpiry(d);
+                                        const badge = ex.state === 'none' ? null : ex.state === 'valid' ? { text: t('vault.expiry.valid'), bg: '#E4F6EC', fg: '#157A3E' } : ex.state === 'soon' ? { text: t('vault.expiry.soon', { count: ex.days }), bg: '#FFF1D6', fg: '#8A5200' } : { text: t('vault.expiry.expired'), bg: '#FCE4E4', fg: '#A32D2D' };
+                                        return (
+                                            <TouchableOpacity key={d.id} onPress={() => d.fileUrl ? void Linking.openURL(d.fileUrl) : undefined} activeOpacity={0.8} accessibilityRole="button" style={{ flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 12, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: '#EDF0F6' }}>
+                                                <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: '#EAF1FF', alignItems: 'center', justifyContent: 'center' }}>
+                                                    <Ionicons name="document-text-outline" size={19} color="#1E56E3" />
+                                                </View>
+                                                <View style={{ flex: 1, minWidth: 0 }}>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#0B1530' }} numberOfLines={1}>{d.title}</Text>
+                                                    <Text className="font-outfit-regular" style={{ fontSize: 14, color: '#6B7690' }}>{t(`vault.docKind.${d.kind}`)}{d.expiresAt ? ` · ${t('vault.expiresOn', { date: dateOf(d.expiresAt) })}` : ''}</Text>
+                                                </View>
+                                                {badge ? (
+                                                    <View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: badge.bg }}>
+                                                        <Text className="font-outfit-bold" style={{ fontSize: 13, color: badge.fg }}>{badge.text}</Text>
+                                                    </View>
+                                                ) : null}
+                                            </TouchableOpacity>
+                                        );
+                                    })}
+                                </View>
+                            </>
+                        ) : null}
+
+                        <TouchableOpacity onPress={() => setAddOpen(true)} activeOpacity={0.85} accessibilityRole="button" style={{ marginTop: 20 }} testID="vault-add">
+                            <View style={{ borderRadius: BUTTON_RADIUS, backgroundColor: '#1E56E3', paddingVertical: 15, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+                                <Ionicons name="add" size={20} color="#FFFFFF" />
+                                <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t('vault.add.button')}</Text>
+                            </View>
+                        </TouchableOpacity>
+                    </>
+                ) : null}
+            </ScrollView>
+
+            <OwnerSheet visible={pickerOpen} title={t('dashboard.user.vehicleCare.switchTitle')} onClose={() => setPickerOpen(false)}>
+                <View style={{ gap: 10 }}>
+                    {vehicles.map((v) => (
+                        <SheetOption key={v.id} icon={Car} title={<VehicleTitle vehicle={v} />} selected={v.id === vehicleId} onPress={() => { idRef.current = v.id ?? null; setVehicleId(v.id ?? null); setPickerOpen(false); setFilter('all'); setState('loading'); void load(); }} />
+                    ))}
+                </View>
+            </OwnerSheet>
+            <AddVaultSheet visible={addOpen} onClose={() => setAddOpen(false)} vehicleId={vehicleId} onSaved={() => void load()} />
+        </View>
+    );
+}

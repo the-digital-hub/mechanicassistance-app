@@ -4355,6 +4355,98 @@
     "screenBadge": "VERIFICATION",
     "notNow": "Not now"
   },
+  "vault": {
+    "header": "Vehicle vault",
+    "title": "Vehicle vault",
+    "link": "Vehicle vault: history and documents",
+    "timeline": "Timeline",
+    "documents": "Documents",
+    "miles": "{{miles}} mi",
+    "retry": "Try again",
+    "loadMore": "Show older",
+    "loadFailed": "We couldn't load the history. Try again.",
+    "addedByYou": "Added by you",
+    "expiresOn": "Expires {{date}}",
+    "noVehicle": {
+      "title": "Add a vehicle first",
+      "body": "The vault keeps the history of each vehicle you register."
+    },
+    "empty": {
+      "title": "Nothing here yet",
+      "body": "Services done through the app, mileage updates and what you add yourself show up here."
+    },
+    "stat": {
+      "services": "Services",
+      "mileage": "Mileage",
+      "lastService": "Last service"
+    },
+    "filter": {
+      "all": "All",
+      "service": "Services",
+      "mileage": "Mileage",
+      "obd": "OBD",
+      "manual": "Added by you",
+      "document": "Documents"
+    },
+    "item": {
+      "service": "Service",
+      "mileage": "Mileage updated to {{miles}} mi",
+      "mileageNoValue": "Mileage updated",
+      "obd": "OBD report",
+      "manual": "Service entry",
+      "document": "Document added"
+    },
+    "assistance": {"immediate": "Immediate assistance", "scheduled": "Scheduled service", "videocall": "Video call"},
+    "docKind": {
+      "registration": "Registration",
+      "insurance": "Insurance",
+      "invoice": "Invoice",
+      "inspection": "Inspection",
+      "other": "Other"
+    },
+    "expiry": {
+      "valid": "Valid",
+      "soon_one": "{{count}} day left",
+      "soon_other": "{{count}} days left",
+      "expired": "Expired"
+    },
+    "recalls": {
+      "title_one": "{{count}} safety recall to check",
+      "title_other": "{{count}} safety recalls to check",
+      "body": "Published for this make, model and year. Ask a dealer whether yours is affected."
+    },
+    "add": {
+      "button": "Add entry or document",
+      "title": "Add to your vault",
+      "subtitle": "A service done somewhere else.",
+      "subtitleDoc": "A document to keep with this vehicle.",
+      "mode": {
+        "service": "Service",
+        "repair": "Repair",
+        "inspection": "Inspection",
+        "document": "Document"
+      },
+      "docKind": "Type of document",
+      "what": "What was done",
+      "whatPlaceholder": "Oil and filter change",
+      "docTitle": "Name",
+      "docTitlePlaceholder": "Insurance policy 2026",
+      "date": "Date",
+      "mileage": "Mileage",
+      "provider": "Shop or person",
+      "cost": "Cost",
+      "optional": "Optional",
+      "chooseFile": "Choose a PDF or photo",
+      "fileChosen": "File chosen",
+      "addExpiry": "Add an expiry date",
+      "hasExpiry": "Has an expiry date",
+      "expires": "Expires",
+      "save": "Save entry",
+      "saveDoc": "Save document",
+      "cancel": "Cancel",
+      "failed": "We couldn't save it. Check your connection and try again."
+    }
+  },
   "common": {
     "updateRequired": {
       "title": "Update required",
