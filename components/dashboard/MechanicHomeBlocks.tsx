@@ -238,6 +238,26 @@ function TapPage({ onTap, style, children, testID, accessibilityLabel }: { onTap
     );
 }
 
+/** Marks a figure inside a tip's text so the strip draws it highlighted (a number, a date): `highlight('12')` → "12" with a soft blue chip. */
+export const HIGHLIGHT_START = '\u0001';
+export const HIGHLIGHT_END = '\u0002';
+export const highlight = (value: string | number) => `${HIGHLIGHT_START}${value}${HIGHLIGHT_END}`;
+
+function RichTip({ text }: { text: string }) {
+    const parts = text.split(new RegExp(`${HIGHLIGHT_START}(.*?)${HIGHLIGHT_END}`));
+    return (
+        <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 24, color: C.text }}>
+            {parts.map((part, i) =>
+                i % 2 === 1 ? (
+                    <Text key={i} className="font-outfit-bold" style={{ color: C.blue, backgroundColor: C.blueSoft }}>{`\u00A0${part}\u00A0`}</Text>
+                ) : (
+                    part
+                ),
+            )}
+        </Text>
+    );
+}
+
 export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
     const tips = nudge.tips ?? [];
     const hasStatus = !!nudge.text;
@@ -285,7 +305,7 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
                                 </View>
                                 <View className="flex-1" style={{ minWidth: 0 }}>
                                     {label ? <Text className="font-outfit-bold uppercase" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: tone.label }}>{label}</Text> : null}
-                                    <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: C.text }}>{text}</Text>
+                                    <RichTip text={text} />
                                     {cta ? (
                                         <View className="flex-row items-center self-start" style={{ gap: 4, marginTop: 8, minHeight: 32, paddingLeft: 14, paddingRight: 10, borderRadius: 100, backgroundColor: C.blue }}>
                                             <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#FFFFFF' }}>{cta}</Text>

@@ -4,7 +4,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
-import { EarnNudgeStrip } from '@/components/dashboard/MechanicHomeBlocks';
+import { EarnNudgeStrip, highlight } from '@/components/dashboard/MechanicHomeBlocks';
 import { OwnerSectionTitle, OwnerSheet, RequestFilterChips, SheetOption } from '@/components/dashboard/OwnerHomeBlocks';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { VehicleTitle } from '@/components/ui/VehicleTitle';
@@ -174,12 +174,13 @@ export default function VehicleVaultScreen() {
         const key = st.kind === 'docExpiring' ? `docExpiring:${st.title}` : st.kind;
         // A timestamp of the last service: shown in the owner's own day, the same as the "Last service" figure above.
         const dated = st.kind === 'schedule' && st.lastServiceAt ? dateOf(st.lastServiceAt) || null : null;
+        // The figures in the sentence (a count, months, days, a date) are drawn highlighted.
         const text = t(`vault.next.${st.kind}.text`, {
-            count: 'count' in st ? st.count : 0,
-            months: 'months' in st ? st.months : 0,
+            count: 'count' in st ? highlight(st.count) : 0,
+            months: 'months' in st ? highlight(st.months) : 0,
             title: 'title' in st ? st.title : '',
-            days: 'days' in st ? st.days : 0,
-            date: dated ?? '',
+            days: 'days' in st ? highlight(st.days) : 0,
+            date: dated ? highlight(dated) : '',
             context: st.kind === 'docExpiring' && st.expired ? 'expired' : dated ? 'dated' : undefined,
         });
         const label = t(`vault.next.${st.kind}.label`);
