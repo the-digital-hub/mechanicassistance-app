@@ -32,6 +32,16 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
     // Ready: the app's green for an important action, never white. Not ready: a translucent tile, like a disabled control.
     const buttonInk = '#FFFFFF';
 
+    // A saved vehicle's VIN cannot change: no explanation, no field, just the number the car is known by.
+    if (locked) {
+        return (
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#EAF1FF' }} testID="vin-locked">
+                <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 1, color: AV.blue }}>VIN</Text>
+                <Text selectable style={{ fontFamily: MONO_FONT, fontSize: 15, letterSpacing: 0.5, color: AV.text }}>{value}</Text>
+            </View>
+        );
+    }
+
     return (
         <LinearGradient
             colors={[AV.blue, AV.blueDark]}
