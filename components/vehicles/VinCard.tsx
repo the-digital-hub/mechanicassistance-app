@@ -102,7 +102,7 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                         height: 52,
                         borderRadius: 14,
                         paddingLeft: 16,
-                        paddingRight: !locked && onScan ? 50 : 16,
+                        paddingRight: 16,
                         backgroundColor: locked ? 'rgba(255,255,255,0.85)' : '#fff',
                         borderWidth: 1,
                         borderColor: error ? '#FCA5A5' : 'transparent',
@@ -112,21 +112,21 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                         color: AV.text,
                     }}
                 />
-                    {!locked && onScan ? (
-                        <TouchableOpacity
-                            onPress={onScan}
-                            hitSlop={6}
-                            activeOpacity={0.7}
-                            accessibilityRole="button"
-                            accessibilityLabel={t('vehicles.form.design.scanVin')}
-                            testID="vin-scan-icon"
-                            style={{ position: 'absolute', right: 6, top: 6, width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: AV.blueSoft }}
-                        >
-                            <Ionicons name="barcode-outline" size={22} color={AV.blue} />
-                        </TouchableOpacity>
-                    ) : null}
                 </View>
-                {locked ? null : (
+                {/* The camera, said in words: a soft tile with the barcode icon and what it does, above the lookup. */}
+                {onScan ? (
+                    <TouchableOpacity
+                        onPress={onScan}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                        accessibilityLabel={t('vehicles.form.design.scanVin')}
+                        testID="vin-scan-icon"
+                        style={{ height: 52, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#FFFFFF' }}
+                    >
+                        <Ionicons name="barcode-outline" size={22} color={AV.blue} />
+                        <Text className="font-outfit-bold" style={{ ...TYPE.body, color: AV.blue }}>{t('vehicles.form.design.scanVin')}</Text>
+                    </TouchableOpacity>
+                ) : null}
                 <TouchableOpacity
                     onPress={onDecode}
                     disabled={!canDecode}
@@ -149,7 +149,6 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                         {decoding ? t('vehicles.form.design.decoding') : t('vehicles.form.design.decode')}
                     </Text>
                 </TouchableOpacity>
-                )}
             </View>
 
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginTop: 14 }}>
