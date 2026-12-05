@@ -75,7 +75,7 @@ export const BANNER_COLORS: Record<CardState, { bg: string; label: string; title
     disputed: { bg: '#FDECEC', label: '#E58A8A', title: '#C53030', hint: '#E53E3E' },
     completed: { bg: '#E7F6EE', label: '#6BAF8A', title: '#15803D', hint: '#22A35A' },
     notCharged: { bg: '#EEF0F4', label: '#9CA3AF', title: '#4B5563', hint: '#9CA3AF' },
-    canceled: { bg: '#EEF0F4', label: '#9CA3AF', title: '#4B5563', hint: '#9CA3AF' },
+    canceled: { bg: '#FBEAEA', label: '#E2A0A0', title: '#C25B5B', hint: '#D98585' },
 };
 
 /** Type bar: one blue for active jobs, slate once the job is over. */
