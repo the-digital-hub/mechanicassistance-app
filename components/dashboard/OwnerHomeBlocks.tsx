@@ -161,10 +161,13 @@ export function OwnerAttentionList({ items, hideLabel, onDismiss, restore }: { i
 export function HorizontalCards({ children }: { children: ReactNode[] }) {
     const [width, setWidth] = useState(0);
     const [page, setPage] = useState(0);
+    // Each card's own height: the row is as tall as the card on screen, not as the tallest one, so the dots sit right under it.
+    const [heights, setHeights] = useState<Record<number, number>>({});
     const items = Array.isArray(children) ? children : [children];
     const many = items.length > 1;
     const GAP = 12;
     const current = Math.min(page, items.length - 1);
+    const rowHeight = many ? heights[current] : undefined;
     return (
         <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
             {width > 0 ? (
@@ -178,15 +181,16 @@ export function HorizontalCards({ children }: { children: ReactNode[] }) {
                     decelerationRate="fast"
                     nestedScrollEnabled
                     onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (width + GAP)))}
+                    style={rowHeight ? { height: rowHeight, flexGrow: 0 } : undefined}
                     contentContainerStyle={{ gap: GAP, alignItems: 'flex-start' }}
                 >
                     {items.map((c, i) => (
-                        <View key={i} style={{ width }}>{c}</View>
+                        <View key={i} style={{ width }} onLayout={(e) => { const h = Math.ceil(e.nativeEvent.layout.height); setHeights((prev) => (prev[i] === h ? prev : { ...prev, [i]: h })); }}>{c}</View>
                     ))}
                 </ScrollView>
             ) : null}
             {many ? (
-                <View className="flex-row items-center justify-center" style={{ gap: 6, marginTop: -8 }} testID="request-dots">
+                <View className="flex-row items-center justify-center" style={{ gap: 6, marginTop: 6 }} testID="request-dots">
                     {items.slice(0, 12).map((_, i) => (
                         <View key={i} style={{ width: i === current ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === current ? C.blue : '#D5DCEB' }} />
                     ))}
