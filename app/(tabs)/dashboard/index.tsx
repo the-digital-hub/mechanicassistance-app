@@ -10,6 +10,8 @@ import { onSiteDAO } from '@/lib/dao/OnSiteDAO';
 import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
 import { PendingRatings } from '@/components/dashboard/PendingRatings';
 import { UndoToast } from '@/components/dashboard/UndoToast';
+import { DismissRequestButton, HiddenRequestsRow } from '@/components/dashboard/RequestDismiss';
+import { useDismissedRequests } from '@/lib/requests/dismissed';
 import type { AttentionSlide } from '@/components/dashboard/AttentionCard';
 import { useAttentionState } from '@/lib/dashboard/useAttentionState';
 import { useScheduledAttention } from '@/lib/scheduled/useScheduledAttention';
@@ -104,6 +106,9 @@ export default function DashboardScreen() {
     // Immediate requests are offered right from their card (no detail screen in between): one tap, one confirmation.
     const { startOffer, offerDialog } = useOfferFromCard();
     const [declinedIds, setDeclinedIds] = useState<Set<string>>(new Set());
+    // The X on a card hides it until the app is opened again (shared with the Requests tab); the notice lets it be taken back right away.
+    const dismissed = useDismissedRequests();
+    const [hideUndo, setHideUndo] = useState<{ id: string; reqId: string } | null>(null);
     const handleDecline = (id: string) => {
         setDeclinedIds((prev) => new Set(prev).add(id));
         assistanceDAO.reject(id).catch(() => {
@@ -187,7 +192,7 @@ export default function DashboardScreen() {
     const { lastMessage } = useSocket();
     const marketplaceFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage);
     // The tips (see hooks/useMechanicTips): what the profile lacks, then what the stage calls for (first offer, a lull); "not now" hides one a few days.
-    const openRequestCount = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r) && isOpenForQuotes(r)).length;
+    const openRequestCount = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r) && isOpenForQuotes(r) && !dismissed.ids.has(r.id)).length;
     const mechanicTips = useMechanicTips(user, user?.role === 'mechanic', { appointments, openRequests: openRequestCount, completedCount: mechanicStats ? mechanicStats.completedCount : null });
     const ownerTips = useOwnerTips(user, user?.role === 'user', vehiclesLoaded ? vehicles.length : null, appointments);
     const weekdayName = (day: number) => new Date(2024, 0, 7 + day).toLocaleDateString(i18n.language, { weekday: 'long' });
@@ -357,7 +362,9 @@ export default function DashboardScreen() {
         const tabOf = (r: AssistanceRequest): 'immediate' | 'scheduled' | 'video' =>
             r.type === 'videocall' ? 'video' : r.type === 'scheduled' ? 'scheduled' : 'immediate';
         // A scheduled request already quoted by this technician is no longer "new": it lives under Your quotes.
-        const openRequests = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r) && isOpenForQuotes(r));
+        const requestCandidates = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r) && isOpenForQuotes(r));
+        const openRequests = requestCandidates.filter((r) => !dismissed.ids.has(r.id));
+        const hiddenRequestCount = requestCandidates.length - openRequests.length;
         const waitingQuotes = quotesWaiting(marketplaceFeed.items);
         // Only the types that have requests get a tab.
         const requestTabs = (['immediate', 'scheduled', 'video'] as const)
@@ -676,6 +683,7 @@ export default function DashboardScreen() {
                                                         )}
                                                     </View>
                                                 </View>
+                                                <DismissRequestButton onPress={() => { dismissed.dismiss(request.id); setHideUndo({ id: `${request.id}:${Date.now()}`, reqId: request.id }); }} />
                                             </View>
 
                                             {request.type === 'scheduled' ? <ScheduledCardRows request={request} when={whenParts} /> : request.type === 'videocall' ? <VideoCallCardRows request={request} /> : request.type === 'immediate' ? <ImmediateCardRows request={request} /> : (
@@ -867,7 +875,11 @@ export default function DashboardScreen() {
                                 </View>
                             );
                         })()}
+                        <HiddenRequestsRow count={hiddenRequestCount} onShow={dismissed.restoreAll} />
                         </View>
+                    )}
+                    {!isLoadingRequests && openRequests.length === 0 && hiddenRequestCount > 0 && (
+                        <View className="mb-2"><HiddenRequestsRow count={hiddenRequestCount} onShow={dismissed.restoreAll} /></View>
                     )}
 
                     {/* Needs your attention */}
@@ -999,6 +1011,15 @@ export default function DashboardScreen() {
                     </View>
                     </View>
                 </KeyboardAwareScrollView>
+
+                <UndoToast
+                    id={hideUndo?.id ?? null}
+                    label={t('dashboard.mechanic.requestHiddenToast')}
+                    actionLabel={t('dashboard.attention.undo')}
+                    onAction={() => { if (hideUndo) dismissed.restore(hideUndo.reqId); setHideUndo(null); }}
+                    onDone={() => setHideUndo(null)}
+                    bottom={96}
+                />
 
                 <UndoToast
                     id={undo?.id ?? null}

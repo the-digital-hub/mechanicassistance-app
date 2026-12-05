@@ -28,6 +28,9 @@ import { TYPE } from '@/lib/ui/type';
 import { RequestIssueText } from '@/components/ui/RequestIssueText';
 import { ImmediateOfferPanel } from '@/components/dashboard/ImmediateOfferPanel';
 import { useOfferFromCard } from '@/hooks/useOfferFromCard';
+import { DismissRequestButton, HiddenRequestsRow } from '@/components/dashboard/RequestDismiss';
+import { UndoToast } from '@/components/dashboard/UndoToast';
+import { useDismissedRequests } from '@/lib/requests/dismissed';
 import { useScrollPressGuard } from '@/hooks/useScrollPressGuard';
 import { ActivityIndicator, Animated, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
@@ -86,6 +89,9 @@ export default function AssistanceRequestsScreen() {
   // feed stops returning it to this mechanic until the rejection expires). If
   // the call fails the request comes back.
   const [declinedIds, setDeclinedIds] = useState<Set<string>>(new Set());
+  // The X on a card hides it until the app is opened again (shared with the dashboard); the notice lets it be taken back right away.
+  const dismissed = useDismissedRequests();
+  const [hideUndo, setHideUndo] = useState<{ id: string; reqId: string } | null>(null);
   const handleDecline = useCallback((id: string) => {
     setDeclinedIds((prev) => new Set(prev).add(id));
     assistanceDAO.reject(id).catch(() => {
@@ -96,11 +102,13 @@ export default function AssistanceRequestsScreen() {
       });
     });
   }, []);
-  const visibleRequests = useMemo(
+  const requestCandidates = useMemo(
     // A scheduled request this technician already quoted is not new any more: it is under "Your quotes".
     () => [...requests, ...marketplaceFeed.items].filter((req) => !declinedIds.has(req.id) && !hasSentQuote(req) && isOpenForQuotes(req)),
     [requests, marketplaceFeed.items, declinedIds]
   );
+  const visibleRequests = useMemo(() => requestCandidates.filter((req) => !dismissed.ids.has(req.id)), [requestCandidates, dismissed.ids]);
+  const hiddenRequestCount = requestCandidates.length - visibleRequests.length;
   // The quotes waiting for the customer, the one that closes first on top.
   const waitingQuotes = useMemo(() => quotesWaiting(marketplaceFeed.items), [marketplaceFeed.items]);
   // What the search and the order leave of them.
@@ -345,6 +353,10 @@ export default function AssistanceRequestsScreen() {
           </>
         )}
 
+        {section === 'new' && hiddenRequestCount > 0 && filteredRequests.length === 0 ? (
+          <HiddenRequestsRow count={hiddenRequestCount} onShow={dismissed.restoreAll} />
+        ) : null}
+
         {section === 'quotes' ? (
           <View className="gap-4" testID="your-quotes">
             {shownQuotes.length === 0 ? (
@@ -434,6 +446,7 @@ export default function AssistanceRequestsScreen() {
                           </View>
                         ) : null}
                       </View>
+                      <DismissRequestButton onPress={() => { dismissed.dismiss(request.id); setHideUndo({ id: `${request.id}:${Date.now()}`, reqId: request.id }); }} />
                     </View>
 
                     {request.type === 'scheduled' ? <ScheduledCardRows request={request} when={whenParts} /> : request.type === 'videocall' ? <VideoCallCardRows request={request} /> : request.type === 'immediate' ? <ImmediateCardRows request={request} /> : (
@@ -595,9 +608,18 @@ export default function AssistanceRequestsScreen() {
                 </View>
               );
             })}
+            <HiddenRequestsRow count={hiddenRequestCount} onShow={dismissed.restoreAll} />
           </View>
         )}
       </ScrollView>
+      <UndoToast
+        id={hideUndo?.id ?? null}
+        label={t('dashboard.mechanic.requestHiddenToast')}
+        actionLabel={t('dashboard.attention.undo')}
+        onAction={() => { if (hideUndo) dismissed.restore(hideUndo.reqId); setHideUndo(null); }}
+        onDone={() => setHideUndo(null)}
+        bottom={96}
+      />
       {offerDialog}
     </View>
   );
