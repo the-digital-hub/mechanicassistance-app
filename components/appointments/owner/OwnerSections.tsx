@@ -332,7 +332,10 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
     const closing = status === 'awaiting_confirmation' || status === 'disputed';
     const completed = status === 'completed';
     // Index of the step in progress; everything before it is done, everything after is pending. All done once completed.
-    const current = completed
+    // In a shop there is no head-out and no separate vehicle check: accepted, check-in, fixing, closed (indexes 0-3 of `steps` below).
+    const current = shop
+        ? completed ? 4 : closing || (onSite && stage === 'wrapping') ? 3 : onSite ? 2 : 1
+        : completed
         ? 6
         : closing
         ? 5
@@ -344,7 +347,7 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
     React.useEffect(() => { setOpen(!completed); }, [completed]);
     const arrivedSub = arrivedAt ? formatLocalDateTime(arrivedAt, i18n.language) : t(`${P}.arrivedSub`);
 
-    const steps: { key: string; title: string; sub: string }[] = [
+    const allSteps: { key: string; title: string; sub: string }[] = [
         { key: 'accepted', title: t(`${P}.accepted`), sub: t(`${S}.acceptedSub`) },
         {
             key: 'route',
@@ -364,6 +367,14 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
             sub: completed ? t(`${P}.closingDone`) : status === 'disputed' ? t(`${P}.closingDisputed`) : closing ? t(`${P}.closingWaiting`) : current === 5 ? t(`${P}.closingNow`) : t(`${P}.closingLater`),
         },
     ];
+    const steps = shop
+        ? [
+            allSteps[0],
+            allSteps[2],
+            { ...allSteps[4], sub: current === 2 ? t(`${P}.fixingNow`) : current > 2 ? t(`${P}.fixingDone`) : t(`${S}.fixingLater`) },
+            { ...allSteps[5], sub: completed ? t(`${P}.closingDone`) : status === 'disputed' ? t(`${P}.closingDisputed`) : closing ? t(`${P}.closingWaiting`) : current === 3 ? t(`${P}.closingNow`) : t(`${P}.closingLater`) },
+        ]
+        : allSteps;
 
     return (
         <View style={[card, { padding: 18 }]} testID="owner-visit-timeline">

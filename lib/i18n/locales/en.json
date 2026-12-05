@@ -2458,7 +2458,8 @@
         "routeDone": "You got to the shop",
         "routeReady": "Be there on the agreed day and time",
         "arrived": "Check-in at the shop",
-        "arrivedSub": "Share your QR or PIN when you get there"
+        "arrivedSub": "Share your QR or PIN when you get there",
+        "fixingLater": "Comes after check-in"
       },
       "timeline": {
         "title": "Assistance timeline",

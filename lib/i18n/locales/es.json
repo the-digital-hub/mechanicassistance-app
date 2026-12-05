@@ -2459,7 +2459,8 @@
         "routeDone": "Llegaste al taller",
         "routeReady": "Estate ahí el día y la hora acordados",
         "arrived": "Check-in en el taller",
-        "arrivedSub": "Mostrá tu QR o PIN cuando llegues"
+        "arrivedSub": "Mostrá tu QR o PIN cuando llegues",
+        "fixingLater": "Viene después del check-in"
       },
       "timeline": {
         "title": "Cronología de la asistencia",
