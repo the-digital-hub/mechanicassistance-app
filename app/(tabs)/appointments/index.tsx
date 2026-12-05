@@ -188,7 +188,7 @@ export default function AppointmentsScreen() {
                                 accessibilityRole="button"
                                 accessibilityLabel={t('appointments.list.removeCancelled')}
                                 className="items-center justify-center"
-                                style={{ position: 'absolute', top: 14, right: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(11,21,48,0.07)' }}
+                                style={{ position: 'absolute', top: 14, right: 34, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(11,21,48,0.07)' }}
                                 testID={`remove-cancelled-${item.id}`}
                             >
                                 <X size={16} color="#4B5563" />
