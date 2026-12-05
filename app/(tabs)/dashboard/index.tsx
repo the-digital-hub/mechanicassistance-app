@@ -1,5 +1,6 @@
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { EmergencyRow, MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
 import { AseCta, AttentionList, AvailabilityCard, EarnNudgeStrip, RequestTypeTabs, SectionTitle, TodayBlock, WeeklyEarnings, type AttentionItem } from '@/components/dashboard/MechanicHomeBlocks';
 import { attentionKey, visibleAttention } from '@/lib/dashboard/attention';
@@ -170,6 +171,16 @@ export default function DashboardScreen() {
         setUndo({ id: `${key}:${Date.now()}`, key });
     };
     const [activeJobsCollapsed, setActiveJobsCollapsed] = useState(false);
+    // The additional services (towing, locksmith…) fold away; the choice is remembered on this device.
+    const [shortcutsCollapsed, setShortcutsCollapsed] = useState(false);
+    useEffect(() => {
+        AsyncStorage.getItem('dashboard.shortcutsCollapsed.v1').then((v) => setShortcutsCollapsed(v === '1')).catch(() => undefined);
+    }, []);
+    const toggleShortcuts = () => {
+        const next = !shortcutsCollapsed;
+        setShortcutsCollapsed(next);
+        AsyncStorage.setItem('dashboard.shortcutsCollapsed.v1', next ? '1' : '0').catch(() => undefined);
+    };
     const [requestTab, setRequestTab] = useState<'immediate' | 'scheduled' | 'video'>('immediate');
     const [requestPage, setRequestPage] = useState(0);
     // null until the Stripe payout account has been read; only a confirmed "cannot be paid yet" raises the alert.
@@ -1317,6 +1328,8 @@ export default function DashboardScreen() {
                     />
                     <EmergencyRow
                         label={t('dashboard.user.emergencyLabel')}
+                        collapsed={shortcutsCollapsed}
+                        onToggle={toggleShortcuts}
                         items={emergencyTypes.map((item) => ({
                             id: item.id,
                             label: typeLabel(item),

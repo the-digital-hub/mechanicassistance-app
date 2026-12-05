@@ -122,7 +122,7 @@ export type EmergencyItem = { id: string; label: string; icon: LucideIcon; onPre
  * The catalog's other services, three to a row. Any number of types fits: they wrap into
  * more rows, and every tile keeps the same width (the last row never stretches).
  */
-export function EmergencyRow({ label, items, horizontalInset = 40 }: { label: string; items: EmergencyItem[]; horizontalInset?: number }) {
+export function EmergencyRow({ label, items, horizontalInset = 40, collapsed = false, onToggle }: { label: string; items: EmergencyItem[]; horizontalInset?: number; collapsed?: boolean; onToggle?: () => void }) {
     const { width } = useWindowDimensions();
     const GAP = 10;
     const COLUMNS = 3;
@@ -130,8 +130,21 @@ export function EmergencyRow({ label, items, horizontalInset = 40 }: { label: st
     if (items.length === 0) return null;
     return (
         <View>
-            <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: C.muted, marginTop: 16, marginBottom: 8 }}>{label}</Text>
-            <View className="flex-row flex-wrap" style={{ gap: GAP }}>
+            <TouchableOpacity
+                onPress={onToggle}
+                disabled={!onToggle}
+                activeOpacity={0.7}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: !collapsed }}
+                className="flex-row items-center justify-between"
+                style={{ marginTop: 16, marginBottom: collapsed ? 0 : 8 }}
+                testID="additional-services-toggle"
+            >
+                <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: C.muted }}>{label}</Text>
+                {onToggle ? (collapsed ? <ChevronRight size={18} color={C.mutedLight} /> : <ChevronDown size={18} color={C.mutedLight} />) : null}
+            </TouchableOpacity>
+            {collapsed ? null : <View className="flex-row flex-wrap" style={{ gap: GAP }}>
                 {items.map((e) => {
                     const Icon = e.icon;
                     return (
@@ -144,14 +157,15 @@ export function EmergencyRow({ label, items, horizontalInset = 40 }: { label: st
                             className="items-center"
                             style={{ ...CARD, borderRadius: 16, width: tileWidth, paddingVertical: 12, paddingHorizontal: 6, gap: 8, opacity: e.onPress ? 1 : 0.5 }}
                         >
-                            <View className="items-center justify-center" style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: C.blueSoft }}>
-                                <Icon size={20} color={C.blue} />
+                            {/* Secondary shortcuts: a quiet grey icon so the main request button keeps the eye. */}
+                            <View className="items-center justify-center" style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: '#F1F3F8' }}>
+                                <Icon size={20} color="#6B7686" />
                             </View>
                             <Text className="font-outfit-bold text-center" style={{ fontSize: 14, lineHeight: 17, color: C.text }} numberOfLines={2}>{e.label}</Text>
                         </TouchableOpacity>
                     );
                 })}
-            </View>
+            </View>}
         </View>
     );
 }
