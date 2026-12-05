@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
 
 import { AppointmentCard } from '@/components/ui/AppointmentCard';
+import { RequestFilterChips } from '@/components/dashboard/OwnerHomeBlocks';
 import type { Appointment } from '@/context/AppointmentsContext';
+import { groupRequests, type RequestGroup } from '@/lib/dashboard/requestGroups';
 
 /**
  * The assistances still in their offer period, pinned above the list: they are held for a limited time, so they come first, in their own
@@ -15,6 +17,11 @@ export function OffersSection({ appointments, isMechanic, onCancel }: {
     onCancel: (id: string) => void;
 }) {
     const { t } = useTranslation();
+    // The owner's offers split the same way as the dashboard's "Your active requests": All, Quotes, Searching.
+    const [filter, setFilter] = useState<RequestGroup | 'all'>('all');
+    const groups = groupRequests(appointments);
+    const shown: RequestGroup | 'all' = filter === 'all' || groups.some((g) => g.group === filter) ? filter : 'all';
+    const list = isMechanic || shown === 'all' ? appointments : (groups.find((g) => g.group === shown)?.items ?? appointments);
     if (appointments.length === 0) return null;
     return (
         // No box around the cards (a card inside a card): the heading is a plain title with its count, like the dashboard's, and the offers are cards like the rest of the list.
@@ -30,7 +37,19 @@ export function OffersSection({ appointments, isMechanic, onCancel }: {
                     {t(isMechanic ? 'appointments.filters.offersSubMechanic' : 'appointments.filters.offersSubOwner')}
                 </Text>
             </View>
-            {appointments.map((a) => (
+            {!isMechanic && groups.length > 1 ? (
+                <View style={{ marginBottom: -2 }}>
+                    <RequestFilterChips
+                        selected={shown}
+                        onSelect={setFilter}
+                        chips={[
+                            { id: 'all' as const, label: t('dashboard.user.requestGroups.all'), count: appointments.length },
+                            ...groups.map((g) => ({ id: g.group, label: t(`dashboard.user.requestGroups.${g.group}`), count: g.items.length })),
+                        ]}
+                    />
+                </View>
+            ) : null}
+            {list.map((a) => (
                 <AppointmentCard key={a.id} appointment={a} onCancel={onCancel} />
             ))}
         </View>
