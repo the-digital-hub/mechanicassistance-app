@@ -99,7 +99,7 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                     placeholder={t('vehicles.form.design.vinPlaceholder')}
                     placeholderTextColor={AV.mutedLight}
                     style={{
-                        height: 52,
+                        height: 60,
                         borderRadius: 14,
                         paddingLeft: 16,
                         paddingRight: 64,
