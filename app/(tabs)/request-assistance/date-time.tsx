@@ -19,7 +19,7 @@ import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
  * native dependency plus a dev-client rebuild. Fixed slots also match scheduling
  * against mechanic availability better than a free-form time.
  */
-const DAYS_AHEAD = 14;
+const DAYS_AHEAD = 15;
 const SLOT_START_HOUR = 8;
 const SLOT_END_HOUR = 20;
 const SLOT_STEP_MINUTES = 30;
