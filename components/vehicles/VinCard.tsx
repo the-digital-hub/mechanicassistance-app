@@ -102,7 +102,7 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                         height: 52,
                         borderRadius: 14,
                         paddingLeft: 16,
-                        paddingRight: 16,
+                        paddingRight: 64,
                         backgroundColor: locked ? 'rgba(255,255,255,0.85)' : '#fff',
                         borderWidth: 1,
                         borderColor: error ? '#FCA5A5' : 'transparent',
@@ -112,6 +112,9 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                         color: AV.text,
                     }}
                 />
+                <Text className="font-outfit-medium" pointerEvents="none" style={{ position: 'absolute', right: 16, ...TYPE.helper, color: value.length === VIN_LENGTH ? '#10B981' : AV.mutedLight, fontVariant: ['tabular-nums'] }}>
+                    {value.length}/{VIN_LENGTH}
+                </Text>
                 </View>
                 {/* The camera, said in words: a translucent tile with a white outline, the barcode icon and what it does, above the lookup (not white: the card is blue). */}
                 {onScan ? (
@@ -162,9 +165,6 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                             : decoded
                               ? t('vehicles.form.design.vinFound')
                               : t('vehicles.form.design.vinManual'))}
-                </Text>
-                <Text className="font-outfit-medium" style={{ ...TYPE.helper, color: 'rgba(255,255,255,0.85)', fontVariant: ['tabular-nums'] }}>
-                    {value.length}/{VIN_LENGTH}
                 </Text>
             </View>
         </LinearGradient>
