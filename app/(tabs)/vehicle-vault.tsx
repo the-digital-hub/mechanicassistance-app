@@ -17,10 +17,11 @@ import type { Vehicle } from '@/lib/dao/interfaces';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { vehicleVaultDAO, type VaultDocument, type VaultDocumentKind, type VaultItem, type VaultRecalls } from '@/lib/dao/VehicleVaultDAO';
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
+import { TYPE } from '@/lib/ui/type';
 import { assistanceTypeRoute, codeFor, useAssistanceTypeCatalog } from '@/lib/assistance-types';
 import { nextSteps } from '@/lib/vault/nextStep';
 import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, formatDay, paginate, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
-import { CalendarClock, Car, FileText, ShieldCheck, TriangleAlert, Video } from 'lucide-react-native';
+import { CalendarClock, Car, ChevronLeft, ChevronRight, FileText, ShieldCheck, TriangleAlert, Video } from 'lucide-react-native';
 
 const CARD = { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E3E8F2' } as const;
 const PAGE = 50;
@@ -286,11 +287,22 @@ export default function VehicleVaultScreen() {
                             </View>
                         )}
                         {shown.length > PAGE_SIZE || nextBefore ? (
-                            <View className="flex-row items-center justify-between" style={{ marginTop: 12 }} testID="vault-pager">
-                                <TouchableOpacity onPress={() => goToPage(pager.page - 1)} disabled={pager.page === 0} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={t('vault.pager.prev')} style={{ width: 44, height: 44, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center', opacity: pager.page === 0 ? 0.4 : 1 }} testID="vault-pager-prev">
-                                    <Ionicons name="chevron-back" size={20} color="#4A5470" />
+                            // The same pager as the technician's earnings (payments): round white buttons with a blue edge, the range between them.
+                            <View className="flex-row items-center justify-between mt-3 mb-2" testID="vault-pager">
+                                <TouchableOpacity
+                                    onPress={() => goToPage(pager.page - 1)}
+                                    disabled={pager.page === 0}
+                                    className="w-11 h-11 rounded-full items-center justify-center bg-white border"
+                                    style={{ borderColor: '#BFD3F5', opacity: pager.page === 0 ? 0.4 : 1 }}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={t('vault.pager.prev')}
+                                    testID="vault-pager-prev"
+                                >
+                                    <ChevronLeft size={20} color="#0047AB" />
                                 </TouchableOpacity>
-                                <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>{t('vault.pager.range', { from: pager.from, to: pager.to, total: pager.total })}{nextBefore ? '+' : ''}</Text>
+                                <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: '#4B5563' }}>
+                                    {t('vault.pager.range', { from: pager.from, to: pager.to, total: pager.total })}{nextBefore ? '+' : ''}
+                                </Text>
                                 <TouchableOpacity
                                     onPress={async () => {
                                         const last = pager.page >= pager.pages - 1;
@@ -299,13 +311,13 @@ export default function VehicleVaultScreen() {
                                         goToPage(pager.page + 1);
                                     }}
                                     disabled={(pager.page >= pager.pages - 1 && !nextBefore) || loadingMore}
-                                    activeOpacity={0.8}
+                                    className="w-11 h-11 rounded-full items-center justify-center bg-white border"
+                                    style={{ borderColor: '#BFD3F5', opacity: pager.page >= pager.pages - 1 && !nextBefore ? 0.4 : 1 }}
                                     accessibilityRole="button"
                                     accessibilityLabel={t('vault.pager.next')}
-                                    style={{ width: 44, height: 44, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center', opacity: pager.page >= pager.pages - 1 && !nextBefore ? 0.4 : 1 }}
                                     testID="vault-pager-next"
                                 >
-                                    {loadingMore ? <ActivityIndicator color="#4A5470" /> : <Ionicons name="chevron-forward" size={20} color="#4A5470" />}
+                                    {loadingMore ? <ActivityIndicator color="#0047AB" /> : <ChevronRight size={20} color="#0047AB" />}
                                 </TouchableOpacity>
                             </View>
                         ) : null}
