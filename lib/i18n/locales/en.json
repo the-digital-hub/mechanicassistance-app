@@ -5135,6 +5135,7 @@
       "needed": "ASSISTANCE NEEDED",
       "servicesPrices": "SERVICES & PRICES",
       "servicesHint": "This is where you build your quote: switch on each service you can do and enter its price.",
+      "pricedCount": "{{done}} of {{total}} priced",
       "canDo": "You can do this",
       "cantDo": "You can't do this one",
       "quoteService": "Quote {{name}}",

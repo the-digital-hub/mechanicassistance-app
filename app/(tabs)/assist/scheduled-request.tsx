@@ -514,32 +514,51 @@ function ScheduledRequestScreen() {
                         <KeyboardAwareScrollView contentContainerStyle={{ padding: 16, paddingTop: 18, gap: 14 }}>
                             <StepHead eyebrow={t('scheduledProvider.quote.eyebrow1')} title={t('scheduledProvider.quote.title')} sub={t('scheduledProvider.quote.sub')} />
 
-                            <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
-                                <SummaryRow icon={Calendar} label={t('scheduledProvider.quote.request')} value={t('scheduledProvider.scheduledAssistance')} sub={`ID: ${refLabel(request.refCode, request.id)}`} />
-                                <SummaryRow icon={Wrench} label={t('scheduledProvider.quote.needed')} value={q.lines.map((l) => l.name).join(' · ')} />
-                                <SummaryRow icon={Car} label={t('scheduledProvider.vehicle')} value={vehicle} sub={request.vehicle?.vin ? `VIN ${request.vehicle.vin}` : undefined} last />
+                            {/* What the quote is for, in one slim block: the vehicle, and the kind of request with its ID. The services are not repeated here: they are the list right below. */}
+                            <View className="flex-row items-center" style={{ ...CARD_STYLE, padding: 14, gap: 12 }}>
+                                <IconBox icon={Car} size={44} />
+                                <View className="flex-1" style={{ minWidth: 0 }}>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, letterSpacing: -0.3, color: SC.text }} numberOfLines={2}>{vehicle}</Text>
+                                    {request.vehicle?.vin ? <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: SC.mutedLight }} numberOfLines={1}>{`VIN ${request.vehicle.vin}`}</Text> : null}
+                                    <View className="flex-row items-center self-start" style={{ gap: 5, marginTop: 6, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: SC.blueSoft }}>
+                                        <Calendar size={13} color={SC.blue} />
+                                        <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.blue }}>{`${t('scheduledProvider.scheduledAssistance')} · ${refLabel(request.refCode, request.id)}`}</Text>
+                                    </View>
+                                </View>
                             </View>
 
-                            <View style={{ paddingHorizontal: 4 }}>
-                                <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: SC.muted }}>{t('scheduledProvider.quote.servicesPrices')}</Text>
-                                <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 19, color: SC.muted, marginTop: 4 }}>{t('scheduledProvider.quote.servicesHint')}</Text>
-                            </View>
-                            {problem ? <Note tone="amber">{t(`scheduledProvider.quote.problems.${problem}`)}</Note> : null}
-                            {q.lines.map((l, i) => (
-                                <View key={`${l.name}-${i}`} style={{ ...CARD_STYLE, padding: 14 }}>
-                                    <View className="flex-row items-center" style={{ gap: 12 }}>
-                                        <View className="flex-1">
-                                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: l.on ? SC.text : SC.muted }}>{l.name}</Text>
-                                            <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.muted, marginTop: 2 }}>{l.on ? t('scheduledProvider.quote.canDo') : t('scheduledProvider.quote.cantDo')}</Text>
-                                        </View>
-                                        <Switch on={l.on} label={t('scheduledProvider.quote.quoteService', { name: l.name })} onChange={(on) => setLine(i, { on })} />
+                            {/* The part that matters, as one card: a header band with how far along the pricing is, then a row per service with its switch and its price. */}
+                            <View style={{ ...CARD_STYLE, overflow: 'hidden', borderColor: '#BFD3F5', borderWidth: 1.5 }}>
+                                <View style={{ padding: 14, backgroundColor: SC.blueSoft, gap: 4 }}>
+                                    <View className="flex-row items-center justify-between" style={{ gap: 10 }}>
+                                        <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 1.2, color: SC.blue }}>{t('scheduledProvider.quote.servicesPrices')}</Text>
+                                        {q.lines.some((l) => l.on) ? (
+                                            <View className="flex-row items-center" style={{ gap: 5, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 100, backgroundColor: totals.priced.length >= q.lines.filter((l) => l.on).length ? '#E7F8F1' : '#FFFFFF' }} testID="priced-progress">
+                                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: totals.priced.length >= q.lines.filter((l) => l.on).length ? '#0E8A5F' : SC.blue }}>{t('scheduledProvider.quote.pricedCount', { done: totals.priced.length, total: q.lines.filter((l) => l.on).length })}</Text>
+                                            </View>
+                                        ) : null}
                                     </View>
-                                    {notes.serviceNotes[l.name] ? (
-                                        <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: SC.muted, marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: SC.blueSofter }}>{t('scheduledProvider.customerNote', { note: notes.serviceNotes[l.name] })}</Text>
-                                    ) : null}
-                                    {l.on ? <View style={{ marginTop: 12 }}>{money2(l.price, (price) => setLine(i, { price }), t('scheduledProvider.quote.priceOf', { name: l.name }))}</View> : null}
+                                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted }}>{t('scheduledProvider.quote.servicesHint')}</Text>
                                 </View>
-                            ))}
+                                {problem ? <View style={{ paddingHorizontal: 12, paddingTop: 12 }}><Note tone="amber">{t(`scheduledProvider.quote.problems.${problem}`)}</Note></View> : null}
+                                {q.lines.map((l, i) => (
+                                    <View key={`${l.name}-${i}`} style={{ padding: 14, borderTopWidth: i === 0 && !problem ? 0 : 1, borderTopColor: SC.borderSoft }}>
+                                        <View className="flex-row items-center" style={{ gap: 12 }}>
+                                            <View className="flex-1" style={{ gap: 5 }}>
+                                                <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, letterSpacing: -0.2, color: l.on ? SC.text : SC.muted }}>{l.name}</Text>
+                                                <View className="self-start" style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: l.on ? '#E7F8F1' : '#EBEEF4' }}>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: l.on ? '#0E8A5F' : SC.muted }}>{l.on ? t('scheduledProvider.quote.canDo') : t('scheduledProvider.quote.cantDo')}</Text>
+                                                </View>
+                                            </View>
+                                            <Switch on={l.on} label={t('scheduledProvider.quote.quoteService', { name: l.name })} onChange={(on) => setLine(i, { on })} />
+                                        </View>
+                                        {notes.serviceNotes[l.name] ? (
+                                            <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: SC.muted, marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: SC.blueSofter }}>{t('scheduledProvider.customerNote', { note: notes.serviceNotes[l.name] })}</Text>
+                                        ) : null}
+                                        {l.on ? <View style={{ marginTop: 12 }}>{money2(l.price, (price) => setLine(i, { price }), t('scheduledProvider.quote.priceOf', { name: l.name }))}</View> : null}
+                                    </View>
+                                ))}
+                            </View>
 
                             {totals.notIncluded.length > 0 && totals.priced.length > 0 ? (
                                 <Note tone="amber"><Text className="font-outfit-bold">{t('scheduledProvider.quote.partialTitle')} </Text>{t('scheduledProvider.quote.partialBody', { list: totals.notIncluded.join(', ') })}</Note>
