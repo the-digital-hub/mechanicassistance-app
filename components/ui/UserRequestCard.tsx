@@ -216,11 +216,14 @@ export function UserRequestCard({
                 </View>
             </View>
 
-            {/* Status block: the state over its explanation, which may take as many lines as it needs. */}
-            <View style={{ marginTop: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 12, backgroundColor: badge.bg, gap: 3 }}>
-                <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: badge.color }}>
-                    {badge.label.toUpperCase()}
-                </Text>
+            {/* Status: a pill with the state, and its explanation as plain text under it (no box inside the card). */}
+            <View style={{ marginTop: 14, gap: 6 }}>
+                <View className="flex-row items-center" style={{ alignSelf: 'flex-start', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100, backgroundColor: badge.bg }}>
+                    <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: badge.dot }} />
+                    <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: badge.color }}>
+                        {badge.label.toUpperCase()}
+                    </Text>
+                </View>
                 <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#4A5470' }}>
                     {badge.detail}
                 </Text>
@@ -237,16 +240,15 @@ export function UserRequestCard({
                 </View>
             ) : null}
 
-            {/* Info block */}
+            {/* Info rows: straight on the card, a hairline above and between them (no bordered box inside the card). */}
             {infoRows.length > 0 && (
-                <View style={{ marginTop: 14, borderRadius: 14, borderWidth: 1, borderColor: '#EEF2FA', overflow: 'hidden' }}>
+                <View style={{ marginTop: 14, borderTopWidth: 1, borderTopColor: '#EEF2FA' }}>
                     {infoRows.map(({ key, Icon, label, value }, index) => (
                         <View
                             key={key}
                             className="flex-row items-center"
                             style={{
-                                paddingVertical: 12,
-                                paddingHorizontal: 14,
+                                paddingVertical: 11,
                                 borderBottomWidth: index < infoRows.length - 1 ? 1 : 0,
                                 borderBottomColor: '#EEF2FA',
                             }}
@@ -272,7 +274,7 @@ export function UserRequestCard({
             )}
 
             {/* Actions */}
-            <View className="flex-row gap-3" style={{ marginTop: 14 }}>
+            <View className="flex-row gap-3" style={{ marginTop: 6 }}>
                 <TouchableOpacity
                     onPress={onPress}
                     activeOpacity={0.85}
