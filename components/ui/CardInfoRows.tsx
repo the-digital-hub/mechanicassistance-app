@@ -5,12 +5,12 @@ import { Text, View } from 'react-native';
 const C = { blue: '#1E56E3', blueSoft: '#EAF1FF', text: '#0B1530', muted: '#6B7490', borderSoft: '#EEF2FA' };
 
 /**
- * The data of a job card as one bordered box: a row per item (its icon tile, the label above and the value under it), the rows told
+ * The data of a job card, straight on the card (no box inside it, a hairline above and between the rows): a row per item (its icon tile, the label above and the value under it), the rows told
  * apart by a thin line. Shared by the Appointments card and the technician's Active job, so both read the same.
  */
 export function InfoRows({ rows }: { rows: { icon: LucideIcon; label: string; value?: string; node?: ReactNode }[] }) {
     return (
-        <View style={{ borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: C.borderSoft }}>
+        <View style={{ borderTopWidth: 1, borderTopColor: C.borderSoft }}>
             {rows.map((r, i) => {
                 const RowIcon = r.icon;
                 return (
@@ -20,7 +20,6 @@ export function InfoRows({ rows }: { rows: { icon: LucideIcon; label: string; va
                         style={{
                             gap: 12,
                             paddingVertical: 10,
-                            paddingHorizontal: 12,
                             borderBottomWidth: i < rows.length - 1 ? 1 : 0,
                             borderBottomColor: C.borderSoft,
                         }}

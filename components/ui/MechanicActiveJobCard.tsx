@@ -132,16 +132,16 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
                 </View>
             </View>
 
-            {/* The status block: its title and its explanation, with no dot. */}
-            <View className="flex-row items-start" style={{ marginTop: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.bg, gap: 10 }}>
-                <View className="flex-1" style={{ gap: 3 }}>
+            {/* The status: its title as a pill, its explanation as plain text under it (no box inside the card). */}
+            <View style={{ marginTop: 14, gap: 6 }}>
+                <View style={{ alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 100, backgroundColor: colors.bg }}>
                     <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 19, color: colors.title }}>
                         {t(`appointments.list.card.title.${stateTextKey(state, true)}`)}
                     </Text>
-                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: '#4A5470' }}>
-                        {t(`appointments.list.card.status.${stateTextKey(state, true)}Hint`)}
-                    </Text>
                 </View>
+                <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: '#4A5470' }}>
+                    {t(`appointments.list.card.status.${stateTextKey(state, true)}Hint`)}
+                </Text>
             </View>
 
             {rows.length > 0 && (
