@@ -145,7 +145,7 @@ export default function DashboardScreen() {
     if (!isLoadingAppointments) loadedAppointmentsOnce.current = true;
     const jobsToday = countCompletedToday(appointments);
     const recentJobs = user?.role === 'mechanic'
-        ? appointments.filter((a) => a.status === 'completed').sort((a, b) => (b.completedAt || b.updatedAt || '').localeCompare(a.completedAt || a.updatedAt || '')).slice(0, 5)
+        ? appointments.filter((a) => a.status === 'completed').sort((a, b) => (b.completedAt || b.updatedAt || '').localeCompare(a.completedAt || a.updatedAt || '')).slice(0, 3)
         : [];
     const { earnedToday, stats: mechanicStats, week, summary: earningsSummary } = useMechanicKpis(user?.role === 'mechanic', jobsToday);
     // The scanner report is uploaded from a sheet over the dashboard; once it changes, the reminder is checked again.
@@ -1270,7 +1270,7 @@ export default function DashboardScreen() {
         .filter((a) => a.status === 'completed')
         .filter((a) => !vehicle || (vehicle.model ? a.car?.toLowerCase().includes(vehicle.model.toLowerCase()) : true))
         .sort((a, b) => (b.completedAt || b.updatedAt || '').localeCompare(a.completedAt || a.updatedAt || ''))
-        .slice(0, 5);
+        .slice(0, 3);
 
     const openMileageSheet = () => {
         setMileageInput(vehicle?.mileage != null ? String(vehicle.mileage) : '');
