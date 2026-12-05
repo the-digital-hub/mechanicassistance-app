@@ -562,8 +562,8 @@ export default function DashboardScreen() {
                                     <Text className="font-outfit-bold flex-shrink" style={{ ...TYPE.section, color: '#0B1530' }} numberOfLines={1}>
                                         {t('dashboard.mechanic.activeJob.title', { count: activeJobs.length })}
                                     </Text>
-                                    <View className="items-center justify-center" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: '#1E56E3' }} testID="active-jobs-count">
-                                        <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 16, color: '#FFFFFF' }}>{activeJobs.length}</Text>
+                                    <View className="items-center justify-center" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: '#E3ECFD' }} testID="active-jobs-count">
+                                        <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 16, color: '#1E56E3' }}>{activeJobs.length}</Text>
                                     </View>
                                     {activeJobsCollapsed ? <ChevronRight size={18} color="#8C96AE" /> : <ChevronDown size={18} color="#8C96AE" />}
                                 </View>
@@ -603,8 +603,8 @@ export default function DashboardScreen() {
                                             {t('dashboard.mechanic.newRequestsTitle')}
                                         </Text>
                                         {openRequests.length > 0 ? (
-                                            <View className="items-center justify-center" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: '#1E56E3' }} testID="requests-count">
-                                                <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 16, color: '#FFFFFF' }}>{openRequests.length}</Text>
+                                            <View className="items-center justify-center" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: '#E3ECFD' }} testID="requests-count">
+                                                <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 16, color: '#1E56E3' }}>{openRequests.length}</Text>
                                             </View>
                                         ) : null}
                                     </View>
