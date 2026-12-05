@@ -274,34 +274,26 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
             <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
                 {/* Pages of different heights share the tallest one's room; each sits in the middle of it, so a short tip does not hang from the top. */}
                 <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onSwipeEnd} scrollEventThrottle={16} bounces={false} scrollEnabled={pages > 1} contentContainerStyle={{ alignItems: 'center' }}>
-                    {pageList.map(({ key, icon: Icon, tone, label, text, cta, figure, live, onPress, onDismiss, testID, a11y }) => {
+                    {pageList.map(({ key, icon: Icon, tone, label, text, cta, live, onPress, onDismiss, testID, a11y }) => {
                         // Layout written out (not a className): a Pressable with a style function does not take NativeWind's row, and the text ran off the page.
-                        const pageStyle = { width: width || undefined, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: 14, gap: 12, minHeight: 48 };
+                        // A page reads top to bottom: the icon next to its label, the sentence at the full width of the card, the button at the bottom right.
+                        const pageStyle = { width: width || undefined, flexDirection: 'column' as const, alignItems: 'stretch' as const, paddingHorizontal: 14, gap: 8, minHeight: 48 };
                         const body = (
                             <>
-                                <View className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: tone.bg }}>
-                                    <Icon size={20} color={tone.fg} />
-                                    {live ? <View style={{ position: 'absolute', top: -2, right: -2 }}><LiveDot /></View> : null}
+                                <View className="flex-row items-center" style={{ gap: 8, paddingRight: onDismiss ? 24 : 0 }}>
+                                    <View className="items-center justify-center" style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: tone.bg }}>
+                                        <Icon size={16} color={tone.fg} />
+                                        {live ? <View style={{ position: 'absolute', top: -3, right: -3 }}><LiveDot /></View> : null}
+                                    </View>
+                                    {label ? <Text className="font-outfit-bold uppercase flex-shrink" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: tone.label }}>{label}</Text> : null}
                                 </View>
-                                <View className="flex-1" style={{ minWidth: 0 }}>
-                                    {label || figure ? (
-                                        <View className="flex-row items-center justify-between" style={{ gap: 8, marginBottom: figure ? 4 : 0 }}>
-                                            {label ? <Text className="font-outfit-bold uppercase flex-shrink" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: tone.label }}>{label}</Text> : <View />}
-                                            {figure ? (
-                                                <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 100, backgroundColor: tone.bg }}>
-                                                    <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 17, color: tone.fg }}>{figure}</Text>
-                                                </View>
-                                            ) : null}
-                                        </View>
-                                    ) : null}
-                                    <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: C.text }} numberOfLines={3}>{text}</Text>
-                                    {cta ? (
-                                        <View className="flex-row items-center self-start" style={{ gap: 4, marginTop: 8, minHeight: 32, paddingLeft: 14, paddingRight: 10, borderRadius: 100, backgroundColor: C.blue }}>
-                                            <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#FFFFFF' }}>{cta}</Text>
-                                            <ChevronRight size={16} color="#FFFFFF" />
-                                        </View>
-                                    ) : null}
-                                </View>
+                                <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: C.text }} numberOfLines={3}>{text}</Text>
+                                {cta ? (
+                                    <View className="flex-row items-center self-end" style={{ gap: 4, minHeight: 32, paddingLeft: 14, paddingRight: 10, borderRadius: 100, backgroundColor: C.blue }}>
+                                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#FFFFFF' }}>{cta}</Text>
+                                        <ChevronRight size={16} color="#FFFFFF" />
+                                    </View>
+                                ) : null}
                                 {onDismiss ? (
                                     <TouchableOpacity onPress={onDismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel="Not now" testID={`tip-dismiss-${key}`} style={{ position: 'absolute', top: -4, right: 8 }}>
                                         <X size={16} color={C.mutedLight} />
@@ -313,7 +305,7 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
                         // The layout lives on an inner View: on Android a Pressable whose style is a function dropped the padding, gap and wrapping of its className/style.
                         return onPress ? (
                             <TapPage key={key} onTap={onPress} testID={testID} accessibilityLabel={a11y} style={{ width: pageStyle.width }}>
-                                <View className="flex-row items-center" style={pageStyle}>{body}</View>
+                                <View style={pageStyle}>{body}</View>
                             </TapPage>
                         ) : (
                             <View key={key} style={pageStyle}>{body}</View>
