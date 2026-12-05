@@ -627,7 +627,7 @@ export default function ScheduledOffersScreen() {
                 )}
                 {phase === 'cancelled' ? null : (
                 <TouchableOpacity onPress={cancelRequest} style={{ alignItems: 'center', paddingVertical: 12 }}>
-                    <Text className="font-outfit-bold" style={{ color: SC.red }}>{t('scheduledOffers.cancel.action')}</Text>
+                    <Text className="font-outfit-bold" style={{ color: '#CF6B6B' }}>{t('scheduledOffers.cancel.action')}</Text>
                 </TouchableOpacity>
                 )}
             </ScrollView>

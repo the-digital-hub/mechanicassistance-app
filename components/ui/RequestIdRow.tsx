@@ -36,7 +36,7 @@ export function RequestIdRow({ id, refCode, onCancel, cancelAppointmentId, sched
                     accessibilityRole="button"
                     testID="request-cancel"
                 >
-                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: '#E53E3E' }}>{t('appointments.list.card.cancelRequest')}</Text>
+                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: '#CF6B6B' }}>{t('appointments.list.card.cancelRequest')}</Text>
                 </TouchableOpacity>
             ) : null}
             {cancelAppointmentId ? (

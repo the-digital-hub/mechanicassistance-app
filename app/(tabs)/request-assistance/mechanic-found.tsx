@@ -435,7 +435,7 @@ export default function MechanicFoundScreen() {
                     </Text>
                 )}
                 <TouchableOpacity onPress={handleCancel} disabled={confirmState !== 'idle'} style={{ paddingVertical: 12, alignItems: 'center' }} testID="mechanic-found-cancel">
-                    <Text className="font-outfit-bold" style={{ fontSize: 16, color: AO.red }}>{t('requestAssistance.searching.cancelRequest')}</Text>
+                    <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#CF6B6B' }}>{t('requestAssistance.searching.cancelRequest')}</Text>
                 </TouchableOpacity>
 
                 {/* A video call: its few conditions, short, at the very bottom. */}

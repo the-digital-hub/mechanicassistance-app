@@ -443,7 +443,7 @@ export default function SearchingScreen() {
                     className="w-full py-4 mb-8 flex-row items-center justify-center border-2"
                     style={{ borderColor: '#FCA5A5', borderRadius: 10, backgroundColor: '#FEF0F0' }}
                 >
-                    <Text className="text-red-500 font-outfit-bold text-lg">{t('requestAssistance.searching.cancelRequest')}</Text>
+                    <Text className="font-outfit-bold text-lg" style={{ color: '#CF6B6B' }}>{t('requestAssistance.searching.cancelRequest')}</Text>
                 </TouchableOpacity>
 
                 <View className="mt-4 pb-6">
