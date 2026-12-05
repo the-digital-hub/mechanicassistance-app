@@ -3,7 +3,7 @@ import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Calendar, Check, ChevronDown, ChevronRight, Clock, FileText, Pencil, Star, Wrench, X, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, Modal, Platform, Pressable, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { TYPE } from '@/lib/ui/type';
 import { KeyboardSheetScroll } from '@/components/ui/KeyboardSheetScroll';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
@@ -127,11 +127,24 @@ export function EmergencyRow({ label, items, horizontalInset = 40 }: { label: st
     const GAP = 10;
     const COLUMNS = 3;
     const tileWidth = Math.floor((width - horizontalInset - GAP * (COLUMNS - 1)) / COLUMNS);
+    // Secondary shortcuts: folded into one quiet row until the owner asks for them.
+    const [open, setOpen] = useState(false);
     if (items.length === 0) return null;
     return (
-        <View>
-            <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: C.muted, marginTop: 20, marginBottom: 8 }}>{label}</Text>
-            <View className="flex-row flex-wrap" style={{ gap: GAP }}>
+        <View style={{ marginTop: 16 }}>
+            <TouchableOpacity
+                onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen((v) => !v); }}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: open }}
+                className="flex-row items-center justify-between"
+                style={{ minHeight: 48, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#E6EAF2', marginBottom: open ? 10 : 0 }}
+                testID="additional-services-toggle"
+            >
+                <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>{label} · {items.length}</Text>
+                {open ? <ChevronDown size={20} color="#4A5470" /> : <ChevronRight size={20} color="#4A5470" />}
+            </TouchableOpacity>
+            {open ? <View className="flex-row flex-wrap" style={{ gap: GAP }}>
                 {items.map((e) => {
                     const Icon = e.icon;
                     return (
@@ -152,7 +165,7 @@ export function EmergencyRow({ label, items, horizontalInset = 40 }: { label: st
                         </TouchableOpacity>
                     );
                 })}
-            </View>
+            </View> : null}
         </View>
     );
 }
