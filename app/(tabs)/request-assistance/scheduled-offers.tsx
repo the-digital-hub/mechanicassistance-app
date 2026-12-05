@@ -29,6 +29,7 @@ import {
     totalOf,
     windowLeft,
 } from '@/lib/scheduled/offers';
+import { replyDeadline } from '@/lib/scheduled/quotes';
 import { appAlert } from '@/lib/ui/appAlert';
 import { ChangeBadge } from '@/components/ui/ChangeBadge';
 import { refLabel } from '@/lib/refCode';
@@ -115,8 +116,10 @@ export default function ScheduledOffersScreen() {
     const chosen = useMemo(() => offers.find((o) => o.id === openId) ?? null, [offers, openId]);
     const chosenTotal = chosen ? totalOf(chosen) : null;
     const payment = usePaymentChoice(chosenTotal);
-    const left = windowLeft(request?.offersCloseAt, now);
-    const phase = requestPhase(request, offers, now);
+    // The same deadline the dashboard and appointment cards use: the backend's window, never after the day and hour wanted.
+    const closeAt = replyDeadline(request?.offersCloseAt, request?.date);
+    const left = windowLeft(closeAt, now);
+    const phase = requestPhase(request ? { ...request, offersCloseAt: closeAt } : null, offers, now);
     const { lastMessage } = useSocket();
 
     // Live: a provider answered, the window closed, or the chosen provider cancelled and the request reopened.
@@ -529,7 +532,7 @@ export default function ScheduledOffersScreen() {
                 <WizardHeader title={t('scheduled.title')} onBack={back} />
                 {notice ? <View style={{ paddingHorizontal: 20, paddingTop: 12 }}><Note tone="amber">{notice}</Note></View> : null}
                 <WaitingHub
-                    closeAt={request?.offersCloseAt}
+                    closeAt={closeAt}
                     createdAt={request?.createdAt}
                     closed={left.closed}
                     offerCount={sorted.length}
