@@ -20,6 +20,8 @@ import { vehicleVaultDAO, type VaultDocument, type VaultDocumentKind, type Vault
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import { assistanceTypeRoute, codeFor, useAssistanceTypeCatalog } from '@/lib/assistance-types';
 import { nextSteps } from '@/lib/vault/nextStep';
+import { MaintenanceTimeline } from '@/components/vault/MaintenanceTimeline';
+import { upcomingMaintenance } from '@/lib/vault/maintenance';
 import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, formatDay, paginate, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
 import { CalendarClock, Car, FileText, ShieldCheck, TriangleAlert, Video } from 'lucide-react-native';
 
@@ -184,6 +186,7 @@ export default function VehicleVaultScreen() {
     const toVideo = goTo('videocall');
     const toSchedule = goTo('scheduled');
     const openAdd = (kind: VaultDocumentKind | null) => () => { setAddPreset(kind); setAddOpen(true); };
+    const maintenance = upcomingMaintenance({ items, mileage: summary.mileage });
     const tips = nextSteps({ items, docs, lastServiceAt: summary.lastServiceAt, recallCount }).map((st) => {
         const key = st.kind === 'docExpiring' ? `docExpiring:${st.title}` : st.kind;
         // A timestamp of the last service: shown in the owner's own day, the same as the "Last service" figure above.
@@ -252,6 +255,14 @@ export default function VehicleVaultScreen() {
                             <OwnerSectionTitle title={t('vault.next.title')} />
                             <EarnNudgeStrip nudge={{ tips: tips }} />
                         </View>
+
+                        {/* What comes next, as a vertical timeline: typical intervals read against the history and the mileage. */}
+                        {maintenance.length > 0 ? (
+                            <View style={{ marginBottom: 20 }}>
+                                <OwnerSectionTitle title={t('vault.maintenance.title')} badge={maintenance.filter((m) => m.state === 'overdue').length} />
+                                <MaintenanceTimeline steps={maintenance} mileage={summary.mileage} onSchedule={toSchedule} />
+                            </View>
+                        ) : null}
 
                         <View onLayout={(e) => { historyY.current = e.nativeEvent.layout.y; }}>
                         <OwnerSectionTitle title={t('vault.history')} badge={visibleItems.length} badgeTone="neutral" collapsed={historyCollapsed} onToggle={() => setHistoryCollapsed((v) => !v)} />
