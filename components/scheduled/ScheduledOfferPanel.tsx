@@ -7,6 +7,23 @@ import { CollapsibleMap } from '@/components/ui/CollapsibleMap';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { TYPE } from '@/lib/ui/type';
 
+const TILE_TONES = {
+    green: { bg: '#E7F8F1', label: '#0E8A5F', value: '#065F46' },
+    blue: { bg: '#EAF1FF', label: '#1E56E3', value: '#0B2A8E' },
+    amber: { bg: '#FFF4E0', label: '#B45309', value: '#7A4300' },
+} as const;
+
+/** One figure of the strip: its label over its value, on a soft tint of its own. */
+function Tile({ label, value, tone, testID }: { label: string; value: string; tone: keyof typeof TILE_TONES; testID?: string }) {
+    const c = TILE_TONES[tone];
+    return (
+        <View style={{ flex: 1, minWidth: 0, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: c.bg }} testID={testID}>
+            <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: c.label }} numberOfLines={1}>{label.toUpperCase()}</Text>
+            <Text className="font-outfit-bold text-lg" style={{ color: c.value }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{value}</Text>
+        </View>
+    );
+}
+
 /**
  * The bottom of a scheduled request's card in the technician's feed: the zone on a small map (a circle, never a pin), how far it is,
  * what is asked of them (a quote) and the one action, "Send quote", which opens the quote itself: no detail screen in between.
@@ -20,26 +37,13 @@ export function ScheduledOfferPanel({ request, onSend }: { request: AssistanceRe
     return (
         <View>
             {hasLocation ? (
-                <CollapsibleMap latitude={request.locationLat as number} longitude={request.locationLng as number} seed={request.id} />
+                <CollapsibleMap latitude={request.locationLat as number} longitude={request.locationLng as number} seed={request.id} flush />
             ) : null}
-            {/* Budget, distance and the time left, in one strip. */}
-            <View className="flex-row border-t border-gray-100" style={{ paddingVertical: 14, paddingHorizontal: 20, gap: 12 }} testID="request-budget">
-                <View style={{ flex: 1 }}>
-                    <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: '#6B7490' }}>{t('dashboard.mechanic.budget').toUpperCase()}</Text>
-                    <Text className="font-outfit-bold text-lg" style={{ color: '#0B1530' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{request.price ? `$${request.price}` : request.budget || t('scheduledProvider.awaitingQuote')}</Text>
-                </View>
-                {request.distance ? (
-                    <View style={{ flex: 1 }} testID="request-distance">
-                        <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: '#6B7490' }}>{t('requestDetail.distance')}</Text>
-                        <Text className="font-outfit-bold text-lg" style={{ color: '#0B1530' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{request.distance}</Text>
-                    </View>
-                ) : null}
-                {hoursLeft !== null ? (
-                    <View style={{ flex: 1 }}>
-                        <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: '#6B7490' }} numberOfLines={1}>{t('scheduledProvider.closesShort').toUpperCase()}</Text>
-                        <Text className="font-outfit-bold text-lg" style={{ color: '#0B1530' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} testID="offers-left">{t('scheduledProvider.hoursLeft', { count: hoursLeft })}</Text>
-                    </View>
-                ) : null}
+            {/* Budget, distance and the time left: three tinted tiles in one row (money green, distance blue, time amber). */}
+            <View className="flex-row" style={{ paddingTop: 12, paddingBottom: 14, paddingHorizontal: 20, gap: 8 }} testID="request-budget">
+                <Tile label={t('dashboard.mechanic.budget')} tone="green" value={request.price ? `$${request.price}` : request.budget || t('scheduledProvider.awaitingQuote')} />
+                {request.distance ? <Tile label={t('requestDetail.distance')} tone="blue" value={request.distance} testID="request-distance" /> : null}
+                {hoursLeft !== null ? <Tile label={t('scheduledProvider.closesShort')} tone="amber" value={t('scheduledProvider.hoursLeft', { count: hoursLeft })} testID="offers-left" /> : null}
             </View>
             <View className="gap-2 px-5 py-4 border-t border-gray-100">
                 <TouchableOpacity onPress={() => onSend(request)} activeOpacity={0.8} accessibilityRole="button" testID="scheduled-send-quote">

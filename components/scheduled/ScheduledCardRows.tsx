@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react-native';
+import { Calendar, Lock, MapPin, Store } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, View } from 'react-native';
@@ -10,6 +10,22 @@ import { useCityState } from '@/lib/ui/readableAddress';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 
 type WhenParts = { days: string; window: string; startTime: string } | null;
+
+const CONDITION_TONE: Record<string, { bg: string; fg: string }> = {
+    drivable: { bg: '#E7F8F1', fg: '#0E8A5F' },
+    unsafe_to_drive: { bg: '#FFF4E0', fg: '#8A5200' },
+    pushable_only: { bg: '#FDECEC', fg: '#B42318' },
+};
+
+/** A value as a coloured pill, with an optional icon in front. */
+function Badge({ text, bg, fg, icon: Icon, testID }: { text: string; bg: string; fg: string; icon?: typeof Lock; testID?: string }) {
+    return (
+        <View className="flex-row items-center self-start" style={{ gap: 6, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 100, backgroundColor: bg, maxWidth: '100%' }}>
+            {Icon ? <Icon size={14} color={fg} /> : null}
+            <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 18, color: fg, flexShrink: 1 }} testID={testID}>{text}</Text>
+        </View>
+    );
+}
 
 /** One fact of the card: a small label over its value, two to a line (no icon, no row of its own). */
 function Cell({ label, children, full }: { label: string; children: React.ReactNode; full?: boolean }) {
@@ -43,24 +59,24 @@ export function ScheduledCardRows({ request, when }: { request: AssistanceReques
         ...(request.vehicleCondition ? [{
             key: 'condition',
             label: t('appointments.list.card.rows.condition'),
-            node: <Text className="font-outfit-bold text-base text-gray-900">{t(`requestAssistance.vehicleInformation.condition.${request.vehicleCondition}`, { defaultValue: request.vehicleCondition })}</Text>,
+            node: <Badge text={t(`requestAssistance.vehicleInformation.condition.${request.vehicleCondition}`, { defaultValue: request.vehicleCondition })} {...(CONDITION_TONE[request.vehicleCondition] ?? { bg: '#EAF1FF', fg: '#1E56E3' })} />,
         }] : []),
         ...(when ? [{
             key: 'when',
             label: t('appointments.list.card.rows.when'),
             node: (
-                <>
-                    {when.days ? <Text className="font-outfit-bold text-base text-gray-900">{when.days}</Text> : null}
+                <View style={{ gap: 4 }}>
+                    {when.days ? <Badge text={when.days} bg="#EAF1FF" fg="#1E56E3" icon={Calendar} /> : null}
                     {when.window ? (
                         <Text className="font-outfit-bold text-base text-gray-900">{when.window}</Text>
                     ) : when.startTime ? (
                         <Text className="font-outfit-bold text-base text-gray-900">{t('scheduledProvider.startingAt', { time: when.startTime })}</Text>
                     ) : null}
-                </>
+                </View>
             ),
         }] : []),
         // Where the work is done: at the customer's, or at a repair shop.
-        { key: 'where', label: t('scheduledProvider.where'), node: <Text className="font-outfit-bold text-base text-gray-900" testID="scheduled-place">{t(atShop ? 'scheduledProvider.whereShop' : 'scheduledProvider.whereClient')}</Text> },
+        { key: 'where', label: t('scheduledProvider.where'), node: <Badge text={t(atShop ? 'scheduledProvider.whereShop' : 'scheduledProvider.whereClient')} bg={atShop ? '#EDE9FE' : '#EAF1FF'} fg={atShop ? '#6D28D9' : '#1E56E3'} icon={atShop ? Store : MapPin} testID="scheduled-place" /> },
     ];
     return (
         <View>
