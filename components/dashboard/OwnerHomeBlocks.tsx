@@ -157,6 +157,36 @@ export function OwnerAttentionList({ items, hideLabel, onDismiss, restore }: { i
     return <AttentionCards items={items} hideLabel={hideLabel} onDismiss={onDismiss ? (a) => onDismiss(a as OwnerAttentionItem) : undefined} restore={restore} />;
 }
 
+/** Several cards side by side: one swipes through them, the next one peeks in at the edge. One card fills the width. */
+export function HorizontalCards({ children }: { children: ReactNode[] }) {
+    const [width, setWidth] = useState(0);
+    const items = Array.isArray(children) ? children : [children];
+    const many = items.length > 1;
+    const cardWidth = width > 0 ? (many ? Math.round(width * 0.88) : width) : undefined;
+    const GAP = 12;
+    return (
+        <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
+            {width > 0 ? (
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    scrollEnabled={many}
+                    snapToInterval={many ? cardWidth! + GAP : undefined}
+                    snapToAlignment="start"
+                    decelerationRate="fast"
+                    nestedScrollEnabled
+                    style={{ overflow: 'visible' }}
+                    contentContainerStyle={{ gap: GAP, alignItems: 'flex-start' }}
+                >
+                    {items.map((c, i) => (
+                        <View key={i} style={{ width: cardWidth }}>{c}</View>
+                    ))}
+                </ScrollView>
+            ) : null}
+        </View>
+    );
+}
+
 export function UpcomingCard({ title, sub, statusLabel, onPress }: { title: string; sub: string; statusLabel: string; onPress: () => void }) {
     return (
         <TouchableOpacity onPress={onPress} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ ...CARD, padding: 14, gap: 12 }}>

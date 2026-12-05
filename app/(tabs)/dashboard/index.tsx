@@ -1,6 +1,6 @@
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
-import { MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, RequestFilterChips, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
+import { HorizontalCards, MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, RequestFilterChips, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
 import { AseCta, AttentionList, AvailabilityCard, EarnNudgeStrip, RequestTypeTabs, SectionTitle, TodayBlock, WeeklyEarnings, type AttentionItem } from '@/components/dashboard/MechanicHomeBlocks';
 import { attentionKey, visibleAttention } from '@/lib/dashboard/attention';
 import { groupRequests, type RequestGroup } from '@/lib/dashboard/requestGroups';
@@ -1351,35 +1351,29 @@ export default function DashboardScreen() {
                                 ]}
                             />
                         ) : null}
-                        {requestGroups
-                            .filter((g) => shownFilter === 'all' || g.group === shownFilter)
-                            .map((g) => (
-                                <View key={g.group}>
-                                    {shownFilter === 'all' && requestGroups.length > 1 ? (
-                                        <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 1, color: '#8C96AE', marginTop: 6, marginBottom: 8 }}>
-                                            {t(`dashboard.user.requestGroups.${g.group}`).toUpperCase()} · {g.items.length}
-                                        </Text>
-                                    ) : null}
-                                    {g.items.map((item) => (
-                                        <UserRequestCard
-                                            key={item.id}
-                                            id={item.id}
-                                            refCode={item.refCode}
-                                            type={item.type}
-                                            assistanceType={item.assistanceType}
-                                            title={item.title}
-                                            car={item.car}
-                                            address={item.address}
-                                            notes={item.notes}
-                                            status={item.status}
-                                            offerExpiresAt={item.offerExpiresAt}
-                                            offersCloseAt={item.offersCloseAt}
-                                            onPress={guard(() => openRequest(item))}
-                                            onCancel={guard(() => cancelRequest(item.id))}
-                                        />
-                                    ))}
-                                </View>
-                            ))}
+                        <HorizontalCards>
+                            {requestGroups
+                                .filter((g) => shownFilter === 'all' || g.group === shownFilter)
+                                .flatMap((g) => g.items)
+                                .map((item) => (
+                                    <UserRequestCard
+                                        key={item.id}
+                                        id={item.id}
+                                        refCode={item.refCode}
+                                        type={item.type}
+                                        assistanceType={item.assistanceType}
+                                        title={item.title}
+                                        car={item.car}
+                                        address={item.address}
+                                        notes={item.notes}
+                                        status={item.status}
+                                        offerExpiresAt={item.offerExpiresAt}
+                                        offersCloseAt={item.offersCloseAt}
+                                        onPress={guard(() => openRequest(item))}
+                                        onCancel={guard(() => cancelRequest(item.id))}
+                                    />
+                                ))}
+                        </HorizontalCards>
                     </View>
                 )}
 
