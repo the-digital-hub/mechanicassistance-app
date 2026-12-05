@@ -19,11 +19,13 @@ import { vehicleVaultDAO, type VaultDocument, type VaultDocumentKind, type Vault
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import { assistanceTypeRoute, codeFor, useAssistanceTypeCatalog } from '@/lib/assistance-types';
 import { nextSteps } from '@/lib/vault/nextStep';
-import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, formatDay, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
+import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, formatDay, paginate, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
 import { CalendarClock, Car, FileText, ShieldCheck, TriangleAlert, Video } from 'lucide-react-native';
 
 const CARD = { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E3E8F2' } as const;
 const PAGE = 50;
+/** Rows of the history shown at a time. */
+const PAGE_SIZE = 10;
 
 const ICON: Record<VaultItem['type'], keyof typeof Ionicons.glyphMap> = {
     service: 'construct-outline',
@@ -56,12 +58,17 @@ export default function VehicleVaultScreen() {
     const [vehicleId, setVehicleId] = useState<string | null>(paramId ?? null);
     // The vehicle on screen, kept in a ref too so `load` does not change (and refetch) each time it picks one.
     const idRef = useRef<string | null>(paramId ?? null);
+    const scrollRef = useRef<ScrollView>(null);
+    const historyY = useRef(0);
     const [items, setItems] = useState<VaultItem[]>([]);
     const [nextBefore, setNextBefore] = useState<string | null>(null);
     const [summaryRaw, setSummaryRaw] = useState<Record<string, unknown> | null>(null);
     const [docs, setDocs] = useState<VaultDocument[]>([]);
     const [recalls, setRecalls] = useState<VaultRecalls | null>(null);
-    const [filter, setFilter] = useState<VaultFilter>('all');
+    const [filter, setFilterState] = useState<VaultFilter>('all');
+    const [page, setPage] = useState(0);
+    // A different filter starts again from the first page.
+    const setFilter = (f: VaultFilter) => { setFilterState(f); setPage(0); };
     const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
     const [loadingMore, setLoadingMore] = useState(false);
     const [pickerOpen, setPickerOpen] = useState(false);
@@ -123,6 +130,9 @@ export default function VehicleVaultScreen() {
     const visibleItems = useMemo(() => dropRepeatedMileage(items), [items]);
     const counts = useMemo(() => countByType(visibleItems), [visibleItems]);
     const shown = useMemo(() => filterItems(visibleItems, filter), [visibleItems, filter]);
+    const pager = paginate(shown, page, PAGE_SIZE);
+    // A new page of the history starts at the top of the list, not wherever the pager was.
+    const goToPage = (n: number) => { setPage(n); scrollRef.current?.scrollTo({ y: Math.max(0, historyY.current - 12), animated: true }); };
     const chips = VAULT_FILTERS
         .filter((f) => f === 'all' || counts[f] > 0)
         .map((f) => ({ id: f, label: t(`vault.filter.${f}`), count: f === 'all' ? visibleItems.length : counts[f as keyof typeof counts] }));
@@ -200,7 +210,7 @@ export default function VehicleVaultScreen() {
 
     return (
         <View style={{ flex: 1, backgroundColor: '#F6F8FC' }}>
-            <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 32 + inset }} showsVerticalScrollIndicator={false}>
+            <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 20, paddingBottom: 32 + inset }} showsVerticalScrollIndicator={false}>
                 {vehicle ? (
                     <TouchableOpacity onPress={() => vehicles.length > 1 && setPickerOpen(true)} disabled={vehicles.length < 2} activeOpacity={0.8} accessibilityRole="button" style={{ ...CARD, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
                         <View style={{ flex: 1 }}>
@@ -239,7 +249,9 @@ export default function VehicleVaultScreen() {
                             <EarnNudgeStrip nudge={{ tips: tips }} />
                         </View>
 
+                        <View onLayout={(e) => { historyY.current = e.nativeEvent.layout.y; }}>
                         <OwnerSectionTitle title={t('vault.history')} badge={visibleItems.length} badgeTone="neutral" collapsed={historyCollapsed} onToggle={() => setHistoryCollapsed((v) => !v)} />
+                        </View>
                         {!historyCollapsed ? (
                             <>
                         {visibleItems.length > 0 && chips.length > 2 ? <RequestFilterChips selected={filter} onSelect={setFilter} chips={chips} /> : null}
@@ -251,7 +263,7 @@ export default function VehicleVaultScreen() {
                             </View>
                         ) : (
                             <View style={{ ...CARD, paddingHorizontal: 14 }}>
-                                {shown.map((i, idx) => (
+                                {pager.items.map((i, idx) => (
                                     <TouchableOpacity key={i.id} onPress={i.type === 'obd' ? () => setObdItem(i) : undefined} disabled={i.type !== 'obd'} activeOpacity={0.7} accessibilityRole={i.type === 'obd' ? 'button' : undefined} style={{ flexDirection: 'row', gap: 12, paddingVertical: 12, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: '#EDF0F6' }} testID={i.type === 'obd' ? 'vault-obd-row' : undefined}>
                                         <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: '#EAF1FF', alignItems: 'center', justifyContent: 'center' }}>
                                             <Ionicons name={ICON[i.type]} size={19} color="#1E56E3" />
@@ -273,10 +285,29 @@ export default function VehicleVaultScreen() {
                                 ))}
                             </View>
                         )}
-                        {nextBefore ? (
-                            <TouchableOpacity onPress={loadMore} disabled={loadingMore} activeOpacity={0.8} accessibilityRole="button" style={{ marginTop: 12, minHeight: 48, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}>
-                                {loadingMore ? <ActivityIndicator color="#4A5470" /> : <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>{t('vault.loadMore')}</Text>}
-                            </TouchableOpacity>
+                        {shown.length > PAGE_SIZE || nextBefore ? (
+                            <View className="flex-row items-center justify-between" style={{ marginTop: 12 }} testID="vault-pager">
+                                <TouchableOpacity onPress={() => goToPage(pager.page - 1)} disabled={pager.page === 0} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={t('vault.pager.prev')} style={{ width: 44, height: 44, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center', opacity: pager.page === 0 ? 0.4 : 1 }} testID="vault-pager-prev">
+                                    <Ionicons name="chevron-back" size={20} color="#4A5470" />
+                                </TouchableOpacity>
+                                <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>{t('vault.pager.range', { from: pager.from, to: pager.to, total: pager.total })}{nextBefore ? '+' : ''}</Text>
+                                <TouchableOpacity
+                                    onPress={async () => {
+                                        const last = pager.page >= pager.pages - 1;
+                                        // On the last loaded page, more is fetched from the backend first.
+                                        if (last && nextBefore) await loadMore();
+                                        goToPage(pager.page + 1);
+                                    }}
+                                    disabled={(pager.page >= pager.pages - 1 && !nextBefore) || loadingMore}
+                                    activeOpacity={0.8}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={t('vault.pager.next')}
+                                    style={{ width: 44, height: 44, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center', opacity: pager.page >= pager.pages - 1 && !nextBefore ? 0.4 : 1 }}
+                                    testID="vault-pager-next"
+                                >
+                                    {loadingMore ? <ActivityIndicator color="#4A5470" /> : <Ionicons name="chevron-forward" size={20} color="#4A5470" />}
+                                </TouchableOpacity>
+                            </View>
                         ) : null}
 
                             </>

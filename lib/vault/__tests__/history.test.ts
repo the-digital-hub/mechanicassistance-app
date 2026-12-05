@@ -1,5 +1,5 @@
 import type { VaultItem } from '@/lib/dao/VehicleVaultDAO';
-import { countByType, dropRepeatedMileage, formatDay, documentExpiry, filterItems, mergePages, normalizeSummary, parseCostCents, parseMileage, toDay } from '@/lib/vault/history';
+import { countByType, dropRepeatedMileage, formatDay, paginate, documentExpiry, filterItems, mergePages, normalizeSummary, parseCostCents, parseMileage, toDay } from '@/lib/vault/history';
 
 const item = (id: string, type: VaultItem['type'], at: string, mileage?: number): VaultItem => ({ id, type, at, mileage });
 
@@ -70,5 +70,22 @@ describe('formatDay', () => {
     it('is null for anything else', () => {
         expect(formatDay(null, 'en')).toBeNull();
         expect(formatDay('28/11/2023', 'en')).toBeNull();
+    });
+});
+
+describe('paginate', () => {
+    const list = Array.from({ length: 19 }, (_, i) => i + 1);
+    it('slices ten at a time and says where it is', () => {
+        const first = paginate(list, 0, 10);
+        expect(first).toMatchObject({ page: 0, pages: 2, from: 1, to: 10, total: 19 });
+        expect(first.items).toHaveLength(10);
+        const last = paginate(list, 1, 10);
+        expect(last).toMatchObject({ page: 1, from: 11, to: 19 });
+        expect(last.items).toEqual([11, 12, 13, 14, 15, 16, 17, 18, 19]);
+    });
+    it('clamps the page and copes with an empty list', () => {
+        expect(paginate(list, 9, 10).page).toBe(1);
+        expect(paginate(list, -3, 10).page).toBe(0);
+        expect(paginate([], 0, 10)).toMatchObject({ pages: 1, from: 0, to: 0, total: 0 });
     });
 });

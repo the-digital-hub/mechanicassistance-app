@@ -126,3 +126,13 @@ export function formatDay(value: string | null | undefined, locale: string): str
     const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
     return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' });
 }
+
+/** One page of a list, `size` at a time (the page is clamped into range). `from`/`to` are 1-based, for "1–10 of 19". */
+export function paginate<T>(items: readonly T[], page: number, size: number): { items: T[]; page: number; pages: number; from: number; to: number; total: number } {
+    const total = items.length;
+    const pages = Math.max(1, Math.ceil(total / size));
+    const p = Math.min(Math.max(0, page), pages - 1);
+    const start = p * size;
+    const slice = items.slice(start, start + size);
+    return { items: slice, page: p, pages, from: total === 0 ? 0 : start + 1, to: start + slice.length, total };
+}
