@@ -9,10 +9,13 @@ export type NextStep =
     | { kind: 'obd'; count: number }
     | { kind: 'due'; months: number }
     | { kind: 'recalls'; count: number }
+    /** Always offered: show it to a mechanic by video call. */
+    | { kind: 'video' }
+    /** Always offered: plan the next service; says when the last one was, if known. */
+    | { kind: 'schedule'; lastServiceAt: string | null }
     | { kind: 'docExpiring'; title: string; days: number; expired: boolean }
     | { kind: 'noInsurance' }
-    | { kind: 'empty' }
-    | { kind: 'ok' };
+    | { kind: 'empty' };
 
 const DAY = 86_400_000;
 /** A scan older than this no longer says how the vehicle is now. */
@@ -20,7 +23,7 @@ const OBD_FRESH_DAYS = 90;
 /** Months without a service after which a check-up is suggested. */
 const DUE_MONTHS = 6;
 /** The strip shows a few at most. */
-const MAX_STEPS = 4;
+const MAX_STEPS = 5;
 
 const codesOf = (i: VaultItem): number => {
     const codes = (i.details as { codes?: unknown } | null | undefined)?.codes;
@@ -30,16 +33,16 @@ const codesOf = (i: VaultItem): number => {
 export function nextSteps(opts: { items: readonly VaultItem[]; docs?: readonly VaultDocument[]; lastServiceAt: string | null; recallCount: number; now?: number }): NextStep[] {
     const now = opts.now ?? Date.now();
     const docs = opts.docs ?? [];
-    const out: NextStep[] = [];
 
+    // The two ways to ask for help always come first: a video call, and a scheduled service. When the history says why, they say it.
     const lastObd = [...opts.items].filter((i) => i.type === 'obd').sort((a, b) => b.at.localeCompare(a.at))[0];
-    if (lastObd && codesOf(lastObd) > 0 && now - Date.parse(lastObd.at) <= OBD_FRESH_DAYS * DAY) out.push({ kind: 'obd', count: codesOf(lastObd) });
+    const video: NextStep = lastObd && codesOf(lastObd) > 0 && now - Date.parse(lastObd.at) <= OBD_FRESH_DAYS * DAY ? { kind: 'obd', count: codesOf(lastObd) } : { kind: 'video' };
 
     const last = opts.lastServiceAt ? Date.parse(opts.lastServiceAt) : NaN;
-    if (Number.isFinite(last)) {
-        const months = Math.floor((now - last) / (30 * DAY));
-        if (months >= DUE_MONTHS) out.push({ kind: 'due', months });
-    }
+    const months = Number.isFinite(last) ? Math.floor((now - last) / (30 * DAY)) : NaN;
+    const schedule: NextStep = Number.isFinite(months) && months >= DUE_MONTHS ? { kind: 'due', months } : { kind: 'schedule', lastServiceAt: Number.isFinite(last) ? (opts.lastServiceAt as string) : null };
+
+    const out: NextStep[] = [video, schedule];
 
     // The document closest to (or past) its expiry date.
     const expiring = docs
@@ -54,5 +57,5 @@ export function nextSteps(opts: { items: readonly VaultItem[]; docs?: readonly V
     if (!hasHistory) out.push({ kind: 'empty' });
     else if (!docs.some((d) => d.kind === 'insurance')) out.push({ kind: 'noInsurance' });
 
-    return out.length ? out.slice(0, MAX_STEPS) : [{ kind: 'ok' }];
+    return out.slice(0, MAX_STEPS);
 }

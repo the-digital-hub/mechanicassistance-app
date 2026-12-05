@@ -17,9 +17,10 @@ import type { Vehicle } from '@/lib/dao/interfaces';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { vehicleVaultDAO, type VaultDocument, type VaultDocumentKind, type VaultItem, type VaultRecalls } from '@/lib/dao/VehicleVaultDAO';
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
+import { assistanceTypeRoute, codeFor, useAssistanceTypeCatalog } from '@/lib/assistance-types';
 import { nextSteps } from '@/lib/vault/nextStep';
 import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, formatDay, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
-import { Car, Check, FileText, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react-native';
+import { CalendarClock, Car, FileText, ShieldCheck, TriangleAlert, Video } from 'lucide-react-native';
 
 const CARD = { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E3E8F2' } as const;
 const PAGE = 50;
@@ -47,6 +48,8 @@ export default function VehicleVaultScreen() {
     const { user } = useUser();
     const inset = useTabBarInset();
     const router = useRouter();
+    // A hook, so it lives with the others, above any early return.
+    const { types: catalog } = useAssistanceTypeCatalog();
     const { vehicleId: paramId } = useLocalSearchParams<{ vehicleId?: string }>();
 
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -156,19 +159,37 @@ export default function VehicleVaultScreen() {
     }
 
     const recallCount = recalls?.status === 'ok' ? recalls.recalls.length : 0;
-    const toRequest = () => router.push('/(tabs)/request-assistance' as never);
+    // The two ways to ask for help go straight to their own flow: a video call, or a scheduled service.
+    const goTo = (code: 'videocall' | 'scheduled') => () => {
+        const item = catalog.find((c) => codeFor(c) === code);
+        const route = item ? assistanceTypeRoute(item) : undefined;
+        if (route) router.push(route);
+        else router.push('/(tabs)/request-assistance' as never);
+    };
+    const toVideo = goTo('videocall');
+    const toSchedule = goTo('scheduled');
+    const openAdd = (kind: VaultDocumentKind | null) => () => { setAddPreset(kind); setAddOpen(true); };
     const tips = nextSteps({ items, docs, lastServiceAt: summary.lastServiceAt, recallCount }).map((st) => {
         const key = st.kind === 'docExpiring' ? `docExpiring:${st.title}` : st.kind;
-        const text = t(`vault.next.${st.kind}.text`, { count: 'count' in st ? st.count : 0, months: 'months' in st ? st.months : 0, title: 'title' in st ? st.title : '', days: 'days' in st ? st.days : 0, context: st.kind === 'docExpiring' && st.expired ? 'expired' : undefined });
+        const dated = st.kind === 'schedule' && st.lastServiceAt ? formatDay(st.lastServiceAt, i18n.language) : null;
+        const text = t(`vault.next.${st.kind}.text`, {
+            count: 'count' in st ? st.count : 0,
+            months: 'months' in st ? st.months : 0,
+            title: 'title' in st ? st.title : '',
+            days: 'days' in st ? st.days : 0,
+            date: dated ?? '',
+            context: st.kind === 'docExpiring' && st.expired ? 'expired' : dated ? 'dated' : undefined,
+        });
         const label = t(`vault.next.${st.kind}.label`);
         switch (st.kind) {
-            case 'obd': return { key, icon: Wrench, label, text, onPress: toRequest };
-            case 'due': return { key, icon: Wrench, label, text, onPress: toRequest };
+            case 'obd': return { key, icon: Video, label, text, cta: t('vault.next.video.cta'), onPress: toVideo };
+            case 'video': return { key, icon: Video, label, text, cta: t('vault.next.video.cta'), onPress: toVideo };
+            case 'due': return { key, icon: CalendarClock, label, text, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
+            case 'schedule': return { key, icon: CalendarClock, label, text, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
             case 'recalls': return { key, icon: TriangleAlert, label, text, onPress: () => { setRecallFocus(null); setRecallsOpen(true); } };
-            case 'docExpiring': return { key, icon: FileText, label, text, onPress: () => { setAddPreset('insurance'); setAddOpen(true); } };
-            case 'noInsurance': return { key, icon: ShieldCheck, label, text, onPress: () => { setAddPreset('insurance'); setAddOpen(true); } };
-            case 'empty': return { key, icon: FileText, label, text, onPress: () => { setAddPreset(null); setAddOpen(true); } };
-            default: return { key, icon: Check, label, text };
+            case 'docExpiring': return { key, icon: FileText, label, text, onPress: openAdd('insurance') };
+            case 'noInsurance': return { key, icon: ShieldCheck, label, text, onPress: openAdd('insurance') };
+            default: return { key, icon: FileText, label, text, onPress: openAdd(null) };
         }
     });
 

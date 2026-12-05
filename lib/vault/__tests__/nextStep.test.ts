@@ -10,7 +10,11 @@ describe('nextSteps', () => {
     const recentService = item('s', 'service', '2026-11-01T00:00:00Z');
     const insurance = doc('i', 'insurance', '2027-06-01T00:00:00Z');
 
-    it('lists, most useful first, a recent scan with codes, a due check-up and the recalls', () => {
+    it('always offers a video call and a scheduled service first, even with nothing else to say', () => {
+        const steps = nextSteps({ items: [recentService], docs: [insurance], lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 0, now: NOW });
+        expect(steps).toEqual([{ kind: 'video' }, { kind: 'schedule', lastServiceAt: '2026-11-01T00:00:00Z' }]);
+    });
+    it('says why when the history does: a recent scan with codes, a service that is due', () => {
         const items = [item('o', 'obd', '2026-11-19T00:00:00Z', ['P0030', 'P0053']), item('s', 'service', '2026-04-01T00:00:00Z')];
         const steps = nextSteps({ items, docs: [insurance], lastServiceAt: '2026-04-01T00:00:00Z', recallCount: 3, now: NOW });
         expect(kinds(steps)).toEqual(['obd', 'due', 'recalls']);
@@ -19,20 +23,22 @@ describe('nextSteps', () => {
     });
     it('ignores an old scan', () => {
         const items = [item('o', 'obd', '2026-05-01T00:00:00Z', ['P0030']), recentService];
-        expect(kinds(nextSteps({ items, docs: [insurance], lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 0, now: NOW }))).toEqual(['ok']);
+        expect(kinds(nextSteps({ items, docs: [insurance], lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 0, now: NOW }))).toEqual(['video', 'schedule']);
     });
-    it('flags the document closest to its expiry, expired ones included', () => {
+    it('adds the document closest to its expiry, expired ones included, after the two requests', () => {
         const docs = [insurance, doc('r', 'registration', '2026-12-20T00:00:00Z', 'Registration'), doc('x', 'invoice', '2026-12-01T00:00:00Z', 'Old invoice')];
         const steps = nextSteps({ items: [recentService], docs, lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 0, now: NOW });
-        expect(steps).toEqual([{ kind: 'docExpiring', title: 'Old invoice', days: 3, expired: true }]);
+        expect(kinds(steps)).toEqual(['video', 'schedule', 'docExpiring']);
+        expect(steps[2]).toEqual({ kind: 'docExpiring', title: 'Old invoice', days: 3, expired: true });
     });
     it('asks for the insurance when there is none, and invites to start when there is no history', () => {
-        expect(kinds(nextSteps({ items: [recentService], docs: [], lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 0, now: NOW }))).toEqual(['noInsurance']);
-        expect(kinds(nextSteps({ items: [], docs: [], lastServiceAt: null, recallCount: 0, now: NOW }))).toEqual(['empty']);
+        expect(kinds(nextSteps({ items: [recentService], docs: [], lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 0, now: NOW }))).toEqual(['video', 'schedule', 'noInsurance']);
+        const empty = nextSteps({ items: [], docs: [], lastServiceAt: null, recallCount: 0, now: NOW });
+        expect(empty).toEqual([{ kind: 'video' }, { kind: 'schedule', lastServiceAt: null }, { kind: 'empty' }]);
     });
-    it('shows at most four', () => {
+    it('shows at most five', () => {
         const items = [item('o', 'obd', '2026-11-19T00:00:00Z', ['P0030']), item('s', 'service', '2026-04-01T00:00:00Z')];
         const docs = [doc('r', 'registration', '2026-12-20T00:00:00Z')];
-        expect(nextSteps({ items, docs, lastServiceAt: '2026-04-01T00:00:00Z', recallCount: 2, now: NOW })).toHaveLength(4);
+        expect(nextSteps({ items, docs, lastServiceAt: '2026-04-01T00:00:00Z', recallCount: 2, now: NOW })).toHaveLength(5);
     });
 });

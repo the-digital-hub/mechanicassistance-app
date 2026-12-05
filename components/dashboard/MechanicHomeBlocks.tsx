@@ -187,7 +187,7 @@ export type EarnNudge = {
     cta?: string;
     onPress?: () => void;
     /** Short tips that follow the status line, swiped (or moving on by themselves) inside the same strip. */
-    tips?: { key: string; icon: LucideIcon; label: string; text: string; onPress?: () => void; /** "Not now": hides this tip for a few days. */ onDismiss?: () => void }[];
+    tips?: { key: string; icon: LucideIcon; label: string; text: string; /** A pill under the text that says what the tap does (e.g. "Request a video call"). */ cta?: string; onPress?: () => void; /** "Not now": hides this tip for a few days. */ onDismiss?: () => void }[];
 };
 
 /** A pulsing dot: someone is on the lookout. */
@@ -262,10 +262,10 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
     // small label and the line, green and live when listening for requests, amber when offline.
     const StatusIcon = nudge.icon ?? (nudge.live ? Radar : PowerOff);
     const statusTone = nudge.live ? { bg: '#E7F8EF', fg: '#15803D', label: '#15803D' } : { bg: '#FEF3C7', fg: '#B45309', label: '#B45309' };
-    type Page = { key: string; icon: LucideIcon; tone: { bg: string; fg: string; label: string }; label?: string; text: string; live?: boolean; onPress?: () => void; onDismiss?: () => void; testID?: string; a11y?: string };
+    type Page = { key: string; icon: LucideIcon; tone: { bg: string; fg: string; label: string }; label?: string; text: string; cta?: string; live?: boolean; onPress?: () => void; onDismiss?: () => void; testID?: string; a11y?: string };
     const pageList: Page[] = [
         ...(hasStatus ? [{ key: 'status', icon: StatusIcon, tone: statusTone, label: nudge.label, text: nudge.text as string, live: nudge.live, onPress: nudge.onPress, testID: 'earn-nudge-action', a11y: nudge.cta }] : []),
-        ...tips.map((tip) => ({ key: tip.key, icon: tip.icon, tone: { bg: C.blueSoft, fg: C.blue, label: C.blue }, label: tip.label, text: tip.text, onPress: tip.onPress, onDismiss: tip.onDismiss })),
+        ...tips.map((tip) => ({ key: tip.key, icon: tip.icon, tone: { bg: C.blueSoft, fg: C.blue, label: C.blue }, label: tip.label, text: tip.text, cta: tip.cta, onPress: tip.onPress, onDismiss: tip.onDismiss })),
     ];
     // After every hook (an early return above them changes the hook count between renders).
     if (pages === 0) return null;
@@ -273,7 +273,7 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
         <View style={{ paddingTop: 14, paddingBottom: pages > 1 ? 12 : 14, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: C.borderSoft }} testID="earn-nudge">
             <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
                 <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onSwipeEnd} scrollEventThrottle={16} bounces={false} scrollEnabled={pages > 1}>
-                    {pageList.map(({ key, icon: Icon, tone, label, text, live, onPress, onDismiss, testID, a11y }) => {
+                    {pageList.map(({ key, icon: Icon, tone, label, text, cta, live, onPress, onDismiss, testID, a11y }) => {
                         // Layout written out (not a className): a Pressable with a style function does not take NativeWind's row, and the text ran off the page.
                         const pageStyle = { width: width || undefined, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: 14, gap: 12, minHeight: 48 };
                         const body = (
@@ -285,6 +285,12 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
                                 <View className="flex-1" style={{ minWidth: 0 }}>
                                     {label ? <Text className="font-outfit-bold uppercase" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: tone.label }}>{label}</Text> : null}
                                     <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: C.text }}>{text}</Text>
+                                    {cta ? (
+                                        <View className="flex-row items-center self-start" style={{ gap: 4, marginTop: 8, minHeight: 32, paddingLeft: 14, paddingRight: 10, borderRadius: 100, backgroundColor: C.blue }}>
+                                            <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#FFFFFF' }}>{cta}</Text>
+                                            <ChevronRight size={16} color="#FFFFFF" />
+                                        </View>
+                                    ) : null}
                                 </View>
                                 {onDismiss ? (
                                     <TouchableOpacity onPress={onDismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel="Not now" testID={`tip-dismiss-${key}`} style={{ position: 'absolute', top: -4, right: 8 }}>
