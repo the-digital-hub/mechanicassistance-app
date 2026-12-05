@@ -23,6 +23,7 @@ import { nextSteps } from '@/lib/vault/nextStep';
 import { MaintenanceTimeline } from '@/components/vault/MaintenanceTimeline';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { upcomingMaintenance } from '@/lib/vault/maintenance';
+import { sentenceCase } from '@/lib/vault/sentenceCase';
 import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, formatDay, paginate, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
 import { CalendarClock, Car, CircleDot, FileText, ShieldCheck, TriangleAlert, Video } from 'lucide-react-native';
 
@@ -167,7 +168,7 @@ function VehicleVaultScreen() {
         const raw = i.title?.trim();
         // A service can arrive titled with the bare assistance type ("immediate"): say it in words.
         if (raw && /^(immediate|scheduled|videocall|video_call)$/i.test(raw)) return t(`vault.assistance.${raw.toLowerCase().replace('_', '')}`);
-        return raw || t(`vault.item.${i.type}`);
+        return sentenceCase(raw) || t(`vault.item.${i.type}`);
     };
     const subOf = (i: VaultItem) => {
         const parts: string[] = [];
@@ -380,7 +381,7 @@ function VehicleVaultScreen() {
                                                         </View>
                                                         <View style={{ flex: 1, minWidth: 0 }}>
                                                             {formatDay(r.reportedOn, i18n.language) ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{t('vault.recalls.reportedOn', { date: formatDay(r.reportedOn, i18n.language) })}</Text> : null}
-                                                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#0B1530' }} numberOfLines={2}>{r.component || t('vault.recalls.noComponent')}</Text>
+                                                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#0B1530' }} numberOfLines={2}>{sentenceCase(r.component) || t('vault.recalls.noComponent')}</Text>
                                                             {r.campaignNumber ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{r.campaignNumber}</Text> : null}
                                                         </View>
                                                         <Ionicons name="chevron-forward" size={16} color="#9AA3B8" />

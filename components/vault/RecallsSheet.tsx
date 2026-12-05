@@ -5,6 +5,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { OwnerSheet } from '@/components/dashboard/OwnerHomeBlocks';
 import type { VaultRecall } from '@/lib/dao/VehicleVaultDAO';
 import { formatDay } from '@/lib/vault/history';
+import { sentenceCase } from '@/lib/vault/sentenceCase';
 
 function Flag({ text, danger }: { text: string; danger?: boolean }) {
     return (
@@ -47,7 +48,7 @@ export function RecallsSheet({ visible, recalls, onClose, focusId }: { visible: 
                             </View>
                         ) : null}
                         {day(r.reportedOn) ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{t('vault.recalls.reportedOn', { date: day(r.reportedOn) })}</Text> : null}
-                        <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#0B1530', marginTop: 2 }}>{r.component || t('vault.recalls.noComponent')}</Text>
+                        <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#0B1530', marginTop: 2 }}>{sentenceCase(r.component) || t('vault.recalls.noComponent')}</Text>
                         {r.campaignNumber ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690', marginTop: 1 }}>{r.campaignNumber}</Text> : null}
                         <Block label={t('vault.recalls.risk')} text={r.consequence} lines={open ? undefined : 3} />
                         {open ? <Block label={t('vault.recalls.what')} text={r.summary} /> : null}
