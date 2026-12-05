@@ -4361,10 +4361,10 @@
     "notNow": "Not now"
   },
   "vault": {
-    "header": "Vehicle vault",
-    "title": "Vehicle vault",
-    "link": "Vehicle vault",
-    "linkSub": "History and documents",
+    "header": "Vehicle records",
+    "title": "Vehicle records",
+    "link": "Vehicle records",
+    "linkSub": "Services, documents and maintenance",
     "timeline": "Timeline",
     "documents": "Documents",
     "miles": "{{miles}} mi",
@@ -4375,7 +4375,7 @@
     "expiresOn": "Expires {{date}}",
     "noVehicle": {
       "title": "Add a vehicle first",
-      "body": "The vault keeps the history of each vehicle you register."
+      "body": "Vehicle records keep the history of each vehicle you register."
     },
     "empty": {
       "title": "Nothing here yet",
@@ -4440,7 +4440,7 @@
     },
     "add": {
       "button": "Add entry or document",
-      "title": "Add to your vault",
+      "title": "Add to your records",
       "subtitle": "A service done somewhere else.",
       "subtitleDoc": "A document to keep with this vehicle.",
       "mode": {

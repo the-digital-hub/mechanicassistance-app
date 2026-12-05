@@ -4362,10 +4362,10 @@
     "notNow": "Ahora no"
   },
   "vault": {
-    "header": "Bóveda del vehículo",
-    "title": "Bóveda del vehículo",
-    "link": "Bóveda del vehículo",
-    "linkSub": "Historial y documentos",
+    "header": "Historial del vehículo",
+    "title": "Historial del vehículo",
+    "link": "Historial del vehículo",
+    "linkSub": "Servicios, documentos y mantenimiento",
     "timeline": "Historial",
     "documents": "Documentos",
     "miles": "{{miles}} mi",
@@ -4376,7 +4376,7 @@
     "expiresOn": "Vence el {{date}}",
     "noVehicle": {
       "title": "Primero agregá un vehículo",
-      "body": "La bóveda guarda el historial de cada vehículo que registres."
+      "body": "El historial del vehículo guarda lo de cada vehículo que registres."
     },
     "empty": {
       "title": "Todavía no hay nada",
@@ -4441,7 +4441,7 @@
     },
     "add": {
       "button": "Agregar servicio o documento",
-      "title": "Agregar a tu bóveda",
+      "title": "Agregar a tu historial",
       "subtitle": "Un servicio hecho en otro lado.",
       "subtitleDoc": "Un documento para guardar con este vehículo.",
       "mode": {
