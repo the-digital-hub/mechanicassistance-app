@@ -396,7 +396,11 @@
         "draft": {
           "title": "Termina tu solicitud",
           "sub": "Dejaste una solicitud agendada sin terminar.",
-          "cta": "Continuar"
+          "cta": "Continuar",
+          "discardTitle": "¿Descartar esta solicitud?",
+          "discardMessage": "Lo que cargaste se va a borrar. Podés empezar una nueva cuando quieras.",
+          "discardYes": "Descartar",
+          "discardNo": "Conservarla"
         }
       },
       "upcoming": {

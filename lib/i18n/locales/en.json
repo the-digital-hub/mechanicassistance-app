@@ -396,7 +396,11 @@
         "draft": {
           "title": "Finish your request",
           "sub": "You left a scheduled request unfinished.",
-          "cta": "Continue"
+          "cta": "Continue",
+          "discardTitle": "Discard this request?",
+          "discardMessage": "What you filled in will be deleted. You can start a new one any time.",
+          "discardYes": "Discard",
+          "discardNo": "Keep it"
         }
       },
       "upcoming": {

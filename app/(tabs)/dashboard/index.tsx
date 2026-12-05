@@ -14,6 +14,7 @@ import { DismissRequestButton, ShowHiddenPill } from '@/components/dashboard/Req
 import { useDismissedRequests } from '@/lib/requests/dismissed';
 import type { AttentionSlide } from '@/components/dashboard/AttentionCard';
 import { useAttentionState } from '@/lib/dashboard/useAttentionState';
+import { clearDraft } from '@/lib/scheduled/draft';
 import { useScheduledAttention } from '@/lib/scheduled/useScheduledAttention';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
 import { hasSentQuote, isOpenForQuotes, quotesWaiting } from '@/lib/scheduled/quotes';
@@ -1144,6 +1145,19 @@ export default function DashboardScreen() {
         ]);
     };
 
+    // The unfinished scheduled request is not hidden for a while like the other alerts: it comes back every time. Its X deletes the draft, after asking.
+    const discardDraft = () => {
+        const run = async () => { if (user?.id) await clearDraft(`user:${user.id}`); await scheduledAttention.reload(); };
+        if (Platform.OS === 'web') {
+            if (window.confirm(t('dashboard.user.attention.draft.discardTitle'))) void run();
+            return;
+        }
+        appAlert(t('dashboard.user.attention.draft.discardTitle'), t('dashboard.user.attention.draft.discardMessage'), [
+            { text: t('dashboard.user.attention.draft.discardNo'), style: 'cancel' },
+            { text: t('dashboard.user.attention.draft.discardYes'), style: 'destructive', onPress: () => void run() },
+        ]);
+    };
+
     // ── Needs your attention: only what the data says needs the owner ──
     const offered = activeRequests.filter((r) => r.status === 'offered');
     const toConfirm = activeRequests.filter((r) => r.status === 'awaiting_confirmation');
@@ -1413,7 +1427,7 @@ export default function DashboardScreen() {
                                 <OwnerAttentionList
                                     items={shownAttention}
                                     hideLabel={t('dashboard.user.attention.hide')}
-                                    onDismiss={(item) => hideAlert(attentionKey(item))}
+                                    onDismiss={(item) => (item.id === 'scheduled-draft' ? discardDraft() : hideAlert(attentionKey(item)))}
                                 />
                             </>
                         )}

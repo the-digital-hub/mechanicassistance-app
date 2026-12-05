@@ -438,7 +438,8 @@ export default function ScheduledRequestScreen() {
                 >
                         <Timeline steps={STEP_KEYS.map((key) => ({ key, label: t(`scheduled.steps.${key}`) }))} current={step - 1} gap={20} flush />
                     {restored ? (
-                        <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
+                        {/* paddingRight: the floating settings button sits over the right end of this row. */}
+                        <View className="flex-row items-center justify-between" style={{ gap: 12, paddingRight: 52 }}>
                             <View style={{ flex: 1 }}>
                                 <Note tone="blue">{t('scheduled.draftRestored')}</Note>
                             </View>
