@@ -14,7 +14,7 @@ import { quotesWaiting } from '@/lib/scheduled/quotes';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
 import { ScrollPressGuardContext, useScrollPressGuard } from '@/hooks/useScrollPressGuard';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Trash2, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Modal, Text, TouchableOpacity, View } from 'react-native';
@@ -180,16 +180,18 @@ export default function AppointmentsScreen() {
                             onCancel={handleCancelRequest}
                         />
                         {activeTab === 'past' && isCancelledStatus(item.status) ? (
+                            // The X at the top right of the card, like the other cards that can be hidden: it asks first, then takes the card off the list.
                             <TouchableOpacity
                                 onPress={() => setRemoveId(item.id)}
-                                activeOpacity={0.85}
+                                hitSlop={10}
+                                activeOpacity={0.7}
                                 accessibilityRole="button"
-                                className="flex-row items-center justify-center"
-                                style={{ gap: 8, height: 44, borderTopWidth: 1, borderTopColor: '#EEF1F7' }}
+                                accessibilityLabel={t('appointments.list.removeCancelled')}
+                                className="items-center justify-center"
+                                style={{ position: 'absolute', top: 14, right: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(11,21,48,0.07)' }}
                                 testID={`remove-cancelled-${item.id}`}
                             >
-                                <Trash2 size={18} color="#B4584F" />
-                                <Text className="font-outfit-semibold" style={{ fontSize: 15, color: '#B4584F' }}>{t('appointments.list.removeCancelled')}</Text>
+                                <X size={16} color="#4B5563" />
                             </TouchableOpacity>
                         ) : null}
                     </View>
