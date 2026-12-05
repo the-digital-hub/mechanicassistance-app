@@ -1089,6 +1089,7 @@ export default function AppointmentDetailScreen() {
                                         busy={onSiteBusy}
                                         onConfirm={confirmOnSite}
                                         onDispute={() => setShowDisputeSheet(true)}
+                                        shop={isShop}
                                     />
                                 )}
 

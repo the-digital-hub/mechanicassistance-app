@@ -2231,10 +2231,12 @@
       "autoConfirmMinutes": "{{minutes}} min",
       "autoConfirmNote": {
         "owner": "If you don't answer, the service is confirmed on {{date}} at {{time}} and the technician is paid.",
+        "ownerShop": "If you don't answer, the service is confirmed on {{date}} at {{time}} and the repair shop is paid.",
         "mechanic": "If the customer doesn't answer, it is confirmed on {{date}} at {{time}} and your payout is released."
       },
       "owner": {
         "awaitingTitle": "The technician marked the service as finished",
+        "awaitingTitleShop": "The repair shop marked the service as finished",
         "awaitingBody": "Was the work done? Confirm it to complete the service. If it wasn't, let us know: you won't be charged until support reviews it.",
         "confirm": "Confirm",
         "notDone": "The work wasn't done",
