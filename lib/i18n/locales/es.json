@@ -325,6 +325,11 @@
       },
       "requestGroups": {"all": "Todas", "ongoing": "En curso", "upcoming": "Próximas", "quotes": "Cotizaciones", "searching": "Buscando"},
       "activeRequestTitle": "¡Tu solicitud activa!",
+      "promo": {
+        "badge": "DESCUENTOS DE SOCIOS",
+        "title": "Promociones y descuentos",
+        "subtitle": "Beneficios de nuestros socios, para vos."
+      },
       "noActiveRequests": "No hay solicitudes activas por el momento",
       "requestStatus": {
         "pending": "En búsqueda",

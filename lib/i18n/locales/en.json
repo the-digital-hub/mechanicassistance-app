@@ -325,6 +325,11 @@
       },
       "requestGroups": {"all": "All", "ongoing": "Ongoing", "upcoming": "Upcoming", "quotes": "Quotes", "searching": "Searching"},
       "activeRequestTitle": "Your active request!",
+      "promo": {
+        "badge": "PARTNER DISCOUNTS",
+        "title": "Promotions and discounts",
+        "subtitle": "Deals from our partners, just for you."
+      },
       "noActiveRequests": "No active requests at the moment",
       "requestStatus": {
         "pending": "Searching",

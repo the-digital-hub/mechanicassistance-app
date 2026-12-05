@@ -43,7 +43,7 @@ import { countCompletedToday } from '@/lib/dashboard/mechanicKpis';
 import { useMechanicKpis } from '@/lib/dashboard/useMechanicKpis';
 import { formatMoney } from '@/lib/payments/paymentSource';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { FileText, RotateCcw, Calendar, Video, Zap, MapPin, Wrench, DollarSign, Clock, Car, Gauge, Lock, Power, CreditCard, AlertTriangle, Star, Briefcase, CheckCircle2, ChevronDown, ChevronRight, Inbox, ScanLine, Send } from 'lucide-react-native';
+import { FileText, RotateCcw, Calendar, Video, Zap, MapPin, Wrench, DollarSign, Clock, Car, Gauge, Lock, Power, CreditCard, AlertTriangle, Star, Briefcase, CheckCircle2, ChevronDown, ChevronRight, Inbox, ScanLine, Send, BadgePercent } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useScrollPressGuard } from '@/hooks/useScrollPressGuard';
@@ -1484,13 +1484,13 @@ export default function DashboardScreen() {
                                 />
                             </View>
                         )}
-                        {/* The partner offer, last: the same blue card the technician's dashboard ends with. */}
+                        {/* The partners' promotions, last: the same blue card the technician's dashboard ends with. */}
                         <View style={{ marginTop: 24, marginBottom: 8 }}>
                             <AseCta
-                                icon={ScanLine}
-                                badge={t('promotions.innova.eyebrow')}
-                                title={t('promotions.innova.title')}
-                                subtitle={t('promotions.innova.body')}
+                                icon={BadgePercent}
+                                badge={t('dashboard.user.promo.badge')}
+                                title={t('dashboard.user.promo.title')}
+                                subtitle={t('dashboard.user.promo.subtitle')}
                                 onPress={() => router.push('/(tabs)/promotions' as never)}
                             />
                         </View>
