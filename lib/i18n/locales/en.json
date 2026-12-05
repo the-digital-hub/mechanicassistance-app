@@ -266,9 +266,7 @@
       "accident": "Accident assistance"
     },
     "attention": {
-      "hiddenCount": "Hidden {{count}}",
-      "hiddenClose": "Hide list",
-      "showAgain": "Show again",
+      "showHidden": "Show hidden {{count}}",
       "hiddenToast": "Alert hidden",
       "undo": "Undo",
       "timer": {

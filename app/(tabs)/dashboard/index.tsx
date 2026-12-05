@@ -10,7 +10,7 @@ import { onSiteDAO } from '@/lib/dao/OnSiteDAO';
 import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
 import { PendingRatings } from '@/components/dashboard/PendingRatings';
 import { UndoToast } from '@/components/dashboard/UndoToast';
-import { DismissRequestButton, HiddenRequestsPill } from '@/components/dashboard/RequestDismiss';
+import { DismissRequestButton, ShowHiddenPill } from '@/components/dashboard/RequestDismiss';
 import { useDismissedRequests } from '@/lib/requests/dismissed';
 import type { AttentionSlide } from '@/components/dashboard/AttentionCard';
 import { useAttentionState } from '@/lib/dashboard/useAttentionState';
@@ -109,8 +109,6 @@ export default function DashboardScreen() {
     // The X on a card hides it until the app is opened again (shared with the Requests tab); the notice lets it be taken back right away.
     const dismissed = useDismissedRequests();
     const [hideUndo, setHideUndo] = useState<{ id: string; reqId: string } | null>(null);
-    // "Hidden 2" in the title opens the hidden ones among the others, each with "Show again".
-    const [showHiddenRequests, setShowHiddenRequests] = useState(false);
     const handleDecline = (id: string) => {
         setDeclinedIds((prev) => new Set(prev).add(id));
         assistanceDAO.reject(id).catch(() => {
@@ -367,22 +365,20 @@ export default function DashboardScreen() {
         const requestCandidates = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r) && isOpenForQuotes(r));
         const openRequests = requestCandidates.filter((r) => !dismissed.ids.has(r.id));
         const hiddenRequestCount = requestCandidates.length - openRequests.length;
-        const showingHidden = showHiddenRequests && hiddenRequestCount > 0;
-        const listedRequests = showingHidden ? requestCandidates : openRequests;
         const waitingQuotes = quotesWaiting(marketplaceFeed.items);
         // Only the types that have requests get a tab.
         const requestTabs = (['immediate', 'scheduled', 'video'] as const)
             .map((id) => ({
                 id,
                 label: t(`dashboard.mechanic.tabs.${id}`),
-                count: listedRequests.filter((r) => tabOf(r) === id).length,
+                count: openRequests.filter((r) => tabOf(r) === id).length,
             }))
             .filter((tab) => tab.count > 0);
         // Land on a tab that has requests when the chosen one is empty.
         const activeTab = requestTabs.find((x) => x.id === requestTab)?.count
             ? requestTab
             : requestTabs.find((x) => x.count > 0)?.id ?? requestTab;
-        const visibleRequests = listedRequests.filter((r) => tabOf(r) === activeTab);
+        const visibleRequests = openRequests.filter((r) => tabOf(r) === activeTab);
         // Nothing to show (or still loading the first time): hide the whole section.
         const multiRequests = visibleRequests.length > 1;
         const requestPageIdx = Math.min(requestPage, Math.max(0, visibleRequests.length - 1));
@@ -616,7 +612,7 @@ export default function DashboardScreen() {
                                         {openRequests.length === 0 && hiddenRequestCount > 0 ? t('dashboard.mechanic.allHiddenCaption') : requestTabs.length > 1 ? t('dashboard.mechanic.typeCaption') : t('dashboard.mechanic.waitingCaption', { count: openRequests.length })}
                                     </Text>
                                 </View>
-                                <HiddenRequestsPill count={hiddenRequestCount} open={showingHidden} onToggle={() => setShowHiddenRequests((v) => !v)} />
+                                <ShowHiddenPill count={hiddenRequestCount} onPress={dismissed.restoreAll} />
                             </View>
                             {/* The tabs only separate kinds: with one kind there is nothing to choose, so no lone tab. */}
                             {requestTabs.length > 1 ? (
@@ -690,7 +686,7 @@ export default function DashboardScreen() {
                                                         )}
                                                     </View>
                                                 </View>
-                                                <DismissRequestButton restore={dismissed.ids.has(request.id)} onPress={() => { if (dismissed.ids.has(request.id)) { dismissed.restore(request.id); return; } dismissed.dismiss(request.id); setHideUndo({ id: `${request.id}:${Date.now()}`, reqId: request.id }); }} />
+                                                <DismissRequestButton onPress={() => { dismissed.dismiss(request.id); setHideUndo({ id: `${request.id}:${Date.now()}`, reqId: request.id }); }} />
                                             </View>
 
                                             {request.type === 'scheduled' ? <ScheduledCardRows request={request} when={whenParts} /> : request.type === 'videocall' ? <VideoCallCardRows request={request} /> : request.type === 'immediate' ? <ImmediateCardRows request={request} /> : (
@@ -892,8 +888,8 @@ export default function DashboardScreen() {
                                 title={t('dashboard.mechanic.attention.title')}
                                 collapsed={attention.collapsed}
                                 onToggle={attention.toggleCollapsed}
-                                actionLabel={hiddenAttention.length > 0 ? t(attention.showHidden ? 'dashboard.attention.hiddenClose' : 'dashboard.attention.hiddenCount', { count: hiddenAttention.length }) : undefined}
-                                onAction={attention.toggleShowHidden}
+                                actionLabel={hiddenAttention.length > 0 ? t('dashboard.attention.showHidden', { count: hiddenAttention.length }) : undefined}
+                                onAction={attention.restoreAll}
                             />
                             {!attention.collapsed && (
                                 <>
@@ -902,17 +898,6 @@ export default function DashboardScreen() {
                                         hideLabel={t('dashboard.mechanic.attention.hide')}
                                         onDismiss={(item) => hideAlert(attentionKey(item))}
                                     />
-                                    {/* What was hidden, dimmed, with a way back. */}
-                                    {attention.showHidden && hiddenAttention.length > 0 ? (
-                                        <View style={{ opacity: 0.6, marginTop: shownAttention.length > 0 ? 10 : 0 }} testID="attention-hidden-list">
-                                            <AttentionList
-                                                items={hiddenAttention}
-                                                hideLabel={t('dashboard.attention.showAgain')}
-                                                onDismiss={(item) => attention.restore(attentionKey(item))}
-                                                restore
-                                            />
-                                        </View>
-                                    ) : null}
                                 </>
                             )}
                         </View>
@@ -1416,8 +1401,8 @@ export default function DashboardScreen() {
                             title={t('dashboard.user.attention.title')}
                             collapsed={attention.collapsed}
                             onToggle={attention.toggleCollapsed}
-                            actionLabel={hiddenAttention.length > 0 ? t(attention.showHidden ? 'dashboard.attention.hiddenClose' : 'dashboard.attention.hiddenCount', { count: hiddenAttention.length }) : undefined}
-                            onAction={attention.toggleShowHidden}
+                            actionLabel={hiddenAttention.length > 0 ? t('dashboard.attention.showHidden', { count: hiddenAttention.length }) : undefined}
+                            onAction={attention.restoreAll}
                         />
                         {!attention.collapsed && (
                             <>
@@ -1426,16 +1411,6 @@ export default function DashboardScreen() {
                                     hideLabel={t('dashboard.user.attention.hide')}
                                     onDismiss={(item) => hideAlert(attentionKey(item))}
                                 />
-                                {attention.showHidden && hiddenAttention.length > 0 ? (
-                                    <View style={{ opacity: 0.6, marginTop: shownAttention.length > 0 ? 10 : 0 }} testID="attention-hidden-list">
-                                        <OwnerAttentionList
-                                            items={hiddenAttention}
-                                            hideLabel={t('dashboard.attention.showAgain')}
-                                            onDismiss={(item) => attention.restore(attentionKey(item))}
-                                            restore
-                                        />
-                                    </View>
-                                ) : null}
                             </>
                         )}
                     </View>

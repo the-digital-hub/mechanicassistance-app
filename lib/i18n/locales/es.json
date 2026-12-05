@@ -266,9 +266,7 @@
       "accident": "Asistencia por accidente"
     },
     "attention": {
-      "hiddenCount": "Ocultas {{count}}",
-      "hiddenClose": "Cerrar lista",
-      "showAgain": "Mostrar de nuevo",
+      "showHidden": "Mostrar ocultas {{count}}",
       "hiddenToast": "Alerta oculta",
       "undo": "Deshacer",
       "timer": {
