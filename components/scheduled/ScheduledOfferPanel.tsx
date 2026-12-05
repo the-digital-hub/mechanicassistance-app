@@ -7,11 +7,9 @@ import { CollapsibleMap } from '@/components/ui/CollapsibleMap';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { TYPE } from '@/lib/ui/type';
 
-const TILE_TONES = {
-    green: { bg: '#E7F8F1', label: '#0E8A5F', value: '#065F46' },
-    blue: { bg: '#EAF1FF', label: '#1E56E3', value: '#0B2A8E' },
-    amber: { bg: '#FFF4E0', label: '#B45309', value: '#7A4300' },
-} as const;
+// One quiet tone for the three figures: they are information, not alerts (colour is kept for what asks for attention elsewhere on the card).
+const NEUTRAL_TILE = { bg: '#F4F7FC', label: '#6B7490', value: '#0B1530' } as const;
+const TILE_TONES = { green: NEUTRAL_TILE, blue: NEUTRAL_TILE, amber: NEUTRAL_TILE } as const;
 
 /** One figure of the strip: its label over its value, on a soft tint of its own. */
 function Tile({ label, value, tone, testID, wrap }: { label: string; value: string; tone: keyof typeof TILE_TONES; testID?: string; /** A sentence instead of a figure: it takes two lines at a readable size, instead of shrinking to fit one. */ wrap?: boolean }) {
