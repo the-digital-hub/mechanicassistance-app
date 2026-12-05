@@ -34,6 +34,8 @@ import { isRemoteAddress, localizedAddress } from '@/lib/ui/remoteAddress';
 interface AppointmentCardProps {
     appointment: Appointment;
     onCancel: (id: string) => void;
+    /** Room kept free at the right of the title, for something drawn over the card's corner (the list's X). */
+    reserveRight?: number;
 }
 
 const C = {
@@ -128,7 +130,7 @@ function TechnicianRow({ mechanic, label, onMessage, messageLabel, chatClosed = 
     );
 }
 
-export function AppointmentCard({ appointment: base, onCancel }: AppointmentCardProps) {
+export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 }: AppointmentCardProps) {
     // A scheduled service is booked for the time the provider offered, not the window the owner asked for.
     const slot = useAcceptedSlot(base.id, (base.assistanceType ?? base.type) === 'scheduled' && base.source === 'appointment');
     const appointment = useMemo(() => (slot ? { ...base, date: slot.start } : base), [base, slot]);
@@ -382,11 +384,11 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
                 <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: isPast ? C.pastTile : C.blueSoft }}>
                     <TypeIcon size={20} color={isPast ? C.muted : C.blue} />
                 </View>
-                <View className="flex-1">
+                <View className="flex-1" style={reserveRight ? { paddingRight: reserveRight } : undefined}>
                     <Text className="font-outfit-bold text-[12px] uppercase" style={{ color: C.muted, letterSpacing: 0.9 }}>
                         {t(typeBar.labelKey)}
                     </Text>
-                    <Text className="font-outfit-bold text-[17px]" style={{ color: C.text, letterSpacing: -0.3 }} numberOfLines={1}>
+                    <Text className="font-outfit-bold text-[17px]" style={{ color: C.text, letterSpacing: -0.3 }} numberOfLines={2}>
                         {issueLabel || appointment.title || t(`appointments.list.card.title.${stateTextKey(state, isMechanic)}`)}
                     </Text>
                 </View>

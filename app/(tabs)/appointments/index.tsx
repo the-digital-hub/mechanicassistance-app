@@ -178,6 +178,7 @@ export default function AppointmentsScreen() {
                         <AppointmentCard
                             appointment={item}
                             onCancel={handleCancelRequest}
+                            reserveRight={activeTab === 'past' && isCancelledStatus(item.status) ? 40 : 0}
                         />
                         {activeTab === 'past' && isCancelledStatus(item.status) ? (
                             // The X at the top right of the card, like the other cards that can be hidden: it asks first, then takes the card off the list.

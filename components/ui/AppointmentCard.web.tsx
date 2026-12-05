@@ -75,6 +75,7 @@ const ClientSideMap = ({ appointment, emptyLabel }: { appointment: Appointment; 
 };
 
 interface AppointmentCardProps {
+    reserveRight?: number;
     appointment: Appointment;
     onCancel: (id: string) => void;
 }
