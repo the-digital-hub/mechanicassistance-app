@@ -467,6 +467,10 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
     const vinLocked = isEdit && Boolean(initialValue?.vin?.trim());
     const makeLocked = isEdit && Boolean(toValues(initialValue).make);
     const modelLocked = isEdit && Boolean(toValues(initialValue).model);
+    // Year and trim come with the car too (the VIN decodes them): a saved one stays as it is. One that was never loaded can still be filled in.
+    const yearLocked = isEdit && Boolean(toValues(initialValue).year);
+    const trimLocked = isEdit && Boolean(toValues(initialValue).trim);
+    const identityLocked = makeLocked && modelLocked;
 
     const vinReady = values.vin.trim().length === VIN_LENGTH;
     const canSave = vinReady && !submitting;
@@ -498,7 +502,7 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                     decoded={decoded}
                     error={errorText('vin')}
                     locked={vinLocked}
-                    identity={makeLocked && modelLocked ? `${values.make} ${values.model}` : undefined}
+                    identity={identityLocked ? [values.make, values.model, yearLocked ? `(${values.year})` : '', trimLocked ? `· ${values.trim}` : ''].filter(Boolean).join(' ') : undefined}
                     onScan={() => void openVinScanner()}
                 />
                 <VinScanner
@@ -570,14 +574,16 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                         </View>
                     </AVRow>
                     )}
+                    {identityLocked && yearLocked && trimLocked ? null : (
                     <AVRow>
-                        {textField('year', t('vehicles.form.year'), {
+                        {identityLocked && yearLocked ? null : textField('year', t('vehicles.form.year'), {
                             placeholder: t('vehicles.form.design.yearPlaceholder'),
                             keyboardType: 'number-pad',
                             maxLength: 4,
                         })}
-                        {textField('trim', t('vehicles.form.trim'), { placeholder: 'LE, XLE…' })}
+                        {identityLocked && trimLocked ? null : textField('trim', t('vehicles.form.trim'), { placeholder: 'LE, XLE…' })}
                     </AVRow>
+                    )}
                     <AVField label={t('vehicles.color')}>
                         <VehicleColorSelect
                             colorId={values.colorId}
