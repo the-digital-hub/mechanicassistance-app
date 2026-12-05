@@ -1,7 +1,7 @@
 import { AttentionCards, type AttentionCardData } from '@/components/dashboard/AttentionCard';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Calendar, Check, ChevronDown, ChevronRight, Clock, FileText, Pencil, Star, Wrench, X, type LucideIcon } from 'lucide-react-native';
+import { Calendar, Check, ChevronDown, ChevronRight, Clock, FileText, Gauge, Pencil, Star, Wrench, X, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { TYPE } from '@/lib/ui/type';
@@ -202,41 +202,40 @@ export function VehicleCareCard({
     onMileage: () => void;
 }) {
     return (
-        <View style={{ ...CARD, borderWidth: 1.5, borderColor: '#BFD3F5', overflow: 'hidden' }}>
-            <LinearGradient colors={['#DCE8FF', '#F4F8FF']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
-                <TouchableOpacity onPress={onSwitch} disabled={!canSwitch} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingVertical: 20, paddingHorizontal: 20, gap: 12 }}>
-                    <View className="flex-1" style={{ gap: 8 }}>
-                        <Text className="font-outfit-bold" style={{ fontSize: 17, letterSpacing: -0.3, color: C.blueDark }} numberOfLines={1}>{name}</Text>
-                        {ids}
+        <View style={{ ...CARD, padding: 14, gap: 12 }}>
+            {/* The vehicle: name and ids on white, the switcher as a quiet round button. */}
+            <TouchableOpacity onPress={onSwitch} disabled={!canSwitch} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingHorizontal: 6, paddingTop: 4, gap: 12 }}>
+                <View className="flex-1" style={{ gap: 8 }}>
+                    <Text className="font-outfit-bold" style={{ fontSize: 19, letterSpacing: -0.3, color: C.text }} numberOfLines={1}>{name}</Text>
+                    {ids}
+                </View>
+                {canSwitch && (
+                    <View className="items-center justify-center" style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: C.blueSoft }}>
+                        <ChevronDown size={18} color={C.blue} />
                     </View>
-                    {canSwitch && (
-                        <View className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: '#FFFFFF' }}>
-                            <ChevronDown size={17} color={C.blue} />
-                        </View>
-                    )}
-                </TouchableOpacity>
-            </LinearGradient>
-            <View className="flex-row items-center" style={{ paddingHorizontal: 20, paddingVertical: 14, gap: 10, backgroundColor: C.greenSoft }}>
-                <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: C.green }} />
-                <Text className="font-outfit-bold flex-1" style={{ fontSize: 14, color: C.greenText }} numberOfLines={1}>{mileageText}</Text>
-                {/* Update / Add as a badge, like the other quick actions. */}
-                <TouchableOpacity onPress={onMileage} hitSlop={6} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ gap: 6, minHeight: 34, paddingHorizontal: 14, borderRadius: 100, backgroundColor: C.blue }} testID="mileage-badge">
+                )}
+            </TouchableOpacity>
+            {/* Mileage: one tinted tile, the action at its end. */}
+            <View className="flex-row items-center" style={{ padding: 12, gap: 12, borderRadius: 16, backgroundColor: C.blueSofter, borderWidth: 1, borderColor: '#DCE8FF' }}>
+                <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: '#FFFFFF' }}>
+                    <Gauge size={21} color={C.blue} />
+                </View>
+                <Text className="font-outfit-bold flex-1" style={{ fontSize: 16, color: C.blueDark }} numberOfLines={1}>{mileageText}</Text>
+                <TouchableOpacity onPress={onMileage} hitSlop={6} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: 100, backgroundColor: C.blue }} testID="mileage-badge">
                     <Pencil size={14} color="#FFFFFF" />
                     <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#FFFFFF' }}>{mileageCta}</Text>
                 </TouchableOpacity>
             </View>
             {onVault && vaultLabel ? (
-                <TouchableOpacity onPress={onVault} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingHorizontal: 18, paddingVertical: 16, gap: 14, backgroundColor: '#FFFFFF' }} testID="vehicle-vault-link">
-                    <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: C.blueSoft }}>
+                <TouchableOpacity onPress={onVault} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ padding: 12, gap: 12, borderRadius: 16, backgroundColor: C.blueSofter, borderWidth: 1, borderColor: '#DCE8FF' }} testID="vehicle-vault-link">
+                    <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: '#FFFFFF' }}>
                         <FileText size={21} color={C.blue} />
                     </View>
                     <View className="flex-1">
                         <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 21, color: C.blueDark }}>{vaultLabel}</Text>
                         {vaultSub ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: C.muted }}>{vaultSub}</Text> : null}
                     </View>
-                    <View className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: C.blueSoft }}>
-                        <ChevronRight size={18} color={C.blue} />
-                    </View>
+                    <ChevronRight size={20} color={C.blue} />
                 </TouchableOpacity>
             ) : null}
         </View>
