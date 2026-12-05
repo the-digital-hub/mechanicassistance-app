@@ -43,8 +43,8 @@ const INK = { text: '#0B1530', muted: '#6B7490' };
 /** The one action of an alert, small, at the end of the line of what it is about: the line itself is the button, the pill says what it does. */
 function ActionPill({ label, tone, stacked }: { label: string; tone: { bg: string; fg: string; soft: string }; /** Under the text, at its end, instead of beside it. */ stacked?: boolean }) {
     return (
-        // Almost the white of the row it sits in, with a thin line of the tone: it still reads as a button without a third block of colour.
-        <View className="flex-row items-center" style={{ gap: 1, minHeight: 34, paddingLeft: 12, paddingRight: 6, borderRadius: 100, backgroundColor: tone.soft, borderWidth: 1, borderColor: tone.bg, ...(stacked ? { alignSelf: 'flex-end' } : null) }} testID="attention-cta">
+        // White with a thin line of the tone: it reads as a button on the alert without a third block of colour.
+        <View className="flex-row items-center" style={{ gap: 1, minHeight: 34, paddingLeft: 12, paddingRight: 6, borderRadius: 100, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: tone.bg, ...(stacked ? { alignSelf: 'flex-end' } : null) }} testID="attention-cta">
             <Text className="font-outfit-bold" style={{ fontSize: 14, color: tone.fg }}>{label}</Text>
             <ChevronRight size={16} color={tone.fg} />
         </View>
@@ -65,9 +65,10 @@ export function AttentionCard({ item, dismissLabel, onDismiss, restore }: {
     // The action always sits under the text, at its end: every card keeps the same look, whatever its text length.
     const stacked = true;
     const lines = stacked ? { title: 3, sub: 2 } : { title: 2, sub: 1 };
+    // No card inside the card: the text sits straight on the alert, under the title (after the icon), and the action at its end.
     const rowStyle = stacked
-        ? { gap: 10, backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 14, paddingVertical: 11, paddingHorizontal: 12 } as const
-        : { gap: 10, backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 14, paddingVertical: 11, paddingLeft: 12, paddingRight: 8 } as const;
+        ? { gap: 10, paddingLeft: 46 } as const
+        : { gap: 10, paddingLeft: 46, paddingRight: 0 } as const;
     const [width, setWidth] = React.useState(0);
     const [page, setPage] = React.useState(0);
     const onLayout = (e: LayoutChangeEvent) => setWidth(Math.floor(e.nativeEvent.layout.width));
