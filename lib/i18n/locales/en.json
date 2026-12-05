@@ -205,7 +205,7 @@
       "upcomingMechanicJob": "You have a service on {{date}}. Switch back to the technician role before then to attend it.",
       "upcomingNoDateValue": "As a technician",
       "upcomingMechanicJobNoDate": "You accepted a scheduled assistance as a technician and the customer is expecting you. Switch back to the technician role before it starts to attend it; if you don't, the customer is left waiting.",
-      "upcomingLabel": "Your next job as a technician",
+      "upcomingLabel": "Your next job",
       "upcomingMechanicJobSwitch": "You accepted a scheduled assistance as a technician and the customer is expecting you on that day. Switch back to the technician role before then to attend it; if you don't, the customer is left waiting.",
       "notHeldTitle": "Role not available",
       "notHeldMessage": "This account doesn't have the {{role}} role. Set it up from this menu to add it.",

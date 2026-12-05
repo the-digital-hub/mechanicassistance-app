@@ -205,7 +205,7 @@
       "upcomingMechanicJob": "Tenés un servicio el {{date}}. Volvé a técnico antes para atenderlo.",
       "upcomingNoDateValue": "Como técnico",
       "upcomingMechanicJobNoDate": "Aceptaste una asistencia agendada como técnico y el cliente te espera. Volvé al rol de técnico antes de que empiece para atenderla; si no, el cliente queda esperando.",
-      "upcomingLabel": "Tu próximo trabajo como técnico",
+      "upcomingLabel": "Tu próximo trabajo",
       "upcomingMechanicJobSwitch": "Aceptaste una asistencia agendada como técnico y el cliente te espera ese día. Volvé al rol de técnico antes de esa hora para atenderla; si no, el cliente queda esperando.",
       "notHeldTitle": "Rol no disponible",
       "notHeldMessage": "Esta cuenta no tiene el rol {{role}}. Configuralo desde este menú para agregarlo.",
