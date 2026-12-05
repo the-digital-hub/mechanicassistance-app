@@ -4429,8 +4429,7 @@
       "risk": "El riesgo",
       "fix": "La solución",
       "more": "Ver todos los detalles",
-      "less": "Ver menos",
-      "source": "Datos de la NHTSA (nhtsa.gov), la agencia de seguridad vehicular del gobierno de EE. UU. Textos tal como se publican, en inglés."
+      "less": "Ver menos"
     },
     "add": {
       "button": "Agregar servicio o documento",

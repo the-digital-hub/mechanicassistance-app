@@ -32,7 +32,7 @@ export function RecallsSheet({ visible, recalls, onClose, focusId }: { visible: 
     const [openId, setOpenId] = useState<string | null>(focusId ?? null);
     React.useEffect(() => { if (visible) setOpenId(focusId ?? null); }, [visible, focusId]);
     return (
-        <OwnerSheet visible={visible} title={t('vault.recalls.sheetTitle')} subtitle={t('vault.recalls.body')} onClose={onClose} scrollBody>
+        <OwnerSheet visible={visible} title={t('vault.recalls.sheetTitle')} onClose={onClose} scrollBody>
             <View style={{ gap: 10 }}>
                 {recalls.map((r, idx) => {
                     const id = r.campaignNumber ?? String(idx);
@@ -56,7 +56,6 @@ export function RecallsSheet({ visible, recalls, onClose, focusId }: { visible: 
                     </TouchableOpacity>
                     );
                 })}
-                <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: '#8C96AE' }}>{t('vault.recalls.source')}</Text>
             </View>
         </OwnerSheet>
     );

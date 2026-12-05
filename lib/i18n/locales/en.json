@@ -4428,8 +4428,7 @@
       "risk": "The risk",
       "fix": "The fix",
       "more": "Show full details",
-      "less": "Show less",
-      "source": "Data from NHTSA (nhtsa.gov), the U.S. government's vehicle safety agency. Texts as published, in English."
+      "less": "Show less"
     },
     "add": {
       "button": "Add entry or document",
