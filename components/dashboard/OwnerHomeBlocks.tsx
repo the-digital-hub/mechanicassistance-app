@@ -2,8 +2,8 @@ import { AttentionCards, type AttentionCardData } from '@/components/dashboard/A
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Calendar, Check, ChevronDown, ChevronRight, Clock, FileText, Gauge, Pencil, Star, Wrench, X, type LucideIcon } from 'lucide-react-native';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { TYPE } from '@/lib/ui/type';
 import { KeyboardSheetScroll } from '@/components/ui/KeyboardSheetScroll';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
@@ -350,6 +350,10 @@ export function OwnerSheet({ visible, title, subtitle, onClose, children, scroll
     // backdrop rides up with the sheet, which looks abrupt.
     const [mounted, setMounted] = useState(visible);
     const progress = useRef(new Animated.Value(0)).current;
+    // Built once, not on every render: the keyboard of a field that takes the focus as the sheet opens re-renders it mid-slide, and animated styles
+    // recreated at that moment left the sheet invisible (only its backdrop showed) on the phone.
+    const sheetOpacity = useMemo(() => progress.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }), [progress]);
+    const sheetShift = useMemo(() => progress.interpolate({ inputRange: [0, 1], outputRange: [scrollBody ? windowHeight : 360, 0] }), [progress, scrollBody, windowHeight]);
     useEffect(() => {
         if (visible) {
             setMounted(true);
@@ -363,7 +367,9 @@ export function OwnerSheet({ visible, title, subtitle, onClose, children, scroll
 
     return (
         <Modal supportedOrientations={MODAL_ORIENTATIONS} visible={mounted} transparent animationType="none" onRequestClose={onClose}>
-            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 justify-end">
+            {/* Lifted by the keyboard height this component already measures: a KeyboardAvoidingView inside a Modal misses the keyboard that opens
+                while the sheet is still sliding in (a field with autoFocus), and the sheet stayed under it. */}
+            <View className="flex-1 justify-end" style={{ paddingBottom: Platform.OS === 'ios' ? keyboard : 0 }}>
                 <Animated.View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(11,21,48,0.32)', opacity: progress }}>
                     <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={title} />
                 </Animated.View>
@@ -374,10 +380,11 @@ export function OwnerSheet({ visible, title, subtitle, onClose, children, scroll
                         borderTopRightRadius: 28,
                         paddingHorizontal: 20,
                         paddingTop: 10,
-                        paddingBottom: 34,
+                        // The home indicator's room is not needed with the keyboard right under the sheet.
+                        paddingBottom: Platform.OS === 'ios' && keyboard > 0 ? 14 : 34,
                         ...(fixedHeight && maxHeight ? { height: maxHeight } : { maxHeight }),
-                        opacity: progress.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }),
-                        transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [scrollBody ? windowHeight : 360, 0] }) }],
+                        opacity: sheetOpacity,
+                        transform: [{ translateY: sheetShift }],
                     }}
                 >
                     <View className="self-center" style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#DCE3F0', marginBottom: 14 }} />
@@ -391,7 +398,7 @@ export function OwnerSheet({ visible, title, subtitle, onClose, children, scroll
                     {scrollBody ? fixed : null}
                     {scrollBody ? <KeyboardSheetScroll style={{ flexShrink: 1 }} resetKey={visible}>{children}</KeyboardSheetScroll> : children}
                 </Animated.View>
-            </KeyboardAvoidingView>
+            </View>
         </Modal>
     );
 }
@@ -460,15 +467,21 @@ export function MileageField({
     error?: string | null;
     onSave: () => void;
 }) {
+    // The keyboard opens once the sheet has finished sliding in: with autoFocus it rose mid-slide and the sheet was left out of sight under it.
+    const input = useRef<TextInput>(null);
+    useEffect(() => {
+        const id = setTimeout(() => input.current?.focus(), 380);
+        return () => clearTimeout(id);
+    }, []);
     return (
         <View style={{ gap: 12 }}>
             <TextInput
+                ref={input}
                 value={value}
                 onChangeText={(v) => onChange(v.replace(/[^0-9]/g, ''))}
                 keyboardType="number-pad"
                 placeholder={placeholder}
                 placeholderTextColor="#9CA3AF"
-                autoFocus
                 maxLength={7}
                 className="font-outfit-medium"
                 style={{ height: 52, fontSize: 17, color: C.text, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1.5, borderColor: '#CFDDFB', backgroundColor: C.blueSofter }}
