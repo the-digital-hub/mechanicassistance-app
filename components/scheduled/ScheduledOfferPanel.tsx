@@ -14,12 +14,16 @@ const TILE_TONES = {
 } as const;
 
 /** One figure of the strip: its label over its value, on a soft tint of its own. */
-function Tile({ label, value, tone, testID }: { label: string; value: string; tone: keyof typeof TILE_TONES; testID?: string }) {
+function Tile({ label, value, tone, testID, wrap }: { label: string; value: string; tone: keyof typeof TILE_TONES; testID?: string; /** A sentence instead of a figure: it takes two lines at a readable size, instead of shrinking to fit one. */ wrap?: boolean }) {
     const c = TILE_TONES[tone];
     return (
         <View style={{ flex: 1, minWidth: 0, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: c.bg }} testID={testID}>
             <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: c.label }} numberOfLines={1}>{label.toUpperCase()}</Text>
-            <Text className="font-outfit-bold text-lg" style={{ color: c.value }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{value}</Text>
+            {wrap ? (
+                <Text className="font-outfit-bold" style={{ fontSize: 15, lineHeight: 20, color: c.value }} numberOfLines={2}>{value}</Text>
+            ) : (
+                <Text className="font-outfit-bold text-lg" style={{ color: c.value }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{value}</Text>
+            )}
         </View>
     );
 }
@@ -41,7 +45,7 @@ export function ScheduledOfferPanel({ request, onSend }: { request: AssistanceRe
             ) : null}
             {/* Budget, distance and the time left: three tinted tiles in one row (money green, distance blue, time amber). */}
             <View className="flex-row" style={{ paddingTop: 12, paddingBottom: 14, paddingHorizontal: 20, gap: 8 }} testID="request-budget">
-                <Tile label={t('dashboard.mechanic.budget')} tone="green" value={request.price ? `$${request.price}` : request.budget || t('scheduledProvider.awaitingQuote')} />
+                <Tile label={t('dashboard.mechanic.budget')} tone="green" value={request.price ? `$${request.price}` : request.budget || t('scheduledProvider.awaitingQuote')} wrap={!request.price && !request.budget} />
                 {request.distance ? <Tile label={t('requestDetail.distance')} tone="blue" value={request.distance} testID="request-distance" /> : null}
                 {hoursLeft !== null ? <Tile label={t('scheduledProvider.closesShort')} tone="amber" value={t('scheduledProvider.hoursLeft', { count: hoursLeft })} testID="offers-left" /> : null}
             </View>
