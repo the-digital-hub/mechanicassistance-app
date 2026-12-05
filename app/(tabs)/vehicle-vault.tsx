@@ -24,7 +24,7 @@ import { MaintenanceTimeline } from '@/components/vault/MaintenanceTimeline';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { upcomingMaintenance } from '@/lib/vault/maintenance';
 import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, formatDay, paginate, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
-import { CalendarClock, Car, CircleDot, FileText, ShieldCheck, TriangleAlert, Video, Wrench } from 'lucide-react-native';
+import { CalendarClock, Car, CircleDot, FileText, ShieldCheck, TriangleAlert, Video } from 'lucide-react-native';
 
 const CARD = { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E3E8F2' } as const;
 const PAGE = 50;
@@ -199,13 +199,12 @@ function VehicleVaultScreen() {
     const toSchedule = goTo('scheduled');
     const openAdd = (kind: VaultDocumentKind | null) => () => { setAddPreset(kind); setAddOpen(true); };
     const maintenance = upcomingMaintenance({ items, mileage: summary.mileage });
-    const tips = nextSteps({ items, docs, lastServiceAt: summary.lastServiceAt, recallCount, maintenance, tiresMissing: !!vehicle && !vehicle.frontTires }).map((st) => {
+    const tips = nextSteps({ items, docs, lastServiceAt: summary.lastServiceAt, recallCount, tiresMissing: !!vehicle && !vehicle.frontTires }).map((st) => {
         const key = st.kind === 'docExpiring' ? `docExpiring:${st.title}` : st.kind;
         // A timestamp of the last service: shown in the owner's own day, the same as the "Last service" figure above.
         const dated = st.kind === 'schedule' && st.lastServiceAt ? dateOf(st.lastServiceAt) || null : null;
         const text = t(`vault.next.${st.kind}.text`, {
             title: 'title' in st ? st.title : '',
-            what: st.kind === 'noRecord' ? t(`vault.next.noRecord.what.${st.what}`) : '',
             context: st.kind === 'docExpiring' && st.expired ? 'expired' : undefined,
         });
         // The key figure of the tip goes in a badge on its label line, not inside the sentence.
@@ -224,7 +223,6 @@ function VehicleVaultScreen() {
             case 'recalls': return { key, icon: TriangleAlert, label, text, figure, cta: t('vault.next.recalls.cta'), onPress: () => { setRecallFocus(null); setRecallsOpen(true); } };
             case 'docExpiring': return { key, icon: FileText, label, text, figure, cta: t('vault.next.docExpiring.cta'), onPress: openAdd('insurance') };
             case 'tireSize': return { key, icon: CircleDot, label, text, figure, cta: t('vault.next.tireSize.cta'), onPress: () => router.push({ pathname: '/(tabs)/vehicles', params: { edit: vehicle?.id ?? '', section: 'tires' } } as never) };
-            case 'noRecord': return { key, icon: Wrench, label, text, figure, cta: t('vault.next.noRecord.cta'), onPress: openAdd(null) };
             case 'noInsurance': return { key, icon: ShieldCheck, label, text, figure, cta: t('vault.next.noInsurance.cta'), onPress: openAdd('insurance') };
             default: return { key, icon: FileText, label, text, figure, cta: t('vault.next.empty.cta'), onPress: openAdd(null) };
         }

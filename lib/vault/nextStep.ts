@@ -1,6 +1,5 @@
 import type { VaultDocument, VaultItem } from '@/lib/dao/VehicleVaultDAO';
 import { documentExpiry } from '@/lib/vault/history';
-import type { MaintenanceKind, MaintenanceStep } from '@/lib/vault/maintenance';
 
 /**
  * What the owner could do next, read from the vehicle's history: a short list, most useful first. It only suggests having something checked
@@ -17,8 +16,6 @@ export type NextStep =
     | { kind: 'docExpiring'; title: string; days: number; expired: boolean }
     /** The vehicle has no tire size (width, aspect ratio, rim): useful to quote the right tires. */
     | { kind: 'tireSize' }
-    /** A usual job (tires, oil, brakes) with no record: loading it lets the timeline say when the next one is due. */
-    | { kind: 'noRecord'; what: MaintenanceKind }
     | { kind: 'noInsurance' }
     | { kind: 'empty' };
 
@@ -27,8 +24,6 @@ const DAY = 86_400_000;
 const OBD_FRESH_DAYS = 90;
 /** Months without a service after which a check-up is suggested. */
 const DUE_MONTHS = 6;
-/** The jobs worth asking the owner to load, the first one missing is the tip. */
-const RECORD_PRIORITY: readonly MaintenanceKind[] = ['rotation', 'oil', 'brakes'];
 /** The strip shows a few at most. */
 const MAX_STEPS = 5;
 
@@ -37,7 +32,7 @@ const codesOf = (i: VaultItem): number => {
     return Array.isArray(codes) ? codes.length : 0;
 };
 
-export function nextSteps(opts: { items: readonly VaultItem[]; docs?: readonly VaultDocument[]; lastServiceAt: string | null; recallCount: number; maintenance?: readonly MaintenanceStep[]; tiresMissing?: boolean; now?: number }): NextStep[] {
+export function nextSteps(opts: { items: readonly VaultItem[]; docs?: readonly VaultDocument[]; lastServiceAt: string | null; recallCount: number; tiresMissing?: boolean; now?: number }): NextStep[] {
     const now = opts.now ?? Date.now();
     const docs = opts.docs ?? [];
 
@@ -55,10 +50,6 @@ export function nextSteps(opts: { items: readonly VaultItem[]; docs?: readonly V
     if (opts.tiresMissing) out.push({ kind: 'tireSize' });
 
     const hasHistory = opts.items.some((i) => i.type === 'service' || i.type === 'manual') || Number.isFinite(last);
-    // With a history but no record of a usual job (the tires, first): ask for it, it is what lets the timeline say when the next one is due.
-    // With no history at all the "add your services" tip below already asks for everything.
-    const missing = hasHistory ? RECORD_PRIORITY.find((k) => (opts.maintenance ?? []).some((m) => m.kind === k && m.estimated)) : undefined;
-    if (missing) out.push({ kind: 'noRecord', what: missing });
 
     // The document closest to (or past) its expiry date.
     const expiring = docs
