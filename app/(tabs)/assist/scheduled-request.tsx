@@ -511,10 +511,11 @@ function ScheduledRequestScreen() {
                 <View className="flex-1">
                     {view === 'quote' ? (
                         // Makes room for the keyboard and brings the field being typed in to the top, so what is under it can be reached.
-                        <KeyboardAwareScrollView contentContainerStyle={{ padding: 16, paddingTop: 18, gap: 14 }}>
-                            <StepHead eyebrow={t('scheduledProvider.quote.eyebrow1')} title={t('scheduledProvider.quote.title')} sub={t('scheduledProvider.quote.sub')} />
+                        <KeyboardAwareScrollView contentContainerStyle={{ padding: 16, paddingTop: 18, paddingBottom: 28, gap: 24 }}>
+                            {/* One title for the step (the stepper above already says which step it is). */}
+                            <StepHead title={t('scheduledProvider.quote.title')} sub={t('scheduledProvider.quote.sub')} />
 
-                            {/* What the quote is for, in one slim block: the vehicle. The services are not repeated here: they are the list right below. */}
+                            {/* What the quote is for: the vehicle. The services are the list right below, so they are not repeated here. */}
                             <View className="flex-row items-center" style={{ ...CARD_STYLE, padding: 14, gap: 12 }}>
                                 <IconBox icon={Car} size={44} />
                                 <View className="flex-1" style={{ minWidth: 0 }}>
@@ -524,49 +525,44 @@ function ScheduledRequestScreen() {
                                 </View>
                             </View>
 
-                            {/* The part that matters, as one card: a header band with how far along the pricing is, then a row per service with its switch and its price. */}
-                            <View style={{ ...CARD_STYLE, overflow: 'hidden', borderColor: '#BFD3F5', borderWidth: 1.5 }}>
-                                <View style={{ padding: 14, backgroundColor: SC.blueSoft, gap: 4 }}>
-                                    <View className="flex-row items-center justify-between" style={{ gap: 10 }}>
-                                        <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: SC.blue }}>{t('scheduledProvider.quote.servicesPrices')}</Text>
-                                        {q.lines.some((l) => l.on) ? (
-                                            <View className="flex-row items-center" style={{ gap: 5, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 100, backgroundColor: totals.priced.length >= q.lines.filter((l) => l.on).length ? '#E7F8F1' : '#FFFFFF' }} testID="priced-progress">
-                                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: totals.priced.length >= q.lines.filter((l) => l.on).length ? '#0E8A5F' : SC.blue }}>{t('scheduledProvider.quote.pricedCount', { done: totals.priced.length, total: q.lines.filter((l) => l.on).length })}</Text>
-                                            </View>
-                                        ) : null}
+                            {/* Every block is a section: its label (and what it asks) above, its card under it, the same on all of them. */}
+                            <Section
+                                label={t('scheduledProvider.quote.servicesPrices')}
+                                hint={t('scheduledProvider.quote.servicesHint')}
+                                right={q.lines.some((l) => l.on) ? (
+                                    <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 100, backgroundColor: totals.priced.length >= q.lines.filter((l) => l.on).length ? '#E7F8F1' : SC.blueSoft }} testID="priced-progress">
+                                        <Text className="font-outfit-bold" style={{ fontSize: 13, color: totals.priced.length >= q.lines.filter((l) => l.on).length ? '#0E8A5F' : SC.blue }}>{t('scheduledProvider.quote.pricedCount', { done: totals.priced.length, total: q.lines.filter((l) => l.on).length })}</Text>
                                     </View>
-                                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted }}>{t('scheduledProvider.quote.servicesHint')}</Text>
-                                </View>
-                                {problem ? <View style={{ paddingHorizontal: 12, paddingTop: 12 }}><Note tone="amber">{t(`scheduledProvider.quote.problems.${problem}`)}</Note></View> : null}
-                                {q.lines.map((l, i) => (
-                                    <View key={`${l.name}-${i}`} style={{ padding: 14, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: SC.borderSoft }}>
-                                        <View className="flex-row items-center" style={{ gap: 12 }}>
-                                            <View className="flex-1" style={{ gap: 5 }}>
-                                                <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, letterSpacing: -0.2, color: l.on ? SC.text : SC.muted }}>{l.name}</Text>
-                                                <View className="self-start" style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: l.on ? '#E7F8F1' : '#EBEEF4' }}>
-                                                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: l.on ? '#0E8A5F' : SC.muted }}>{l.on ? t('scheduledProvider.quote.canDo') : t('scheduledProvider.quote.cantDo')}</Text>
+                                ) : null}
+                            >
+                                {problem ? <Note tone="amber">{t(`scheduledProvider.quote.problems.${problem}`)}</Note> : null}
+                                <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
+                                    {q.lines.map((l, i) => (
+                                        <View key={`${l.name}-${i}`} style={{ padding: 14, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: SC.borderSoft }}>
+                                            <View className="flex-row items-center" style={{ gap: 12 }}>
+                                                <View className="flex-1" style={{ gap: 5 }}>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, letterSpacing: -0.2, color: l.on ? SC.text : SC.muted }}>{l.name}</Text>
+                                                    <View className="self-start" style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: l.on ? '#E7F8F1' : '#EBEEF4' }}>
+                                                        <Text className="font-outfit-bold" style={{ fontSize: 13, color: l.on ? '#0E8A5F' : SC.muted }}>{l.on ? t('scheduledProvider.quote.canDo') : t('scheduledProvider.quote.cantDo')}</Text>
+                                                    </View>
                                                 </View>
+                                                <Switch on={l.on} label={t('scheduledProvider.quote.quoteService', { name: l.name })} onChange={(on) => setLine(i, { on })} />
                                             </View>
-                                            <Switch on={l.on} label={t('scheduledProvider.quote.quoteService', { name: l.name })} onChange={(on) => setLine(i, { on })} />
+                                            {notes.serviceNotes[l.name] ? (
+                                                <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 10 }}>{t('scheduledProvider.customerNote', { note: notes.serviceNotes[l.name] })}</Text>
+                                            ) : null}
+                                            {l.on ? <View style={{ marginTop: 12 }}>{money2(l.price, (price) => setLine(i, { price }), t('scheduledProvider.quote.priceOf', { name: l.name }))}</View> : null}
                                         </View>
-                                        {notes.serviceNotes[l.name] ? (
-                                            <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: SC.blueSofter }}>{t('scheduledProvider.customerNote', { note: notes.serviceNotes[l.name] })}</Text>
-                                        ) : null}
-                                        {l.on ? <View style={{ marginTop: 12 }}>{money2(l.price, (price) => setLine(i, { price }), t('scheduledProvider.quote.priceOf', { name: l.name }))}</View> : null}
-                                    </View>
-                                ))}
-                            </View>
-
-                            {totals.notIncluded.length > 0 && totals.priced.length > 0 ? (
-                                <Note tone="amber"><Text className="font-outfit-bold">{t('scheduledProvider.quote.partialTitle')} </Text>{t('scheduledProvider.quote.partialBody', { list: totals.notIncluded.join(', ') })}</Note>
-                            ) : null}
+                                    ))}
+                                </View>
+                                {totals.notIncluded.length > 0 && totals.priced.length > 0 ? (
+                                    <Note tone="amber"><Text className="font-outfit-bold">{t('scheduledProvider.quote.partialTitle')} </Text>{t('scheduledProvider.quote.partialBody', { list: totals.notIncluded.join(', ') })}</Note>
+                                ) : null}
+                            </Section>
 
                             {/* Parts, one choice: inside the prices, charged on their own (then the amount) or supplied by the customer. */}
-                            <View style={{ ...CARD_STYLE, padding: 14, gap: 10 }}>
-                                <View>
-                                    <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 23, color: SC.text }}>{t('scheduledProvider.quote.partsTitle')}</Text>
-                                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 2 }}>{t('scheduledProvider.quote.partsHint')}</Text>
-                                </View>
+                            <Section label={t('scheduledProvider.quote.partsTitle').toUpperCase()} hint={t('scheduledProvider.quote.partsHint')}>
+                                <View style={{ ...CARD_STYLE, padding: 14, gap: 10 }}>
                                 <View style={{ gap: 10 }} accessibilityRole="radiogroup">
                                     {(['included', 'separate', 'customer'] as const).map((mode) => {
                                         const current = q.partsMode ?? null;
@@ -605,7 +601,8 @@ function ScheduledRequestScreen() {
                                         <View style={{ marginTop: 8 }}>{money2(q.partsPrice ?? '', (partsPrice) => patch({ partsPrice }), t('scheduledProvider.quote.partsPrice'))}</View>
                                     </View>
                                 ) : null}
-                            </View>
+                                </View>
+                            </Section>
 
                             {/* The total of everything priced above, closing that part. */}
                             <View className="flex-row items-center justify-between" style={{ ...CARD_STYLE, paddingVertical: 16, paddingHorizontal: 18, backgroundColor: SC.blueSoft, borderColor: SC.blueSoft }}>
@@ -613,35 +610,37 @@ function ScheduledRequestScreen() {
                                 <Text className="font-outfit-bold" style={{ fontSize: 28, lineHeight: 34, letterSpacing: -0.7, color: SC.blue }}>{money(totals.total)}</Text>
                             </View>
 
-                            <SectionLabel>{t('scheduledProvider.quote.arriveTitle')}</SectionLabel>
-                            <View style={{ ...CARD_STYLE, padding: 14 }}>
-                                {/* When the customer is free, on one line under its label (the day and the hours together). */}
-                                <View style={{ marginBottom: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: SC.blueSofter, gap: 4 }}>
-                                    <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: SC.muted }}>{t('scheduledProvider.quote.customerAvailable')}</Text>
-                                    <View className="flex-row items-center" style={{ gap: 8 }}>
-                                        <Calendar size={17} color={SC.blue} />
-                                        <Text className="font-outfit-bold flex-1" style={{ fontSize: 15, lineHeight: 20, color: SC.text }}>
-                                            {`${whenLabel || '—'}${notes.window ? ` · ${notes.window}` : notes.startTime ? ` · ${t('scheduledProvider.startingAt', { time: notes.startTime })}` : ''}`}
-                                        </Text>
+                            <Section label={t('scheduledProvider.quote.arriveTitle')}>
+                                <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
+                                    {/* When the customer is free: the header band of the card (no box inside the box). */}
+                                    <View style={{ paddingVertical: 12, paddingHorizontal: 14, backgroundColor: SC.blueSofter, borderBottomWidth: 1, borderBottomColor: SC.borderSoft, gap: 4 }}>
+                                        <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: SC.muted }}>{t('scheduledProvider.quote.customerAvailable')}</Text>
+                                        <View className="flex-row items-center" style={{ gap: 8 }}>
+                                            <Calendar size={17} color={SC.blue} />
+                                            <Text className="font-outfit-bold flex-1" style={{ fontSize: 16, lineHeight: 22, color: SC.text }}>
+                                                {`${whenLabel || '—'}${notes.window ? ` · ${notes.window}` : notes.startTime ? ` · ${t('scheduledProvider.startingAt', { time: notes.startTime })}` : ''}`}
+                                            </Text>
+                                        </View>
+                                    </View>
+                                    <View style={{ padding: 14 }}>
+                                        <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginBottom: 6 }}>{t('scheduledProvider.quote.day')}</Text>
+                                        <Chips>{days.map((d) => <ChipBtn key={d} on={q.day === d} disabled={!times.some((m) => slotAhead(d, m))} onPress={() => patch({ day: d })}>{dayLabel(d)}</ChipBtn>)}</Chips>
+                                        <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 14, marginBottom: 6 }}>{t('scheduledProvider.quote.arrivalTime')}</Text>
+                                        <Chips>{times.map((m) => <ChipBtn key={m} on={q.time === m} disabled={!!q.day && !slotAhead(q.day, m)} onPress={() => patch({ time: m })}>{formatMinutes(m)}</ChipBtn>)}</Chips>
+                                        {!notes.window ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 8 }}>{t('scheduledProvider.quote.noWindowHint')}</Text> : null}
+                                        <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 14, marginBottom: 6 }}>{t('scheduledProvider.quote.duration')}</Text>
+                                        <Chips>{DURATIONS.map((d) => <ChipBtn key={d.id} on={q.durationId === d.id} onPress={() => patch({ durationId: d.id })}>{d.label}</ChipBtn>)}</Chips>
+                                        {/* The warranty is one more choice of the same card, not a card of its own. */}
+                                        <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 14, marginBottom: 6 }}>{t('scheduledProvider.quote.warrantyLabel')}</Text>
+                                        <Chips>{WARRANTIES.map((w) => <ChipBtn key={w.id} on={q.warrantyId === w.id} onPress={() => patch({ warrantyId: w.id })}>{t(`scheduledProvider.warranties.${w.id}`)}</ChipBtn>)}</Chips>
                                     </View>
                                 </View>
-                                <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginBottom: 6 }}>{t('scheduledProvider.quote.day')}</Text>
-                                <Chips>{days.map((d) => <ChipBtn key={d} on={q.day === d} disabled={!times.some((m) => slotAhead(d, m))} onPress={() => patch({ day: d })}>{dayLabel(d)}</ChipBtn>)}</Chips>
-                                <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 12, marginBottom: 6 }}>{t('scheduledProvider.quote.arrivalTime')}</Text>
-                                <Chips>{times.map((m) => <ChipBtn key={m} on={q.time === m} disabled={!!q.day && !slotAhead(q.day, m)} onPress={() => patch({ time: m })}>{formatMinutes(m)}</ChipBtn>)}</Chips>
-                                {!notes.window ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 8 }}>{t('scheduledProvider.quote.noWindowHint')}</Text> : null}
-                                <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 12, marginBottom: 6 }}>{t('scheduledProvider.quote.duration')}</Text>
-                                <Chips>{DURATIONS.map((d) => <ChipBtn key={d.id} on={q.durationId === d.id} onPress={() => patch({ durationId: d.id })}>{d.label}</ChipBtn>)}</Chips>
-                                {/* The warranty is one more choice of the same card, not a card of its own. */}
-                                <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 12, marginBottom: 6 }}>{t('scheduledProvider.quote.warrantyLabel')}</Text>
-                                <Chips>{WARRANTIES.map((w) => <ChipBtn key={w.id} on={q.warrantyId === w.id} onPress={() => patch({ warrantyId: w.id })}>{t(`scheduledProvider.warranties.${w.id}`)}</ChipBtn>)}</Chips>
-                            </View>
+                            </Section>
 
-                            <SectionLabel>{t('scheduledProvider.quote.messageTitle')} <Text className="font-outfit-regular" style={{ letterSpacing: 0 }}>{t('scheduledProvider.optional')}</Text></SectionLabel>
-                            <View style={{ ...CARD_STYLE, padding: 14 }}>
+                            <Section label={<>{t('scheduledProvider.quote.messageTitle').toUpperCase()} <Text className="font-outfit-regular" style={{ letterSpacing: 0 }}>{t('scheduledProvider.optional')}</Text></>}>
                                 <TextField multiline value={q.message} onChangeText={(message) => patch({ message })} placeholder={t('scheduledProvider.quote.messagePlaceholder')} maxLength={300} />
-                                <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.mutedLight, textAlign: 'right', marginTop: 4 }}>{q.message.length}/300</Text>
-                            </View>
+                                <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.mutedLight, textAlign: 'right', marginTop: -2 }}>{q.message.length}/300</Text>
+                            </Section>
                             <Note>{t('scheduledProvider.quote.protect')}</Note>
                         </KeyboardAwareScrollView>
                     ) : (
@@ -798,8 +797,20 @@ function Pill({ children, bg, fg, icon }: { children: ReactNode; bg: string; fg:
     );
 }
 
-function SectionLabel({ children }: { children: ReactNode }) {
-    return <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: SC.muted, paddingHorizontal: 4 }}>{children}</Text>;
+/** A block of the quote: its label (and, if it asks something, the hint) above, whatever it holds under it. The label sits closer to its own card than to the previous one. */
+function Section({ label, hint, right, children }: { label: ReactNode; hint?: string; right?: ReactNode; children?: ReactNode }) {
+    return (
+        <View style={{ gap: 10 }}>
+            <View style={{ paddingHorizontal: 4, gap: 3 }}>
+                <View className="flex-row items-center justify-between" style={{ gap: 10, minHeight: 22 }}>
+                    <Text className="font-outfit-bold flex-1" style={{ fontSize: 12, letterSpacing: 1.2, color: SC.muted }}>{label}</Text>
+                    {right}
+                </View>
+                {hint ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted }}>{hint}</Text> : null}
+            </View>
+            {children}
+        </View>
+    );
 }
 
 function Chips({ children }: { children: ReactNode }) {

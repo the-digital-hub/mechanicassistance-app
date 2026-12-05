@@ -108,13 +108,15 @@ export function SeeAllVehiclesBadge({ label, onPress }: { label: string; onPress
     );
 }
 
-export function StepHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
+export function StepHead({ eyebrow, title, sub }: { eyebrow?: string; title: string; sub?: string }) {
     return (
         <View>
+            {eyebrow ? (
             <View className="flex-row items-center self-start rounded-full" style={{ gap: 6, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: SC.blueSoft, marginBottom: 12 }}>
                 <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: SC.blue }} />
                 <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.3, color: SC.blue }}>{eyebrow}</Text>
             </View>
+            ) : null}
             <Text className="font-outfit-bold" style={{ fontSize: 26, lineHeight: 32, letterSpacing: -0.6, color: SC.text }}>{title}</Text>
             {sub ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 8 }}>{sub}</Text> : null}
         </View>
