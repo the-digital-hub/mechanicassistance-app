@@ -5135,6 +5135,7 @@
       "needed": "ASISTENCIA NECESARIA",
       "servicesPrices": "SERVICIOS Y PRECIOS",
       "servicesHint": "Acá armás tu cotización: activá cada servicio que podés hacer y poné su precio.",
+      "warrantyLabel": "Garantía de tu trabajo",
       "pricedCount": "{{done}} de {{total}} con precio",
       "canDo": "Podés hacerlo",
       "cantDo": "No podés hacer este",

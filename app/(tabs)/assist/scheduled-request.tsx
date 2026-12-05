@@ -615,32 +615,25 @@ function ScheduledRequestScreen() {
 
                             <SectionLabel>{t('scheduledProvider.quote.arriveTitle')}</SectionLabel>
                             <View style={{ ...CARD_STYLE, padding: 14 }}>
-                                <View style={{ marginBottom: 14, padding: 12, borderRadius: 14, backgroundColor: SC.blueSofter, gap: 8 }}>
+                                {/* When the customer is free, on one line under its label (the day and the hours together). */}
+                                <View style={{ marginBottom: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: SC.blueSofter, gap: 4 }}>
                                     <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: SC.muted }}>{t('scheduledProvider.quote.customerAvailable')}</Text>
-                                    <View className="flex-row items-center" style={{ gap: 10 }}>
-                                        <IconBox icon={Calendar} size={30} />
-                                        <Text className="font-outfit-bold flex-1" style={{ fontSize: 15, color: SC.text }}>{whenLabel || '—'}</Text>
+                                    <View className="flex-row items-center" style={{ gap: 8 }}>
+                                        <Calendar size={17} color={SC.blue} />
+                                        <Text className="font-outfit-bold flex-1" style={{ fontSize: 15, lineHeight: 20, color: SC.text }}>
+                                            {`${whenLabel || '—'}${notes.window ? ` · ${notes.window}` : notes.startTime ? ` · ${t('scheduledProvider.startingAt', { time: notes.startTime })}` : ''}`}
+                                        </Text>
                                     </View>
-                                    {notes.window || notes.startTime ? (
-                                        <View className="flex-row items-center" style={{ gap: 10 }}>
-                                            <IconBox icon={Clock} size={30} />
-                                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: SC.text }}>{notes.window || t('scheduledProvider.startingAt', { time: notes.startTime })}</Text>
-                                        </View>
-                                    ) : null}
                                 </View>
-                                <Text className="font-outfit-bold" style={{ fontSize: 15, color: SC.text }}>{t('scheduledProvider.quote.setArrival')}</Text>
-                                <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 19, color: SC.muted, marginTop: 3, marginBottom: 14 }}>{t('scheduledProvider.quote.setArrivalHint')}</Text>
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginBottom: 8 }}>{t('scheduledProvider.quote.day')}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginBottom: 6 }}>{t('scheduledProvider.quote.day')}</Text>
                                 <Chips>{days.map((d) => <ChipBtn key={d} on={q.day === d} disabled={!times.some((m) => slotAhead(d, m))} onPress={() => patch({ day: d })}>{dayLabel(d)}</ChipBtn>)}</Chips>
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 14, marginBottom: 8 }}>{t('scheduledProvider.quote.arrivalTime')}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 10, marginBottom: 6 }}>{t('scheduledProvider.quote.arrivalTime')}</Text>
                                 <Chips>{times.map((m) => <ChipBtn key={m} on={q.time === m} disabled={!!q.day && !slotAhead(q.day, m)} onPress={() => patch({ time: m })}>{formatMinutes(m)}</ChipBtn>)}</Chips>
                                 {!notes.window ? <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 19, color: SC.muted, marginTop: 8 }}>{t('scheduledProvider.quote.noWindowHint')}</Text> : null}
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 14, marginBottom: 8 }}>{t('scheduledProvider.quote.duration')}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 10, marginBottom: 6 }}>{t('scheduledProvider.quote.duration')}</Text>
                                 <Chips>{DURATIONS.map((d) => <ChipBtn key={d.id} on={q.durationId === d.id} onPress={() => patch({ durationId: d.id })}>{d.label}</ChipBtn>)}</Chips>
-                            </View>
-
-                            <SectionLabel>{t('scheduledProvider.quote.warrantyTitle')}</SectionLabel>
-                            <View style={{ ...CARD_STYLE, padding: 14 }}>
+                                {/* The warranty is one more choice of the same card, not a card of its own. */}
+                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 10, marginBottom: 6 }}>{t('scheduledProvider.quote.warrantyLabel')}</Text>
                                 <Chips>{WARRANTIES.map((w) => <ChipBtn key={w.id} on={q.warrantyId === w.id} onPress={() => patch({ warrantyId: w.id })}>{t(`scheduledProvider.warranties.${w.id}`)}</ChipBtn>)}</Chips>
                             </View>
 
