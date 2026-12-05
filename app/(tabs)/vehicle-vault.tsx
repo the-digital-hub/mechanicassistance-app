@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
-import { OwnerSheet, RequestFilterChips, SheetOption } from '@/components/dashboard/OwnerHomeBlocks';
+import { OwnerSectionTitle, OwnerSheet, RequestFilterChips, SheetOption } from '@/components/dashboard/OwnerHomeBlocks';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { VehicleTitle } from '@/components/ui/VehicleTitle';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
@@ -16,6 +16,7 @@ import type { Vehicle } from '@/lib/dao/interfaces';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { vehicleVaultDAO, type VaultDocument, type VaultItem, type VaultRecalls } from '@/lib/dao/VehicleVaultDAO';
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
+import { nextStep } from '@/lib/vault/nextStep';
 import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
 import { Car } from 'lucide-react-native';
 
@@ -44,6 +45,7 @@ export default function VehicleVaultScreen() {
     const { t, i18n } = useTranslation();
     const { user } = useUser();
     const inset = useTabBarInset();
+    const router = useRouter();
     const { vehicleId: paramId } = useLocalSearchParams<{ vehicleId?: string }>();
 
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -61,6 +63,7 @@ export default function VehicleVaultScreen() {
     const [pickerOpen, setPickerOpen] = useState(false);
     const [addOpen, setAddOpen] = useState(false);
     const [recallsOpen, setRecallsOpen] = useState(false);
+    const [historyCollapsed, setHistoryCollapsed] = useState(false);
     const [obdItem, setObdItem] = useState<VaultItem | null>(null);
 
     const vehicle = vehicles.find((v) => v.id === vehicleId) ?? null;
@@ -148,6 +151,7 @@ export default function VehicleVaultScreen() {
     }
 
     const recallCount = recalls?.status === 'ok' ? recalls.recalls.length : 0;
+    const step = nextStep({ items, lastServiceAt: summary.lastServiceAt, recallCount });
 
     return (
         <View style={{ flex: 1, backgroundColor: '#F6F8FC' }}>
@@ -184,26 +188,27 @@ export default function VehicleVaultScreen() {
                             {summary.lastServiceAt ? <Stat label={t('vault.stat.lastService')} value={dateOf(summary.lastServiceAt)} /> : null}
                         </View>
 
-                        {recallCount > 0 ? (
-                            <TouchableOpacity
-                                onPress={() => setRecallsOpen(true)}
-                                activeOpacity={0.85}
-                                accessibilityRole="button"
-                                style={{ backgroundColor: '#FFF4E5', borderRadius: 16, borderWidth: 1, borderColor: '#F6D9A8', padding: 14, flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginBottom: 12 }}
-                                testID="vault-recalls"
-                            >
-                                <Ionicons name="warning-outline" size={22} color="#8A5200" />
-                                <View style={{ flex: 1 }}>
-                                    <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#6B3F00' }}>{t('vault.recalls.title', { count: recallCount })}</Text>
-                                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: '#8A5200', marginTop: 2 }}>{t('vault.recalls.body')}</Text>
-                                </View>
-                                <Ionicons name="chevron-forward" size={18} color="#8A5200" />
-                            </TouchableOpacity>
-                        ) : null}
+                        {/* The one thing to do next, read from the history. */}
+                        <View style={{ marginTop: 6, marginBottom: 20 }}>
+                            <OwnerSectionTitle title={t('vault.next.title')} />
+                            <View style={{ ...CARD, padding: 16, gap: 6 }} testID="vault-next-step">
+                                <Text className="font-outfit-bold" style={{ fontSize: 17, color: '#0B1530' }}>{t(`vault.next.${step.kind}.title`)}</Text>
+                                <Text className="font-outfit-regular" style={{ fontSize: 15, lineHeight: 21, color: '#6B7690' }}>{t(`vault.next.${step.kind}.body`, { count: 'count' in step ? step.count : 0, months: 'months' in step ? step.months : 0 })}</Text>
+                                {step.kind !== 'ok' ? (
+                                    <TouchableOpacity onPress={step.kind === 'empty' ? () => setAddOpen(true) : () => router.push('/(tabs)/request-assistance' as never)} activeOpacity={0.85} accessibilityRole="button" style={{ marginTop: 8 }} testID="vault-next-cta">
+                                        <View style={{ borderRadius: BUTTON_RADIUS, backgroundColor: '#1E56E3', paddingVertical: 14, alignItems: 'center' }}>
+                                            <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t(step.kind === 'empty' ? 'vault.add.button' : 'vault.next.cta')}</Text>
+                                        </View>
+                                    </TouchableOpacity>
+                                ) : null}
+                            </View>
+                        </View>
 
+                        <OwnerSectionTitle title={`${t('vault.history')}${visibleItems.length ? ` · ${visibleItems.length}` : ''}`} collapsed={historyCollapsed} onToggle={() => setHistoryCollapsed((v) => !v)} />
+                        {!historyCollapsed ? (
+                            <>
                         {visibleItems.length > 0 && chips.length > 2 ? <RequestFilterChips selected={filter} onSelect={setFilter} chips={chips} /> : null}
 
-                        <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 1, color: '#8C96AE', marginTop: 6, marginBottom: 8 }}>{t('vault.timeline').toUpperCase()}{visibleItems.length ? ` · ${shown.length}` : ''}</Text>
                         {shown.length === 0 ? (
                             <View style={{ ...CARD, padding: 18 }}>
                                 <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#0B1530' }}>{t('vault.empty.title')}</Text>
@@ -239,6 +244,9 @@ export default function VehicleVaultScreen() {
                             </TouchableOpacity>
                         ) : null}
 
+                            </>
+                        ) : null}
+
                         {docs.length > 0 ? (
                             <>
                                 <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 1, color: '#8C96AE', marginTop: 20, marginBottom: 8 }}>{t('vault.documents').toUpperCase()} · {docs.length}</Text>
@@ -267,7 +275,15 @@ export default function VehicleVaultScreen() {
                             </>
                         ) : null}
 
-                        <TouchableOpacity onPress={() => setAddOpen(true)} activeOpacity={0.85} accessibilityRole="button" style={{ marginTop: 20 }} testID="vault-add">
+                        {recallCount > 0 ? (
+                            <TouchableOpacity onPress={() => setRecallsOpen(true)} activeOpacity={0.8} accessibilityRole="button" style={{ marginTop: 20, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 }} testID="vault-recalls">
+                                <Ionicons name="warning-outline" size={16} color="#8A5200" />
+                                <Text className="font-outfit-medium" style={{ flex: 1, fontSize: 14, color: '#6B7690' }}>{t('vault.recalls.title', { count: recallCount })}</Text>
+                                <Ionicons name="chevron-forward" size={16} color="#9AA3B8" />
+                            </TouchableOpacity>
+                        ) : null}
+
+                        <TouchableOpacity onPress={() => setAddOpen(true)} activeOpacity={0.85} accessibilityRole="button" style={{ marginTop: 12 }} testID="vault-add">
                             <View style={{ borderRadius: BUTTON_RADIUS, backgroundColor: '#1E56E3', paddingVertical: 15, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
                                 <Ionicons name="add" size={20} color="#FFFFFF" />
                                 <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t('vault.add.button')}</Text>

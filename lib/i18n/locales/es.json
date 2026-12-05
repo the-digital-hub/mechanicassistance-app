@@ -4399,6 +4399,8 @@
     },
     "assistance": {"immediate": "Asistencia inmediata", "scheduled": "Servicio programado", "videocall": "Videollamada"},
     "obd": {"title": "Reporte OBD", "subtitle": "Lo que leyó el escáner.", "noDescription": "Sin descripción disponible.", "noCodes": "Este escaneo no registró códigos.", "processing": "Este reporte todavía se está leyendo.", "vinMismatch": "El VIN de este escaneo es de otro vehículo.", "note": "Estos códigos dicen qué revisar, no qué está roto. Un mecánico debe confirmarlo.", "openFile": "Ver el archivo original", "openFileError": "No pudimos abrir el archivo. Intentá de nuevo."},
+    "next": {"title": "Próximo paso", "cta": "Pedir asistencia", "obd": {"title": "Hacé revisar tus últimos códigos OBD", "body": "Tu último escaneo leyó {{count}} códigos. Un mecánico puede decirte qué significan y qué hacer."}, "due": {"title": "Es hora de un chequeo", "body": "Pasaron {{months}} meses desde tu último servicio. Un control regular ayuda a detectar problemas a tiempo."}, "recalls": {"title": "Revisá tus retiros de seguridad", "body": "Hay {{count}} retiros publicados para tu modelo. Un mecánico o una concesionaria pueden confirmar si el tuyo está afectado."}, "empty": {"title": "Empezá tu historial", "body": "Agregá los servicios que ya te hicieron para completarlo."}, "ok": {"title": "Estás al día", "body": "Nada necesita tu atención por ahora."}},
+    "history": "Historial de servicios",
     "docKind": {
       "registration": "Registro",
       "insurance": "Seguro",
