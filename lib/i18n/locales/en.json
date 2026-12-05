@@ -1243,7 +1243,7 @@
       "noMatches": "No appointments match your filters.",
       "offersTitle": "Offers in progress",
       "offersSubOwner": "Requests looking for a technician and offers waiting for your answer.",
-      "offersSubMechanic": "Offers you sent, waiting for the customer to confirm.",
+      "offersSubMechanic": "Waiting for the customer to confirm.",
       "kindTitle": "Type of assistance",
       "kind": {
         "all": "All",

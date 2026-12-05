@@ -1244,7 +1244,7 @@
       "noMatches": "Ninguna asistencia coincide con los filtros.",
       "offersTitle": "Ofertas en curso",
       "offersSubOwner": "Solicitudes buscando técnico y ofertas esperando tu respuesta.",
-      "offersSubMechanic": "Ofertas que enviaste, esperando que el cliente confirme.",
+      "offersSubMechanic": "Esperando que el cliente confirme.",
       "kindTitle": "Tipo de asistencia",
       "kind": {
         "all": "Todas",
