@@ -514,16 +514,12 @@ function ScheduledRequestScreen() {
                         <KeyboardAwareScrollView contentContainerStyle={{ padding: 16, paddingTop: 18, gap: 14 }}>
                             <StepHead eyebrow={t('scheduledProvider.quote.eyebrow1')} title={t('scheduledProvider.quote.title')} sub={t('scheduledProvider.quote.sub')} />
 
-                            {/* What the quote is for, in one slim block: the vehicle, and the kind of request with its ID. The services are not repeated here: they are the list right below. */}
+                            {/* What the quote is for, in one slim block: the vehicle. The services are not repeated here: they are the list right below. */}
                             <View className="flex-row items-center" style={{ ...CARD_STYLE, padding: 14, gap: 12 }}>
                                 <IconBox icon={Car} size={44} />
                                 <View className="flex-1" style={{ minWidth: 0 }}>
                                     <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, letterSpacing: -0.3, color: SC.text }} numberOfLines={2}>{vehicle}</Text>
                                     {request.vehicle?.vin ? <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: SC.mutedLight }} numberOfLines={1}>{`VIN ${request.vehicle.vin}`}</Text> : null}
-                                    <View className="flex-row items-center self-start" style={{ gap: 5, marginTop: 6, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: SC.blueSoft }}>
-                                        <Calendar size={13} color={SC.blue} />
-                                        <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.blue }}>{`${t('scheduledProvider.scheduledAssistance')} · ${refLabel(request.refCode, request.id)}`}</Text>
-                                    </View>
                                 </View>
                             </View>
 
@@ -542,7 +538,7 @@ function ScheduledRequestScreen() {
                                 </View>
                                 {problem ? <View style={{ paddingHorizontal: 12, paddingTop: 12 }}><Note tone="amber">{t(`scheduledProvider.quote.problems.${problem}`)}</Note></View> : null}
                                 {q.lines.map((l, i) => (
-                                    <View key={`${l.name}-${i}`} style={{ padding: 14, borderTopWidth: i === 0 && !problem ? 0 : 1, borderTopColor: SC.borderSoft }}>
+                                    <View key={`${l.name}-${i}`} style={{ padding: 14, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: SC.borderSoft }}>
                                         <View className="flex-row items-center" style={{ gap: 12 }}>
                                             <View className="flex-1" style={{ gap: 5 }}>
                                                 <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, letterSpacing: -0.2, color: l.on ? SC.text : SC.muted }}>{l.name}</Text>
