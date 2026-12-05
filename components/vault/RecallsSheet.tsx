@@ -46,10 +46,9 @@ export function RecallsSheet({ visible, recalls, onClose, focusId }: { visible: 
                                 {r.overTheAirUpdate ? <Flag text={t('vault.recalls.ota')} /> : null}
                             </View>
                         ) : null}
-                        <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#0B1530' }}>{r.component || t('vault.recalls.noComponent')}</Text>
-                        <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690', marginTop: 1 }}>
-                            {[r.campaignNumber, day(r.reportedOn) ? t('vault.recalls.reportedOn', { date: day(r.reportedOn) }) : null].filter(Boolean).join(' · ')}
-                        </Text>
+                        {day(r.reportedOn) ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{t('vault.recalls.reportedOn', { date: day(r.reportedOn) })}</Text> : null}
+                        <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#0B1530', marginTop: 2 }}>{r.component || t('vault.recalls.noComponent')}</Text>
+                        {r.campaignNumber ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690', marginTop: 1 }}>{r.campaignNumber}</Text> : null}
                         <Block label={t('vault.recalls.risk')} text={r.consequence} lines={open ? undefined : 3} />
                         {open ? <Block label={t('vault.recalls.what')} text={r.summary} /> : null}
                         {open ? <Block label={t('vault.recalls.fix')} text={r.remedy} /> : null}

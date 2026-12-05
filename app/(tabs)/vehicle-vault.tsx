@@ -299,8 +299,9 @@ export default function VehicleVaultScreen() {
                                                             <Ionicons name="warning-outline" size={19} color="#8A5200" />
                                                         </View>
                                                         <View style={{ flex: 1, minWidth: 0 }}>
+                                                            {formatDay(r.reportedOn, i18n.language) ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{t('vault.recalls.reportedOn', { date: formatDay(r.reportedOn, i18n.language) })}</Text> : null}
                                                             <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#0B1530' }} numberOfLines={2}>{r.component || t('vault.recalls.noComponent')}</Text>
-                                                            {r.campaignNumber ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{[r.campaignNumber, formatDay(r.reportedOn, i18n.language) ? t('vault.recalls.reportedOn', { date: formatDay(r.reportedOn, i18n.language) }) : null].filter(Boolean).join(' · ')}</Text> : null}
+                                                            {r.campaignNumber ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{r.campaignNumber}</Text> : null}
                                                         </View>
                                                         <Ionicons name="chevron-forward" size={16} color="#9AA3B8" />
                                                     </TouchableOpacity>
