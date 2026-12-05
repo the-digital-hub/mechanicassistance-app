@@ -107,8 +107,9 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                         borderWidth: 1,
                         borderColor: error ? '#FCA5A5' : 'transparent',
                         fontFamily: MONO_FONT,
-                        fontSize: 16,
+                        fontSize: 20,
                         letterSpacing: 0.5,
+                        fontWeight: value ? '700' : '400',
                         color: AV.text,
                     }}
                 />
