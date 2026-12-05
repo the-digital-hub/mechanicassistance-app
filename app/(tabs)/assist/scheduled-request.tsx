@@ -528,7 +528,7 @@ function ScheduledRequestScreen() {
                             <View style={{ ...CARD_STYLE, overflow: 'hidden', borderColor: '#BFD3F5', borderWidth: 1.5 }}>
                                 <View style={{ padding: 14, backgroundColor: SC.blueSoft, gap: 4 }}>
                                     <View className="flex-row items-center justify-between" style={{ gap: 10 }}>
-                                        <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 1.2, color: SC.blue }}>{t('scheduledProvider.quote.servicesPrices')}</Text>
+                                        <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: SC.blue }}>{t('scheduledProvider.quote.servicesPrices')}</Text>
                                         {q.lines.some((l) => l.on) ? (
                                             <View className="flex-row items-center" style={{ gap: 5, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 100, backgroundColor: totals.priced.length >= q.lines.filter((l) => l.on).length ? '#E7F8F1' : '#FFFFFF' }} testID="priced-progress">
                                                 <Text className="font-outfit-bold" style={{ fontSize: 13, color: totals.priced.length >= q.lines.filter((l) => l.on).length ? '#0E8A5F' : SC.blue }}>{t('scheduledProvider.quote.pricedCount', { done: totals.priced.length, total: q.lines.filter((l) => l.on).length })}</Text>
@@ -550,7 +550,7 @@ function ScheduledRequestScreen() {
                                             <Switch on={l.on} label={t('scheduledProvider.quote.quoteService', { name: l.name })} onChange={(on) => setLine(i, { on })} />
                                         </View>
                                         {notes.serviceNotes[l.name] ? (
-                                            <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: SC.muted, marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: SC.blueSofter }}>{t('scheduledProvider.customerNote', { note: notes.serviceNotes[l.name] })}</Text>
+                                            <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: SC.blueSofter }}>{t('scheduledProvider.customerNote', { note: notes.serviceNotes[l.name] })}</Text>
                                         ) : null}
                                         {l.on ? <View style={{ marginTop: 12 }}>{money2(l.price, (price) => setLine(i, { price }), t('scheduledProvider.quote.priceOf', { name: l.name }))}</View> : null}
                                     </View>
@@ -564,8 +564,8 @@ function ScheduledRequestScreen() {
                             {/* Parts, one choice: inside the prices, charged on their own (then the amount) or supplied by the customer. */}
                             <View style={{ ...CARD_STYLE, padding: 14, gap: 10 }}>
                                 <View>
-                                    <Text className="font-outfit-bold" style={{ fontSize: 14, color: SC.text }}>{t('scheduledProvider.quote.partsTitle')}</Text>
-                                    <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.muted, marginTop: 2 }}>{t('scheduledProvider.quote.partsHint')}</Text>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 23, color: SC.text }}>{t('scheduledProvider.quote.partsTitle')}</Text>
+                                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 2 }}>{t('scheduledProvider.quote.partsHint')}</Text>
                                 </View>
                                 <View style={{ gap: 10 }} accessibilityRole="radiogroup">
                                     {(['included', 'separate', 'customer'] as const).map((mode) => {
@@ -591,8 +591,8 @@ function ScheduledRequestScreen() {
                                                     {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SC.blue }} /> : null}
                                                 </View>
                                                 <View className="flex-1">
-                                                    <Text className="font-outfit-bold" style={{ fontSize: 15, lineHeight: 20, color: SC.text }}>{t(`scheduledProvider.quote.partsMode.${mode}`)}</Text>
-                                                    <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: SC.muted, marginTop: 1 }}>{t(`scheduledProvider.quote.partsModeHint.${mode}`)}</Text>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: SC.text }}>{t(`scheduledProvider.quote.partsMode.${mode}`)}</Text>
+                                                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 1 }}>{t(`scheduledProvider.quote.partsModeHint.${mode}`)}</Text>
                                                 </View>
                                                 {!partsOpen && on ? <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.blue }}>{t('scheduledProvider.quote.partsChange')}</Text> : null}
                                             </TouchableOpacity>
@@ -601,7 +601,7 @@ function ScheduledRequestScreen() {
                                 </View>
                                 {q.partsMode === 'separate' ? (
                                     <View>
-                                        <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.muted }}>{t('scheduledProvider.quote.partsPriceHint')}</Text>
+                                        <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted }}>{t('scheduledProvider.quote.partsPriceHint')}</Text>
                                         <View style={{ marginTop: 8 }}>{money2(q.partsPrice ?? '', (partsPrice) => patch({ partsPrice }), t('scheduledProvider.quote.partsPrice'))}</View>
                                     </View>
                                 ) : null}
@@ -609,7 +609,7 @@ function ScheduledRequestScreen() {
 
                             {/* The total of everything priced above, closing that part. */}
                             <View className="flex-row items-center justify-between" style={{ ...CARD_STYLE, paddingVertical: 16, paddingHorizontal: 18, backgroundColor: SC.blueSoft, borderColor: SC.blueSoft }}>
-                                <Text className="font-outfit-bold" style={{ fontSize: 16, color: SC.text }}>{t('scheduledProvider.sent.yourQuote')}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 23, color: SC.text }}>{t('scheduledProvider.sent.yourQuote')}</Text>
                                 <Text className="font-outfit-bold" style={{ fontSize: 28, lineHeight: 34, letterSpacing: -0.7, color: SC.blue }}>{money(totals.total)}</Text>
                             </View>
 
@@ -625,15 +625,15 @@ function ScheduledRequestScreen() {
                                         </Text>
                                     </View>
                                 </View>
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginBottom: 6 }}>{t('scheduledProvider.quote.day')}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginBottom: 6 }}>{t('scheduledProvider.quote.day')}</Text>
                                 <Chips>{days.map((d) => <ChipBtn key={d} on={q.day === d} disabled={!times.some((m) => slotAhead(d, m))} onPress={() => patch({ day: d })}>{dayLabel(d)}</ChipBtn>)}</Chips>
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 10, marginBottom: 6 }}>{t('scheduledProvider.quote.arrivalTime')}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 12, marginBottom: 6 }}>{t('scheduledProvider.quote.arrivalTime')}</Text>
                                 <Chips>{times.map((m) => <ChipBtn key={m} on={q.time === m} disabled={!!q.day && !slotAhead(q.day, m)} onPress={() => patch({ time: m })}>{formatMinutes(m)}</ChipBtn>)}</Chips>
-                                {!notes.window ? <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 19, color: SC.muted, marginTop: 8 }}>{t('scheduledProvider.quote.noWindowHint')}</Text> : null}
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 10, marginBottom: 6 }}>{t('scheduledProvider.quote.duration')}</Text>
+                                {!notes.window ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 8 }}>{t('scheduledProvider.quote.noWindowHint')}</Text> : null}
+                                <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 12, marginBottom: 6 }}>{t('scheduledProvider.quote.duration')}</Text>
                                 <Chips>{DURATIONS.map((d) => <ChipBtn key={d.id} on={q.durationId === d.id} onPress={() => patch({ durationId: d.id })}>{d.label}</ChipBtn>)}</Chips>
                                 {/* The warranty is one more choice of the same card, not a card of its own. */}
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 10, marginBottom: 6 }}>{t('scheduledProvider.quote.warrantyLabel')}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 12, marginBottom: 6 }}>{t('scheduledProvider.quote.warrantyLabel')}</Text>
                                 <Chips>{WARRANTIES.map((w) => <ChipBtn key={w.id} on={q.warrantyId === w.id} onPress={() => patch({ warrantyId: w.id })}>{t(`scheduledProvider.warranties.${w.id}`)}</ChipBtn>)}</Chips>
                             </View>
 
