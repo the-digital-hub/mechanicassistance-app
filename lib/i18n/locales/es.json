@@ -4398,6 +4398,7 @@
       "document": "Documento agregado"
     },
     "assistance": {"immediate": "Asistencia inmediata", "scheduled": "Servicio programado", "videocall": "Videollamada"},
+    "obd": {"title": "Reporte OBD", "subtitle": "Lo que leyó el escáner.", "noDescription": "Sin descripción disponible.", "noCodes": "Este escaneo no registró códigos.", "processing": "Este reporte todavía se está leyendo.", "vinMismatch": "El VIN de este escaneo es de otro vehículo.", "note": "Estos códigos dicen qué revisar, no qué está roto. Un mecánico debe confirmarlo.", "openFile": "Ver el archivo original", "openFileError": "No pudimos abrir el archivo. Intentá de nuevo."},
     "docKind": {
       "registration": "Registro",
       "insurance": "Seguro",
@@ -4414,7 +4415,18 @@
     "recalls": {
       "title_one": "{{count}} retiro de seguridad para revisar",
       "title_other": "{{count}} retiros de seguridad para revisar",
-      "body": "Publicados para esta marca, modelo y año. Consultá en una concesionaria si el tuyo está afectado."
+      "body": "Publicados para esta marca, modelo y año. Consultá en una concesionaria si el tuyo está afectado.",
+      "sheetTitle": "Retiros de seguridad",
+      "parkIt": "No manejar",
+      "parkOutside": "Estacionar afuera",
+      "ota": "Actualización de software",
+      "noComponent": "Retiro de seguridad",
+      "what": "Qué es",
+      "risk": "El riesgo",
+      "fix": "La solución",
+      "more": "Ver todos los detalles",
+      "less": "Ver menos",
+      "source": "Textos tal como los publica NHTSA, en inglés."
     },
     "add": {
       "button": "Agregar servicio o documento",

@@ -4397,6 +4397,7 @@
       "document": "Document added"
     },
     "assistance": {"immediate": "Immediate assistance", "scheduled": "Scheduled service", "videocall": "Video call"},
+    "obd": {"title": "OBD report", "subtitle": "What the scanner read.", "noDescription": "No description available.", "noCodes": "No codes were recorded in this scan.", "processing": "This report is still being read.", "vinMismatch": "The VIN in this scan belongs to another vehicle.", "note": "These codes say what to check, not what is wrong. A mechanic should confirm.", "openFile": "View original file", "openFileError": "We couldn't open the file. Try again."},
     "docKind": {
       "registration": "Registration",
       "insurance": "Insurance",
@@ -4413,7 +4414,18 @@
     "recalls": {
       "title_one": "{{count}} safety recall to check",
       "title_other": "{{count}} safety recalls to check",
-      "body": "Published for this make, model and year. Ask a dealer whether yours is affected."
+      "body": "Published for this make, model and year. Ask a dealer whether yours is affected.",
+      "sheetTitle": "Safety recalls",
+      "parkIt": "Do not drive",
+      "parkOutside": "Park outside",
+      "ota": "Software update",
+      "noComponent": "Safety recall",
+      "what": "What it is",
+      "risk": "The risk",
+      "fix": "The fix",
+      "more": "Show full details",
+      "less": "Show less",
+      "source": "Texts as published by NHTSA, in English."
     },
     "add": {
       "button": "Add entry or document",

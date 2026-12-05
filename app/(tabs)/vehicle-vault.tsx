@@ -9,6 +9,8 @@ import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { VehicleTitle } from '@/components/ui/VehicleTitle';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { AddVaultSheet } from '@/components/vault/AddVaultSheet';
+import { ObdReportSheet } from '@/components/vault/ObdReportSheet';
+import { RecallsSheet } from '@/components/vault/RecallsSheet';
 import { useUser } from '@/context/UserContext';
 import type { Vehicle } from '@/lib/dao/interfaces';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
@@ -58,6 +60,8 @@ export default function VehicleVaultScreen() {
     const [loadingMore, setLoadingMore] = useState(false);
     const [pickerOpen, setPickerOpen] = useState(false);
     const [addOpen, setAddOpen] = useState(false);
+    const [recallsOpen, setRecallsOpen] = useState(false);
+    const [obdItem, setObdItem] = useState<VaultItem | null>(null);
 
     const vehicle = vehicles.find((v) => v.id === vehicleId) ?? null;
 
@@ -182,9 +186,9 @@ export default function VehicleVaultScreen() {
 
                         {recallCount > 0 ? (
                             <TouchableOpacity
-                                onPress={() => void Linking.openURL(`https://www.nhtsa.gov/recalls?vin=${encodeURIComponent(vehicle.vin ?? '')}`)}
+                                onPress={() => setRecallsOpen(true)}
                                 activeOpacity={0.85}
-                                accessibilityRole="link"
+                                accessibilityRole="button"
                                 style={{ backgroundColor: '#FFF4E5', borderRadius: 16, borderWidth: 1, borderColor: '#F6D9A8', padding: 14, flexDirection: 'row', gap: 12, alignItems: 'flex-start', marginBottom: 12 }}
                                 testID="vault-recalls"
                             >
@@ -193,7 +197,7 @@ export default function VehicleVaultScreen() {
                                     <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#6B3F00' }}>{t('vault.recalls.title', { count: recallCount })}</Text>
                                     <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: '#8A5200', marginTop: 2 }}>{t('vault.recalls.body')}</Text>
                                 </View>
-                                <Ionicons name="open-outline" size={18} color="#8A5200" />
+                                <Ionicons name="chevron-forward" size={18} color="#8A5200" />
                             </TouchableOpacity>
                         ) : null}
 
@@ -208,7 +212,7 @@ export default function VehicleVaultScreen() {
                         ) : (
                             <View style={{ ...CARD, paddingHorizontal: 14 }}>
                                 {shown.map((i, idx) => (
-                                    <View key={i.id} style={{ flexDirection: 'row', gap: 12, paddingVertical: 12, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: '#EDF0F6' }}>
+                                    <TouchableOpacity key={i.id} onPress={i.type === 'obd' ? () => setObdItem(i) : undefined} disabled={i.type !== 'obd'} activeOpacity={0.7} accessibilityRole={i.type === 'obd' ? 'button' : undefined} style={{ flexDirection: 'row', gap: 12, paddingVertical: 12, borderTopWidth: idx === 0 ? 0 : 1, borderTopColor: '#EDF0F6' }} testID={i.type === 'obd' ? 'vault-obd-row' : undefined}>
                                         <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: '#EAF1FF', alignItems: 'center', justifyContent: 'center' }}>
                                             <Ionicons name={ICON[i.type]} size={19} color="#1E56E3" />
                                         </View>
@@ -221,8 +225,11 @@ export default function VehicleVaultScreen() {
                                                 </View>
                                             ) : null}
                                         </View>
-                                        <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{dateOf(i.at)}</Text>
-                                    </View>
+                                        <View style={{ alignItems: 'flex-end', gap: 6 }}>
+                                            <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{dateOf(i.at)}</Text>
+                                            {i.type === 'obd' ? <Ionicons name="chevron-forward" size={16} color="#9AA3B8" /> : null}
+                                        </View>
+                                    </TouchableOpacity>
                                 ))}
                             </View>
                         )}
@@ -277,6 +284,8 @@ export default function VehicleVaultScreen() {
                     ))}
                 </View>
             </OwnerSheet>
+            <RecallsSheet visible={recallsOpen} recalls={recalls?.recalls ?? []} onClose={() => setRecallsOpen(false)} />
+            <ObdReportSheet item={obdItem} onClose={() => setObdItem(null)} />
             <AddVaultSheet visible={addOpen} onClose={() => setAddOpen(false)} vehicleId={vehicleId} onSaved={() => void load()} />
         </View>
     );
