@@ -220,22 +220,27 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
             ? t(`${K}.onSiteTitle`)
             : t(`${K}.doneTitle`);
 
-    if (shop && status === 'accepted') {
+    if (shop) {
+        const waiting = status === 'accepted';
         return (
             <View style={[card, { padding: 16 }]} testID="owner-eta-card">
                 <View className="flex-row items-center" style={{ gap: 16 }}>
-                    <EtaRing progress={0.05}>
-                        <Ionicons name="storefront-outline" size={30} color={AO.blue} />
+                    <EtaRing progress={waiting ? 0.05 : 1}>
+                        {waiting ? <Ionicons name="storefront-outline" size={30} color={AO.blue} /> : <Ionicons name="checkmark" size={30} color={AO.greenText} />}
                     </EtaRing>
                     <View style={{ flex: 1, minWidth: 0 }}>
-                        <View className="flex-row items-center self-start" style={{ gap: 6, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: AO.blueSoft }}>
-                            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: AO.blue }} />
-                            <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1, color: AO.blue }}>{t(`${K}.shopPill`)}</Text>
+                        <View className="flex-row items-center self-start" style={{ gap: 6, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: waiting ? AO.blueSoft : AO.greenSoft }}>
+                            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: waiting ? AO.blue : AO.greenText }} />
+                            <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1, color: waiting ? AO.blue : AO.greenText }}>{waiting ? t(`${K}.shopPill`) : pill}</Text>
                         </View>
-                        <Text className="font-outfit-bold" style={{ fontSize: 18, color: AO.text, letterSpacing: -0.4, marginTop: 8 }}>{t(`${K}.shopTitle`, { name: shopInfo?.name || mechanicName })}</Text>
-                        <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted, marginTop: 2 }} testID="owner-eta-shop">
-                            {shopDate ? t(`${K}.shopHint`, { date: formatLocalDateTime(shopDate, i18n.language) }) : t(`${K}.shopHintNoDate`)}
-                        </Text>
+                        <Text className="font-outfit-bold" style={{ fontSize: 18, color: AO.text, letterSpacing: -0.4, marginTop: 8 }}>{waiting ? t(`${K}.shopTitle`, { name: shopInfo?.name || mechanicName }) : headline}</Text>
+                        {waiting ? (
+                            <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted, marginTop: 2 }} testID="owner-eta-shop">
+                                {shopDate ? t(`${K}.shopHint`, { date: formatLocalDateTime(shopDate, i18n.language) }) : t(`${K}.shopHintNoDate`)}
+                            </Text>
+                        ) : shopInfo?.name ? (
+                            <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted, marginTop: 2 }}>{shopInfo.name}</Text>
+                        ) : null}
                     </View>
                 </View>
                 {shopInfo?.address ? (
@@ -290,6 +295,7 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
                     )}
                 </View>
             </View>
+            {status === 'accepted' ? (<>
             <View style={{ marginTop: 14 }}>
                 <OwnerRouteMap destination={destination} mechanic={preparing || upcoming ? null : mechanicCoords} polyline={preparing || upcoming ? null : polyline} />
             </View>
@@ -304,6 +310,7 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
                     <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted }}>{t(`${K}.yourLocation`)}</Text>
                 </View>
             </View>
+            </>) : null}
         </View>
     );
 }
