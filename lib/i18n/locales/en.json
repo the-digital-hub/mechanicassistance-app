@@ -756,8 +756,8 @@
     },
     "selectVehicle": {
       "badge": "SELECT YOUR VEHICLE",
-      "title": "Select the vehicle for the repair",
-      "subtitle": "Your available vehicles. Which one needs assistance?",
+      "title": "Which vehicle needs help?",
+      "subtitle": "Pick one of your saved vehicles.",
       "noVehicles": "No vehicles found. Please add one.",
       "noPlate": "NO PLATE",
       "addVehicle": "Add a vehicle",
@@ -4745,8 +4745,8 @@
     "startOver": "Start over",
     "vehicle": {
       "eyebrow": "STEP 1 · VEHICLE",
-      "title": "Select the vehicle for the repair",
-      "sub": "Your available vehicles. Which one needs assistance?",
+      "title": "Which vehicle needs help?",
+      "sub": "Pick one of your saved vehicles.",
       "mileageLabel": "CURRENT MILEAGE (MI)",
       "mileagePlaceholder": "e.g. 42,180",
       "mileageHint": "Helps the technician recommend the right services.",

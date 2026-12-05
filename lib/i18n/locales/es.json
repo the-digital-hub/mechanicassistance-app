@@ -756,8 +756,8 @@
     },
     "selectVehicle": {
       "badge": "SELECCIONÁ TU VEHÍCULO",
-      "title": "Elegí el vehículo para la reparación",
-      "subtitle": "Tus vehículos disponibles. ¿Cuál necesita asistencia?",
+      "title": "¿Qué vehículo necesita ayuda?",
+      "subtitle": "Elegí uno de tus vehículos guardados.",
       "noVehicles": "No se encontraron vehículos. Agregá uno.",
       "noPlate": "SIN PATENTE",
       "addVehicle": "Agregar un vehículo",
@@ -4746,8 +4746,8 @@
     "startOver": "Empezar de nuevo",
     "vehicle": {
       "eyebrow": "PASO 1 · VEHÍCULO",
-      "title": "Elegí el vehículo para la reparación",
-      "sub": "Tus vehículos disponibles. ¿Cuál necesita asistencia?",
+      "title": "¿Qué vehículo necesita ayuda?",
+      "sub": "Elegí uno de tus vehículos guardados.",
       "mileageLabel": "MILLAJE ACTUAL (MI)",
       "mileagePlaceholder": "ej. 42,180",
       "mileageHint": "Ayuda al mecánico a recomendar los servicios correctos.",
