@@ -490,6 +490,8 @@
         "seeAll": "View all"
       },
       "activeJob": {
+        "caption_one": "The job you are working on now",
+        "caption_other": "The jobs you are working on now",
         "title": "Active job",
         "headOut": "Head out",
         "title_other": "Active jobs",

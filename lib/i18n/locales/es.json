@@ -490,6 +490,8 @@
         "seeAll": "Ver todo"
       },
       "activeJob": {
+        "caption_one": "El trabajo que estás atendiendo ahora",
+        "caption_other": "Los trabajos que estás atendiendo ahora",
         "title": "Trabajo en curso",
         "headOut": "Salir ahora",
         "title_other": "Trabajos en curso",

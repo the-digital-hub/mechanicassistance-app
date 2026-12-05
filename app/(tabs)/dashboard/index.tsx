@@ -40,7 +40,7 @@ import { countCompletedToday } from '@/lib/dashboard/mechanicKpis';
 import { useMechanicKpis } from '@/lib/dashboard/useMechanicKpis';
 import { formatMoney } from '@/lib/payments/paymentSource';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { FileText, RotateCcw, Calendar, Video, Zap, MapPin, Wrench, DollarSign, Clock, Car, Gauge, Lock, Power, CreditCard, AlertTriangle, Star, Briefcase, CheckCircle2, Inbox, ScanLine, Send } from 'lucide-react-native';
+import { FileText, RotateCcw, Calendar, Video, Zap, MapPin, Wrench, DollarSign, Clock, Car, Gauge, Lock, Power, CreditCard, AlertTriangle, Star, Briefcase, CheckCircle2, ChevronDown, ChevronRight, Inbox, ScanLine, Send } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useScrollPressGuard } from '@/hooks/useScrollPressGuard';
@@ -549,11 +549,21 @@ export default function DashboardScreen() {
                     {/* Active jobs — otherwise only reachable from the Appointments tab */}
                     {activeJobs.length > 0 && (
                         <View className="mb-4">
-                            <SectionTitle
-                                title={t('dashboard.mechanic.activeJob.title', { count: activeJobs.length })}
-                                collapsed={activeJobsCollapsed}
-                                onToggle={() => setActiveJobsCollapsed((v) => !v)}
-                            />
+                            {/* Same header as New requests: the title with its count, and a line under it; tapping it folds the section. */}
+                            <TouchableOpacity onPress={() => setActiveJobsCollapsed((v) => !v)} activeOpacity={0.7} accessibilityRole="button" accessibilityState={{ expanded: !activeJobsCollapsed }} className="mb-3.5" testID="active-jobs-header">
+                                <View className="flex-row items-center" style={{ gap: 8 }}>
+                                    <Text className="font-outfit-bold flex-shrink" style={{ ...TYPE.section, color: '#0B1530' }} numberOfLines={1}>
+                                        {t('dashboard.mechanic.activeJob.title', { count: activeJobs.length })}
+                                    </Text>
+                                    <View className="items-center justify-center" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: '#1E56E3' }} testID="active-jobs-count">
+                                        <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 16, color: '#FFFFFF' }}>{activeJobs.length}</Text>
+                                    </View>
+                                    {activeJobsCollapsed ? <ChevronRight size={18} color="#8C96AE" /> : <ChevronDown size={18} color="#8C96AE" />}
+                                </View>
+                                <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490' }}>
+                                    {t('dashboard.mechanic.activeJob.caption', { count: activeJobs.length })}
+                                </Text>
+                            </TouchableOpacity>
                             {!activeJobsCollapsed && activeJobs.map((job) => (
                                 <MechanicActiveJobCard key={job.id} appointment={job} />
                             ))}
