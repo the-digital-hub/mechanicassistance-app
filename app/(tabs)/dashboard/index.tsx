@@ -176,6 +176,7 @@ export default function DashboardScreen() {
         setUndo({ id: `${key}:${Date.now()}`, key });
     };
     const [activeJobsCollapsed, setActiveJobsCollapsed] = useState(false);
+    const [requestsCollapsed, setRequestsCollapsed] = useState(false);
     const [careCollapsed, setCareCollapsed] = useState(false);
     // Which group of the owner's open requests is shown ('all' = every group, each under its own header).
     const [requestFilter, setRequestFilter] = useState<RequestGroup | 'all'>('all');
@@ -597,7 +598,7 @@ export default function DashboardScreen() {
                         <View className="mb-2">
                             {/* New requests: the title with how many there are; the caption says what the tabs do, or, with a single kind, what is waiting. */}
                             <View className="flex-row items-center mb-3.5" style={{ gap: 12 }}>
-                                <View className="flex-1" style={{ minWidth: 0 }}>
+                                <TouchableOpacity className="flex-1" style={{ minWidth: 0 }} onPress={() => setRequestsCollapsed((v) => !v)} activeOpacity={0.7} accessibilityRole="button" accessibilityState={{ expanded: !requestsCollapsed }} testID="requests-header">
                                     <View className="flex-row items-center" style={{ gap: 8 }}>
                                         <Text className="font-outfit-bold flex-shrink" style={{ ...TYPE.section, color: '#0B1530' }} numberOfLines={1}>
                                             {t('dashboard.mechanic.newRequestsTitle')}
@@ -607,13 +608,15 @@ export default function DashboardScreen() {
                                                 <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 16, color: '#1E56E3' }}>{openRequests.length}</Text>
                                             </View>
                                         ) : null}
+                                        {requestsCollapsed ? <ChevronRight size={18} color="#8C96AE" /> : <ChevronDown size={18} color="#8C96AE" />}
                                     </View>
                                     <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490' }}>
                                         {openRequests.length === 0 && hiddenRequestCount > 0 ? t('dashboard.mechanic.allHiddenCaption') : requestTabs.length > 1 ? t('dashboard.mechanic.typeCaption') : t('dashboard.mechanic.waitingCaption', { count: openRequests.length })}
                                     </Text>
-                                </View>
+                                </TouchableOpacity>
                                 <ShowHiddenPill count={hiddenRequestCount} onPress={dismissed.restoreAll} />
                             </View>
+                            {!requestsCollapsed ? (<>
                             {/* The tabs only separate kinds: with one kind there is nothing to choose, so no lone tab. */}
                             {requestTabs.length > 1 ? (
                                 <RequestFilterChips
@@ -878,6 +881,7 @@ export default function DashboardScreen() {
                                 </View>
                             );
                         })()}
+                            </>) : null}
                         </View>
                     )}
 
