@@ -37,12 +37,17 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
     // A saved vehicle's VIN cannot change: no explanation, no field, just the number the car is known by.
     if (locked) {
         return (
-            <View style={{ borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, backgroundColor: '#EAF1FF', gap: 4 }} testID="vin-locked">
+            <View style={{ borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, backgroundColor: '#EAF1FF', gap: 2 }} testID="vin-locked">
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                     {identity ? <Text className="font-outfit-bold flex-1" numberOfLines={1} style={{ fontSize: 20, letterSpacing: -0.3, color: AV.text }}>{identity}</Text> : <View className="flex-1" />}
                     <Ionicons name="lock-closed" size={16} color={AV.blue} />
                 </View>
-                <Text selectable style={{ fontFamily: MONO_FONT, fontSize: 14, letterSpacing: 0.5, color: AV.muted }}>VIN {value}</Text>
+                {/* The VIN as a badge, like the one every screen starts with: dot, label, number. */}
+                <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#FFFFFF', alignSelf: 'flex-start', marginTop: 4 }}>
+                    <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
+                    <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: AV.blue }}>VIN</Text>
+                    <Text selectable style={{ fontFamily: MONO_FONT, fontSize: 13, letterSpacing: 0.5, color: AV.text }}>{value}</Text>
+                </View>
             </View>
         );
     }
