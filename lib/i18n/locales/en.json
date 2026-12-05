@@ -486,7 +486,8 @@
       "recent": {
         "title": "Recent jobs",
         "rated": "Your rating",
-        "notRated": "Rating pending"
+        "notRated": "Rating pending",
+        "seeAll": "View all"
       },
       "activeJob": {
         "title": "Active job",

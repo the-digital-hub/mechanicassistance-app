@@ -486,7 +486,8 @@
       "recent": {
         "title": "Trabajos recientes",
         "rated": "Tu calificación",
-        "notRated": "Calificación pendiente"
+        "notRated": "Calificación pendiente",
+        "seeAll": "Ver todo"
       },
       "activeJob": {
         "title": "Trabajo en curso",

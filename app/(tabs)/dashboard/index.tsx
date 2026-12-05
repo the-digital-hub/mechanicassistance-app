@@ -140,7 +140,7 @@ export default function DashboardScreen() {
     if (!isLoadingAppointments) loadedAppointmentsOnce.current = true;
     const jobsToday = countCompletedToday(appointments);
     const recentJobs = user?.role === 'mechanic'
-        ? appointments.filter((a) => a.status === 'completed').sort((a, b) => (b.completedAt || b.updatedAt || '').localeCompare(a.completedAt || a.updatedAt || '')).slice(0, 3)
+        ? appointments.filter((a) => a.status === 'completed').sort((a, b) => (b.completedAt || b.updatedAt || '').localeCompare(a.completedAt || a.updatedAt || '')).slice(0, 5)
         : [];
     const { earnedToday, stats: mechanicStats, week, summary: earningsSummary } = useMechanicKpis(user?.role === 'mechanic', jobsToday);
     // The scanner report is uploaded from a sheet over the dashboard; once it changes, the reminder is checked again.
@@ -965,7 +965,7 @@ export default function DashboardScreen() {
                     {/* The last finished jobs, in the same three lines as the owner's: kind, job and vehicle, and how the customer was rated. */}
                     {recentJobs.length > 0 && (
                         <View className="mt-8">
-                            <SectionTitle title={t('dashboard.mechanic.recent.title')} />
+                            <SectionTitle title={t('dashboard.mechanic.recent.title')} actionLabel={t('dashboard.mechanic.recent.seeAll')} onAction={() => router.push({ pathname: '/(tabs)/appointments', params: { tab: 'past' } } as never)} />
                             <RecentActivityList
                                 items={recentJobs.map((a) => ({
                                     id: a.id,
