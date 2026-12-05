@@ -51,7 +51,7 @@ function DayField({ value, max, min, onChange, locale }: { value: Date; max?: Da
  * "Add to your vault": a service, repair or inspection done outside the platform (entry), or a document to keep (registration,
  * insurance, invoice…). Entries take a day that is never in the future; a mileage given here also becomes a dated reading.
  */
-export function AddVaultSheet({ visible, onClose, vehicleId, onSaved }: { visible: boolean; onClose: () => void; vehicleId: string | null; onSaved: () => void }) {
+export function AddVaultSheet({ visible, onClose, vehicleId, onSaved, preset }: { visible: boolean; onClose: () => void; vehicleId: string | null; onSaved: () => void; /** Opens on a document of this kind (a suggestion asked for it) instead of a service entry. */ preset?: VaultDocumentKind | null }) {
     const { t, i18n } = useTranslation();
     const [mode, setMode] = useState<Mode>('service');
     const [title, setTitle] = useState('');
@@ -68,9 +68,9 @@ export function AddVaultSheet({ visible, onClose, vehicleId, onSaved }: { visibl
 
     useEffect(() => {
         if (!visible) return;
-        setMode('service'); setTitle(''); setDay(new Date()); setMileage(''); setProvider(''); setCost('');
-        setDocKind('insurance'); setFile(null); setHasExpiry(false); setError(null);
-    }, [visible]);
+        setMode(preset ? 'document' : 'service'); setTitle(''); setDay(new Date()); setMileage(''); setProvider(''); setCost('');
+        setDocKind(preset ?? 'insurance'); setFile(null); setHasExpiry(false); setError(null);
+    }, [visible, preset]);
 
     const isDoc = mode === 'document';
     const ready = !!vehicleId && title.trim().length > 0 && (!isDoc || !!file);

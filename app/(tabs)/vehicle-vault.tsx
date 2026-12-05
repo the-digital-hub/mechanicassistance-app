@@ -4,6 +4,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
+import { EarnNudgeStrip } from '@/components/dashboard/MechanicHomeBlocks';
 import { OwnerSectionTitle, OwnerSheet, RequestFilterChips, SheetOption } from '@/components/dashboard/OwnerHomeBlocks';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { VehicleTitle } from '@/components/ui/VehicleTitle';
@@ -14,11 +15,11 @@ import { RecallsSheet } from '@/components/vault/RecallsSheet';
 import { useUser } from '@/context/UserContext';
 import type { Vehicle } from '@/lib/dao/interfaces';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
-import { vehicleVaultDAO, type VaultDocument, type VaultItem, type VaultRecalls } from '@/lib/dao/VehicleVaultDAO';
+import { vehicleVaultDAO, type VaultDocument, type VaultDocumentKind, type VaultItem, type VaultRecalls } from '@/lib/dao/VehicleVaultDAO';
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
-import { nextStep } from '@/lib/vault/nextStep';
+import { nextSteps } from '@/lib/vault/nextStep';
 import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
-import { Car } from 'lucide-react-native';
+import { Car, Check, FileText, ShieldCheck, TriangleAlert, Wrench } from 'lucide-react-native';
 
 const CARD = { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E3E8F2' } as const;
 const PAGE = 50;
@@ -63,6 +64,7 @@ export default function VehicleVaultScreen() {
     const [pickerOpen, setPickerOpen] = useState(false);
     const [addOpen, setAddOpen] = useState(false);
     const [recallsOpen, setRecallsOpen] = useState(false);
+    const [addPreset, setAddPreset] = useState<VaultDocumentKind | null>(null);
     const [historyCollapsed, setHistoryCollapsed] = useState(false);
     const [obdItem, setObdItem] = useState<VaultItem | null>(null);
 
@@ -151,7 +153,21 @@ export default function VehicleVaultScreen() {
     }
 
     const recallCount = recalls?.status === 'ok' ? recalls.recalls.length : 0;
-    const step = nextStep({ items, lastServiceAt: summary.lastServiceAt, recallCount });
+    const toRequest = () => router.push('/(tabs)/request-assistance' as never);
+    const tips = nextSteps({ items, docs, lastServiceAt: summary.lastServiceAt, recallCount }).map((st) => {
+        const key = st.kind === 'docExpiring' ? `docExpiring:${st.title}` : st.kind;
+        const text = t(`vault.next.${st.kind}.text`, { count: 'count' in st ? st.count : 0, months: 'months' in st ? st.months : 0, title: 'title' in st ? st.title : '', days: 'days' in st ? st.days : 0, context: st.kind === 'docExpiring' && st.expired ? 'expired' : undefined });
+        const label = t(`vault.next.${st.kind}.label`);
+        switch (st.kind) {
+            case 'obd': return { key, icon: Wrench, label, text, onPress: toRequest };
+            case 'due': return { key, icon: Wrench, label, text, onPress: toRequest };
+            case 'recalls': return { key, icon: TriangleAlert, label, text, onPress: () => setRecallsOpen(true) };
+            case 'docExpiring': return { key, icon: FileText, label, text, onPress: () => { setAddPreset('insurance'); setAddOpen(true); } };
+            case 'noInsurance': return { key, icon: ShieldCheck, label, text, onPress: () => { setAddPreset('insurance'); setAddOpen(true); } };
+            case 'empty': return { key, icon: FileText, label, text, onPress: () => { setAddPreset(null); setAddOpen(true); } };
+            default: return { key, icon: Check, label, text };
+        }
+    });
 
     return (
         <View style={{ flex: 1, backgroundColor: '#F6F8FC' }}>
@@ -188,20 +204,10 @@ export default function VehicleVaultScreen() {
                             {summary.lastServiceAt ? <Stat label={t('vault.stat.lastService')} value={dateOf(summary.lastServiceAt)} /> : null}
                         </View>
 
-                        {/* The one thing to do next, read from the history. */}
+                        {/* What to do next, read from the history: the same swipeable strip as the dashboard's tips. */}
                         <View style={{ marginTop: 6, marginBottom: 20 }}>
                             <OwnerSectionTitle title={t('vault.next.title')} />
-                            <View style={{ ...CARD, padding: 16, gap: 6 }} testID="vault-next-step">
-                                <Text className="font-outfit-bold" style={{ fontSize: 17, color: '#0B1530' }}>{t(`vault.next.${step.kind}.title`)}</Text>
-                                <Text className="font-outfit-regular" style={{ fontSize: 15, lineHeight: 21, color: '#6B7690' }}>{t(`vault.next.${step.kind}.body`, { count: 'count' in step ? step.count : 0, months: 'months' in step ? step.months : 0 })}</Text>
-                                {step.kind !== 'ok' ? (
-                                    <TouchableOpacity onPress={step.kind === 'empty' ? () => setAddOpen(true) : () => router.push('/(tabs)/request-assistance' as never)} activeOpacity={0.85} accessibilityRole="button" style={{ marginTop: 8 }} testID="vault-next-cta">
-                                        <View style={{ borderRadius: BUTTON_RADIUS, backgroundColor: '#1E56E3', paddingVertical: 14, alignItems: 'center' }}>
-                                            <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t(step.kind === 'empty' ? 'vault.add.button' : 'vault.next.cta')}</Text>
-                                        </View>
-                                    </TouchableOpacity>
-                                ) : null}
-                            </View>
+                            <EarnNudgeStrip nudge={{ tips: tips }} />
                         </View>
 
                         <OwnerSectionTitle title={t('vault.history')} badge={visibleItems.length} badgeTone="neutral" collapsed={historyCollapsed} onToggle={() => setHistoryCollapsed((v) => !v)} />
@@ -283,7 +289,7 @@ export default function VehicleVaultScreen() {
                             </TouchableOpacity>
                         ) : null}
 
-                        <TouchableOpacity onPress={() => setAddOpen(true)} activeOpacity={0.85} accessibilityRole="button" style={{ marginTop: 12 }} testID="vault-add">
+                        <TouchableOpacity onPress={() => { setAddPreset(null); setAddOpen(true); }} activeOpacity={0.85} accessibilityRole="button" style={{ marginTop: 12 }} testID="vault-add">
                             <View style={{ borderRadius: BUTTON_RADIUS, backgroundColor: '#1E56E3', paddingVertical: 15, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
                                 <Ionicons name="add" size={20} color="#FFFFFF" />
                                 <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t('vault.add.button')}</Text>
@@ -302,7 +308,7 @@ export default function VehicleVaultScreen() {
             </OwnerSheet>
             <RecallsSheet visible={recallsOpen} recalls={recalls?.recalls ?? []} onClose={() => setRecallsOpen(false)} />
             <ObdReportSheet item={obdItem} onClose={() => setObdItem(null)} />
-            <AddVaultSheet visible={addOpen} onClose={() => setAddOpen(false)} vehicleId={vehicleId} onSaved={() => void load()} />
+            <AddVaultSheet preset={addPreset} visible={addOpen} onClose={() => setAddOpen(false)} vehicleId={vehicleId} onSaved={() => void load()} />
         </View>
     );
 }

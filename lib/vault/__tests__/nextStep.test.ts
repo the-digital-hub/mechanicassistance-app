@@ -1,27 +1,38 @@
-import type { VaultItem } from '@/lib/dao/VehicleVaultDAO';
-import { nextStep } from '@/lib/vault/nextStep';
+import type { VaultDocument, VaultItem } from '@/lib/dao/VehicleVaultDAO';
+import { nextSteps } from '@/lib/vault/nextStep';
 
 const NOW = Date.parse('2026-12-04T12:00:00Z');
 const item = (id: string, type: VaultItem['type'], at: string, codes?: string[]): VaultItem => ({ id, type, at, details: codes ? { codes } : null });
+const doc = (id: string, kind: VaultDocument['kind'], expiresAt: string | null, title = 'Doc'): VaultDocument => ({ id, kind, title, expiresAt });
+const kinds = (steps: ReturnType<typeof nextSteps>) => steps.map((s) => s.kind);
 
-describe('nextStep', () => {
-    it('suggests a diagnostic when a recent scan read codes', () => {
-        const items = [item('o', 'obd', '2026-11-19T00:00:00Z', ['P0030', 'P0053']), item('s', 'service', '2026-11-01T00:00:00Z')];
-        expect(nextStep({ items, lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 3, now: NOW })).toEqual({ kind: 'obd', count: 2 });
+describe('nextSteps', () => {
+    const recentService = item('s', 'service', '2026-11-01T00:00:00Z');
+    const insurance = doc('i', 'insurance', '2027-06-01T00:00:00Z');
+
+    it('lists, most useful first, a recent scan with codes, a due check-up and the recalls', () => {
+        const items = [item('o', 'obd', '2026-11-19T00:00:00Z', ['P0030', 'P0053']), item('s', 'service', '2026-04-01T00:00:00Z')];
+        const steps = nextSteps({ items, docs: [insurance], lastServiceAt: '2026-04-01T00:00:00Z', recallCount: 3, now: NOW });
+        expect(kinds(steps)).toEqual(['obd', 'due', 'recalls']);
+        expect(steps[0]).toEqual({ kind: 'obd', count: 2 });
+        expect(steps[1]).toEqual({ kind: 'due', months: 8 });
     });
     it('ignores an old scan', () => {
-        const items = [item('o', 'obd', '2026-05-01T00:00:00Z', ['P0030']), item('s', 'service', '2026-11-01T00:00:00Z')];
-        expect(nextStep({ items, lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 0, now: NOW }).kind).toBe('ok');
+        const items = [item('o', 'obd', '2026-05-01T00:00:00Z', ['P0030']), recentService];
+        expect(kinds(nextSteps({ items, docs: [insurance], lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 0, now: NOW }))).toEqual(['ok']);
     });
-    it('suggests a check-up after six months without service', () => {
-        expect(nextStep({ items: [item('s', 'service', '2026-04-01T00:00:00Z')], lastServiceAt: '2026-04-01T00:00:00Z', recallCount: 0, now: NOW })).toEqual({ kind: 'due', months: 8 });
+    it('flags the document closest to its expiry, expired ones included', () => {
+        const docs = [insurance, doc('r', 'registration', '2026-12-20T00:00:00Z', 'Registration'), doc('x', 'invoice', '2026-12-01T00:00:00Z', 'Old invoice')];
+        const steps = nextSteps({ items: [recentService], docs, lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 0, now: NOW });
+        expect(steps).toEqual([{ kind: 'docExpiring', title: 'Old invoice', days: 3, expired: true }]);
     });
-    it('falls back to the recalls, then to "ok"', () => {
-        const items = [item('s', 'service', '2026-11-01T00:00:00Z')];
-        expect(nextStep({ items, lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 12, now: NOW })).toEqual({ kind: 'recalls', count: 12 });
-        expect(nextStep({ items, lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 0, now: NOW }).kind).toBe('ok');
+    it('asks for the insurance when there is none, and invites to start when there is no history', () => {
+        expect(kinds(nextSteps({ items: [recentService], docs: [], lastServiceAt: '2026-11-01T00:00:00Z', recallCount: 0, now: NOW }))).toEqual(['noInsurance']);
+        expect(kinds(nextSteps({ items: [], docs: [], lastServiceAt: null, recallCount: 0, now: NOW }))).toEqual(['empty']);
     });
-    it('invites to start the history when there is none', () => {
-        expect(nextStep({ items: [], lastServiceAt: null, recallCount: 0, now: NOW })).toEqual({ kind: 'empty' });
+    it('shows at most four', () => {
+        const items = [item('o', 'obd', '2026-11-19T00:00:00Z', ['P0030']), item('s', 'service', '2026-04-01T00:00:00Z')];
+        const docs = [doc('r', 'registration', '2026-12-20T00:00:00Z')];
+        expect(nextSteps({ items, docs, lastServiceAt: '2026-04-01T00:00:00Z', recallCount: 2, now: NOW })).toHaveLength(4);
     });
 });
