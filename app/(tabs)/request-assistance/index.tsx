@@ -10,7 +10,7 @@ import { paymentMethodDAO } from '@/lib/dao/PaymentMethodDAO';
 import { translatedDescription, translatedName } from '@/lib/i18n/catalogTranslations';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ChevronDown, ChevronRight, Clock, CreditCard } from 'lucide-react-native';
+import { ChevronRight, Clock, CreditCard } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -102,15 +102,14 @@ function TypeCard({
     const body = (
         <>
             <View
-                className={`${isGradient ? 'w-14 h-14' : 'w-11 h-11'} rounded-2xl justify-center items-center mr-1`}
+                className="w-14 h-14 rounded-2xl justify-center items-center mr-1"
                 style={
                     isGradient
                         ? { backgroundColor: '#4D77EF', borderWidth: 1, borderColor: '#6789F1' }
-                        : { backgroundColor: '#F1F3F8' }
+                        : { backgroundColor: '#E9F1FF' }
                 }
             >
-                {/* The additional services stay quiet: a smaller, grey icon, so the main types keep the eye. */}
-                <Icon size={isGradient ? 26 : 22} color={isGradient ? 'white' : '#6B7686'} strokeWidth={isGradient ? 2.5 : 2} />
+                <Icon size={26} color={isGradient ? 'white' : '#1E56E3'} strokeWidth={isGradient ? 2.5 : 2} />
             </View>
             <View className="flex-1 ml-2">
                 <Text className={`font-outfit-bold text-lg ${isGradient ? 'text-white' : 'text-gray-900'}`}>
@@ -205,8 +204,6 @@ export default function RequestAssistanceTypeScreen() {
     const { types, loading, languageId } = useAssistanceTypeCatalog();
     // Id of the type whose card check is running; blocks every card meanwhile.
     const [checkingId, setCheckingId] = useState<string | null>(null);
-    // The additional services are secondary: folded until the owner opens them.
-    const [additionalOpen, setAdditionalOpen] = useState(false);
     // Where to resume once a card is saved; set while the card-required popup is open.
     const [cardRequiredReturnTo, setCardRequiredReturnTo] = useState<string | null>(null);
 
@@ -328,28 +325,14 @@ export default function RequestAssistanceTypeScreen() {
 
                 {additional.length > 0 ? (
                     <View className="mt-6">
-                        <TouchableOpacity
-                            onPress={() => setAdditionalOpen((v) => !v)}
-                            activeOpacity={0.7}
-                            hitSlop={8}
-                            accessibilityRole="button"
-                            accessibilityState={{ expanded: additionalOpen }}
-                            className="flex-row items-center justify-between"
-                            style={{ marginBottom: additionalOpen ? 12 : 0 }}
-                            testID="additional-services-toggle"
-                        >
-                            <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#8C96AE' }}>
-                                {t('requestAssistance.type.additionalServices')}
-                            </Text>
-                            {additionalOpen ? <ChevronDown size={18} color="#8C96AE" /> : <ChevronRight size={18} color="#8C96AE" />}
-                        </TouchableOpacity>
-                        {additionalOpen ? (
-                            <View className="gap-2">
-                                {additional.map(item => (
-                                    <TypeCard key={item.id} {...cardProps(item)} variant="plain" />
-                                ))}
-                            </View>
-                        ) : null}
+                        <Text className="font-outfit-bold text-[12px] tracking-widest mb-3" style={{ color: '#8C96AE' }}>
+                            {t('requestAssistance.type.additionalServices')}
+                        </Text>
+                        <View className="gap-2">
+                            {additional.map(item => (
+                                <TypeCard key={item.id} {...cardProps(item)} variant="plain" />
+                            ))}
+                        </View>
                     </View>
                 ) : null}
 
