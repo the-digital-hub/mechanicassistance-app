@@ -4359,7 +4359,8 @@
   "vault": {
     "header": "Bóveda del vehículo",
     "title": "Bóveda del vehículo",
-    "link": "Bóveda del vehículo: historial y documentos",
+    "link": "Bóveda del vehículo",
+    "linkSub": "Historial y documentos",
     "timeline": "Historial",
     "documents": "Documentos",
     "miles": "{{miles}} mi",

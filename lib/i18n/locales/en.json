@@ -4358,7 +4358,8 @@
   "vault": {
     "header": "Vehicle vault",
     "title": "Vehicle vault",
-    "link": "Vehicle vault: history and documents",
+    "link": "Vehicle vault",
+    "linkSub": "History and documents",
     "timeline": "Timeline",
     "documents": "Documents",
     "miles": "{{miles}} mi",

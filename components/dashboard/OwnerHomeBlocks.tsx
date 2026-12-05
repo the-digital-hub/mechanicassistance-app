@@ -184,10 +184,13 @@ export function VehicleCareCard({
     mileageCta,
     onMileage,
     vaultLabel,
+    vaultSub,
     onVault,
 }: {
     /** The way into the vehicle's full history. */
     vaultLabel?: string;
+    /** A short line under the label. */
+    vaultSub?: string;
     onVault?: () => void;
     name: ReactNode;
     /** Plate + VIN badges under the name. */
@@ -200,8 +203,8 @@ export function VehicleCareCard({
 }) {
     return (
         <View style={{ ...CARD, borderWidth: 1.5, borderColor: '#CFDDFB', overflow: 'hidden' }}>
-            <TouchableOpacity onPress={onSwitch} disabled={!canSwitch} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingVertical: 14, paddingHorizontal: 20, gap: 12 }}>
-                <View className="flex-1">
+            <TouchableOpacity onPress={onSwitch} disabled={!canSwitch} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingTop: 20, paddingBottom: 18, paddingHorizontal: 20, gap: 12 }}>
+                <View className="flex-1" style={{ gap: 8 }}>
                     <Text className="font-outfit-bold" style={{ fontSize: 16, letterSpacing: -0.3, color: C.text }} numberOfLines={1}>{name}</Text>
                     {ids}
                 </View>
@@ -211,7 +214,7 @@ export function VehicleCareCard({
                     </View>
                 )}
             </TouchableOpacity>
-            <View className="flex-row items-center" style={{ paddingHorizontal: 20, paddingVertical: 8, gap: 10, backgroundColor: '#F7FAFF', borderTopWidth: 1, borderTopColor: C.borderSoft }}>
+            <View className="flex-row items-center" style={{ paddingHorizontal: 20, paddingVertical: 14, gap: 10, backgroundColor: '#F7FAFF', borderTopWidth: 1, borderTopColor: C.borderSoft }}>
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.green }} />
                 <Text className="font-outfit-semibold flex-1" style={{ fontSize: 13, color: C.muted }} numberOfLines={1}>{mileageText}</Text>
                 {/* Update / Add as a badge, like the other quick actions. */}
@@ -221,9 +224,14 @@ export function VehicleCareCard({
                 </TouchableOpacity>
             </View>
             {onVault && vaultLabel ? (
-                <TouchableOpacity onPress={onVault} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingHorizontal: 20, paddingVertical: 12, gap: 10, borderTopWidth: 1, borderTopColor: C.borderSoft }} testID="vehicle-vault-link">
-                    <FileText size={18} color={C.blue} />
-                    <Text className="font-outfit-bold flex-1" style={{ fontSize: 15, color: C.text }}>{vaultLabel}</Text>
+                <TouchableOpacity onPress={onVault} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingHorizontal: 20, paddingVertical: 16, gap: 12, borderTopWidth: 1, borderTopColor: C.borderSoft }} testID="vehicle-vault-link">
+                    <View className="items-center justify-center" style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: C.blueSoft }}>
+                        <FileText size={20} color={C.blue} />
+                    </View>
+                    <View className="flex-1">
+                        <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 21, color: C.text }}>{vaultLabel}</Text>
+                        {vaultSub ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: C.muted }}>{vaultSub}</Text> : null}
+                    </View>
                     <ChevronRight size={18} color={C.mutedLight} />
                 </TouchableOpacity>
             ) : null}

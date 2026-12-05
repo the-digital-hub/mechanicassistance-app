@@ -1442,6 +1442,7 @@ export default function DashboardScreen() {
                             mileageCta={vehicle.mileage != null ? t('dashboard.user.vehicleCare.update') : t('dashboard.user.vehicleCare.add')}
                             onMileage={openMileageSheet}
                             vaultLabel={t('vault.link')}
+                            vaultSub={t('vault.linkSub')}
                             onVault={() => router.push({ pathname: '/(tabs)/vehicle-vault', params: { vehicleId: vehicle.id ?? '' } } as never)}
                         />
                         {recent.length > 0 && (
