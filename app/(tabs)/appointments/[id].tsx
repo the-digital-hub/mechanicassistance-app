@@ -20,6 +20,7 @@ import { ClientReviewCard } from '@/components/appointments/ClientReviewCard';
 import { MechanicVideoStatusTab } from '@/components/appointments/MechanicVideoStatusTab';
 import { useOwnerReviewPending } from '@/components/appointments/OwnerReviewInline';
 import { OwnerReviewCard } from '@/components/appointments/OwnerReviewCard';
+import { isVideoCallLive } from '@/lib/video/callLive';
 import { VideoCallTimerCard } from '@/components/appointments/VideoCallTimerCard';
 import { defaultCaptionLanguage } from '@/components/video/CaptionsSheet';
 import { TranscriptCard } from '@/components/video/TranscriptCard';
@@ -242,7 +243,7 @@ export default function AppointmentDetailScreen() {
         `${appointment?.status ?? ''}-${appointment?.updatedAt ?? ''}`,
     );
     const videoStatus = videoState?.status ?? appointment?.status;
-    const videoCallLive = videoStatus === 'accepted' || videoStatus === 'in_progress';
+    const videoCallLive = isVideoCallLive(videoStatus, appointment);
     // When each step of the call's timeline happened: accepted, the call started, and it closed (the last change once it is over).
     const videoStepTimes = {
         accepted: appointment?.acceptedAt,
