@@ -80,6 +80,7 @@ export default function VehicleVaultScreen() {
     const [recallsOpen, setRecallsOpen] = useState(false);
     const [addPreset, setAddPreset] = useState<VaultDocumentKind | null>(null);
     const [historyCollapsed, setHistoryCollapsed] = useState(false);
+    const [maintenanceCollapsed, setMaintenanceCollapsed] = useState(false);
     // The recalls are secondary: folded until asked for.
     const [recallsCollapsed, setRecallsCollapsed] = useState(true);
     const [recallFocus, setRecallFocus] = useState<string | null>(null);
@@ -262,8 +263,8 @@ export default function VehicleVaultScreen() {
                         {/* What comes next, as a vertical timeline: typical intervals read against the history and the mileage. */}
                         {maintenance.length > 0 ? (
                             <View style={{ marginBottom: 20 }}>
-                                <OwnerSectionTitle title={t('vault.maintenance.title')} badge={maintenance.filter((m) => m.state === 'overdue').length} />
-                                <MaintenanceTimeline steps={maintenance} mileage={summary.mileage} onSchedule={toSchedule} />
+                                <OwnerSectionTitle title={t('vault.maintenance.title')} badge={maintenance.filter((m) => m.state === 'overdue').length} collapsed={maintenanceCollapsed} onToggle={() => setMaintenanceCollapsed((v) => !v)} />
+                                {!maintenanceCollapsed ? <MaintenanceTimeline steps={maintenance} mileage={summary.mileage} onSchedule={toSchedule} /> : null}
                             </View>
                         ) : null}
 
