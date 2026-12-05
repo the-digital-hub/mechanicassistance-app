@@ -122,7 +122,7 @@ export type EmergencyItem = { id: string; label: string; icon: LucideIcon; onPre
  * The catalog's other services, three to a row. Any number of types fits: they wrap into
  * more rows, and every tile keeps the same width (the last row never stretches).
  */
-export function EmergencyRow({ label, items, horizontalInset = 40, collapsed = false, onToggle }: { label: string; items: EmergencyItem[]; horizontalInset?: number; collapsed?: boolean; onToggle?: () => void }) {
+export function EmergencyRow({ label, items, horizontalInset = 40 }: { label: string; items: EmergencyItem[]; horizontalInset?: number }) {
     const { width } = useWindowDimensions();
     const GAP = 10;
     const COLUMNS = 3;
@@ -130,10 +130,8 @@ export function EmergencyRow({ label, items, horizontalInset = 40, collapsed = f
     if (items.length === 0) return null;
     return (
         <View>
-            <View style={{ marginTop: 20 }}>
-                <OwnerSectionTitle title={label} collapsed={collapsed} onToggle={onToggle} />
-            </View>
-            {collapsed ? null : <View className="flex-row flex-wrap" style={{ gap: GAP }}>
+            <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: C.muted, marginTop: 20, marginBottom: 8 }}>{label}</Text>
+            <View className="flex-row flex-wrap" style={{ gap: GAP }}>
                 {items.map((e) => {
                     const Icon = e.icon;
                     return (
@@ -154,7 +152,7 @@ export function EmergencyRow({ label, items, horizontalInset = 40, collapsed = f
                         </TouchableOpacity>
                     );
                 })}
-            </View>}
+            </View>
         </View>
     );
 }
