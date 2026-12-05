@@ -81,8 +81,9 @@ export function ScheduledCardRows({ request, when }: { request: AssistanceReques
     return (
         <View>
             {/* What is asked is the title of the body: it is what the technician decides on. */}
-            <View className="px-5 pt-4 pb-1">
-                <RequestIssueText requestId={request.id} fallback={request.title || request.notes} className="font-outfit-bold text-lg text-gray-900" />
+            <View className="px-5 pt-5 pb-2">
+                <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 1, color: '#1E56E3', marginBottom: 2 }}>{t('dashboard.mechanic.assistanceNeeded').toUpperCase()}</Text>
+                <RequestIssueText requestId={request.id} fallback={request.title || request.notes} className="font-outfit-bold" style={{ fontSize: 22, lineHeight: 28, letterSpacing: -0.4, color: '#0B1530' }} />
             </View>
             {/* The facts, two to a line. */}
             <View className="flex-row flex-wrap px-5 pb-2">
