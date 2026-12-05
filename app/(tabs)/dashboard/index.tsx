@@ -1256,7 +1256,7 @@ export default function DashboardScreen() {
         .filter((a) => a.status === 'completed')
         .filter((a) => !vehicle || (vehicle.model ? a.car?.toLowerCase().includes(vehicle.model.toLowerCase()) : true))
         .sort((a, b) => (b.completedAt || b.updatedAt || '').localeCompare(a.completedAt || a.updatedAt || ''))
-        .slice(0, 3);
+        .slice(0, 5);
 
     const openMileageSheet = () => {
         setMileageInput(vehicle?.mileage != null ? String(vehicle.mileage) : '');
@@ -1442,7 +1442,7 @@ export default function DashboardScreen() {
                         />}
                         {recent.length > 0 && (
                             <View style={{ marginTop: 20 }}>
-                                <OwnerSectionTitle title={t('dashboard.user.recent.title')} />
+                                <OwnerSectionTitle title={t('dashboard.user.recent.title')} actionLabel={t('dashboard.user.recent.seeAll')} onAction={() => router.push({ pathname: '/(tabs)/appointments', params: { tab: 'past' } } as never)} />
                                 <RecentActivityList
                                     items={recent.map((a) => ({
                                         id: a.id,
