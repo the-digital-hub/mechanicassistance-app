@@ -498,6 +498,7 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                     decoded={decoded}
                     error={errorText('vin')}
                     locked={vinLocked}
+                    identity={makeLocked && modelLocked ? `${values.make} ${values.model}` : undefined}
                     onScan={() => void openVinScanner()}
                 />
                 <VinScanner
@@ -533,6 +534,7 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                     onToggle={() => toggle('info')}
                     hasError={sectionHasError('info')}
                 >
+                    {makeLocked && modelLocked ? null : (
                     <AVRow>
                         <AVField label={t('vehicles.form.design.make')}>
                             {makeLocked ? (
@@ -567,6 +569,7 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                             </AVField>
                         </View>
                     </AVRow>
+                    )}
                     <AVRow>
                         {textField('year', t('vehicles.form.year'), {
                             placeholder: t('vehicles.form.design.yearPlaceholder'),

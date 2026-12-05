@@ -17,6 +17,8 @@ interface VinCardProps {
     error?: string | null;
     /** Editing a saved car: the VIN is shown but cannot be changed or decoded again. */
     locked?: boolean;
+    /** Locked card: the vehicle's make and model, shown as its headline (they cannot change either). */
+    identity?: string;
     /** Opens the camera to read the VIN barcode (door jamb, windshield). A quiet extra: typing stays the main way. */
     onScan?: () => void;
 }
@@ -25,7 +27,7 @@ interface VinCardProps {
  * The blue "Start with your VIN" card that opens the vehicle form: the VIN is
  * the one required field, and decoding it (NHTSA) fills most of the rest.
  */
-export function VinCard({ value, onChange, onDecode, decoding, decoded, error, locked, onScan }: VinCardProps) {
+export function VinCard({ value, onChange, onDecode, decoding, decoded, error, locked, identity, onScan }: VinCardProps) {
     const { t } = useTranslation();
     const ready = value.replace(/\s/g, '').length === VIN_LENGTH;
     const canDecode = ready && !decoding;
@@ -35,9 +37,12 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
     // A saved vehicle's VIN cannot change: no explanation, no field, just the number the car is known by.
     if (locked) {
         return (
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#EAF1FF' }} testID="vin-locked">
-                <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 1, color: AV.blue }}>VIN</Text>
-                <Text selectable style={{ fontFamily: MONO_FONT, fontSize: 15, letterSpacing: 0.5, color: AV.text }}>{value}</Text>
+            <View style={{ borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, backgroundColor: '#EAF1FF', gap: 4 }} testID="vin-locked">
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    {identity ? <Text className="font-outfit-bold flex-1" numberOfLines={1} style={{ fontSize: 20, letterSpacing: -0.3, color: AV.text }}>{identity}</Text> : <View className="flex-1" />}
+                    <Ionicons name="lock-closed" size={16} color={AV.blue} />
+                </View>
+                <Text selectable style={{ fontFamily: MONO_FONT, fontSize: 14, letterSpacing: 0.5, color: AV.muted }}>VIN {value}</Text>
             </View>
         );
     }
