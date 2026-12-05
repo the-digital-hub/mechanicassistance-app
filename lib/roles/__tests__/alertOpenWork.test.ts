@@ -19,6 +19,14 @@ describe('alertOpenWork', () => {
         expect(options.highlight.sub).toMatch(/\d{1,2}:\d{2}/);
     });
 
+    it('open requests alone get their own block with the number, and a short sentence', () => {
+        alertOpenWork({ ownerRequestsOpen: 2, upcomingMechanicJobs: [] } as never, t as never);
+        const [, message, , options] = mockAppAlert.mock.calls[0];
+        expect(message).toBe('profile.switchRole.ownerRequestsWait');
+        expect(options.highlight.label).toBe('profile.switchRole.ownerLabel');
+        expect(options.highlight.rows).toEqual([{ label: 'profile.switchRole.ownerRowOpen', value: '2' }]);
+    });
+
     it('with no date it still shows a block (what is waiting and in which role) and the sentence about what to do', () => {
         alertOpenWork({ ownerRequestsOpen: 0, upcomingMechanicJobs: [{ appointmentId: 'a', date: null }] } as never, t as never);
         expect(mockAppAlert.mock.calls[0][1]).toBe('profile.switchRole.upcomingMechanicJobNoDate');

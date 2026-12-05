@@ -73,10 +73,14 @@ export function alertRoleSwitchBlocked(err: unknown, t: TFunction, router: Route
 export function alertOpenWork(openWork: OpenWork | undefined, t: TFunction, locale?: string): void {
     if (!openWork) return;
     const lines: string[] = [];
-    if (openWork.ownerRequestsOpen > 0) {
-        lines.push(t('profile.switchRole.ownerRequestsOpen', { count: openWork.ownerRequestsOpen }));
-    }
     const next = openWork.upcomingMechanicJobs[0];
+    // Alone, the open requests get a block with their number (it was lost inside the sentence); next to a job, the block is the job's.
+    const ownerOnly = openWork.ownerRequestsOpen > 0 && !next;
+    if (openWork.ownerRequestsOpen > 0) {
+        lines.push(ownerOnly
+            ? t('profile.switchRole.ownerRequestsWait', { count: openWork.ownerRequestsOpen })
+            : t('profile.switchRole.ownerRequestsOpen', { count: openWork.ownerRequestsOpen }));
+    }
     let highlight: { label: string; value: string; sub?: string; icon?: string; rows?: { label: string; value: string }[] } | undefined;
     if (next) {
         const when = next.date ? new Date(next.date) : null;
@@ -102,6 +106,14 @@ export function alertOpenWork(openWork: OpenWork | undefined, t: TFunction, loca
             };
             lines.push(t('profile.switchRole.upcomingMechanicJobNoDate'));
         }
+    }
+    if (ownerOnly) {
+        highlight = {
+            label: t('profile.switchRole.ownerLabel'),
+            value: String(openWork.ownerRequestsOpen),
+            icon: 'clipboard-outline',
+            rows: [{ label: t('profile.switchRole.ownerRowOpen'), value: String(openWork.ownerRequestsOpen) }],
+        };
     }
     if (lines.length > 0) appAlert(t('profile.switchRole.openWorkTitle'), lines.join('\n\n'), undefined, highlight ? { highlight } : undefined);
 }
