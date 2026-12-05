@@ -43,6 +43,7 @@ const CARD = {
 export function OwnerSectionTitle({
     title,
     badge,
+    badgeTone = 'alert',
     actionLabel,
     onAction,
     collapsed,
@@ -50,6 +51,8 @@ export function OwnerSectionTitle({
 }: {
     title: string;
     badge?: number;
+    /** `alert`: red, something asks for a decision; `neutral`: a plain count. */
+    badgeTone?: 'alert' | 'neutral';
     actionLabel?: string;
     onAction?: () => void;
     /** With `onToggle`, the whole title row collapses/expands the section. */
@@ -60,8 +63,8 @@ export function OwnerSectionTitle({
         <View className="flex-row items-center" style={{ gap: 8 }}>
             <Text className="font-outfit-bold" style={{ ...TYPE.section, color: C.text }}>{title}</Text>
             {badge != null && badge > 0 && (
-                <View className="items-center justify-center rounded-full" style={{ minWidth: 22, height: 22, paddingHorizontal: 7, backgroundColor: '#D96B6B' }}>
-                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: '#FFFFFF' }}>{badge}</Text>
+                <View className="items-center justify-center rounded-full" style={{ minWidth: 22, height: 22, paddingHorizontal: 7, backgroundColor: badgeTone === 'neutral' ? C.blueSoft : '#D96B6B' }}>
+                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: badgeTone === 'neutral' ? C.blue : '#FFFFFF' }}>{badge}</Text>
                 </View>
             )}
             {onToggle ? (collapsed ? <ChevronRight size={18} color={C.mutedLight} /> : <ChevronDown size={18} color={C.mutedLight} />) : null}

@@ -204,7 +204,7 @@ export default function VehicleVaultScreen() {
                             </View>
                         </View>
 
-                        <OwnerSectionTitle title={`${t('vault.history')}${visibleItems.length ? ` · ${visibleItems.length}` : ''}`} collapsed={historyCollapsed} onToggle={() => setHistoryCollapsed((v) => !v)} />
+                        <OwnerSectionTitle title={t('vault.history')} badge={visibleItems.length} badgeTone="neutral" collapsed={historyCollapsed} onToggle={() => setHistoryCollapsed((v) => !v)} />
                         {!historyCollapsed ? (
                             <>
                         {visibleItems.length > 0 && chips.length > 2 ? <RequestFilterChips selected={filter} onSelect={setFilter} chips={chips} /> : null}
