@@ -1,4 +1,4 @@
-import type { AssistanceRequest, MarketplaceRequest, OfferInput } from '@/lib/dao/interfaces';
+import type { AssistanceRequest, MarketplaceRequest, OfferInput, RequestAvailability } from '@/lib/dao/interfaces';
 import { replyDeadline } from '@/lib/scheduled/quotes';
 
 /** Providers need at least this many characters in the quote's description. */
@@ -89,6 +89,39 @@ export function normalizeAvailabilityLines(notes: string): string {
         .join('\n');
 }
 
+const to12h = (hhmm: string): string | null => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
+    if (!m) return null;
+    const h = Number(m[1]);
+    if (h > 23) return null;
+    return `${((h + 11) % 12) + 1}:${m[2]} ${h >= 12 ? 'PM' : 'AM'}`;
+};
+
+/**
+ * The availability line the screens read ("Wed, Nov 25 – Thu, Nov 26 · 10:00 AM – 7:00 PM") from the structured `availability`
+ * (MA-680). Null when it is missing or not understood: the line in `notes` then stays the source.
+ */
+export function availabilityLine(a: RequestAvailability | null | undefined): string | null {
+    if (!a || !/^\d{4}-\d{2}-\d{2}$/.test(a.from ?? '') || !/^\d{4}-\d{2}-\d{2}$/.test(a.to ?? '')) return null;
+    const start = to12h(a.windowStart ?? '');
+    const end = to12h(a.windowEnd ?? '');
+    if (!start || !end) return null;
+    const days = a.from === a.to ? dayKeyLabel(a.from) : `${dayKeyLabel(a.from)} – ${dayKeyLabel(a.to)}`;
+    return `${days} · ${start} – ${end}`;
+}
+
+/** Notes with the structured availability first and any availability line the owner's client wrote dropped (it said the same, worse). */
+export function notesWithAvailability(notes: string | undefined, a: RequestAvailability | null | undefined): string | undefined {
+    const line = availabilityLine(a);
+    if (!line) return notes;
+    const rest = (notes ?? '')
+        .split('\n')
+        .filter((l) => !(/(\d{1,2}:\d{2} [AP]M) – (\d{1,2}:\d{2} [AP]M)\s*$/.test(l.trim()) && !/^[A-Za-z][^:·]*: /.test(l.trim())))
+        .join('\n')
+        .trim();
+    return rest ? `${line}\n${rest}` : line;
+}
+
 /**
  * Shapes a marketplace request like the rest of the feed so the existing cards can show it.
  * `address` carries only what the provider may see: the zip and the distance, never a street.
@@ -107,7 +140,7 @@ export function toFeedRequest(m: MarketplaceRequest): AssistanceRequest {
         car: vehicleLabel(m),
         address: m.zip ?? '',
         zip: m.zip ?? undefined,
-        notes: notesWithDay(m.notes, m.date),
+        notes: notesWithAvailability(notesWithDay(m.notes, m.date), m.availability),
         budget: '',
         // Never a price from the customer: only the provider's own quote, once sent.
         price: m.myOffer?.price ?? undefined,

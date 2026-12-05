@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { AssistanceRequest } from '@/lib/dao/interfaces';
+import type { AssistanceRequest, RequestAvailability } from '@/lib/dao/interfaces';
 import type { Attachment } from '@/lib/media/attachments';
 
 /** The five steps of the scheduled-assistance request, in order. */
@@ -231,6 +231,21 @@ export function buildNotes(d: ScheduledDraft, serviceNames: Record<string, strin
 }
 
 /** The body of `POST /assistance` for a scheduled request. */
+const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+
+/** The owner's days and hours window as the backend's `availability`; null while the draft has no complete window. */
+export function availabilityOf(d: ScheduledDraft): RequestAvailability | null {
+    if (!d.date || d.fromMin === null || d.toMin === null) return null;
+    const to = d.dateMode === 'range' && d.dateTo ? d.dateTo : d.date;
+    let timezone = 'America/New_York';
+    try {
+        timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || timezone;
+    } catch {
+        /* the default stands */
+    }
+    return { from: d.date, to, windowStart: hhmm(d.fromMin), windowEnd: hhmm(d.toMin), timezone };
+}
+
 export function buildScheduledPayload(args: {
     draft: ScheduledDraft;
     userId: string;
@@ -259,6 +274,9 @@ export function buildScheduledPayload(args: {
         status: 'pending',
         photos,
         services: d.services.map((code) => ({ code })),
+        // Said as data, not only inside `notes` (MA-684, MA-680): the backend uses them first.
+        serviceMode: onsite ? 'home' : 'shop',
+        ...(availabilityOf(d) ? { availability: availabilityOf(d) as RequestAvailability } : {}),
         ...(date ? { date } : {}),
         ...(mileage !== undefined ? { mileage } : {}),
         driverIsOwner: onsite ? d.contactIsOwner : true,

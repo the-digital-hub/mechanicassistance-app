@@ -24,6 +24,18 @@ describe('routeForPush', () => {
         });
     });
 
+    it('opens the quote screen, not the immediate one, for a scheduled request', () => {
+        expect(routeForPush({ kind: 'new_request', requestId: 'req-1', assistanceType: 'scheduled' }, mechanic)).toEqual({
+            pathname: '/assist/scheduled-request',
+            params: { requestId: 'req-1' },
+        });
+        // Anything else keeps the immediate-request screen.
+        expect(routeForPush({ kind: 'new_request', requestId: 'req-1', assistanceType: 'immediate' }, mechanic)).toEqual({
+            pathname: '/assist/[id]',
+            params: { id: 'req-1' },
+        });
+    });
+
     it('opens the offer for a customer whose mechanic was found', () => {
         expect(routeForPush({ kind: 'mechanic_found', requestId: 'req-1' }, customer)).toEqual({
             pathname: '/request-assistance/mechanic-found',

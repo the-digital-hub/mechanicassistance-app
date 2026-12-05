@@ -8,6 +8,7 @@ import {
     bookableDates,
     buildNotes,
     daysLabel,
+    availabilityOf,
     buildScheduledPayload,
     draftFromRequest,
     earliestMinutes,
@@ -242,5 +243,28 @@ describe('draftFromRequest', () => {
     it('has no location when the request had no coordinates', () => {
         expect(draftFromRequest({ address: 'x' }).location).toBeNull();
         expect(draftFromRequest({}).contactIsOwner).toBe(true);
+    });
+});
+
+describe('what the request says as data', () => {
+    it('says where the work happens: a technician comes (home) or the owner goes to a shop', () => {
+        const base = { userId: 'u', serviceNames: ['Tire Rotation'], photos: [] };
+        expect(buildScheduledPayload({ ...base, draft: complete() }).serviceMode).toBe('home');
+        expect(buildScheduledPayload({ ...base, draft: { ...complete(), mode: 'workshop' } }).serviceMode).toBe('shop');
+    });
+
+    it('sends the availability: days, hours window and zone', () => {
+        const a = availabilityOf(complete());
+        expect(a).toMatchObject({ from: '2026-11-13', to: '2026-11-13', windowStart: '13:00', windowEnd: '16:00' });
+        expect(typeof a?.timezone).toBe('string');
+        const range = availabilityOf({ ...complete(), dateMode: 'range', dateTo: '2026-11-15' });
+        expect(range).toMatchObject({ from: '2026-11-13', to: '2026-11-15' });
+    });
+
+    it('sends no availability until the window is complete', () => {
+        expect(availabilityOf({ ...complete(), toMin: null })).toBeNull();
+        expect(availabilityOf({ ...complete(), date: '' })).toBeNull();
+        const payload = buildScheduledPayload({ draft: { ...complete(), fromMin: null }, userId: 'u', serviceNames: [], photos: [] });
+        expect(payload.availability).toBeUndefined();
     });
 });

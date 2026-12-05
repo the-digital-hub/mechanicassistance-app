@@ -99,6 +99,19 @@ export interface AssistanceSummary {
     isVideoCall: boolean;
 }
 
+/** When the owner can be served, as data (MA-680): days and an hours window, in the owner's time zone. */
+export interface RequestAvailability {
+    /** First day, `YYYY-MM-DD`. */
+    from: string;
+    /** Last day (the same as `from` for one day). */
+    to: string;
+    /** `HH:mm`, 24 hours. */
+    windowStart: string;
+    windowEnd: string;
+    /** IANA zone, e.g. `America/New_York`. */
+    timezone: string;
+}
+
 export interface AssistanceRequest {
     id: string;
     /** Short reference for support, e.g. `AS-4H8TX2`. */
@@ -133,6 +146,10 @@ export interface AssistanceRequest {
     vehicleCondition?: string;
     /** Scheduled requests only: the catalog services the owner asked for (max 20). */
     services?: RequestedService[];
+    /** Scheduled requests only: where the work happens, so the backend does not have to read it from `notes` (MA-684). */
+    serviceMode?: 'shop' | 'home';
+    /** Scheduled requests only: the owner's availability as data (MA-680). */
+    availability?: RequestAvailability | null;
     /** Scheduled requests: when the offer window closes (ISO). The owner can extend it. */
     offersCloseAt?: string | null;
     /** Provider side of a scheduled request: the quote this technician already sent, if any. */
@@ -939,6 +956,8 @@ export interface MarketplaceRequest {
     notes?: string | null;
     /** The service day / start the owner asked for (ISO). */
     date?: string | null;
+    /** The owner's availability as data; `null` when the backend could not read one. Preferred over the line in `notes`. */
+    availability?: RequestAvailability | null;
     /** When the owner posted the request (ISO). Not in the documented provider view yet: without it the card shows no "time ago". */
     createdAt?: string | null;
     zip?: string | null;

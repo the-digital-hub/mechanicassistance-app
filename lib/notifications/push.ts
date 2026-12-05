@@ -150,6 +150,8 @@ export interface PushData {
      */
     recipientRole?: string;
     requestId?: string;
+    /** new_request: `scheduled` for a request that is quoted (marketplace), absent for the immediate ones. */
+    assistanceType?: string;
     appointmentId?: string;
     status?: string;
     /** chat_message_created: the chat to open (its appointment id). */
@@ -213,6 +215,11 @@ export function routeForPush(data: PushData | undefined, viewer: PushViewer): Hr
     const appointmentId = data.appointmentId ?? data.requestId;
     switch (data.kind) {
         case 'new_request':
+            // A scheduled request is only visible through the marketplace: the immediate-request screen would ask
+            // GET /assistance/:id and get a 404. Its own quote screen is where the lists of Requests and Dashboard lead.
+            if (data.requestId && data.assistanceType === 'scheduled') {
+                return { pathname: '/assist/scheduled-request' as never, params: { requestId: data.requestId } };
+            }
             return data.requestId
                 ? { pathname: '/assist/[id]', params: { id: data.requestId } }
                 : '/assist';
