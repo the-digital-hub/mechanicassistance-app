@@ -86,9 +86,9 @@ export function MaintenanceTimeline({ steps, mileage, onSchedule }: { steps: Mai
                 </TouchableOpacity>
             ) : null}
 
-            <TouchableOpacity onPress={onSchedule} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 8, minHeight: 48, borderRadius: BUTTON_RADIUS, backgroundColor: '#EAF1FF', marginTop: 8 }} testID="maintenance-schedule">
-                <CalendarClock size={18} color={INK.blue} />
-                <Text className="font-outfit-bold" style={{ fontSize: 15, color: INK.blue }}>{t('vault.maintenance.schedule')}</Text>
+            <TouchableOpacity onPress={onSchedule} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 8, minHeight: 48, borderRadius: BUTTON_RADIUS, backgroundColor: INK.blue, marginTop: 8 }} testID="maintenance-schedule">
+                <CalendarClock size={18} color="#FFFFFF" />
+                <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#FFFFFF' }}>{t('vault.maintenance.schedule')}</Text>
             </TouchableOpacity>
         </View>
     );

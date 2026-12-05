@@ -89,7 +89,7 @@ function VehicleVaultScreen() {
     const [addOpen, setAddOpen] = useState(false);
     const [recallsOpen, setRecallsOpen] = useState(false);
     const [addPreset, setAddPreset] = useState<VaultDocumentKind | null>(null);
-    const [historyCollapsed, setHistoryCollapsed] = useState(false);
+    const [historyCollapsed, setHistoryCollapsed] = useState(true);
     const [maintenanceCollapsed, setMaintenanceCollapsed] = useState(false);
     // The recalls are secondary: folded until asked for.
     const [recallsCollapsed, setRecallsCollapsed] = useState(true);
@@ -408,9 +408,9 @@ function VehicleVaultScreen() {
                         ) : null}
 
                         <TouchableOpacity onPress={() => { setAddPreset(null); setAddOpen(true); }} activeOpacity={0.85} accessibilityRole="button" style={{ marginTop: 12 }} testID="vault-add">
-                            <View style={{ borderRadius: BUTTON_RADIUS, backgroundColor: '#1E56E3', paddingVertical: 15, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
-                                <Ionicons name="add" size={20} color="#FFFFFF" />
-                                <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t('vault.add.button')}</Text>
+                            <View style={{ borderRadius: BUTTON_RADIUS, backgroundColor: '#EAF1FF', paddingVertical: 11, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+                                <Ionicons name="add" size={18} color="#1E56E3" />
+                                <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#1E56E3' }}>{t('vault.add.button')}</Text>
                             </View>
                         </TouchableOpacity>
                     </>
