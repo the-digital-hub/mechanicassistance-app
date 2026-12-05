@@ -5,7 +5,6 @@ import { verificationDAO } from "@/lib/dao/VerificationDAO";
 import { startVerification } from "@didit-protocol/sdk-react-native";
 import { AlertCircle, BadgeCheck, Hourglass, ShieldCheck, X, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CONFIRM_GRADIENT } from "@/lib/ui/floatingFooter";
 import { SETUP_BG, SETUP_GRADIENT, SetupFooter, SetupHeading } from "@/components/setup/SetupKit";
 import { EmptyStateIcon } from "@/components/ui/EmptyStateIcon";
 import { IdentityConsent, IdentitySteps } from "@/components/setup/IdentityIntro";
@@ -160,7 +159,7 @@ export default function VerificationPendingScreen() {
   // only continues. No "check again" next to a start button: the screen updates itself when the decision arrives.
   const primary =
     variant === "approved"
-      ? { label: t("verification.continueButton"), onPress: leave, loading: false, gradient: CONFIRM_GRADIENT, chevron: true }
+      ? { label: t("verification.continueButton"), onPress: leave, loading: false, gradient: SETUP_GRADIENT, chevron: true }
       : canRetry
         ? {
             label: t(variant === "declined" ? "verification.retryButton" : variant === "inProgress" ? "verification.resumeButton" : "verification.startButton"),

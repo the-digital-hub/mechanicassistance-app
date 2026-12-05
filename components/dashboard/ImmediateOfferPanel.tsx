@@ -55,7 +55,8 @@ export function ImmediateOfferPanel({ request, onSend }: {
             <View className="gap-2 px-5 py-4 border-t border-gray-100">
                 <TouchableOpacity onPress={() => onSend(request, isVideo ? null : etaText)} activeOpacity={0.8} accessibilityRole="button" testID="request-send-offer">
                     <LinearGradient
-                        colors={['#10B981', '#047857']}
+                        // Blue: this opens the confirmation; the green one is the "Send" inside it.
+                        colors={['#2B66F8', '#081E72']}
                         start={{ x: 0, y: 1 }}
                         end={{ x: 1, y: 0 }}
                         style={{ borderRadius: 14, minHeight: 56, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }}

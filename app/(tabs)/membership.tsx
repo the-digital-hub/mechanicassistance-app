@@ -19,7 +19,7 @@ import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { cardLabel, isExpired } from '@/lib/payments/cardLabel';
 import { RETURN_TO_BACK } from '@/lib/payments/cardRequired';
 import { appAlert } from '@/lib/ui/appAlert';
-import { BUTTON_RADIUS, CONFIRM_GRADIENT, CONFIRM_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
+import { BUTTON_RADIUS, FLOATING_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import { TYPE } from '@/lib/ui/type';
 
@@ -491,8 +491,8 @@ export default function MembershipScreen() {
         {/* The pay bar steps aside while the promo code is being typed: the keyboard (and the field) get the room. */}
         {canPay && plan && !keyboardOpen ? (
             <View style={{ ...FLOATING_FOOTER }} testID="membership-pay-footer">
-                <TouchableOpacity onPress={askPay} disabled={paying} activeOpacity={0.85} accessibilityRole="button" style={{ ...CONFIRM_CTA, opacity: paying ? 0.7 : 1 }} testID="membership-pay">
-                    <LinearGradient colors={[...CONFIRM_GRADIENT]} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={{ minHeight: 56, borderRadius: BUTTON_RADIUS, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 }}>
+                <TouchableOpacity onPress={askPay} disabled={paying} activeOpacity={0.85} accessibilityRole="button" style={{ ...FLOATING_CTA, opacity: paying ? 0.7 : 1 }} testID="membership-pay">
+                    <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={{ minHeight: 56, borderRadius: BUTTON_RADIUS, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 }}>
                         {paying ? <ActivityIndicator color="#FFFFFF" /> : (
                             <>
                                 <CreditCard size={20} color="#FFFFFF" />

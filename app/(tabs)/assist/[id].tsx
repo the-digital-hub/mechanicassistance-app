@@ -639,7 +639,8 @@ export default function RequestDetailScreen() {
                     >
                         {isImmediate || (selectedDate && selectedTime) ? (
                             <LinearGradient
-                                colors={['#10B981', '#047857']}
+                                // Blue: this opens the confirmation; the green one is the "Send" inside it.
+                                colors={['#2B66F8', '#081E72']}
                                 start={{ x: 0, y: 1 }}
                                 end={{ x: 1, y: 0 }}
                                 style={{
