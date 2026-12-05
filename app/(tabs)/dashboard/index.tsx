@@ -179,6 +179,7 @@ export default function DashboardScreen() {
     const [activeJobsCollapsed, setActiveJobsCollapsed] = useState(false);
     const [requestsCollapsed, setRequestsCollapsed] = useState(false);
     const [careCollapsed, setCareCollapsed] = useState(false);
+    const [recentCollapsed, setRecentCollapsed] = useState(false);
     // Which group of the owner's open requests is shown ('all' = every group, each under its own header).
     const [requestFilter, setRequestFilter] = useState<RequestGroup | 'all'>('all');
     const [requestTab, setRequestTab] = useState<'immediate' | 'scheduled' | 'video'>('immediate');
@@ -1467,8 +1468,8 @@ export default function DashboardScreen() {
                         />}
                         {recent.length > 0 && (
                             <View style={{ marginTop: 20 }}>
-                                <OwnerSectionTitle title={t('dashboard.user.recent.title')} actionLabel={t('dashboard.user.recent.seeAll')} onAction={() => router.push({ pathname: '/(tabs)/appointments', params: { tab: 'past' } } as never)} />
-                                <RecentActivityList
+                                <OwnerSectionTitle title={t('dashboard.user.recent.title')} actionLabel={t('dashboard.user.recent.seeAll')} onAction={() => router.push({ pathname: '/(tabs)/appointments', params: { tab: 'past' } } as never)} collapsed={recentCollapsed} onToggle={() => setRecentCollapsed((v) => !v)} />
+                                {!recentCollapsed ? <RecentActivityList
                                     items={recent.map((a) => ({
                                         id: a.id,
                                         title: serviceName(a),
@@ -1481,7 +1482,7 @@ export default function DashboardScreen() {
                                         amount: a.budget ? String(a.budget) : undefined,
                                         onPress: guard(() => openRequest(a)),
                                     }))}
-                                />
+                                /> : null}
                             </View>
                         )}
                         {/* The partners' promotions, last: the same blue card the technician's dashboard ends with. */}
