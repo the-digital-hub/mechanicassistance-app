@@ -10,7 +10,7 @@ import { onSiteDAO } from '@/lib/dao/OnSiteDAO';
 import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
 import { PendingRatings } from '@/components/dashboard/PendingRatings';
 import { UndoToast } from '@/components/dashboard/UndoToast';
-import { DismissRequestButton, HiddenRequestsRow } from '@/components/dashboard/RequestDismiss';
+import { DismissRequestButton, HiddenRequestsPill } from '@/components/dashboard/RequestDismiss';
 import { useDismissedRequests } from '@/lib/requests/dismissed';
 import type { AttentionSlide } from '@/components/dashboard/AttentionCard';
 import { useAttentionState } from '@/lib/dashboard/useAttentionState';
@@ -109,6 +109,8 @@ export default function DashboardScreen() {
     // The X on a card hides it until the app is opened again (shared with the Requests tab); the notice lets it be taken back right away.
     const dismissed = useDismissedRequests();
     const [hideUndo, setHideUndo] = useState<{ id: string; reqId: string } | null>(null);
+    // "Hidden 2" in the title opens the hidden ones among the others, each with "Show again".
+    const [showHiddenRequests, setShowHiddenRequests] = useState(false);
     const handleDecline = (id: string) => {
         setDeclinedIds((prev) => new Set(prev).add(id));
         assistanceDAO.reject(id).catch(() => {
@@ -365,26 +367,28 @@ export default function DashboardScreen() {
         const requestCandidates = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r) && isOpenForQuotes(r));
         const openRequests = requestCandidates.filter((r) => !dismissed.ids.has(r.id));
         const hiddenRequestCount = requestCandidates.length - openRequests.length;
+        const showingHidden = showHiddenRequests && hiddenRequestCount > 0;
+        const listedRequests = showingHidden ? requestCandidates : openRequests;
         const waitingQuotes = quotesWaiting(marketplaceFeed.items);
         // Only the types that have requests get a tab.
         const requestTabs = (['immediate', 'scheduled', 'video'] as const)
             .map((id) => ({
                 id,
                 label: t(`dashboard.mechanic.tabs.${id}`),
-                count: openRequests.filter((r) => tabOf(r) === id).length,
+                count: listedRequests.filter((r) => tabOf(r) === id).length,
             }))
             .filter((tab) => tab.count > 0);
         // Land on a tab that has requests when the chosen one is empty.
         const activeTab = requestTabs.find((x) => x.id === requestTab)?.count
             ? requestTab
             : requestTabs.find((x) => x.count > 0)?.id ?? requestTab;
-        const visibleRequests = openRequests.filter((r) => tabOf(r) === activeTab);
+        const visibleRequests = listedRequests.filter((r) => tabOf(r) === activeTab);
         // Nothing to show (or still loading the first time): hide the whole section.
         const multiRequests = visibleRequests.length > 1;
         const requestPageIdx = Math.min(requestPage, Math.max(0, visibleRequests.length - 1));
         // Same width as a single request: screen minus the 24px side padding.
         const requestCardWidth = screenWidth - 48;
-        const showRequests = !isLoadingRequests && openRequests.length > 0;
+        const showRequests = !isLoadingRequests && requestCandidates.length > 0;
 
         const attentionItems: AttentionItem[] = [];
         if (payoutsReady === false) {
@@ -602,14 +606,17 @@ export default function DashboardScreen() {
                                         <Text className="font-outfit-bold flex-shrink" style={{ ...TYPE.section, color: '#0B1530' }} numberOfLines={1}>
                                             {t('dashboard.mechanic.newRequestsTitle')}
                                         </Text>
-                                        <View className="items-center justify-center" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: '#1E56E3' }} testID="requests-count">
-                                            <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 16, color: '#FFFFFF' }}>{openRequests.length}</Text>
-                                        </View>
+                                        {openRequests.length > 0 ? (
+                                            <View className="items-center justify-center" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: '#1E56E3' }} testID="requests-count">
+                                                <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 16, color: '#FFFFFF' }}>{openRequests.length}</Text>
+                                            </View>
+                                        ) : null}
                                     </View>
                                     <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490' }}>
-                                        {requestTabs.length > 1 ? t('dashboard.mechanic.typeCaption') : t('dashboard.mechanic.waitingCaption', { count: openRequests.length })}
+                                        {openRequests.length === 0 && hiddenRequestCount > 0 ? t('dashboard.mechanic.allHiddenCaption') : requestTabs.length > 1 ? t('dashboard.mechanic.typeCaption') : t('dashboard.mechanic.waitingCaption', { count: openRequests.length })}
                                     </Text>
                                 </View>
+                                <HiddenRequestsPill count={hiddenRequestCount} open={showingHidden} onToggle={() => setShowHiddenRequests((v) => !v)} />
                             </View>
                             {/* The tabs only separate kinds: with one kind there is nothing to choose, so no lone tab. */}
                             {requestTabs.length > 1 ? (
@@ -683,7 +690,7 @@ export default function DashboardScreen() {
                                                         )}
                                                     </View>
                                                 </View>
-                                                <DismissRequestButton onPress={() => { dismissed.dismiss(request.id); setHideUndo({ id: `${request.id}:${Date.now()}`, reqId: request.id }); }} />
+                                                <DismissRequestButton restore={dismissed.ids.has(request.id)} onPress={() => { if (dismissed.ids.has(request.id)) { dismissed.restore(request.id); return; } dismissed.dismiss(request.id); setHideUndo({ id: `${request.id}:${Date.now()}`, reqId: request.id }); }} />
                                             </View>
 
                                             {request.type === 'scheduled' ? <ScheduledCardRows request={request} when={whenParts} /> : request.type === 'videocall' ? <VideoCallCardRows request={request} /> : request.type === 'immediate' ? <ImmediateCardRows request={request} /> : (
@@ -875,11 +882,7 @@ export default function DashboardScreen() {
                                 </View>
                             );
                         })()}
-                        <HiddenRequestsRow count={hiddenRequestCount} onShow={dismissed.restoreAll} />
                         </View>
-                    )}
-                    {!isLoadingRequests && openRequests.length === 0 && hiddenRequestCount > 0 && (
-                        <View className="mb-2"><HiddenRequestsRow count={hiddenRequestCount} onShow={dismissed.restoreAll} /></View>
                     )}
 
                     {/* Needs your attention */}

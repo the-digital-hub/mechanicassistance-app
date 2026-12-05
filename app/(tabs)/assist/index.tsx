@@ -28,7 +28,7 @@ import { TYPE } from '@/lib/ui/type';
 import { RequestIssueText } from '@/components/ui/RequestIssueText';
 import { ImmediateOfferPanel } from '@/components/dashboard/ImmediateOfferPanel';
 import { useOfferFromCard } from '@/hooks/useOfferFromCard';
-import { DismissRequestButton, HiddenRequestsRow } from '@/components/dashboard/RequestDismiss';
+import { DismissRequestButton, HiddenRequestsPill } from '@/components/dashboard/RequestDismiss';
 import { UndoToast } from '@/components/dashboard/UndoToast';
 import { useDismissedRequests } from '@/lib/requests/dismissed';
 import { useScrollPressGuard } from '@/hooks/useScrollPressGuard';
@@ -92,6 +92,8 @@ export default function AssistanceRequestsScreen() {
   // The X on a card hides it until the app is opened again (shared with the dashboard); the notice lets it be taken back right away.
   const dismissed = useDismissedRequests();
   const [hideUndo, setHideUndo] = useState<{ id: string; reqId: string } | null>(null);
+  // "Hidden 2" opens the hidden ones among the others, each with "Show again".
+  const [showHiddenRequests, setShowHiddenRequests] = useState(false);
   const handleDecline = useCallback((id: string) => {
     setDeclinedIds((prev) => new Set(prev).add(id));
     assistanceDAO.reject(id).catch(() => {
@@ -107,8 +109,10 @@ export default function AssistanceRequestsScreen() {
     () => [...requests, ...marketplaceFeed.items].filter((req) => !declinedIds.has(req.id) && !hasSentQuote(req) && isOpenForQuotes(req)),
     [requests, marketplaceFeed.items, declinedIds]
   );
-  const visibleRequests = useMemo(() => requestCandidates.filter((req) => !dismissed.ids.has(req.id)), [requestCandidates, dismissed.ids]);
-  const hiddenRequestCount = requestCandidates.length - visibleRequests.length;
+  const openRequests = useMemo(() => requestCandidates.filter((req) => !dismissed.ids.has(req.id)), [requestCandidates, dismissed.ids]);
+  const hiddenRequestCount = requestCandidates.length - openRequests.length;
+  const showingHidden = showHiddenRequests && hiddenRequestCount > 0;
+  const visibleRequests = showingHidden ? requestCandidates : openRequests;
   // The quotes waiting for the customer, the one that closes first on top.
   const waitingQuotes = useMemo(() => quotesWaiting(marketplaceFeed.items), [marketplaceFeed.items]);
   // What the search and the order leave of them.
@@ -290,7 +294,7 @@ export default function AssistanceRequestsScreen() {
           <View className="mb-6">
             <RequestTypeTabs
               tabs={[
-                { id: 'new', label: t('assist.newRequests'), count: visibleRequests.length },
+                { id: 'new', label: t('assist.newRequests'), count: openRequests.length },
                 { id: 'quotes', label: t('assist.yourQuotes'), count: waitingQuotes.length },
               ]}
               selected={section}
@@ -313,6 +317,13 @@ export default function AssistanceRequestsScreen() {
             >
               {t(`scheduledProvider.problems.${marketplaceFeed.problem}.body`)}
             </Note>
+          </View>
+        ) : null}
+
+        {/* The ones hidden with the X: the same pill as in "Needs your attention" opens them, each with "Show again". */}
+        {section === 'new' && hiddenRequestCount > 0 ? (
+          <View className="flex-row justify-end mb-3">
+            <HiddenRequestsPill count={hiddenRequestCount} open={showingHidden} onToggle={() => setShowHiddenRequests((v) => !v)} />
           </View>
         ) : null}
 
@@ -352,10 +363,6 @@ export default function AssistanceRequestsScreen() {
             />
           </>
         )}
-
-        {section === 'new' && hiddenRequestCount > 0 && filteredRequests.length === 0 ? (
-          <HiddenRequestsRow count={hiddenRequestCount} onShow={dismissed.restoreAll} />
-        ) : null}
 
         {section === 'quotes' ? (
           <View className="gap-4" testID="your-quotes">
@@ -446,7 +453,7 @@ export default function AssistanceRequestsScreen() {
                           </View>
                         ) : null}
                       </View>
-                      <DismissRequestButton onPress={() => { dismissed.dismiss(request.id); setHideUndo({ id: `${request.id}:${Date.now()}`, reqId: request.id }); }} />
+                      <DismissRequestButton restore={dismissed.ids.has(request.id)} onPress={() => { if (dismissed.ids.has(request.id)) { dismissed.restore(request.id); return; } dismissed.dismiss(request.id); setHideUndo({ id: `${request.id}:${Date.now()}`, reqId: request.id }); }} />
                     </View>
 
                     {request.type === 'scheduled' ? <ScheduledCardRows request={request} when={whenParts} /> : request.type === 'videocall' ? <VideoCallCardRows request={request} /> : request.type === 'immediate' ? <ImmediateCardRows request={request} /> : (
@@ -608,7 +615,6 @@ export default function AssistanceRequestsScreen() {
                 </View>
               );
             })}
-            <HiddenRequestsRow count={hiddenRequestCount} onShow={dismissed.restoreAll} />
           </View>
         )}
       </ScrollView>
