@@ -9,7 +9,7 @@ import { Vehicle } from '@/lib/dao/interfaces';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from "expo-router/react-navigation";
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, FileText } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -227,6 +227,19 @@ export default function VehiclesScreen() {
                             <View className="flex-1">
                                 <Text className="text-lg font-outfit-bold text-[#0F172A] uppercase"><VehicleTitle vehicle={v} /></Text>
                                 <VehicleIdsRow plate={v.plate} vin={v.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} mileage={v.mileage} mileageLabel={t('vehicles.mileageBadge')} />
+                                {/* The way to this vehicle's records (services, documents, maintenance), without going through the dashboard. */}
+                                <TouchableOpacity
+                                    onPress={() => router.push({ pathname: '/(tabs)/vehicle-vault', params: { vehicleId: v.id ?? '' } } as never)}
+                                    activeOpacity={0.8}
+                                    accessibilityRole="button"
+                                    className="flex-row items-center self-start"
+                                    style={{ gap: 6, minHeight: 36, marginTop: 12, paddingLeft: 12, paddingRight: 8, borderRadius: 100, backgroundColor: '#EAF1FF' }}
+                                    testID={`vehicle-records-${v.id}`}
+                                >
+                                    <FileText size={16} color="#1E56E3" />
+                                    <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#1E56E3' }}>{t('vault.link')}</Text>
+                                    <ChevronRight size={16} color="#1E56E3" />
+                                </TouchableOpacity>
                             </View>
                             <TouchableOpacity onPress={() => handleDeleteVehicle(v)} className="p-2">
                                 <Ionicons name="trash-outline" size={20} color="#EF4444" style={{ opacity: 0.6 }} />

@@ -49,8 +49,17 @@ function Stat({ label, value }: { label: string; value: string }) {
     );
 }
 
+/**
+ * The tab navigator keeps a screen it already has and only swaps its params, so opening the records of another vehicle would have shown the
+ * one of the first visit. Keyed by the vehicle it was opened with, the screen starts over for each.
+ */
+export default function VehicleVaultRoute() {
+    const { vehicleId } = useLocalSearchParams<{ vehicleId?: string }>();
+    return <VehicleVaultScreen key={vehicleId ?? ''} />;
+}
+
 /** The vehicle's history: its summary, any safety recalls, the timeline with filters, and the documents the owner keeps. */
-export default function VehicleVaultScreen() {
+function VehicleVaultScreen() {
     const { t, i18n } = useTranslation();
     const { user } = useUser();
     const inset = useTabBarInset();
