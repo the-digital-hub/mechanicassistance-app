@@ -4,7 +4,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
-import { EarnNudgeStrip, highlight } from '@/components/dashboard/MechanicHomeBlocks';
+import { EarnNudgeStrip } from '@/components/dashboard/MechanicHomeBlocks';
 import { OwnerSectionTitle, OwnerSheet, RequestFilterChips, SheetOption } from '@/components/dashboard/OwnerHomeBlocks';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { VehicleTitle } from '@/components/ui/VehicleTitle';
@@ -174,25 +174,27 @@ export default function VehicleVaultScreen() {
         const key = st.kind === 'docExpiring' ? `docExpiring:${st.title}` : st.kind;
         // A timestamp of the last service: shown in the owner's own day, the same as the "Last service" figure above.
         const dated = st.kind === 'schedule' && st.lastServiceAt ? dateOf(st.lastServiceAt) || null : null;
-        // The figures in the sentence (a count, months, days, a date) are drawn highlighted.
         const text = t(`vault.next.${st.kind}.text`, {
-            count: 'count' in st ? highlight(st.count) : 0,
-            months: 'months' in st ? highlight(st.months) : 0,
             title: 'title' in st ? st.title : '',
-            days: 'days' in st ? highlight(st.days) : 0,
-            date: dated ? highlight(dated) : '',
-            context: st.kind === 'docExpiring' && st.expired ? 'expired' : dated ? 'dated' : undefined,
+            context: st.kind === 'docExpiring' && st.expired ? 'expired' : undefined,
         });
+        // The key figure of the tip goes in a badge on its label line, not inside the sentence.
+        const figure =
+            st.kind === 'obd' || st.kind === 'recalls' ? t(`vault.next.${st.kind}.figure`, { count: st.count })
+            : st.kind === 'due' ? t('vault.next.due.figure', { count: st.months })
+            : st.kind === 'docExpiring' ? t(st.expired ? 'vault.next.docExpiring.figure_expired' : 'vault.next.docExpiring.figure', { count: st.days })
+            : dated ? t('vault.next.schedule.figure', { date: dated })
+            : undefined;
         const label = t(`vault.next.${st.kind}.label`);
         switch (st.kind) {
-            case 'obd': return { key, icon: Video, label, text, cta: t('vault.next.video.cta'), onPress: toVideo };
-            case 'video': return { key, icon: Video, label, text, cta: t('vault.next.video.cta'), onPress: toVideo };
-            case 'due': return { key, icon: CalendarClock, label, text, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
-            case 'schedule': return { key, icon: CalendarClock, label, text, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
-            case 'recalls': return { key, icon: TriangleAlert, label, text, cta: t('vault.next.recalls.cta'), onPress: () => { setRecallFocus(null); setRecallsOpen(true); } };
-            case 'docExpiring': return { key, icon: FileText, label, text, cta: t('vault.next.docExpiring.cta'), onPress: openAdd('insurance') };
-            case 'noInsurance': return { key, icon: ShieldCheck, label, text, cta: t('vault.next.noInsurance.cta'), onPress: openAdd('insurance') };
-            default: return { key, icon: FileText, label, text, cta: t('vault.next.empty.cta'), onPress: openAdd(null) };
+            case 'obd': return { key, icon: Video, label, text, figure, cta: t('vault.next.video.cta'), onPress: toVideo };
+            case 'video': return { key, icon: Video, label, text, figure, cta: t('vault.next.video.cta'), onPress: toVideo };
+            case 'due': return { key, icon: CalendarClock, label, text, figure, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
+            case 'schedule': return { key, icon: CalendarClock, label, text, figure, cta: t('vault.next.schedule.cta'), onPress: toSchedule };
+            case 'recalls': return { key, icon: TriangleAlert, label, text, figure, cta: t('vault.next.recalls.cta'), onPress: () => { setRecallFocus(null); setRecallsOpen(true); } };
+            case 'docExpiring': return { key, icon: FileText, label, text, figure, cta: t('vault.next.docExpiring.cta'), onPress: openAdd('insurance') };
+            case 'noInsurance': return { key, icon: ShieldCheck, label, text, figure, cta: t('vault.next.noInsurance.cta'), onPress: openAdd('insurance') };
+            default: return { key, icon: FileText, label, text, figure, cta: t('vault.next.empty.cta'), onPress: openAdd(null) };
         }
     });
 

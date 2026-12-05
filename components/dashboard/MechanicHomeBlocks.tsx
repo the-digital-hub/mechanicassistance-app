@@ -187,7 +187,7 @@ export type EarnNudge = {
     cta?: string;
     onPress?: () => void;
     /** Short tips that follow the status line, swiped (or moving on by themselves) inside the same strip. */
-    tips?: { key: string; icon: LucideIcon; label: string; text: string; /** A pill under the text that says what the tap does (e.g. "Request a video call"). */ cta?: string; onPress?: () => void; /** "Not now": hides this tip for a few days. */ onDismiss?: () => void }[];
+    tips?: { key: string; icon: LucideIcon; label: string; text: string; /** A pill under the text that says what the tap does (e.g. "Request a video call"). */ cta?: string; /** The tip's key figure ("12 recalls", "Dec 4"), as a badge on the label line. */ figure?: string; onPress?: () => void; /** "Not now": hides this tip for a few days. */ onDismiss?: () => void }[];
 };
 
 /** A pulsing dot: someone is on the lookout. */
@@ -238,26 +238,6 @@ function TapPage({ onTap, style, children, testID, accessibilityLabel }: { onTap
     );
 }
 
-/** Marks a figure inside a tip's text so the strip draws it highlighted (a number, a date): `highlight('12')` → "12" with a soft blue chip. */
-export const HIGHLIGHT_START = '\u0001';
-export const HIGHLIGHT_END = '\u0002';
-export const highlight = (value: string | number) => `${HIGHLIGHT_START}${value}${HIGHLIGHT_END}`;
-
-function RichTip({ text }: { text: string }) {
-    const parts = text.split(new RegExp(`${HIGHLIGHT_START}(.*?)${HIGHLIGHT_END}`));
-    return (
-        <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 24, color: C.text }}>
-            {parts.map((part, i) =>
-                i % 2 === 1 ? (
-                    <Text key={i} className="font-outfit-bold" style={{ color: C.blue, backgroundColor: C.blueSoft }}>{`\u00A0${part}\u00A0`}</Text>
-                ) : (
-                    part
-                ),
-            )}
-        </Text>
-    );
-}
-
 export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
     const tips = nudge.tips ?? [];
     const hasStatus = !!nudge.text;
@@ -282,10 +262,10 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
     // small label and the line, green and live when listening for requests, amber when offline.
     const StatusIcon = nudge.icon ?? (nudge.live ? Radar : PowerOff);
     const statusTone = nudge.live ? { bg: '#E7F8EF', fg: '#15803D', label: '#15803D' } : { bg: '#FEF3C7', fg: '#B45309', label: '#B45309' };
-    type Page = { key: string; icon: LucideIcon; tone: { bg: string; fg: string; label: string }; label?: string; text: string; cta?: string; live?: boolean; onPress?: () => void; onDismiss?: () => void; testID?: string; a11y?: string };
+    type Page = { key: string; icon: LucideIcon; tone: { bg: string; fg: string; label: string }; label?: string; text: string; cta?: string; figure?: string; live?: boolean; onPress?: () => void; onDismiss?: () => void; testID?: string; a11y?: string };
     const pageList: Page[] = [
         ...(hasStatus ? [{ key: 'status', icon: StatusIcon, tone: statusTone, label: nudge.label, text: nudge.text as string, live: nudge.live, onPress: nudge.onPress, testID: 'earn-nudge-action', a11y: nudge.cta }] : []),
-        ...tips.map((tip) => ({ key: tip.key, icon: tip.icon, tone: { bg: C.blueSoft, fg: C.blue, label: C.blue }, label: tip.label, text: tip.text, cta: tip.cta, onPress: tip.onPress, onDismiss: tip.onDismiss })),
+        ...tips.map((tip) => ({ key: tip.key, icon: tip.icon, tone: { bg: C.blueSoft, fg: C.blue, label: C.blue }, label: tip.label, text: tip.text, cta: tip.cta, figure: tip.figure, onPress: tip.onPress, onDismiss: tip.onDismiss })),
     ];
     // After every hook (an early return above them changes the hook count between renders).
     if (pages === 0) return null;
@@ -294,7 +274,7 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
             <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
                 {/* Pages of different heights share the tallest one's room; each sits in the middle of it, so a short tip does not hang from the top. */}
                 <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onSwipeEnd} scrollEventThrottle={16} bounces={false} scrollEnabled={pages > 1} contentContainerStyle={{ alignItems: 'center' }}>
-                    {pageList.map(({ key, icon: Icon, tone, label, text, cta, live, onPress, onDismiss, testID, a11y }) => {
+                    {pageList.map(({ key, icon: Icon, tone, label, text, cta, figure, live, onPress, onDismiss, testID, a11y }) => {
                         // Layout written out (not a className): a Pressable with a style function does not take NativeWind's row, and the text ran off the page.
                         const pageStyle = { width: width || undefined, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: 14, gap: 12, minHeight: 48 };
                         const body = (
@@ -304,8 +284,17 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
                                     {live ? <View style={{ position: 'absolute', top: -2, right: -2 }}><LiveDot /></View> : null}
                                 </View>
                                 <View className="flex-1" style={{ minWidth: 0 }}>
-                                    {label ? <Text className="font-outfit-bold uppercase" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: tone.label }}>{label}</Text> : null}
-                                    <RichTip text={text} />
+                                    {label || figure ? (
+                                        <View className="flex-row items-center justify-between" style={{ gap: 8, marginBottom: figure ? 4 : 0 }}>
+                                            {label ? <Text className="font-outfit-bold uppercase flex-shrink" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: tone.label }}>{label}</Text> : <View />}
+                                            {figure ? (
+                                                <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 100, backgroundColor: tone.bg }}>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 17, color: tone.fg }}>{figure}</Text>
+                                                </View>
+                                            ) : null}
+                                        </View>
+                                    ) : null}
+                                    <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: C.text }}>{text}</Text>
                                     {cta ? (
                                         <View className="flex-row items-center self-start" style={{ gap: 4, marginTop: 8, minHeight: 32, paddingLeft: 14, paddingRight: 10, borderRadius: 100, backgroundColor: C.blue }}>
                                             <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#FFFFFF' }}>{cta}</Text>
