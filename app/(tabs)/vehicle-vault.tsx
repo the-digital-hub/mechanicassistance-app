@@ -163,7 +163,8 @@ export default function VehicleVaultScreen() {
     const goTo = (code: 'videocall' | 'scheduled') => () => {
         const item = catalog.find((c) => codeFor(c) === code);
         const route = item ? assistanceTypeRoute(item) : undefined;
-        if (route) router.push(route);
+        // The vehicle of this vault goes along, so the flow opens with it already chosen.
+        if (route) router.push({ ...route, params: { ...route.params, vehicleId: vehicleId ?? undefined } });
         else router.push('/(tabs)/request-assistance' as never);
     };
     const toVideo = goTo('videocall');

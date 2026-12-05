@@ -57,7 +57,8 @@ const addressLine = (a: Address) =>
  */
 export default function ScheduledRequestScreen() {
     const router = useRouter();
-    const { entry } = useLocalSearchParams<{ entry?: string }>();
+    // `vehicleId`: the flow was opened from a vehicle's own screen (its vault): that vehicle is already chosen.
+    const { entry, vehicleId: wantedVehicleId } = useLocalSearchParams<{ entry?: string; vehicleId?: string }>();
     const { t, i18n } = useTranslation();
     const { user } = useUser();
     const { refresh: refreshAppointments } = useAppointments();
@@ -68,6 +69,8 @@ export default function ScheduledRequestScreen() {
 
     const [draft, setDraft] = useState<ScheduledDraft>(emptyDraft);
     const [draftReady, setDraftReady] = useState(false);
+    // The attempt (`entry`) whose saved draft has been read: a vehicle preselected before that would be overwritten by it.
+    const [loadedFor, setLoadedFor] = useState<{ entry?: string } | null>(null);
     const [restored, setRestored] = useState(false);
     const [evidence, setEvidence] = useState<PendingAttachment[]>([]);
 
@@ -111,6 +114,8 @@ export default function ScheduledRequestScreen() {
     useEffect(() => {
         if (!scope) return;
         let alive = true;
+        // A new attempt waits for its draft before anything (the saving, the preselected vehicle) touches it.
+        setDraftReady(false);
         loadDraft(scope).then((saved) => {
             if (!alive) return;
             if (saved && hasProgress(saved)) {
@@ -118,11 +123,22 @@ export default function ScheduledRequestScreen() {
                 setRestored(true);
             }
             setDraftReady(true);
+            setLoadedFor({ entry });
         });
         return () => {
             alive = false;
         };
     }, [scope, entry]);
+
+    // ── Opened for a given vehicle: choose it (once per attempt), over whatever the saved draft had ──
+    const appliedFor = useRef<string | undefined>(undefined);
+    useEffect(() => {
+        if (!wantedVehicleId || !loadedFor || loadedFor.entry !== entry || vehicles.length === 0 || appliedFor.current === entry) return;
+        const v = vehicles.find((x) => x.id === wantedVehicleId);
+        if (!v) return;
+        appliedFor.current = entry;
+        patch({ vehicleId: v.id ?? null, vehicleName: vehicleLine(v), mileage: v.mileage != null ? String(v.mileage) : '' });
+    }, [wantedVehicleId, entry, loadedFor, vehicles, patch]);
 
     // ── Save every change (until the request is sent) ──
     useEffect(() => {
