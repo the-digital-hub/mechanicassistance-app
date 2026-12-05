@@ -3578,6 +3578,7 @@
       "errorEmail": "Enter your email.",
       "errorEmailInvalid": "Enter a valid email, like name@example.com.",
       "errorDob": "Choose your date of birth.",
+      "errorAge": "You must be at least {{age}} years old.",
       "errorPassword": "Use at least 8 characters, with a symbol or a number.",
       "errorConfirm": "The passwords must match.",
       "cameraHint": "Center your face inside the circle.",

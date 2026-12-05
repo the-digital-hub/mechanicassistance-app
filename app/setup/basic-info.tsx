@@ -1,4 +1,5 @@
 import { DatePicker } from "@/components/ui/DatePicker";
+import { minAgeFor, isOldEnough } from "@/lib/setup/age";
 import { Input } from "@/components/ui/Input";
 import { useEmailAvailability } from "@/hooks/useEmailAvailability";
 import { mediaDAO } from "@/lib/dao/MediaDAO";
@@ -38,6 +39,7 @@ export default function BasicInfoScreen() {
   // already exists, so there is no password to set, and its own email is not
   // "taken".
   const [isAddRole, setIsAddRole] = useState(false);
+  const [setupRole, setSetupRole] = useState<string | undefined>();
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const checkedEmailStatus = useEmailAvailability(formData.email);
   const isOwnEmail =
@@ -48,6 +50,7 @@ export default function BasicInfoScreen() {
   // Add-role only: shows what the pre-fill seeded from the account.
   useEffect(() => {
     getSetupProgress().then((progress) => {
+      setSetupRole(progress?.role?.role);
       const addRole = getAddRoleState(progress);
       if (!addRole) return;
       setIsAddRole(true);
@@ -162,12 +165,13 @@ export default function BasicInfoScreen() {
     formData.confirmPassword.length > 0 &&
     formData.password === formData.confirmPassword;
 
+  const minAge = minAgeFor(setupRole);
   const emailText = formData.email.trim();
   const errors = {
     name: formData.name.trim() ? null : t("setup.basicInfo.errorName"),
     surname: formData.surname.trim() ? null : t("setup.basicInfo.errorSurname"),
     email: !emailText ? t("setup.basicInfo.errorEmail") : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailText) ? null : t("setup.basicInfo.errorEmailInvalid"),
-    dob: formData.dob ? null : t("setup.basicInfo.errorDob"),
+    dob: !formData.dob ? t("setup.basicInfo.errorDob") : isOldEnough(formData.dob, minAge) ? null : t("setup.basicInfo.errorAge", { age: minAge }),
     password: isAddRole || pwResult.success ? null : t("setup.basicInfo.errorPassword"),
     confirm: isAddRole || (formData.confirmPassword.length > 0 && ruleMatch) ? null : t("setup.basicInfo.errorConfirm"),
   };
@@ -317,6 +321,7 @@ export default function BasicInfoScreen() {
               <DatePicker
                 value={formData.dob}
                 onChange={(date) => setFormData((p) => ({ ...p, dob: date }))}
+                minAge={minAge}
                 placeholder="MM / DD / YYYY"
                 containerClassName={shown("dob") ? errorBox : inputBox}
               />

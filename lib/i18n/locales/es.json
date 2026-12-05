@@ -3579,6 +3579,7 @@
       "errorEmail": "Ingresá tu email.",
       "errorEmailInvalid": "Ingresá un email válido, como nombre@ejemplo.com.",
       "errorDob": "Elegí tu fecha de nacimiento.",
+      "errorAge": "Tenés que tener al menos {{age}} años.",
       "errorPassword": "Usá al menos 8 caracteres, con un símbolo o un número.",
       "errorConfirm": "Las contraseñas tienen que coincidir.",
       "cameraHint": "Poné tu cara dentro del círculo.",
