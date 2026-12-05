@@ -2407,6 +2407,8 @@
       "recenter": "Recenter",
       "closeMap": "Close",
       "checkInDone": "Your technician already checked in",
+      "checkInDoneShop": "Your repair shop already checked you in",
+      "checkInAt": "Checked in",
       "rows": {
         "service": "Service",
         "vehicle": "Vehicle",

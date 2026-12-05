@@ -2408,6 +2408,8 @@
       "recenter": "Centrar",
       "closeMap": "Cerrar",
       "checkInDone": "Tu técnico ya hizo el check-in",
+      "checkInDoneShop": "El taller ya registró tu check-in",
+      "checkInAt": "Check-in realizado",
       "rows": {
         "service": "Servicio",
         "vehicle": "Vehículo",

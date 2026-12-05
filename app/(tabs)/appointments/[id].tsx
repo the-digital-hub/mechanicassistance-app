@@ -815,7 +815,15 @@ export default function AppointmentDetailScreen() {
                 return appointment.status === 'accepted' ? (
                     <CheckInCodeCard appointmentId={appointment.id} status={appointment.status} />
                 ) : (
-                    <RequestSummaryRows large rows={[{ icon: 'checkmark-circle-outline', label: t('appointments.ownerAccepted.tabs.checkin'), value: t('appointments.ownerAccepted.checkInDone'), tone: 'green' }]} />
+                    <RequestSummaryRows
+                        large
+                        rows={[
+                            { icon: 'checkmark-circle-outline', label: t('appointments.ownerAccepted.tabs.checkin'), value: t(isShop ? 'appointments.ownerAccepted.checkInDoneShop' : 'appointments.ownerAccepted.checkInDone'), tone: 'green' },
+                            ...(formatLocalDateTime(ownerVisit?.checkedInAt ?? appointment.startedAt, i18n.language)
+                                ? [{ icon: 'time-outline' as const, label: t('appointments.ownerAccepted.checkInAt'), value: formatLocalDateTime(ownerVisit?.checkedInAt ?? appointment.startedAt, i18n.language) }]
+                                : []),
+                        ]}
+                    />
                 );
             case 'info': {
                 const issues = appointment.vehicleIssues?.map((i) => i.name).join(', ');
