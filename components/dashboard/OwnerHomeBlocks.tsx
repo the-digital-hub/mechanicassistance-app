@@ -157,13 +157,14 @@ export function OwnerAttentionList({ items, hideLabel, onDismiss, restore }: { i
     return <AttentionCards items={items} hideLabel={hideLabel} onDismiss={onDismiss ? (a) => onDismiss(a as OwnerAttentionItem) : undefined} restore={restore} />;
 }
 
-/** Several cards side by side: one swipes through them, the next one peeks in at the edge. One card fills the width. */
+/** Several cards in a row: each is exactly as wide as the room (the next never peeks in), and dots say how many there are. */
 export function HorizontalCards({ children }: { children: ReactNode[] }) {
     const [width, setWidth] = useState(0);
+    const [page, setPage] = useState(0);
     const items = Array.isArray(children) ? children : [children];
     const many = items.length > 1;
-    const cardWidth = width > 0 ? (many ? Math.round(width * 0.88) : width) : undefined;
     const GAP = 12;
+    const current = Math.min(page, items.length - 1);
     return (
         <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
             {width > 0 ? (
@@ -171,17 +172,25 @@ export function HorizontalCards({ children }: { children: ReactNode[] }) {
                     horizontal
                     showsHorizontalScrollIndicator={false}
                     scrollEnabled={many}
-                    snapToInterval={many ? cardWidth! + GAP : undefined}
+                    snapToInterval={many ? width + GAP : undefined}
                     snapToAlignment="start"
+                    disableIntervalMomentum
                     decelerationRate="fast"
                     nestedScrollEnabled
-                    style={{ overflow: 'visible' }}
+                    onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (width + GAP)))}
                     contentContainerStyle={{ gap: GAP, alignItems: 'flex-start' }}
                 >
                     {items.map((c, i) => (
-                        <View key={i} style={{ width: cardWidth }}>{c}</View>
+                        <View key={i} style={{ width }}>{c}</View>
                     ))}
                 </ScrollView>
+            ) : null}
+            {many ? (
+                <View className="flex-row items-center justify-center" style={{ gap: 6, marginTop: -8 }} testID="request-dots">
+                    {items.slice(0, 12).map((_, i) => (
+                        <View key={i} style={{ width: i === current ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === current ? C.blue : '#D5DCEB' }} />
+                    ))}
+                </View>
             ) : null}
         </View>
     );
