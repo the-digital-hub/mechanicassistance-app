@@ -42,3 +42,25 @@ describe('nextSteps', () => {
         expect(nextSteps({ items, docs, lastServiceAt: '2026-04-01T00:00:00Z', recallCount: 2, now: NOW })).toHaveLength(5);
     });
 });
+
+describe('nextSteps: a usual job with no record', () => {
+    const { nextSteps } = require('../nextStep');
+    const now = Date.parse('2026-12-05T12:00:00Z');
+    const service = { id: 's', type: 'service', at: '2026-11-01T00:00:00Z', title: 'Brake Inspection', mileage: 40000 };
+    const step = (kind: string, estimated: boolean) => ({ kind, estimated });
+
+    it('asks for the tires first, then the oil, then the brakes', () => {
+        const all = [step('oil', true), step('rotation', true), step('brakes', true)];
+        expect(nextSteps({ items: [service], lastServiceAt: service.at, recallCount: 0, maintenance: all, now }).find((s: { kind: string }) => s.kind === 'noRecord')).toEqual({ kind: 'noRecord', what: 'rotation' });
+        const noTires = [step('oil', true), step('rotation', false), step('brakes', true)];
+        expect(nextSteps({ items: [service], lastServiceAt: service.at, recallCount: 0, maintenance: noTires, now }).find((s: { kind: string }) => s.kind === 'noRecord')).toEqual({ kind: 'noRecord', what: 'oil' });
+    });
+
+    it('is not asked when they are all loaded, or when there is no history at all (the empty tip asks for everything)', () => {
+        const loaded = [step('oil', false), step('rotation', false), step('brakes', false)];
+        expect(nextSteps({ items: [service], lastServiceAt: service.at, recallCount: 0, maintenance: loaded, now }).some((s: { kind: string }) => s.kind === 'noRecord')).toBe(false);
+        const none = nextSteps({ items: [], lastServiceAt: null, recallCount: 0, maintenance: [step('rotation', true)], now });
+        expect(none.some((s: { kind: string }) => s.kind === 'noRecord')).toBe(false);
+        expect(none.some((s: { kind: string }) => s.kind === 'empty')).toBe(true);
+    });
+});
