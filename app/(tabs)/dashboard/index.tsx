@@ -1,6 +1,6 @@
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
-import { EmergencyRow, MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
+import { MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
 import { AseCta, AttentionList, AvailabilityCard, EarnNudgeStrip, RequestTypeTabs, SectionTitle, TodayBlock, WeeklyEarnings, type AttentionItem } from '@/components/dashboard/MechanicHomeBlocks';
 import { attentionKey, visibleAttention } from '@/lib/dashboard/attention';
 import { pendingRatings } from '@/lib/dashboard/pendingRatings';
@@ -1053,13 +1053,9 @@ export default function DashboardScreen() {
     };
 
     // The three ways to ask for help live in the "Request assistance" sheet; every other
-    // catalog type (towing, accident, locksmith…) is an emergency shortcut.
+    // catalog type (towing, accident, locksmith…) is found in the Requests tab.
     const MAIN_CODES = ['immediate', 'scheduled', 'videocall'];
     const mainTypes = assistanceTypes.filter((i) => MAIN_CODES.includes(codeFor(i) ?? ''));
-    const emergencyTypes = assistanceTypes.filter((i) => {
-        const code = codeFor(i);
-        return !!code && !MAIN_CODES.includes(code);
-    });
     const SHEET_SUBTITLE: Record<string, string> = {
         immediate: t('dashboard.user.sheet.immediate'),
         scheduled: t('dashboard.user.sheet.scheduled'),
@@ -1467,16 +1463,6 @@ export default function DashboardScreen() {
                         />
                     ))}
                 </View>
-                {/* The rest of the catalog (towing, locksmith…), quieter, below the three main ways to ask. */}
-                <EmergencyRow
-                    label={t('dashboard.user.emergencyLabel')}
-                    items={emergencyTypes.map((item) => ({
-                        id: item.id,
-                        label: typeLabel(item),
-                        icon: iconFor(item),
-                        onPress: startType(item),
-                    }))}
-                />
             </OwnerSheet>
 
             {/* Switch vehicle */}

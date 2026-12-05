@@ -3,7 +3,7 @@ import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Calendar, Check, ChevronDown, ChevronRight, Clock, FileText, Pencil, Star, Wrench, X, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, LayoutAnimation, Modal, Platform, Pressable, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { TYPE } from '@/lib/ui/type';
 import { KeyboardSheetScroll } from '@/components/ui/KeyboardSheetScroll';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
@@ -113,60 +113,6 @@ export function RequestAssistanceCta({ title, subtitle, onPress }: { title: stri
                 </View>
             </LinearGradient>
         </TouchableOpacity>
-    );
-}
-
-export type EmergencyItem = { id: string; label: string; icon: LucideIcon; onPress?: () => void };
-
-/**
- * The catalog's other services, three to a row. Any number of types fits: they wrap into
- * more rows, and every tile keeps the same width (the last row never stretches).
- */
-export function EmergencyRow({ label, items, horizontalInset = 40 }: { label: string; items: EmergencyItem[]; horizontalInset?: number }) {
-    const { width } = useWindowDimensions();
-    const GAP = 10;
-    const COLUMNS = 3;
-    const tileWidth = Math.floor((width - horizontalInset - GAP * (COLUMNS - 1)) / COLUMNS);
-    // Secondary shortcuts: folded into one quiet row until the owner asks for them.
-    const [open, setOpen] = useState(false);
-    if (items.length === 0) return null;
-    return (
-        <View style={{ marginTop: 16 }}>
-            <TouchableOpacity
-                onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut); setOpen((v) => !v); }}
-                activeOpacity={0.7}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: open }}
-                className="flex-row items-center justify-between"
-                style={{ minHeight: 48, paddingHorizontal: 16, borderRadius: 14, backgroundColor: '#E6EAF2', marginBottom: open ? 10 : 0 }}
-                testID="additional-services-toggle"
-            >
-                <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>{label} · {items.length}</Text>
-                {open ? <ChevronDown size={20} color="#4A5470" /> : <ChevronRight size={20} color="#4A5470" />}
-            </TouchableOpacity>
-            {open ? <View className="flex-row flex-wrap" style={{ gap: GAP }}>
-                {items.map((e) => {
-                    const Icon = e.icon;
-                    return (
-                        <TouchableOpacity
-                            key={e.id}
-                            onPress={e.onPress}
-                            disabled={!e.onPress}
-                            activeOpacity={0.8}
-                            accessibilityRole="button"
-                            className="items-center"
-                            style={{ ...CARD, borderRadius: 16, width: tileWidth, paddingVertical: 12, paddingHorizontal: 6, gap: 8, opacity: e.onPress ? 1 : 0.5 }}
-                        >
-                            {/* Secondary shortcuts: a quiet grey icon so the main request button keeps the eye. */}
-                            <View className="items-center justify-center" style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: '#F1F3F8' }}>
-                                <Icon size={20} color="#6B7686" />
-                            </View>
-                            <Text className="font-outfit-bold text-center" style={{ fontSize: 14, lineHeight: 17, color: C.text }} numberOfLines={2}>{e.label}</Text>
-                        </TouchableOpacity>
-                    );
-                })}
-            </View> : null}
-        </View>
     );
 }
 
