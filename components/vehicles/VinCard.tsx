@@ -42,11 +42,12 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                     {identity ? <Text className="font-outfit-bold flex-1" numberOfLines={1} style={{ fontSize: 20, letterSpacing: -0.3, color: AV.text }}>{identity}</Text> : <View className="flex-1" />}
                     <Ionicons name="lock-closed" size={16} color={AV.blue} />
                 </View>
-                {/* The VIN as a badge, like the one every screen starts with: dot, label, number. */}
-                <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#FFFFFF', alignSelf: 'flex-start', marginTop: 4 }}>
-                    <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
-                    <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: AV.blue }}>VIN</Text>
-                    <Text selectable style={{ fontFamily: MONO_FONT, fontSize: 13, letterSpacing: 0.5, color: AV.text }}>{value}</Text>
+                {/* Same as the plate and VIN of the vehicle cards: the badge is the label, the number goes plain next to it. */}
+                <View className="flex-row items-center" style={{ gap: 8, marginTop: 4 }}>
+                    <View style={{ paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: '#FFFFFF' }}>
+                        <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1, color: AV.muted }}>VIN</Text>
+                    </View>
+                    <Text selectable numberOfLines={1} style={{ flexShrink: 1, fontFamily: MONO_FONT, fontSize: 13, letterSpacing: 0.3, color: AV.muted }}>{value}</Text>
                 </View>
             </View>
         );
