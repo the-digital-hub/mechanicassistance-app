@@ -1,7 +1,7 @@
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { HorizontalCards, MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, RequestFilterChips, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
-import { AseCta, AttentionList, AvailabilityCard, EarnNudgeStrip, RequestTypeTabs, SectionTitle, TodayBlock, WeeklyEarnings, type AttentionItem } from '@/components/dashboard/MechanicHomeBlocks';
+import { AseCta, AttentionList, AvailabilityCard, EarnNudgeStrip, SectionTitle, TodayBlock, WeeklyEarnings, type AttentionItem } from '@/components/dashboard/MechanicHomeBlocks';
 import { attentionKey, visibleAttention } from '@/lib/dashboard/attention';
 import { groupRequests, type RequestGroup } from '@/lib/dashboard/requestGroups';
 import { pendingRatings } from '@/lib/dashboard/pendingRatings';
@@ -599,13 +599,11 @@ export default function DashboardScreen() {
                             </View>
                             {/* The tabs only separate kinds: with one kind there is nothing to choose, so no lone tab. */}
                             {requestTabs.length > 1 ? (
-                                <View className="mb-4">
-                                    <RequestTypeTabs
-                                        tabs={requestTabs}
-                                        selected={activeTab}
-                                        onSelect={(id) => { setRequestTab(id); setRequestPage(0); }}
-                                    />
-                                </View>
+                                <RequestFilterChips
+                                    chips={requestTabs}
+                                    selected={activeTab}
+                                    onSelect={(id) => { setRequestTab(id); setRequestPage(0); }}
+                                />
                             ) : null}
 
                             {/* Requests List */}
