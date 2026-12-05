@@ -1,5 +1,4 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowUpRight, Clock, DollarSign } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -23,37 +22,25 @@ export function ScheduledOfferPanel({ request, onSend }: { request: AssistanceRe
             {hasLocation ? (
                 <CollapsibleMap latitude={request.locationLat as number} longitude={request.locationLng as number} seed={request.id} />
             ) : null}
-            {request.distance ? (
-                <View className="flex-row items-center px-5 py-3" style={{ gap: 10 }} testID="request-distance">
-                    <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#EAF1FF' }}>
-                        <ArrowUpRight size={20} color="#1E56E3" />
-                    </View>
-                    <View>
-                        <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: '#6B7490' }}>{t('requestDetail.distance')}</Text>
-                        <Text className="font-outfit-bold text-lg" style={{ color: '#0B1530' }}>{request.distance}</Text>
-                    </View>
-                </View>
-            ) : null}
-            <View className="flex-row items-center px-5 py-3" style={{ gap: 10 }} testID="request-budget">
-                <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#EAF1FF' }}>
-                    <DollarSign size={20} color="#1E56E3" />
-                </View>
-                <View className="flex-1">
+            {/* Budget, distance and the time left, in one strip. */}
+            <View className="flex-row border-t border-gray-100" style={{ paddingVertical: 14, paddingHorizontal: 20, gap: 12 }} testID="request-budget">
+                <View style={{ flex: 1 }}>
                     <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: '#6B7490' }}>{t('dashboard.mechanic.budget').toUpperCase()}</Text>
-                    <Text className="font-outfit-bold text-lg" style={{ color: '#0B1530' }}>{request.price ? `$${request.price}` : request.budget || t('scheduledProvider.awaitingQuote')}</Text>
+                    <Text className="font-outfit-bold text-lg" style={{ color: '#0B1530' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{request.price ? `$${request.price}` : request.budget || t('scheduledProvider.awaitingQuote')}</Text>
                 </View>
+                {request.distance ? (
+                    <View style={{ flex: 1 }} testID="request-distance">
+                        <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: '#6B7490' }}>{t('requestDetail.distance')}</Text>
+                        <Text className="font-outfit-bold text-lg" style={{ color: '#0B1530' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{request.distance}</Text>
+                    </View>
+                ) : null}
+                {hoursLeft !== null ? (
+                    <View style={{ flex: 1 }}>
+                        <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: '#6B7490' }} numberOfLines={1}>{t('scheduledProvider.closesShort').toUpperCase()}</Text>
+                        <Text className="font-outfit-bold text-lg" style={{ color: '#0B1530' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} testID="offers-left">{t('scheduledProvider.hoursLeft', { count: hoursLeft })}</Text>
+                    </View>
+                ) : null}
             </View>
-            {hoursLeft !== null ? (
-                <View className="flex-row items-center px-5 py-3" style={{ gap: 10 }}>
-                    <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#EAF1FF' }}>
-                        <Clock size={20} color="#1E56E3" />
-                    </View>
-                    <View className="flex-1">
-                        <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: '#6B7490' }}>{t('scheduledProvider.quoteCard.decidesLabel').toUpperCase()}</Text>
-                        <Text className="font-outfit-bold text-lg" style={{ color: '#0B1530' }} testID="offers-left">{t('scheduledProvider.hoursLeft', { count: hoursLeft })}</Text>
-                    </View>
-                </View>
-            ) : null}
             <View className="gap-2 px-5 py-4 border-t border-gray-100">
                 <TouchableOpacity onPress={() => onSend(request)} activeOpacity={0.8} accessibilityRole="button" testID="scheduled-send-quote">
                     <LinearGradient

@@ -5087,6 +5087,7 @@
     "where": "Where",
     "addressUnlock": "Exact address unlocks once your quote is accepted",
     "whereClient": "At the client's location",
+    "closesShort": "Closes in",
     "whereShop": "At a repair shop",
     "atClient": "AT CLIENT LOCATION",
     "atShop": "AT A REPAIR SHOP",
