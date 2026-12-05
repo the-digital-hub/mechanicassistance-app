@@ -21,6 +21,7 @@ import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import { assistanceTypeRoute, codeFor, useAssistanceTypeCatalog } from '@/lib/assistance-types';
 import { nextSteps } from '@/lib/vault/nextStep';
 import { MaintenanceTimeline } from '@/components/vault/MaintenanceTimeline';
+import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { upcomingMaintenance } from '@/lib/vault/maintenance';
 import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, formatDay, paginate, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
 import { CalendarClock, Car, FileText, ShieldCheck, TriangleAlert, Video } from 'lucide-react-native';
@@ -218,6 +219,8 @@ export default function VehicleVaultScreen() {
     return (
         <View style={{ flex: 1, backgroundColor: '#F6F8FC' }}>
             <ScrollView ref={scrollRef} contentContainerStyle={{ padding: 20, paddingBottom: 32 + inset }} showsVerticalScrollIndicator={false}>
+                {/* The start every main screen has: badge, title, and what it is for. */}
+                <ScreenHeading badge={t('vault.hero.badge')} title={t('vault.hero.title')} subtitle={t('vault.hero.subtitle')} />
                 {vehicle ? (
                     <TouchableOpacity onPress={() => vehicles.length > 1 && setPickerOpen(true)} disabled={vehicles.length < 2} activeOpacity={0.8} accessibilityRole="button" style={{ ...CARD, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
                         <View style={{ flex: 1 }}>
