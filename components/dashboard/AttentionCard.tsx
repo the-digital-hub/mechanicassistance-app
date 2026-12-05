@@ -65,10 +65,10 @@ export function AttentionCard({ item, dismissLabel, onDismiss, restore }: {
     // The action always sits under the text, at its end: every card keeps the same look, whatever its text length.
     const stacked = true;
     const lines = stacked ? { title: 3, sub: 2 } : { title: 2, sub: 1 };
-    // No card inside the card: the text sits straight on the alert, under the title (after the icon), and the action at its end.
+    // No card inside the card: the text sits straight on the alert, at the card's left edge like the icon, and the action at its end.
     const rowStyle = stacked
-        ? { gap: 10, paddingLeft: 46 } as const
-        : { gap: 10, paddingLeft: 46, paddingRight: 0 } as const;
+        ? { gap: 10 } as const
+        : { gap: 10 } as const;
     const [width, setWidth] = React.useState(0);
     const [page, setPage] = React.useState(0);
     const onLayout = (e: LayoutChangeEvent) => setWidth(Math.floor(e.nativeEvent.layout.width));
