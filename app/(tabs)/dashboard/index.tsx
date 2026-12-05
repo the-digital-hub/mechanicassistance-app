@@ -180,6 +180,7 @@ export default function DashboardScreen() {
     const [requestsCollapsed, setRequestsCollapsed] = useState(false);
     const [careCollapsed, setCareCollapsed] = useState(false);
     const [recentCollapsed, setRecentCollapsed] = useState(false);
+    const [recentJobsCollapsed, setRecentJobsCollapsed] = useState(false);
     // Which group of the owner's open requests is shown ('all' = every group, each under its own header).
     const [requestFilter, setRequestFilter] = useState<RequestGroup | 'all'>('all');
     const [requestTab, setRequestTab] = useState<'immediate' | 'scheduled' | 'video'>('immediate');
@@ -976,8 +977,8 @@ export default function DashboardScreen() {
                     {/* The last finished jobs, in the same three lines as the owner's: kind, job and vehicle, and how the customer was rated. */}
                     {recentJobs.length > 0 && (
                         <View className="mt-8">
-                            <SectionTitle title={t('dashboard.mechanic.recent.title')} actionLabel={t('dashboard.mechanic.recent.seeAll')} onAction={() => router.push({ pathname: '/(tabs)/appointments', params: { tab: 'past' } } as never)} />
-                            <RecentActivityList
+                            <SectionTitle title={t('dashboard.mechanic.recent.title')} actionLabel={t('dashboard.mechanic.recent.seeAll')} onAction={() => router.push({ pathname: '/(tabs)/appointments', params: { tab: 'past' } } as never)} collapsed={recentJobsCollapsed} onToggle={() => setRecentJobsCollapsed((v) => !v)} />
+                            {!recentJobsCollapsed ? <RecentActivityList
                                 items={recentJobs.map((a) => ({
                                     id: a.id,
                                     title: a.title || t(`requestAssistance.header.${a.type === 'videocall' ? 'videoCall' : a.type === 'scheduled' ? 'scheduled' : 'immediate'}`),
@@ -990,7 +991,7 @@ export default function DashboardScreen() {
                                     amount: a.budget ? String(a.budget) : undefined,
                                     onPress: guard(() => router.push({ pathname: '/(tabs)/appointments/[id]', params: { id: a.id } })),
                                 }))}
-                            />
+                            /> : null}
                         </View>
                     )}
 
