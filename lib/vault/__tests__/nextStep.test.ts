@@ -64,3 +64,14 @@ describe('nextSteps: a usual job with no record', () => {
         expect(none.some((s: { kind: string }) => s.kind === 'empty')).toBe(true);
     });
 });
+
+describe('nextSteps: a vehicle with no tire size', () => {
+    const { nextSteps } = require('../nextStep');
+    const now = Date.parse('2026-12-05T12:00:00Z');
+    it('asks for the tire size when it is missing, and not when it is there', () => {
+        const some = nextSteps({ items: [], lastServiceAt: null, recallCount: 0, tiresMissing: true, now });
+        expect(some.some((s: { kind: string }) => s.kind === 'tireSize')).toBe(true);
+        const none = nextSteps({ items: [], lastServiceAt: null, recallCount: 0, tiresMissing: false, now });
+        expect(none.some((s: { kind: string }) => s.kind === 'tireSize')).toBe(false);
+    });
+});

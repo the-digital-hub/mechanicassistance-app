@@ -16,17 +16,28 @@ import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'rea
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { VehicleIdsRow } from '@/components/scheduled/ui';
-import { VehicleForm, VehicleFormPayload } from '@/components/vehicles/VehicleForm';
+import { VehicleForm, VehicleFormPayload, type VehicleFormSection } from '@/components/vehicles/VehicleForm';
 import { VehicleFormHeader } from '@/components/vehicles/vehicleFormDesign';
 import { appAlert } from '@/lib/ui/appAlert';
 import { VehicleTitle, vehicleLine } from '@/components/ui/VehicleTitle';
 
-export default function VehiclesScreen() {
+/**
+ * The tab navigator keeps a screen it already has and only swaps its params, so a link that opens a vehicle's form would land on whatever the
+ * last visit left. Keyed by what it was opened with, the screen starts over each time.
+ */
+export default function VehiclesRoute() {
+    const { add, edit, section } = useLocalSearchParams<{ add?: string; edit?: string; section?: string }>();
+    return <VehiclesScreen key={`${add ?? ''}|${edit ?? ''}|${section ?? ''}`} />;
+}
+
+function VehiclesScreen() {
     const router = useRouter();
     const { t } = useTranslation();
     const { user } = useUser();
     // Opened from "Add vehicle" (a request, the plan): it lands straight on the form and goes back to where it came from when done.
-    const { add } = useLocalSearchParams<{ add?: string }>();
+    // Or from a tip ("add your tire size"): `edit` is a vehicle's id, `section` the part of its form to open on.
+    const { add, edit, section } = useLocalSearchParams<{ add?: string; edit?: string; section?: string }>();
+    const formSection = (['info', 'technical', 'tires', 'insurance', 'additional'] as const).find((s) => s === section);
     const openedToAdd = add === '1';
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -81,6 +92,12 @@ export default function VehiclesScreen() {
         try {
             const data = await vehicleDAO.getByUser(user.id);
             setVehicles(data);
+            // Opened to edit one vehicle: its form is the first thing shown.
+            const wanted = edit ? data.find((v) => v.id === edit) : undefined;
+            if (wanted) {
+                setEditingVehicle(wanted);
+                setIsEditing(true);
+            }
         } catch (error) {
             console.error('Failed to load vehicles', error);
         } finally {
@@ -176,6 +193,7 @@ export default function VehiclesScreen() {
             <VehicleForm
                 topInset={32}
                 key={editingVehicle?.id ?? 'new'}
+                openSection={editingVehicle && editingVehicle.id === edit ? formSection : undefined}
                 initialValue={editingVehicle ?? undefined}
                 submitLabel={t('vehicles.saveVehicle')}
                 submitting={isSaving}

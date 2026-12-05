@@ -15,6 +15,8 @@ export type NextStep =
     /** Always offered: plan the next service; says when the last one was, if known. */
     | { kind: 'schedule'; lastServiceAt: string | null }
     | { kind: 'docExpiring'; title: string; days: number; expired: boolean }
+    /** The vehicle has no tire size (width, aspect ratio, rim): useful to quote the right tires. */
+    | { kind: 'tireSize' }
     /** A usual job (tires, oil, brakes) with no record: loading it lets the timeline say when the next one is due. */
     | { kind: 'noRecord'; what: MaintenanceKind }
     | { kind: 'noInsurance' }
@@ -35,7 +37,7 @@ const codesOf = (i: VaultItem): number => {
     return Array.isArray(codes) ? codes.length : 0;
 };
 
-export function nextSteps(opts: { items: readonly VaultItem[]; docs?: readonly VaultDocument[]; lastServiceAt: string | null; recallCount: number; maintenance?: readonly MaintenanceStep[]; now?: number }): NextStep[] {
+export function nextSteps(opts: { items: readonly VaultItem[]; docs?: readonly VaultDocument[]; lastServiceAt: string | null; recallCount: number; maintenance?: readonly MaintenanceStep[]; tiresMissing?: boolean; now?: number }): NextStep[] {
     const now = opts.now ?? Date.now();
     const docs = opts.docs ?? [];
 
@@ -48,6 +50,9 @@ export function nextSteps(opts: { items: readonly VaultItem[]; docs?: readonly V
     const schedule: NextStep = Number.isFinite(months) && months >= DUE_MONTHS ? { kind: 'due', months } : { kind: 'schedule', lastServiceAt: Number.isFinite(last) ? (opts.lastServiceAt as string) : null };
 
     const out: NextStep[] = [video, schedule];
+
+    // The vehicle has no tire size: asked for first among the optional ones, it is what a technician needs to quote tires.
+    if (opts.tiresMissing) out.push({ kind: 'tireSize' });
 
     const hasHistory = opts.items.some((i) => i.type === 'service' || i.type === 'manual') || Number.isFinite(last);
     // With a history but no record of a usual job (the tires, first): ask for it, it is what lets the timeline say when the next one is due.

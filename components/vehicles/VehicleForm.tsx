@@ -43,9 +43,12 @@ interface VehicleFormProps {
     topInset?: number;
     /** Pads the fixed footer for the home indicator; off when a tab bar sits below. */
     safeBottom?: boolean;
+    /** Opens on this section (and closes the first one) instead of on the vehicle's basic data. */
+    openSection?: VehicleFormSection;
 }
 
 type SectionKey = 'info' | 'technical' | 'tires' | 'insurance' | 'additional';
+export type VehicleFormSection = SectionKey;
 
 /** GPS tracker select. The backend keeps only a yes/no (`hasGps`). */
 type GpsOption = '' | 'none' | 'builtin' | 'aftermarket';
@@ -246,7 +249,7 @@ const toPayload = (v: FormValues, hidden: HiddenDecoded | null): VehicleFormPayl
  * step of sign-up. Laid out as the Claude Design "Add Vehicle" mock: VIN card
  * first (the one required field), collapsible sections, and a fixed Save bar.
  */
-export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, header, safeBottom, topInset = 18 }: VehicleFormProps) {
+export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, header, safeBottom, topInset = 18, openSection }: VehicleFormProps) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const [values, setValues] = useState<FormValues>(() => toValues(initialValue));
@@ -254,11 +257,12 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
     const [decoded, setDecoded] = useState(false);
     const [errors, setErrors] = useState<Partial<Record<FieldKey, ErrorCode>>>({});
     const [open, setOpen] = useState<Record<SectionKey, boolean>>({
-        info: true,
+        info: !openSection,
         technical: false,
         tires: false,
         insurance: false,
         additional: false,
+        ...(openSection ? { [openSection]: true } : {}),
     });
     // Rear mirrors front until unticked; starts unticked only when the saved sizes differ.
     const [rearSame, setRearSame] = useState(
