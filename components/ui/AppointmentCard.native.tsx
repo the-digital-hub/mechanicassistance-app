@@ -296,13 +296,14 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
             ? []
             : [
                 { icon: MapPin, label: t('appointments.list.card.rows.location'), value: locationLabel },
-                {
+                // The distance only helps the technician; to the owner it would be how far they are from their own address.
+                ...(isMechanic ? [{
                     icon: Route,
                     label: t('appointments.list.card.rows.distance'),
                     value: distanceKm != null
-                        ? t(isMechanic ? 'appointments.list.card.distanceApprox' : 'appointments.list.card.distanceExact', { miles: kmToMiles(distanceKm).toFixed(1) })
+                        ? t('appointments.list.card.distanceApprox', { miles: kmToMiles(distanceKm).toFixed(1) })
                         : t('appointments.list.card.notAvailable'),
-                },
+                }] : []),
             ]),
         ...(isPast ? [] : [dateRow]),
         // The stars each side gave for this one job — the dashboard only shows the average.
@@ -407,8 +408,8 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
             ) : null}
             {isMechanic && state === 'offered' && appointment.offerExpiresAt ? <OfferHeldBanner expiresAt={appointment.offerExpiresAt} /> : null}
 
-            {/* Fixed map: the owner sees their own pin, a mechanic only the zone */}
-            {!isPast && !isVideoCall && !compactOffer && (
+            {/* Fixed map of the zone, for the technician. The owner knows where their own vehicle is: the address row says it. */}
+            {isMechanic && !isPast && !isVideoCall && !compactOffer && (
                 <View className="mt-3">
                     {hasLocation ? (
                         <>
