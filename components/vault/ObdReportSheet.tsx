@@ -1,9 +1,9 @@
-import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
 import { OwnerSheet } from '@/components/dashboard/OwnerHomeBlocks';
+import { FileViewerModal } from '@/components/vault/FileViewerModal';
 import { absoluteMediaUrl, type ObdCode } from '@/lib/dao/OnSiteDAO';
 import { requestObdDAO, type RequestObdReport } from '@/lib/dao/RequestObdDAO';
 import type { VaultItem } from '@/lib/dao/VehicleVaultDAO';
@@ -30,11 +30,16 @@ export function ObdReportSheet({ item, onClose }: { item: VaultItem | null; onCl
     const [loading, setLoading] = useState(false);
     const [opening, setOpening] = useState(false);
     const [fileError, setFileError] = useState(false);
+    const [fileUrl, setFileUrl] = useState<string | null>(null);
+    // iOS cannot show a modal over one that is still animating: the sheet steps aside, the file opens, and the sheet comes back after it.
+    const [aside, setAside] = useState(false);
 
     const requestId = item?.requestId ?? null;
     useEffect(() => {
         setReport(null);
         setFileError(false);
+        setFileUrl(null);
+        setAside(false);
         if (!requestId) return;
         let alive = true;
         setLoading(true);
@@ -54,7 +59,9 @@ export function ObdReportSheet({ item, onClose }: { item: VaultItem | null; onCl
         setFileError(false);
         try {
             const link = await requestObdDAO.fileLink(requestId);
-            await openBrowserAsync(absoluteMediaUrl(link.url), { presentationStyle: WebBrowserPresentationStyle.AUTOMATIC });
+            const url = absoluteMediaUrl(link.url);
+            setAside(true);
+            setTimeout(() => setFileUrl(url), 450);
         } catch {
             setFileError(true);
         } finally {
@@ -62,8 +69,14 @@ export function ObdReportSheet({ item, onClose }: { item: VaultItem | null; onCl
         }
     };
 
+    const closeFile = () => {
+        setFileUrl(null);
+        setTimeout(() => setAside(false), 450);
+    };
+
     return (
-        <OwnerSheet visible={!!item} title={t('vault.obd.title')} subtitle={t('vault.obd.subtitle')} onClose={onClose} scrollBody>
+        <>
+        <OwnerSheet visible={!!item && !aside} title={t('vault.obd.title')} subtitle={t('vault.obd.subtitle')} onClose={onClose} scrollBody>
             <View style={{ gap: 12 }}>
                 {loading ? <ActivityIndicator color="#0047AB" /> : null}
 
@@ -114,5 +127,7 @@ export function ObdReportSheet({ item, onClose }: { item: VaultItem | null; onCl
                 ) : null}
             </View>
         </OwnerSheet>
+        <FileViewerModal url={fileUrl} title={t('vault.obd.title')} onClose={closeFile} />
+        </>
     );
 }
