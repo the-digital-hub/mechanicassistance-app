@@ -171,6 +171,7 @@ export default function DashboardScreen() {
         setUndo({ id: `${key}:${Date.now()}`, key });
     };
     const [activeJobsCollapsed, setActiveJobsCollapsed] = useState(false);
+    const [careCollapsed, setCareCollapsed] = useState(false);
     // Which group of the owner's open requests is shown ('all' = every group, each under its own header).
     const [requestFilter, setRequestFilter] = useState<RequestGroup | 'all'>('all');
     const [requestTab, setRequestTab] = useState<'immediate' | 'scheduled' | 'video'>('immediate');
@@ -1430,8 +1431,8 @@ export default function DashboardScreen() {
                 {/* Vehicle care & activity */}
                 {vehicle && (
                     <View style={{ marginTop: 24 }}>
-                        <OwnerSectionTitle title={t('dashboard.user.vehicleCare.title')} />
-                        <VehicleCareCard
+                        <OwnerSectionTitle title={t('dashboard.user.vehicleCare.title')} collapsed={careCollapsed} onToggle={() => setCareCollapsed((v) => !v)} />
+                        {!careCollapsed && <VehicleCareCard
                             name={<VehicleTitle vehicle={vehicle} />}
                             ids={<VehicleIdsRow plate={vehicle.plate} vin={vehicle.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} />}
                             canSwitch={vehicles.length > 1}
@@ -1444,7 +1445,7 @@ export default function DashboardScreen() {
                             vaultLabel={t('vault.link')}
                             vaultSub={t('vault.linkSub')}
                             onVault={() => router.push({ pathname: '/(tabs)/vehicle-vault', params: { vehicleId: vehicle.id ?? '' } } as never)}
-                        />
+                        />}
                         {recent.length > 0 && (
                             <View style={{ marginTop: 20 }}>
                                 <OwnerSectionTitle title={t('dashboard.user.recent.title')} />
