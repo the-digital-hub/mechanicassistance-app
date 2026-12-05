@@ -1369,6 +1369,9 @@ export default function DashboardScreen() {
                                         status={item.status}
                                         offerExpiresAt={item.offerExpiresAt}
                                         offersCloseAt={item.offersCloseAt}
+                                        date={item.date}
+                                        startNow={item.startNow}
+                                        startedAt={item.startedAt}
                                         onPress={guard(() => openRequest(item))}
                                         onCancel={guard(() => cancelRequest(item.id))}
                                     />

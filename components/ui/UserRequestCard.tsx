@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Car, ClipboardList, Clock, MapPin, ShieldCheck, Store } from 'lucide-react-native';
+import { Calendar, Car, ClipboardList, Clock, MapPin, ShieldCheck, Store } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -8,7 +8,7 @@ import type { AppointmentStatus } from '@/context/AppointmentsContext';
 import type { AssistanceType } from '@/lib/dao/interfaces';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useOpenOfferCount } from '@/hooks/useOpenOfferCount';
-import { formatLocalDateTime } from '@/lib/video/videoCallTime';
+import { formatLocalDateTime, videoCallBookedLabel } from '@/lib/video/videoCallTime';
 import { parseRequestNotes } from '@/lib/scheduled/provider';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
 
@@ -28,6 +28,10 @@ interface UserRequestCardProps {
     offerExpiresAt?: string | null;
     /** A scheduled request: when the window to receive offers ends (ISO). Past it, the card no longer says it is searching. */
     offersCloseAt?: string | null;
+    /** Video calls: the booked time (ISO), or `startNow` for one asked for right away. Its card says when instead of a place. */
+    date?: string | null;
+    startNow?: boolean;
+    startedAt?: string | null;
     onPress: () => void;
     /** Only rendered while the request can still be called off (pending/offered). */
     onCancel?: () => void;
@@ -49,6 +53,9 @@ export function UserRequestCard({
     status,
     offerExpiresAt,
     offersCloseAt,
+    date,
+    startNow,
+    startedAt,
     onPress,
     onCancel,
 }: UserRequestCardProps) {
@@ -153,12 +160,16 @@ export function UserRequestCard({
 
     const badge = getStatusBadge();
 
+    const videoBooked = type === 'videocall' ? videoCallBookedLabel({ date, startNow, startedAt }, i18n.language) : null;
     const infoRows = [
         car ? { key: 'vehicle', Icon: Car, label: t('dashboard.user.requestVehicleLabel'), value: car } : null,
         // In-shop scheduled work has no "my location": it says the modality (and how far the owner will go) instead.
         inShop
             ? { key: 'modality', Icon: Store, label: t('scheduledOffers.hub.modality'), value: shopRadius !== null ? t('scheduledOffers.hub.modeShopWithin', { count: shopRadius }) : t('scheduledOffers.hub.modeShop') }
-            : address ? { key: 'location', Icon: MapPin, label: t('dashboard.user.requestLocationLabel'), value: address } : null,
+            : type === 'videocall'
+                // A video call has no place ("Remote Video Call" says nothing): it says when it is.
+                ? { key: 'when', Icon: Calendar, label: videoBooked && !startNow ? t('appointments.videoCall.scheduledFor') : t('requestDetail.videoCallWhen').charAt(0) + t('requestDetail.videoCallWhen').slice(1).toLowerCase(), value: videoBooked ?? t('requestDetail.videoCallNow') }
+                : address ? { key: 'location', Icon: MapPin, label: t('dashboard.user.requestLocationLabel'), value: address } : null,
         // A scheduled request still taking quotes says when the window closes (a quote that came in can still be picked until then).
         waitingForQuotes && offersCloseAt
             ? { key: 'closes', Icon: Clock, label: t('dashboard.user.requestWindowLabel'), value: formatLocalDateTime(offersCloseAt, i18n.language) }
