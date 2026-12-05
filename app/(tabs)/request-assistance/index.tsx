@@ -201,7 +201,7 @@ function TypeCard({
 export default function RequestAssistanceTypeScreen() {
     const router = useRouter();
     const { t } = useTranslation();
-    const { types, loading, languageId } = useAssistanceTypeCatalog();
+    const { types, languageId } = useAssistanceTypeCatalog();
     // Id of the type whose card check is running; blocks every card meanwhile.
     const [checkingId, setCheckingId] = useState<string | null>(null);
     // Where to resume once a card is saved; set while the card-required popup is open.
@@ -310,12 +310,7 @@ export default function RequestAssistanceTypeScreen() {
                     {t('requestAssistance.type.subtitle')}
                 </Text>
 
-                {loading ? (
-                    <View className="rounded-xl border border-gray-100 p-6 items-center mb-2">
-                        <ActivityIndicator size="small" color="#0047AB" />
-                    </View>
-                ) : null}
-
+                {/* No spinner block in the flow: the bundled list is already on screen, and a block that comes and goes pushed the cards down and up. */}
                 <View className="gap-2">
                     {featured ? <FeaturedTypeCard key={featured.id} {...cardProps(featured)} /> : null}
                     {restNormal.map(item => (
