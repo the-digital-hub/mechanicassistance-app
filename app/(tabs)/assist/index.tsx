@@ -10,7 +10,7 @@ import { EmptyStateIcon } from '@/components/ui/EmptyStateIcon';
 import { RequestTypeTabs } from '@/components/dashboard/MechanicHomeBlocks';
 import { QuoteWaitingCard } from '@/components/scheduled/QuoteWaitingCard';
 import { RequestsFilterSheet } from '@/components/scheduled/RequestsFilterSheet';
-import { hasSentQuote, quotesWaiting } from '@/lib/scheduled/quotes';
+import { hasSentQuote, isOpenForQuotes, quotesWaiting } from '@/lib/scheduled/quotes';
 import { ScheduledCardRows } from '@/components/scheduled/ScheduledCardRows';
 import { VideoCallCardRows } from '@/components/dashboard/VideoCallCardRows';
 import { ImmediateCardRows } from '@/components/dashboard/ImmediateCardRows';
@@ -98,7 +98,7 @@ export default function AssistanceRequestsScreen() {
   }, []);
   const visibleRequests = useMemo(
     // A scheduled request this technician already quoted is not new any more: it is under "Your quotes".
-    () => [...requests, ...marketplaceFeed.items].filter((req) => !declinedIds.has(req.id) && !hasSentQuote(req)),
+    () => [...requests, ...marketplaceFeed.items].filter((req) => !declinedIds.has(req.id) && !hasSentQuote(req) && isOpenForQuotes(req)),
     [requests, marketplaceFeed.items, declinedIds]
   );
   // The quotes waiting for the customer, the one that closes first on top.

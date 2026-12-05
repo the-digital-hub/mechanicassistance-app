@@ -5,6 +5,16 @@ export function hasSentQuote(r: Pick<AssistanceRequest, 'myQuote'>): boolean {
     return !!r.myQuote;
 }
 
+/**
+ * A scheduled request whose window to receive quotes has closed is over: it cannot be quoted any more, so it does not belong with the new
+ * requests (the days it asks for have usually passed too). Other kinds of request have no such window.
+ */
+export function isOpenForQuotes(r: Pick<AssistanceRequest, 'type' | 'offersCloseAt'>, now: number = Date.now()): boolean {
+    if (r.type !== 'scheduled') return true;
+    const end = r.offersCloseAt ? Date.parse(r.offersCloseAt) : NaN;
+    return !Number.isFinite(end) || end > now;
+}
+
 /** A quote still waiting for the customer: sent, not decided, and the customer's window has not closed. */
 export function isQuoteWaiting(r: Pick<AssistanceRequest, 'myQuote' | 'offersCloseAt'>, now: number = Date.now()): boolean {
     if (!r.myQuote) return false;

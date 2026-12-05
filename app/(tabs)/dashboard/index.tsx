@@ -14,7 +14,7 @@ import type { AttentionSlide } from '@/components/dashboard/AttentionCard';
 import { useAttentionState } from '@/lib/dashboard/useAttentionState';
 import { useScheduledAttention } from '@/lib/scheduled/useScheduledAttention';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
-import { hasSentQuote, quotesWaiting } from '@/lib/scheduled/quotes';
+import { hasSentQuote, isOpenForQuotes, quotesWaiting } from '@/lib/scheduled/quotes';
 import { ScheduledCardRows } from '@/components/scheduled/ScheduledCardRows';
 import { VideoCallCardRows } from '@/components/dashboard/VideoCallCardRows';
 import { ImmediateCardRows } from '@/components/dashboard/ImmediateCardRows';
@@ -187,7 +187,7 @@ export default function DashboardScreen() {
     const { lastMessage } = useSocket();
     const marketplaceFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage);
     // The tips (see hooks/useMechanicTips): what the profile lacks, then what the stage calls for (first offer, a lull); "not now" hides one a few days.
-    const openRequestCount = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r)).length;
+    const openRequestCount = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r) && isOpenForQuotes(r)).length;
     const mechanicTips = useMechanicTips(user, user?.role === 'mechanic', { appointments, openRequests: openRequestCount, completedCount: mechanicStats ? mechanicStats.completedCount : null });
     const ownerTips = useOwnerTips(user, user?.role === 'user', vehiclesLoaded ? vehicles.length : null, appointments);
     const weekdayName = (day: number) => new Date(2024, 0, 7 + day).toLocaleDateString(i18n.language, { weekday: 'long' });
@@ -357,7 +357,7 @@ export default function DashboardScreen() {
         const tabOf = (r: AssistanceRequest): 'immediate' | 'scheduled' | 'video' =>
             r.type === 'videocall' ? 'video' : r.type === 'scheduled' ? 'scheduled' : 'immediate';
         // A scheduled request already quoted by this technician is no longer "new": it lives under Your quotes.
-        const openRequests = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r));
+        const openRequests = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r) && isOpenForQuotes(r));
         const waitingQuotes = quotesWaiting(marketplaceFeed.items);
         // Only the types that have requests get a tab.
         const requestTabs = (['immediate', 'scheduled', 'video'] as const)
