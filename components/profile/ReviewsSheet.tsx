@@ -6,6 +6,7 @@ import { AO, Stars } from '@/components/offer/OfferSections';
 import { OwnerSheet } from '@/components/dashboard/OwnerHomeBlocks';
 import { useUser } from '@/context/UserContext';
 import type { ProfileReview } from '@/hooks/useProfileReviews';
+import { humanizeReviewTag } from '@/lib/reviews/tags';
 
 const K = 'profile.reviews';
 
@@ -82,7 +83,7 @@ export function ReviewsSheet({ visible, onClose, isTechnician, average, count, i
                                 <View className="flex-row flex-wrap" style={{ gap: 6 }}>
                                     {r.tags.map((tag) => (
                                         <View key={tag} style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: AO.blueSoft }}>
-                                            <Text className="font-outfit-bold" style={{ fontSize: 13, color: AO.blue }}>{tag}</Text>
+                                            <Text className="font-outfit-bold" style={{ fontSize: 13, color: AO.blue }}>{t(`appointments.ownerReview.tags.${tag}`, { defaultValue: humanizeReviewTag(tag) })}</Text>
                                         </View>
                                     ))}
                                 </View>

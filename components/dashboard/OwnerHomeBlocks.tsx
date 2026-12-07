@@ -384,8 +384,9 @@ export function OwnerSheet({ visible, title, subtitle, onClose, children, scroll
                         borderTopRightRadius: 28,
                         paddingHorizontal: 20,
                         paddingTop: 10,
-                        // The home indicator's room is not needed with the keyboard right under the sheet.
-                        paddingBottom: Platform.OS === 'ios' && keyboard > 0 ? 14 : 34,
+                        // Android draws the Modal under its navigation buttons: the sheet adds their height. On iOS the home indicator's room
+                        // (34) is not needed with the keyboard right under the sheet.
+                        paddingBottom: Platform.OS === 'android' ? 18 + insets.bottom : keyboard > 0 ? 14 : 34,
                         ...(fixedHeight && maxHeight ? { height: maxHeight } : { maxHeight }),
                         opacity: sheetOpacity,
                         transform: [{ translateY: sheetShift }],
