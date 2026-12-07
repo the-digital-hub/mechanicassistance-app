@@ -263,7 +263,7 @@ function VehicleVaultScreen() {
                         {/* What to do next, read from the history: the same swipeable strip as the dashboard's tips. */}
                         <View style={{ marginTop: 6, marginBottom: 20 }}>
                             <OwnerSectionTitle title={t('vault.next.title')} />
-                            <EarnNudgeStrip nudge={{ tips: tips }} />
+                            <EarnNudgeStrip nudge={{ tips: tips }} soft />
                         </View>
 
                         {/* What comes next, as a vertical timeline: typical intervals read against the history and the mileage. */}

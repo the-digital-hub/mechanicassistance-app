@@ -238,7 +238,7 @@ function TapPage({ onTap, style, children, testID, accessibilityLabel }: { onTap
     );
 }
 
-export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
+export function EarnNudgeStrip({ nudge, soft }: { nudge: EarnNudge; /** The soft blue of the owner's vehicle card (tint and thin line) instead of white, the icon on white. */ soft?: boolean }) {
     const tips = nudge.tips ?? [];
     const hasStatus = !!nudge.text;
     const pages = (hasStatus ? 1 : 0) + tips.length;
@@ -270,7 +270,7 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
     // After every hook (an early return above them changes the hook count between renders).
     if (pages === 0) return null;
     return (
-        <View style={{ paddingTop: 14, paddingBottom: pages > 1 ? 12 : 14, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: C.borderSoft }} testID="earn-nudge">
+        <View style={{ paddingTop: 14, paddingBottom: pages > 1 ? 12 : 14, borderRadius: 20, backgroundColor: soft ? '#F4F8FF' : '#FFFFFF', borderWidth: 1, borderColor: soft ? '#DCE8FF' : C.borderSoft }} testID="earn-nudge">
             <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
                 {/* Pages of different heights share the tallest one's room; each sits in the middle of it, so a short tip does not hang from the top. */}
                 <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onSwipeEnd} scrollEventThrottle={16} bounces={false} scrollEnabled={pages > 1} contentContainerStyle={{ alignItems: 'center' }}>
@@ -281,7 +281,7 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
                         const body = (
                             <>
                                 <View className="flex-row items-center" style={{ gap: 8, paddingRight: onDismiss ? 24 : 0 }}>
-                                    <View className="items-center justify-center" style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: tone.bg }}>
+                                    <View className="items-center justify-center" style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: soft ? '#FFFFFF' : tone.bg }}>
                                         <Icon size={16} color={tone.fg} />
                                         {live ? <View style={{ position: 'absolute', top: -3, right: -3 }}><LiveDot /></View> : null}
                                     </View>
