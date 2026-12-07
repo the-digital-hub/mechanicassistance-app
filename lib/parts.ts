@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 import type { VinDecodeResult } from './dao/interfaces';
 
 /**
@@ -97,6 +98,9 @@ export async function searchNearbyPartsStores(lat: number, lng: number): Promise
             headers: {
                 'Content-Type': 'application/json',
                 'X-Goog-Api-Key': key,
+                // A key restricted to the app (iOS bundle / Android package) only answers when the request says which app it is.
+                ...(Platform.OS === 'ios' && Constants.expoConfig?.ios?.bundleIdentifier ? { 'X-Ios-Bundle-Identifier': Constants.expoConfig.ios.bundleIdentifier } : {}),
+                ...(Platform.OS === 'android' && Constants.expoConfig?.android?.package ? { 'X-Android-Package': Constants.expoConfig.android.package } : {}),
                 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location,places.currentOpeningHours,places.nationalPhoneNumber',
             },
             body: JSON.stringify({
@@ -106,10 +110,14 @@ export async function searchNearbyPartsStores(lat: number, lng: number): Promise
                 locationRestriction: { circle: { center: { latitude: lat, longitude: lng }, radius: RADIUS_METERS } },
             }),
         });
-        if (!res.ok) return [];
+        if (!res.ok) {
+            console.warn(`[parts] Places nearby search failed (${res.status}): ${(await res.text().catch(() => '')).slice(0, 200)}`);
+            return [];
+        }
         const json = (await res.json()) as { places?: GooglePlace[] };
         return parseNearbyStores(json.places ?? [], lat, lng);
-    } catch {
+    } catch (e) {
+        console.warn('[parts] Places nearby search failed', e);
         return [];
     }
 }

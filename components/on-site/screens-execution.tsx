@@ -96,6 +96,9 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
     const store: Store = chosen
         ? { name: chosen.name, address: chosen.address, latitude: chosen.latitude, longitude: chosen.longitude, distanceMiles: chosen.distanceMiles, etaMinutes: Math.max(3, Math.round((chosen.distanceMiles / 25) * 60)) }
         : fallbackStore;
+    // Picking an open store is the confirmation; the manual check only stands in when Google found none.
+    const noStores = nearby !== null && nearby.length === 0;
+    const shopConfirmed = chosen ? chosen.openNow !== false : noStores && shopOpen;
     const closeTime = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
     const vehicleText = vehicleSearchText(vehicle);
     // What the VIN adds to the name: trim, engine, drive. Without it the counter can't tell which brake pads fit.
@@ -264,7 +267,16 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                             <Text className="font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.nearbyLoading`)}</Text>
                         </View>
                     ) : nearby.length === 0 ? (
-                        <Text className="font-outfit-regular text-[13px] px-4 py-4" style={{ color: OS.muted }}>{t(`${k}.nearbyEmpty`)}</Text>
+                        <>
+                            <Text className="font-outfit-regular text-[13px] px-4 py-4" style={{ color: OS.muted }}>{t(`${k}.nearbyEmpty`)}</Text>
+                            <TouchableOpacity onPress={() => setShopOpen((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked: shopOpen }} className="flex-row items-start gap-3 px-4 pb-4">
+                                <View style={{ marginTop: 1 }}><Checkbox checked={shopOpen} size={20} /></View>
+                                <View className="flex-1">
+                                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{t(`${k}.shopOpen`)}</Text>
+                                    <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }}>{t(`${k}.shopOpenSub`)}</Text>
+                                </View>
+                            </TouchableOpacity>
+                        </>
                     ) : (
                         nearby.slice(0, 5).map((n, i, list) => {
                             const selected = n.id === storeId;
@@ -304,33 +316,15 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                             );
                         })
                     )}
-                </Card>
-
-                <Card>
-                    <TouchableOpacity onPress={() => setShopOpen((v) => !v)} className="flex-row items-start gap-3 px-4 py-3.5" style={{ borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
-                        <View style={{ marginTop: 1 }}><Checkbox checked={shopOpen} size={20} /></View>
-                        <View className="flex-1">
-                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{t(`${k}.shopOpen`)}</Text>
-                            <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }}>{t(`${k}.shopOpenSub`)}</Text>
-                            {chosen && chosen.openNow ? (
-                                <View className="flex-row items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full" style={{ backgroundColor: OS.greenSoft, alignSelf: 'flex-start' }}>
-                                    <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: OS.green }} />
-                                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.greenDark }}>
-                                        {`${chosen.name} · ${chosen.closesAt ? t(`${k}.openUntil`, { time: closeTime(chosen.closesAt) }) : t(`${k}.openNow`)} · ${t(`${k}.milesAway`, { miles: chosen.distanceMiles })}`}
-                                    </Text>
-                                </View>
-                            ) : null}
-                        </View>
-                    </TouchableOpacity>
-                    <View className="p-4">
+                    <View className="p-4" style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
                         <Text className="font-outfit-bold text-[13px] mb-1" style={{ color: OS.text }}>{t(`${k}.approvalTitle`)}</Text>
                         <Text className="font-outfit-regular text-[13px] mb-3" style={{ color: OS.muted }}>{t(`${k}.approvalSub`)}</Text>
                         {approval === 'idle' ? (
                             <TouchableOpacity
                                 onPress={() => setApproval('sent')}
-                                disabled={!shopOpen}
+                                disabled={!shopConfirmed}
                                 className="items-center py-3.5"
-                                style={{ borderRadius: 13, backgroundColor: shopOpen ? OS.blue : OS.blueIce }}
+                                style={{ borderRadius: 13, backgroundColor: shopConfirmed ? OS.blue : OS.blueIce }}
                             >
                                 <Text className="text-white font-outfit-bold text-sm">{t(`${k}.sendApproval`)}</Text>
                             </TouchableOpacity>
@@ -355,7 +349,7 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                 <PrimaryButton
                     label={t(`${k}.confirm`)}
                     onPress={() => onDone({ partsTotal, parts: parts.filter((p) => p.checked), store, receiptCode })}
-                    disabled={!(shopOpen && approval === 'approved')}
+                    disabled={!(shopConfirmed && approval === 'approved')}
                 />
             </ActionBar>
         </>
