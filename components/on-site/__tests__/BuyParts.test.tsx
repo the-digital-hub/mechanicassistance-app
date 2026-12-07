@@ -58,6 +58,19 @@ describe('ScreenBuyParts', () => {
         expect(searched[0]).toEqual([25.8, -80.2]); // around the job address, not the technician's position
     });
 
+    it('folds the stores into the chosen one, with a way to change it', async () => {
+        const tree = render(<ScreenBuyParts obdFilled vehicle="Ford Mustang (2024)" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={jest.fn()} />);
+        fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
+        await act(async () => {});
+        expect(tree.queryByTestId('change-store')).toBeNull(); // the pre-picked one keeps the list open
+        fireEvent.press(tree.getByRole('radio')); // untick it ...
+        fireEvent.press(tree.getByRole('radio')); // ... and pick it: now it is a choice
+        expect(tree.getByTestId('change-store')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.buyParts.view.list')).toBeNull();
+        fireEvent.press(tree.getByTestId('change-store'));
+        expect(tree.getByText('appointments.onSite.buyParts.view.list')).toBeTruthy();
+    });
+
     it('has no shop-is-open check: the owner approval is the only gate', async () => {
         const onDone = jest.fn();
         const tree = render(<ScreenBuyParts obdFilled vehicle="Ford Mustang (2024)" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={onDone} />);

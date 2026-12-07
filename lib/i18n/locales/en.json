@@ -1916,6 +1916,7 @@
         "view": { "list": "List", "map": "Map" },
         "jobHere": "Job address",
         "pickOnMap": "Tap a store on the map",
+        "changeStore": "Change store",
         "summaryParts": "Parts bought",
         "buyAt": "Where to buy them",
         "summaryStore": "Bought at",

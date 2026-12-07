@@ -148,6 +148,9 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
     // The stores around the technician (Google Places) and the one chosen.
     const [nearby, setNearby] = React.useState<NearbyStore[] | null>(null);
     const [storeId, setStoreId] = React.useState<string | null>(null);
+    // Once the technician picks a store the list folds into that store (with "Change store"); the pre-picked first one keeps the list open.
+    const [picking, setPicking] = React.useState(true);
+    const pickStore = (id: string | null) => { setStoreId(id); setPicking(id === null); };
     const [viewMode, setViewMode] = React.useState<'list' | 'map'>('list');
     const [searching, setSearching] = React.useState(false);
     const findStores = async () => {
@@ -161,6 +164,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         const sorted = [...found].sort((x, y) => Number(y.openNow === true) - Number(x.openNow === true));
         setNearby(sorted);
         setStoreId(sorted[0]?.id ?? null); // the first one is pre-picked; tapping another changes it
+        setPicking(true);
         setSearching(false);
     };
     const chosen = nearby?.find((n) => n.id === storeId) ?? null;
@@ -256,7 +260,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                             const selected = n.id === storeId;
                             return (
                                 <View key={n.id} className="px-4 py-3" style={i < list.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}>
-                                    <TouchableOpacity onPress={() => setStoreId(selected ? null : n.id)} activeOpacity={0.7} accessibilityRole="radio" accessibilityState={{ selected }} className="flex-row items-start gap-3">
+                                    <TouchableOpacity onPress={() => pickStore(selected ? null : n.id)} activeOpacity={0.7} accessibilityRole="radio" accessibilityState={{ selected }} className="flex-row items-start gap-3">
                                         <View style={{ marginTop: 1 }}><Checkbox checked={selected} size={20} /></View>
                                         <View className="flex-1">
                                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{n.name}</Text>
@@ -484,6 +488,14 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                     </View>
                 ) : (
                     <Card>
+                        {chosen && !picking ? (
+                            <>
+                                {renderStore(chosen, 0, [chosen])}
+                                <TouchableOpacity onPress={() => setPicking(true)} accessibilityRole="button" testID="change-store" className="px-4 pb-3.5" style={{ marginLeft: 32 }}>
+                                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.changeStore`)}</Text>
+                                </TouchableOpacity>
+                            </>
+                        ) : (
                         <>
                             <View className="mt-3">
                                 <Segmented
@@ -512,7 +524,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                         >
                                             {jobLocation ? <Marker coordinate={{ latitude: jobLocation.lat, longitude: jobLocation.lng }} title={t(`${k}.jobHere`)} pinColor="#2B66F8" /> : null}
                                             {nearby.slice(0, 5).map((n) => (
-                                                <Marker key={n.id} coordinate={{ latitude: n.latitude, longitude: n.longitude }} title={n.name} pinColor={n.id === storeId ? '#1FA971' : '#CF6B6B'} onPress={() => setStoreId(n.id)} />
+                                                <Marker key={n.id} coordinate={{ latitude: n.latitude, longitude: n.longitude }} title={n.name} pinColor={n.id === storeId ? '#1FA971' : '#CF6B6B'} onPress={() => pickStore(n.id)} />
                                             ))}
                                         </MapView>
                                     </View>
@@ -520,6 +532,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                 </>
                             )}
                         </>
+                        )}
                     </Card>
                 )}
 

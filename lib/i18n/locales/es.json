@@ -1917,6 +1917,7 @@
         "view": { "list": "Lista", "map": "Mapa" },
         "jobHere": "Dirección del trabajo",
         "pickOnMap": "Tocá una tienda en el mapa",
+        "changeStore": "Cambiar tienda",
         "summaryParts": "Repuestos comprados",
         "buyAt": "Dónde comprarlos",
         "summaryStore": "Comprados en",
