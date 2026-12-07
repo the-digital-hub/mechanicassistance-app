@@ -256,7 +256,7 @@ export default function ProfileScreen() {
         </Text>
 
         {/* User Info Card: avatar on the left, name, rating and badges on the right */}
-        <View className="bg-white rounded-3xl mb-8 flex-row items-center" style={{ padding: 16, gap: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.10, shadowRadius: 10, elevation: 5 }}>
+        <View className="bg-white rounded-3xl mb-8 flex-row items-center" style={{ padding: 16, gap: 16, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }}>
           {/* Avatar Circle with Initials or Image */}
           <View className="rounded-full justify-center items-center overflow-hidden" style={{ width: 80, height: 80, backgroundColor: '#0047AB', shadowColor: '#0047AB', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 6 }}>
             {localProfileUri ? (
@@ -300,7 +300,7 @@ export default function ProfileScreen() {
                 ) : (
                   <Text className="font-outfit-medium" style={{ fontSize: 14, color: '#6B7490' }}>{t('appointments.list.card.noRatings')}</Text>
                 )}
-                {profileRating.ratingCount > 0 ? <ChevronRight size={16} color="#6B7490" /> : null}
+                {profileRating.ratingCount > 0 ? <ChevronRight size={18} color="#0047AB" /> : null}
               </TouchableOpacity>
             )}
 
@@ -318,7 +318,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* Language: one slim row, with both languages written out in full and the one in use filled. */}
-        <View className="bg-white rounded-2xl mb-6 flex-row items-center justify-between" style={{ paddingVertical: 10, paddingLeft: 14, paddingRight: 10, gap: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 }} testID="profile-language-card">
+        <View className="bg-white rounded-2xl mb-6 flex-row items-center justify-between" style={{ paddingVertical: 10, paddingLeft: 14, paddingRight: 10, gap: 10, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }} testID="profile-language-card">
           <View className="flex-row items-center" style={{ gap: 10 }}>
             <Globe size={20} color="#1E56E3" />
             <Text className="font-outfit-bold" style={{ ...TYPE.body, color: '#0B1530' }}>{t('settingsMenu.language')}</Text>
@@ -531,15 +531,18 @@ export default function ProfileScreen() {
                 {item.busy ? (
                   <ActivityIndicator color="#0047AB" />
                 ) : isGroup ? (
-                  // Groups point right (closed) and turn down while open; direct links show no arrow.
+                  // Groups point right (closed) and turn down while open, in blue; links to a screen show the same arrow, pale.
                   <RotatingChevron open={open} />
+                ) : item.route && !item.color ? (
+                  // A link that opens a screen: the same arrow, quieter than a dropdown's blue one.
+                  <ChevronRight size={24} color="#B4BFD8" />
                 ) : null}
               </TouchableOpacity>
             );
           };
 
           return (
-        <Animated.View layout={MENU_GLIDE} className="mb-6" style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.10, shadowRadius: 10, elevation: 5 }}>
+        <Animated.View layout={MENU_GLIDE} className="mb-6" style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }}>
           <Animated.View layout={MENU_GLIDE} className="bg-white rounded-3xl overflow-hidden">
             {menuItems.map((item, index) => {
               const last = index === menuItems.length - 1;
