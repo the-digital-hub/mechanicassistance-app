@@ -1658,6 +1658,7 @@
         "title": "Check-in complete",
         "subtitle": "Everything is in place. The assistance starts now.",
         "start": "Start assistance",
+        "startContinue": "Continue assistance",
         "items": {
           "code": "Customer's code verified",
           "codeQr": "Scanned the QR",

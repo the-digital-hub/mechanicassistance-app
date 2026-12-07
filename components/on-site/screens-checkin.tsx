@@ -446,7 +446,7 @@ export function ScreenCheckinDone({ visit, vin, feasibility, extra, onStart }: {
             icon={ClipboardCheck}
             title={t(`${k}.title`)}
             subtitle={t(`${k}.subtitle`)}
-            action={t(`${k}.start`)}
+            action={t(`${k}.${extra ? 'startContinue' : 'start'}`)}
             onAction={onStart}
             testID="check-in-done"
         >

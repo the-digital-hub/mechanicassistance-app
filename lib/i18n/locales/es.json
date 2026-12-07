@@ -1659,6 +1659,7 @@
         "title": "Check-in realizado",
         "subtitle": "Todo está listo. Comienza la asistencia.",
         "start": "Comenzar asistencia",
+        "startContinue": "Continuar asistencia",
         "items": {
           "code": "Código del cliente verificado",
           "codeQr": "Escaneaste el QR",
