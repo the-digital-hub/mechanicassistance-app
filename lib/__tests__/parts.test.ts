@@ -37,3 +37,16 @@ describe('nearby stores', () => {
         expect(stores[1].closesAt).toBeUndefined();
     });
 });
+
+describe('parseOsmStores', () => {
+    it('keeps named shops with a position, nearest first, with address and phone', () => {
+        const { parseOsmStores } = jest.requireActual('../parts');
+        const out = parseOsmStores([
+            { id: 1, type: 'node', lat: 25.9, lon: -80.2, tags: { name: 'Far Parts' } },
+            { id: 2, type: 'way', center: { lat: 25.801, lon: -80.2 }, tags: { name: 'NAPA', 'addr:housenumber': '10', 'addr:street': 'Main St', 'addr:city': 'Miami', phone: '+1 305 555 0100' } },
+            { id: 3, type: 'node', lat: 25.8, lon: -80.2, tags: {} },
+        ], 25.8, -80.2);
+        expect(out.map((s: { name: string }) => s.name)).toEqual(['NAPA', 'Far Parts']);
+        expect(out[0]).toMatchObject({ address: '10 Main St, Miami', phone: '+1 305 555 0100' });
+    });
+});
