@@ -48,7 +48,6 @@ export interface PartsOrder {
     partsTotal: number;
     parts: Part[];
     store: Store;
-    receiptCode: string;
 }
 
 export interface RedirectReason {
@@ -70,6 +69,36 @@ export function Section({ title, sub }: { title: string; sub?: string }) {
             <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{title}</Text>
             {sub ? <Text className="font-outfit-regular mt-0.5" style={{ ...TYPE.helper, color: OS.muted }}>{sub}</Text> : null}
         </View>
+    );
+}
+
+/** The store with Call and Directions (the technician goes there, or went there). */
+export function PartsStoreCard({ store }: { store: Store }) {
+    const { t } = useTranslation();
+    const k = 'appointments.onSite.buyParts';
+    return (
+        <Card>
+            <View className="px-4 py-3">
+                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{store.name}</Text>
+                {store.address ? <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }}>{store.address}</Text> : null}
+                <Text className="font-outfit-semibold text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: store.distanceMiles })}</Text>
+                <View className="flex-row mt-2.5" style={{ gap: 8 }}>
+                    <TouchableOpacity
+                        onPress={() => void Linking.openURL(store.phone ? `tel:${store.phone.replace(/[^0-9+]/g, '')}` : `https://www.google.com/search?q=${encodeURIComponent(`${store.name} ${store.address} phone`)}`).catch(() => undefined)}
+                        accessibilityRole="button"
+                        className="flex-row items-center px-3 py-2"
+                        style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}
+                    >
+                        <Ionicons name="call-outline" size={16} color={OS.blue} />
+                        <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.call`)}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => void openDirections({ address: store.address, lat: store.latitude, lng: store.longitude }, t('appointments.detail.info.mapsFailed'))} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                        <Ionicons name="navigate-outline" size={16} color={OS.blue} />
+                        <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.directions`)}</Text>
+                    </TouchableOpacity>
+                </View>
+            </View>
+        </Card>
     );
 }
 
@@ -97,28 +126,7 @@ export function PartsSummary({ order }: { order: PartsOrder }) {
                 </View>
             </Card>
             <Section title={t(`${k}.summaryStore`)} />
-            <Card>
-                <View className="px-4 py-3">
-                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{store.name}</Text>
-                    {store.address ? <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }}>{store.address}</Text> : null}
-                    <Text className="font-outfit-semibold text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: store.distanceMiles })}</Text>
-                    <View className="flex-row mt-2.5" style={{ gap: 8 }}>
-                        <TouchableOpacity
-                            onPress={() => void Linking.openURL(store.phone ? `tel:${store.phone.replace(/[^0-9+]/g, '')}` : `https://www.google.com/search?q=${encodeURIComponent(`${store.name} ${store.address} phone`)}`).catch(() => undefined)}
-                            accessibilityRole="button"
-                            className="flex-row items-center px-3 py-2"
-                            style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}
-                        >
-                            <Ionicons name="call-outline" size={16} color={OS.blue} />
-                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.call`)}</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity onPress={() => void openDirections({ address: store.address, lat: store.latitude, lng: store.longitude }, t('appointments.detail.info.mapsFailed'))} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
-                            <Ionicons name="navigate-outline" size={16} color={OS.blue} />
-                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.directions`)}</Text>
-                        </TouchableOpacity>
-                    </View>
-                </View>
-            </Card>
+            <PartsStoreCard store={store} />
         </>
     );
 }
@@ -179,7 +187,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         const value = cleaned === '' || Number.isNaN(Number(cleaned)) ? null : Number(cleaned);
         setParts((ps) => ps.map((p) => (p.id === id ? { ...p, price: value } : p)));
     };
-    const [receiptCode] = React.useState(() => `PT-${Math.floor(100000 + Math.random() * 900000)}`);
 
     const live = PARTS_APPROVAL_LIVE && !!appointmentId;
     const [request, setRequest] = React.useState<PartsRequest | null>(null);
@@ -469,6 +476,12 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         </View>
                     </Card>
                 ) : null}
+                {approval === 'approved' ? (
+                    <>
+                        <Section title={t(`${k}.buyAt`)} />
+                        <PartsStoreCard store={store} />
+                    </>
+                ) : null}
                 {request?.status === 'rejected' || request?.status === 'expired' ? (
                     <Card>
                         <View className="flex-row items-center gap-2.5 px-4 py-3.5">
@@ -506,7 +519,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 {approval === 'approved' ? (
                     <PrimaryButton
                         label={t(`${k}.confirm`)}
-                        onPress={() => onDone({ partsTotal, parts: parts.filter((p) => p.checked), store, receiptCode })}
+                        onPress={() => onDone({ partsTotal, parts: parts.filter((p) => p.checked), store })}
                     />
                 ) : (
                     <PrimaryButton
@@ -710,11 +723,10 @@ function WorkNotesList({ value, onChange }: { value: string; onChange: (next: st
 
 // ─────────── Resolve the issue ───────────
 export function ScreenResolveIncident({
-    issue, partsOrder, workStartedAt, workNotes, onWorkNotesChange,
+    issue, workStartedAt, workNotes, onWorkNotesChange,
     onResolved, onNotResolved, part, onWorkDone, onProofDone,
 }: {
     issue: string;
-    partsOrder: PartsOrder | null;
     /** When the repair started, per the server (ISO); the timer counts from it. */
     workStartedAt: string | null;
     workNotes: string;
@@ -791,61 +803,6 @@ export function ScreenResolveIncident({
                             <TipCard />
                         </View>
 
-                {partsOrder ? (
-                    <>
-                        <View className="px-5 pt-4"><Eyebrow>{t(`${k}.pickupEyebrow`)}</Eyebrow></View>
-                        <View className="px-5 flex-row items-center flex-wrap gap-2.5">
-                            <Text className="font-outfit-bold text-2xl" style={{ color: OS.text }}>{t(`${k}.pickupTitle`)}</Text>
-                            <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: OS.greenSoft }}>
-                                <Text className="font-outfit-bold" style={{ ...TYPE.caption, color: OS.greenDark }}>{t(`${k}.paid`)}</Text>
-                            </View>
-                        </View>
-                        <Card>
-                            <View className="px-4 py-3" style={{ borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
-                                <Text className="font-outfit-bold" style={{ ...TYPE.body, color: OS.text }}>{t(`${k}.approvedTitle`)}</Text>
-                                <Text className="font-outfit-medium mt-0.5" style={{ ...TYPE.helper, color: OS.muted }}>{t(`${k}.approvedSub`)}</Text>
-                            </View>
-                            {partsOrder.parts.map((p, i) => (
-                                <View
-                                    key={p.id}
-                                    className="flex-row justify-between gap-3 px-4 py-2.5"
-                                    style={i < partsOrder.parts.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}
-                                >
-                                    <View className="flex-1">
-                                        <Text className="font-outfit-medium" style={{ ...TYPE.body, color: OS.text }}>{p.label}</Text>
-                                        {p.sku?.trim() ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: OS.muted }}>{`#${p.sku.trim()}`}</Text> : null}
-                                    </View>
-                                    <Text className="font-outfit-bold" style={{ ...TYPE.body, color: OS.blueDark }}>{p.price != null ? `$${p.price}` : '—'}</Text>
-                                </View>
-                            ))}
-                            <View className="mx-4 mt-3.5 px-4 py-3.5 rounded-2xl items-center" style={{ backgroundColor: OS.blueSoft }}>
-                                <Text className="font-outfit-bold text-center" style={{ ...TYPE.caption, letterSpacing: 0.6, color: OS.blueDark }}>{t(`${k}.ticket`)}</Text>
-                                <Text className="font-outfit-bold text-[22px] mt-1.5" style={{ color: OS.blueDark, letterSpacing: 1 }}>{partsOrder.receiptCode}</Text>
-                            </View>
-                            <View className="px-4 pt-3.5">
-                                <Text className="font-outfit-bold" style={{ ...TYPE.body, color: OS.text }}>{partsOrder.store.name}</Text>
-                                <Text className="font-outfit-regular mt-0.5" style={{ ...TYPE.helper, color: OS.muted }}>{partsOrder.store.address}</Text>
-                            </View>
-                            <View className="flex-row items-center gap-1.5 px-4 pt-2.5">
-                                <Ionicons name="time-outline" size={18} color={OS.blueDark} />
-                                <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: OS.blueDark }}>{t(`${k}.eta`, { minutes: partsOrder.store.etaMinutes })}</Text>
-                                <Text className="font-outfit-medium" style={{ ...TYPE.helper, color: OS.muted }}>{t(`${k}.distance`, { miles: partsOrder.store.distanceMiles })}</Text>
-                            </View>
-                            <View className="p-4">
-                                <View className="overflow-hidden" style={{ height: 180, borderRadius: 14 }}>
-                                    <MapView
-                                        provider={MAP_PROVIDER}
-                                        style={{ width: '100%', height: '100%' }}
-                                        initialRegion={{ latitude: partsOrder.store.latitude, longitude: partsOrder.store.longitude, latitudeDelta: 0.03, longitudeDelta: 0.03 }}
-                                    >
-                                        <Marker coordinate={{ latitude: partsOrder.store.latitude, longitude: partsOrder.store.longitude }} title={partsOrder.store.name} />
-                                    </MapView>
-                                </View>
-                            </View>
-                        </Card>
-                        <View className="px-5 pt-4"><Eyebrow>{t(`${k}.fixEyebrow`)}</Eyebrow></View>
-                    </>
-                ) : null}
 
                     </>
                 ) : null}

@@ -321,7 +321,6 @@ export default function OnSiteFlowScreen() {
             body = (
                 <ScreenResolveIncident
                     issue={reportedIssue(appointment)}
-                    partsOrder={partsOrder}
                     workStartedAt={visit?.workStartedAt ?? null}
                     workNotes={visit?.workNotes ?? ''}
                     onWorkNotesChange={(workNotes) => save({ workNotes })}
@@ -345,7 +344,6 @@ export default function OnSiteFlowScreen() {
             body = (
                 <ScreenResolveIncident
                     issue={reportedIssue(appointment)}
-                    partsOrder={partsOrder}
                     workStartedAt={visit?.workStartedAt ?? null}
                     workNotes={visit?.workNotes ?? ''}
                     onWorkNotesChange={(workNotes) => save({ workNotes })}

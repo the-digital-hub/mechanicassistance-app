@@ -79,7 +79,6 @@ describe('PartsSummary', () => {
             <PartsSummary
                 order={{
                     partsTotal: 209.5,
-                    receiptCode: 'PT-1',
                     parts: [
                         { id: 'a', label: 'Front brake pads', price: 89.5, checked: true, sku: 'BP-1' },
                         { id: 'b', label: 'Battery', price: 120, checked: true },
