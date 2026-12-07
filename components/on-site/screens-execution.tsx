@@ -318,7 +318,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 <Section title={t(`${k}.listTitle`)} sub={localObd ? t(`${k}.matched`) : t(`${k}.searchHint`)} />
                 <Card>
                     {parts.map((p, i) => (
-                        <View key={p.id} style={i < parts.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}>
+                        <View key={p.id} style={{ marginHorizontal: 12, marginTop: 12, borderRadius: 14, backgroundColor: '#EDF0F6', borderWidth: 1, borderColor: OS.border }}>
                             <View className="flex-row items-center gap-3 px-4 py-3">
                                 <TouchableOpacity onPress={() => toggle(p.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: p.checked }}>
                                     <Checkbox checked={p.checked} size={20} />
@@ -337,7 +337,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                         style={{ color: OS.muted }}
                                     />
                                 </TouchableOpacity>
-                                <View className="flex-row items-center px-3" style={{ minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: OS.border, backgroundColor: OS.page }}>
+                                <View className="flex-row items-center px-3" style={{ minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: OS.border, backgroundColor: '#fff' }}>
                                     <Text className="font-outfit-bold text-base" style={{ color: OS.mutedLight }}>$</Text>
                                     <TextInput
                                         value={p.price != null ? String(p.price) : ''}
