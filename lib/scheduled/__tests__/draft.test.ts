@@ -59,11 +59,11 @@ describe('time helpers', () => {
         expect(formatMinutes(0)).toBe('12:00 AM');
     });
 
-    it('lists today plus the next fourteen days (a 15 days period)', () => {
+    it('lists today plus the next seven days', () => {
         const days = bookableDates(NOW);
-        expect(days).toHaveLength(15);
+        expect(days).toHaveLength(8);
         expect(days[0]).toBe('2026-11-11');
-        expect(days[14]).toBe('2026-11-25');
+        expect(days[7]).toBe('2026-11-18');
     });
 
     it('applies the one-hour lead time only on the same day', () => {

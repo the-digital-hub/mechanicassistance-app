@@ -745,7 +745,7 @@
       "scheduled": {
         "title": "Asistencia programada",
         "description": "Elegí una fecha y hora que te convenga.",
-        "badge": "PERÍODO DE 15 DÍAS"
+        "badge": "PERÍODO DE 7 DÍAS"
       },
       "videoCall": {
         "title": "Asistencia por videollamada",

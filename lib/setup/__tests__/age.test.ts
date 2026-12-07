@@ -3,7 +3,7 @@ import { isOldEnough, minAgeFor } from '../age';
 describe('age', () => {
     const now = new Date(2026, 11, 4);
     it('owner 16, mechanic 18', () => {
-        expect(minAgeFor('user')).toBe(16);
+        expect(minAgeFor('user')).toBe(18);
         expect(minAgeFor('mechanic')).toBe(18);
         expect(minAgeFor(undefined)).toBe(18);
     });

@@ -745,7 +745,7 @@
       "scheduled": {
         "title": "Scheduled Assistance",
         "description": "Pick a date and time that works for you.",
-        "badge": "15 DAYS PERIOD"
+        "badge": "7 DAYS PERIOD"
       },
       "videoCall": {
         "title": "Video Call Assistance",
