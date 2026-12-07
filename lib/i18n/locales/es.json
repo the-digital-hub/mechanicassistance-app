@@ -1902,7 +1902,7 @@
         "eyebrow": "REPUESTOS NECESARIOS",
         "title": "Comprá los repuestos y seguí",
         "subtitle": "Confirmá los repuestos. Al dueño se le va a pedir que los pague en la plataforma antes de que los vayas a buscar.",
-        "noObd": "No hay escaneo OBD cargado — subilo para que los repuestos se sugieran solos. Por ahora, buscá los que necesitás abajo.",
+        "noObd": "No hay escaneo OBD cargado.",
         "uploadObd": "Subir escaneo OBD",
         "vehicleEyebrow": "Repuestos para este vehículo",
         "spec": { "trim": "Versión", "engine": "Motor", "drive": "Tracción", "transmission": "Transmisión" },

@@ -166,11 +166,14 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
 
                 {!localObd ? (
                     <>
-                        <Tip tone="orange">{t(`${k}.noObd`)}</Tip>
                         {!showObdUpload ? (
-                            <TouchableOpacity onPress={() => setShowObdUpload(true)} className="mx-4 mt-2.5 items-center py-3 rounded-xl" style={{ backgroundColor: OS.blueSoft }}>
-                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.uploadObd`)}</Text>
-                            </TouchableOpacity>
+                            <View className="flex-row items-center mx-5 mt-3" style={{ gap: 6 }}>
+                                <Ionicons name="information-circle-outline" size={16} color={OS.mutedLight} />
+                                <Text className="flex-1 font-outfit-regular text-[13px]" style={{ color: OS.muted }}>
+                                    {t(`${k}.noObd`)}{' '}
+                                    <Text onPress={() => setShowObdUpload(true)} accessibilityRole="button" className="font-outfit-semibold" style={{ color: OS.blue }}>{t(`${k}.uploadObd`)}</Text>
+                                </Text>
+                            </View>
                         ) : (
                             <Card>
                                 <CardTitle title={t('appointments.onSite.obd.file')} optional />

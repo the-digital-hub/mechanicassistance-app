@@ -1901,7 +1901,7 @@
         "eyebrow": "PARTS NEEDED",
         "title": "Buy the parts and continue",
         "subtitle": "Confirm the parts below. The owner will be asked to pay for them on the platform before you go pick them up.",
-        "noObd": "No OBD scan on file — upload it to get parts matched automatically. For now, search for the parts you need below.",
+        "noObd": "No OBD scan on file.",
         "uploadObd": "Upload OBD scan",
         "vehicleEyebrow": "Parts for this vehicle",
         "spec": { "trim": "Trim", "engine": "Engine", "drive": "Drive", "transmission": "Transmission" },
