@@ -138,7 +138,7 @@ export default function ProfileScreen() {
     try {
       await setMechanicStatus(status);
     } catch {
-      appAlert('Update Failed', 'Could not change your availability. Please try again.');
+      appAlert(t('profile.availabilityFailedTitle'), t('profile.availabilityFailedMessage'));
     }
   };
 

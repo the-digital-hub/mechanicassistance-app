@@ -99,6 +99,8 @@
   },
   "profile": {
     "badge": "MY PROFILE",
+    "availabilityFailedTitle": "Update Failed",
+    "availabilityFailedMessage": "Could not change your availability. Please try again.",
     "title": "Your account, your preferences",
     "subtitle": "Manage your personal info, vehicles and app settings.",
     "roleMechanic": "Technician",

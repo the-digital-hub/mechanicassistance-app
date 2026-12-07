@@ -33,7 +33,7 @@ export default function ChatScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const conversationId = Array.isArray(id) ? id[0] : id;
     const router = useRouter();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { user } = useUser();
     const { getAppointmentById } = useAppointments();
     const { chatHistory, mergeChatMessages } = useSocket();
@@ -254,7 +254,7 @@ export default function ChatScreen() {
                 )}
                 {messages.map((msg) => {
                     const isMe = msg.senderId === user?.id;
-                    const time = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    const time = new Date(msg.timestamp).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
                     const failed = msg.status === 'failed';
 
                     return (

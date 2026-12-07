@@ -13,7 +13,7 @@ import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView
 import { SkeletonCards } from '@/components/ui/SkeletonCards';
 
 export default function ASEScreen() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { user, updateUser } = useUser();
     const [data, setData] = useState<UserCertificationsData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -91,7 +91,7 @@ export default function ASEScreen() {
 
     const formatExpiration = (date: string | null) => {
         if (!date) return t('ase.noExpiration');
-        return new Date(date).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+        return new Date(date).toLocaleDateString(i18n.language, { month: '2-digit', day: '2-digit', year: 'numeric' });
     };
 
     const card = { padding: 16, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EEF2FA' } as const;

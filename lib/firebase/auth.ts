@@ -39,23 +39,16 @@ let pendingConfirmation: ConfirmationResult | null = null;
  * @param phoneNumber  E.164 format, e.g. "+11234567890"
  */
 export const sendOTP = async (phoneNumber: string): Promise<void> => {
-    console.log('[FirebaseAuth] sendOTP called for:', phoneNumber);
-    console.log('[FirebaseAuth] Current user before sendOTP:', getAuth().currentUser?.uid ?? 'none');
 
     // Sign out any existing Firebase session before starting phone auth
     // to avoid auth/internal-error when a previous user is still signed in
     if (getAuth().currentUser) {
-        console.log('[FirebaseAuth] Signing out existing user before OTP...');
         await signOut(getAuth());
     }
 
     const startTime = Date.now();
     try {
-        console.log('[FirebaseAuth] Calling signInWithPhoneNumber...');
         pendingConfirmation = await signInWithPhoneNumber(getAuth(), phoneNumber);
-        const elapsed = Date.now() - startTime;
-        console.log(`[FirebaseAuth] signInWithPhoneNumber resolved in ${elapsed}ms`);
-        console.log('[FirebaseAuth] verificationId:', (pendingConfirmation as any)?.verificationId ?? 'n/a');
     } catch (err: any) {
         const elapsed = Date.now() - startTime;
         console.error(`[FirebaseAuth] signInWithPhoneNumber FAILED after ${elapsed}ms:`, err?.code, err?.message);
@@ -117,7 +110,6 @@ export const signInWithGoogle = async (): Promise<User> => {
         throw new Error('Firebase authentication with Google credential failed.');
     }
 
-    console.log('[FirebaseAuth] Google sign-in successful, uid:', userCredential.user.uid);
     return userCredential.user;
 };
 
@@ -156,7 +148,6 @@ export const signInWithApple = async (): Promise<User> => {
         await updateProfile(userCredential.user, { displayName });
     }
 
-    console.log('[FirebaseAuth] Apple sign-in successful, uid:', userCredential.user.uid);
     return userCredential.user;
 };
 
@@ -172,7 +163,6 @@ export const registerWithEmail = async (email: string, password: string): Promis
         throw new Error('Email registration failed.');
     }
 
-    console.log('[FirebaseAuth] Email registration successful, uid:', userCredential.user.uid);
     return userCredential.user;
 };
 

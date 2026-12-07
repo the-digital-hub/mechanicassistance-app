@@ -58,10 +58,8 @@ export default function SuccessScreen() {
 
     const createAccountAndLogin = async () => {
       try {
-        console.log("🔵 [success.tsx] Starting account creation...");
 
         const progress = await getSetupProgress();
-        console.log("🔵 [success.tsx] Setup progress loaded:", progress);
 
         // Existing account: add the role to it instead of creating a user.
         // The wizard ran on that account's session, so there is no signup
@@ -89,16 +87,13 @@ export default function SuccessScreen() {
           return;
         }
 
-        console.log("🔵 [success.tsx] Registering user with DAO...");
-        const registerResult = await userDAO.register(progress);
-        console.log("🔵 [success.tsx] Registration successful:", registerResult);
+        await userDAO.register(progress);
         // From here on the account exists, so a later failure must not send the
         // caller back through a wizard that would collide with their own email.
         accountCreated.current = true;
 
         // The wizard ran on a signup-scoped token; trade it for a real session
         // now that the account exists. No Firebase token is involved any more.
-        console.log("🔵 [success.tsx] Starting session from signup token...");
         const newUser = await userDAO.startSessionFromSignup();
         if (newUser) {
           await adoptSession(newUser);
@@ -107,10 +102,8 @@ export default function SuccessScreen() {
           console.warn("⚠️ [success.tsx] Session could not be started");
         }
 
-        console.log("🔵 [success.tsx] Clearing setup progress...");
         await clearSetupProgress();
         setIsCreating(false);
-        console.log("✅ [success.tsx] Account creation completed successfully");
       } catch (err: any) {
         console.error("❌ [success.tsx] Registration failed:", err);
         console.error("❌ [success.tsx] Error message:", err.message);
