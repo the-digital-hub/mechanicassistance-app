@@ -354,12 +354,15 @@ export default function LocationMapScreen() {
                             <MapPin size={22} color="#0047AB" />
                         </View>
                         <View className="flex-1">
-                            <Text className="text-blue-900 font-outfit-bold mb-0.5">{t('requestAssistance.locationMap.selectedLocationLabel')}</Text>
+                            {/* "Change" shares the label's line, so the address below keeps the full width. */}
+                            <View className="flex-row items-center justify-between mb-0.5">
+                                <Text className="text-blue-900 font-outfit-bold">{t('requestAssistance.locationMap.selectedLocationLabel')}</Text>
+                                <View className="flex-row items-center" style={{ gap: 2 }}>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#1E56E3' }}>{t('requestAssistance.locationMap.change')}</Text>
+                                    <ChevronDown size={18} color="#1E56E3" />
+                                </View>
+                            </View>
                             <Text className="text-gray-900 font-outfit-semibold text-base" numberOfLines={2}>{locationName}</Text>
-                        </View>
-                        <View className="flex-row items-center" style={{ gap: 2 }}>
-                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#1E56E3' }}>{t('requestAssistance.locationMap.change')}</Text>
-                            <ChevronDown size={18} color="#1E56E3" />
                         </View>
                     </TouchableOpacity>
                 </View>
