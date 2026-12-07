@@ -10,7 +10,7 @@ import { TYPE } from '@/lib/ui/type';
 import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 import { openDirections } from '@/lib/maps/directions';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
-import { NearbyStore, searchNearbyPartsStores, vehicleSearchText, vehicleSpecs } from '@/lib/parts';
+import { NearbyStore, searchNearbyPartsStores, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ExtraCaptures, MediaSlot, useExistingCaptures } from './MediaSlot';
@@ -110,6 +110,7 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
         return () => { alive = false; };
     }, [vin]);
     const specs = vehicleSpecs(decoded).join(' · ');
+    const specRows = vehicleSpecRows(decoded);;
     const setPrice = (id: string, text: string) => {
         const cleaned = text.replace(/[^0-9.]/g, '');
         const value = cleaned === '' || Number.isNaN(Number(cleaned)) ? null : Number(cleaned);
@@ -146,14 +147,21 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                 <Intro eyebrow={t(`${k}.eyebrow`)} title={t(`${k}.title`)} subtitle={t(`${k}.subtitle`)} />
 
                 {vehicleText ? (
-                    <View className="flex-row items-center mx-4 mt-2.5 px-3 py-2.5" style={{ gap: 8, borderRadius: 12, backgroundColor: OS.blueSoft }}>
-                        <Ionicons name="car-sport-outline" size={18} color={OS.blue} />
-                        <View className="flex-1">
-                            <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: OS.blueDark }}>{t(`${k}.vehicleFor`, { vehicle: vehicleText })}</Text>
-                            {specs ? <Text className="font-outfit-medium" style={{ ...TYPE.helper, color: OS.blueDark }}>{specs}</Text> : null}
-                            {vin ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: OS.muted }}>{`VIN ${vin}`}</Text> : null}
+                    <Card>
+                        <View className="flex-row items-center px-4 py-3" style={{ gap: 10 }}>
+                            <Ionicons name="car-sport-outline" size={22} color={OS.blue} />
+                            <View className="flex-1">
+                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.vehicleEyebrow`)}</Text>
+                                <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{vehicleText}</Text>
+                            </View>
                         </View>
-                    </View>
+                        {[...specRows.map((r) => ({ label: t(`${k}.spec.${r.key}`), value: r.value })), ...(vin ? [{ label: 'VIN', value: vin }] : [])].map((row) => (
+                            <View key={row.label} className="flex-row justify-between px-4 py-2.5" style={{ gap: 12, borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
+                                <Text className="font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{row.label}</Text>
+                                <Text className="font-outfit-semibold text-[13px] flex-1 text-right" style={{ color: OS.text }} selectable>{row.value}</Text>
+                            </View>
+                        ))}
+                    </Card>
                 ) : null}
 
                 {!localObd ? (

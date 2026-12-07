@@ -1903,6 +1903,8 @@
         "subtitle": "Confirm the parts below. The owner will be asked to pay for them on the platform before you go pick them up.",
         "noObd": "No OBD scan on file — upload it to get parts matched automatically. For now, search for the parts you need below.",
         "uploadObd": "Upload OBD scan",
+        "vehicleEyebrow": "Parts for this vehicle",
+        "spec": { "trim": "Trim", "engine": "Engine", "drive": "Drive", "transmission": "Transmission" },
         "vehicleFor": "Parts for {{vehicle}}",
         "priceLabel": "Price of {{part}}",
         "skuPh": "Part # (optional)",

@@ -29,6 +29,23 @@ export function vehicleSpecs(r: Partial<VinDecodeResult> | null | undefined): st
     return [r.trim, engine, r.driveType, r.transmissionStyle].map((x) => (x ?? '').toString().trim()).filter(Boolean);
 }
 
+/** The same facts as vehicleSpecs, one labelled row each (trim, engine, drive, transmission), so a screen can lay them out as a list. */
+export function vehicleSpecRows(r: Partial<VinDecodeResult> | null | undefined): { key: 'trim' | 'engine' | 'drive' | 'transmission'; value: string }[] {
+    if (!r) return [];
+    const engine = [
+        r.displacementL ? `${Number(r.displacementL)}L` : null,
+        r.engineCylinders ? `${r.engineCylinders}-cyl` : null,
+        r.engineHP ? `${Math.round(Number(r.engineHP))} hp` : null,
+    ].filter(Boolean).join(' ');
+    const rows = [
+        { key: 'trim' as const, value: r.trim },
+        { key: 'engine' as const, value: engine },
+        { key: 'drive' as const, value: r.driveType },
+        { key: 'transmission' as const, value: r.transmissionStyle },
+    ];
+    return rows.map((x) => ({ key: x.key, value: (x.value ?? '').toString().trim() })).filter((x) => x.value);
+}
+
 const EARTH_MILES = 3958.8;
 
 /** Straight-line distance in miles between two coordinates. */
