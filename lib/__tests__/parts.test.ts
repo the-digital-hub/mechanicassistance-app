@@ -1,19 +1,10 @@
-import { distanceMiles, parseNearbyStores, partSearchLinks, partSearchQuery, vehicleSearchText } from '../parts';
+import { distanceMiles, parseNearbyStores, vehicleSearchText } from '../parts';
 
-describe('parts search', () => {
+describe('vehicle text', () => {
     it('puts the year first', () => {
         expect(vehicleSearchText('Ford Mustang (2024)')).toBe('2024 Ford Mustang');
         expect(vehicleSearchText('2021 VW Tiguan')).toBe('2021 VW Tiguan');
         expect(vehicleSearchText(null)).toBe('');
-    });
-    it('joins the vehicle and the part', () => {
-        expect(partSearchQuery('Ford Mustang (2024)', ' brake pads ')).toBe('2024 Ford Mustang brake pads');
-        expect(partSearchQuery(null, 'Wiper')).toBe('Wiper');
-    });
-    it('encodes the query in every link', () => {
-        const links = partSearchLinks('Ford Mustang (2024)', 'brake pads');
-        expect(links).toHaveLength(5);
-        links.forEach((l) => expect(l.url).toContain('2024%20Ford%20Mustang%20brake%20pads'));
     });
 });
 

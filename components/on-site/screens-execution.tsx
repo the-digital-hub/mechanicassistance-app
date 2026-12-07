@@ -9,7 +9,8 @@ import { MAP_PROVIDER } from '@/lib/maps/provider';
 import { TYPE } from '@/lib/ui/type';
 import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 import { openDirections } from '@/lib/maps/directions';
-import { NearbyStore, partSearchLinks, searchNearbyPartsStores, vehicleSearchText } from '@/lib/parts';
+import { NearbyStore, searchNearbyPartsStores, vehicleSearchText } from '@/lib/parts';
+import { suggestParts } from '@/lib/partsCatalog';
 import { ExtraCaptures, MediaSlot, useExistingCaptures } from './MediaSlot';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
@@ -25,6 +26,8 @@ export interface Part {
     label: string;
     price: number | null;
     checked: boolean;
+    /** The part number, typed by the technician from the shelf or the store's screen. */
+    sku?: string;
 }
 
 export interface Store {
@@ -57,7 +60,7 @@ const STORES: Store[] = [
 
 // ─────────── Buy parts ───────────
 export function ScreenBuyParts({ obdFilled, vehicle, onDone }: { obdFilled: boolean; vehicle?: string | null; onDone: (order: PartsOrder) => void }) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const k = 'appointments.onSite.buyParts';
     const suggested = React.useCallback((): Part[] => [
         { id: 'p1', label: t(`${k}.parts.p1`), price: 145, checked: true },
@@ -72,8 +75,7 @@ export function ScreenBuyParts({ obdFilled, vehicle, onDone }: { obdFilled: bool
     const [shopOpen, setShopOpen] = React.useState(false);
     const [approval, setApproval] = React.useState<'idle' | 'sent' | 'approved'>('idle');
     const [fallbackStore] = React.useState(() => STORES[Math.floor(Math.random() * STORES.length)]);
-    // Part whose "where to buy" links are open, the stores around the technician (Google Places) and the one chosen.
-    const [findFor, setFindFor] = React.useState<string | null>(null);
+    // The stores around the technician (Google Places) and the one chosen.
     const [nearby, setNearby] = React.useState<NearbyStore[] | null>(null);
     const [storeId, setStoreId] = React.useState<string | null>(null);
     React.useEffect(() => {
@@ -109,12 +111,15 @@ export function ScreenBuyParts({ obdFilled, vehicle, onDone }: { obdFilled: bool
         if (v) setParts((ps) => (ps.length ? ps : suggested()));
     };
     const toggle = (id: string) => setParts((ps) => ps.map((p) => (p.id === id ? { ...p, checked: !p.checked } : p)));
-    const addSearched = () => {
-        const label = search.trim();
+    const addPart = (text: string) => {
+        const label = text.trim();
         if (!label) return;
-        setParts((ps) => [...ps, { id: `custom-${Date.now()}`, label, price: null, checked: true }]);
+        setParts((ps) => (ps.some((p) => p.label.toLowerCase() === label.toLowerCase()) ? ps : [...ps, { id: `custom-${Date.now()}`, label, price: null, checked: true }]));
         setSearch('');
     };
+    const addSearched = () => addPart(search);
+    // Names for this vehicle that match what is typed, as an address field lists places (those already on the list are left out).
+    const suggestions = suggestParts(search, i18n.language).filter((sg) => !parts.some((p) => p.label.toLowerCase() === sg.label.toLowerCase()));
     const partsTotal = parts.filter((p) => p.checked).reduce((s, p) => s + (p.price ?? 0), 0);
 
     return (
@@ -160,10 +165,17 @@ export function ScreenBuyParts({ obdFilled, vehicle, onDone }: { obdFilled: bool
                                 </TouchableOpacity>
                                 <TouchableOpacity className="flex-1" onPress={() => toggle(p.id)} activeOpacity={0.7}>
                                     <Text className="font-outfit-medium text-[13px]" style={{ color: OS.text }}>{p.label}</Text>
-                                    <TouchableOpacity onPress={() => setFindFor((cur) => (cur === p.id ? null : p.id))} hitSlop={8} accessibilityRole="button" className="flex-row items-center mt-1" style={{ gap: 4 }}>
-                                        <Ionicons name="search-outline" size={14} color={OS.blue} />
-                                        <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.find`)}</Text>
-                                    </TouchableOpacity>
+                                    <TextInput
+                                        value={p.sku ?? ''}
+                                        onChangeText={(v) => setParts((ps) => ps.map((x) => (x.id === p.id ? { ...x, sku: v } : x)))}
+                                        placeholder={t(`${k}.skuPh`)}
+                                        placeholderTextColor={OS.mutedLight}
+                                        autoCapitalize="characters"
+                                        autoCorrect={false}
+                                        accessibilityLabel={t(`${k}.skuLabel`, { part: p.label })}
+                                        className="font-outfit-medium text-[13px] mt-0.5 py-1"
+                                        style={{ color: OS.muted }}
+                                    />
                                 </TouchableOpacity>
                                 <View className="flex-row items-center px-2.5" style={{ borderRadius: 10, borderWidth: 1.5, borderColor: OS.border, backgroundColor: OS.page }}>
                                     <Text className="font-outfit-bold text-[13px]" style={{ color: OS.mutedLight }}>$</Text>
@@ -179,24 +191,6 @@ export function ScreenBuyParts({ obdFilled, vehicle, onDone }: { obdFilled: bool
                                     />
                                 </View>
                             </View>
-                            {findFor === p.id ? (
-                                <View className="px-4 pb-3">
-                                    <Text className="font-outfit-medium text-[13px] mb-2" style={{ color: OS.muted }}>{t(`${k}.findIn`)}</Text>
-                                    <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-                                        {partSearchLinks(vehicle, p.label).map((link) => (
-                                            <TouchableOpacity
-                                                key={link.id}
-                                                onPress={() => void Linking.openURL(link.url).catch(() => undefined)}
-                                                accessibilityRole="link"
-                                                className="px-3 py-2"
-                                                style={{ borderRadius: 12, backgroundColor: OS.blueSoft }}
-                                            >
-                                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{link.label}</Text>
-                                            </TouchableOpacity>
-                                        ))}
-                                    </View>
-                                </View>
-                            ) : null}
                         </View>
                     ))}
                     <View className="flex-row gap-2 px-4 py-3">
@@ -214,6 +208,23 @@ export function ScreenBuyParts({ obdFilled, vehicle, onDone }: { obdFilled: bool
                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.add`)}</Text>
                         </TouchableOpacity>
                     </View>
+                    {search.trim() ? (
+                        <View style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
+                            {suggestions.map((sg) => (
+                                <TouchableOpacity key={sg.id} onPress={() => addPart(sg.label)} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                    <Ionicons name="add-circle-outline" size={20} color={OS.blue} />
+                                    <View className="flex-1">
+                                        <Text className="font-outfit-semibold text-[13px]" style={{ color: OS.text }}>{sg.label}</Text>
+                                        {vehicleText ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{vehicleText}</Text> : null}
+                                    </View>
+                                </TouchableOpacity>
+                            ))}
+                            <TouchableOpacity onPress={addSearched} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10 }}>
+                                <Ionicons name="create-outline" size={20} color={OS.muted} />
+                                <Text className="flex-1 font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.addCustom`, { text: search.trim() })}</Text>
+                            </TouchableOpacity>
+                        </View>
+                    ) : null}
                     <View className="flex-row justify-between px-4 py-3" style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
                         <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
                         <Text className="font-outfit-bold text-sm" style={{ color: OS.blueDark }}>${partsTotal}</Text>
@@ -620,7 +631,10 @@ export function ScreenResolveIncident({
                                     className="flex-row justify-between gap-3 px-4 py-2.5"
                                     style={i < partsOrder.parts.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}
                                 >
-                                    <Text className="flex-1 font-outfit-medium" style={{ ...TYPE.body, color: OS.text }}>{p.label}</Text>
+                                    <View className="flex-1">
+                                        <Text className="font-outfit-medium" style={{ ...TYPE.body, color: OS.text }}>{p.label}</Text>
+                                        {p.sku?.trim() ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: OS.muted }}>{`#${p.sku.trim()}`}</Text> : null}
+                                    </View>
                                     <Text className="font-outfit-bold" style={{ ...TYPE.body, color: OS.blueDark }}>{p.price != null ? `$${p.price}` : '—'}</Text>
                                 </View>
                             ))}

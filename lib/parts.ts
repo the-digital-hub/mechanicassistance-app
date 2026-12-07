@@ -2,8 +2,7 @@ import Constants from 'expo-constants';
 
 /**
  * Helpers for the technician's "buy the parts" step while there is no parts-catalogue provider:
- * the exact search text for a part on a given vehicle, links that open that search in the usual
- * shops and Google Shopping, and the nearby auto-parts stores (Google Places).
+ * the vehicle as a parts site names it, and the nearby auto-parts stores (Google Places).
  */
 
 /** "Ford Mustang (2024)" → "2024 Ford Mustang": the order a parts site expects (year, make, model). */
@@ -12,29 +11,6 @@ export function vehicleSearchText(car: string | null | undefined): string {
     if (!text) return '';
     const match = text.match(/^(.*?)\s*\((\d{4})\)\s*$/);
     return match ? `${match[2]} ${match[1]}`.trim() : text;
-}
-
-/** What to type in a search box: the vehicle and the part, e.g. "2024 Ford Mustang brake pads". */
-export function partSearchQuery(car: string | null | undefined, part: string): string {
-    return [vehicleSearchText(car), part.trim()].filter(Boolean).join(' ');
-}
-
-export interface PartSearchLink {
-    id: 'google' | 'autozone' | 'oreilly' | 'napa' | 'amazon';
-    label: string;
-    url: string;
-}
-
-/** The same search opened on Google Shopping and on the shops the technician is likely to visit. */
-export function partSearchLinks(car: string | null | undefined, part: string): PartSearchLink[] {
-    const q = encodeURIComponent(partSearchQuery(car, part));
-    return [
-        { id: 'google', label: 'Google Shopping', url: `https://www.google.com/search?tbm=shop&q=${q}` },
-        { id: 'autozone', label: 'AutoZone', url: `https://www.autozone.com/searchresult?searchText=${q}` },
-        { id: 'oreilly', label: "O'Reilly", url: `https://www.oreillyauto.com/search?q=${q}` },
-        { id: 'napa', label: 'NAPA', url: `https://www.napaonline.com/en/search?text=${q}` },
-        { id: 'amazon', label: 'Amazon', url: `https://www.amazon.com/s?k=${q}` },
-    ];
 }
 
 const EARTH_MILES = 3958.8;

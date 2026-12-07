@@ -6,7 +6,7 @@ import { ScreenBuyParts } from '../screens-execution';
 jest.mock('@/lib/ui/fonts', () => ({ FONT: { bold: 'x', medium: 'x', regular: 'x', semibold: 'x' } }));
 jest.mock('react-native-maps', () => ({ __esModule: true, default: 'MapView', Marker: 'Marker' }));
 jest.mock('react-i18next', () => ({
-    useTranslation: () => ({ t: (key: string, o?: Record<string, unknown>) => (o ? `${key}:${JSON.stringify(o)}` : key) }),
+    useTranslation: () => ({ i18n: { language: 'en' }, t: (key: string, o?: Record<string, unknown>) => (o ? `${key}:${JSON.stringify(o)}` : key) }),
 }));
 jest.mock('@/lib/location/currentPosition', () => ({
     getCurrentPositionOrNull: async () => ({ coords: { latitude: 25.76, longitude: -80.19 } }),
@@ -22,19 +22,22 @@ jest.mock('@/lib/parts', () => {
 });
 
 describe('ScreenBuyParts', () => {
-    it('names the vehicle, takes a price by hand and lists the stores nearby', async () => {
+    it('names the vehicle, suggests parts as you type, takes a price and part number, and lists the stores nearby', async () => {
         const tree = render(<ScreenBuyParts obdFilled={false} vehicle="Ford Mustang (2024)" onDone={jest.fn()} />);
         expect(tree.getByText(/vehicleFor.*2024 Ford Mustang/)).toBeTruthy();
 
-        fireEvent.changeText(tree.getByPlaceholderText('appointments.onSite.buyParts.searchPh'), 'Brake pads');
-        fireEvent.press(tree.getByText('appointments.onSite.buyParts.add'));
+        // Typing "brake" lists this vehicle's brake parts, as an address field lists places.
+        fireEvent.changeText(tree.getByPlaceholderText('appointments.onSite.buyParts.searchPh'), 'brake');
+        expect(tree.getByText('Front brake pads')).toBeTruthy();
+        fireEvent.press(tree.getByText('Front brake pads'));
+        expect(tree.getByText('Front brake pads')).toBeTruthy(); // now on the list, no longer a suggestion
+
         fireEvent.changeText(tree.getByLabelText(/priceLabel/), '89.50');
         expect(tree.getByText(/\$89.5/)).toBeTruthy();
-
-        fireEvent.press(tree.getByText('appointments.onSite.buyParts.find'));
-        expect(tree.getByText('Google Shopping')).toBeTruthy();
+        fireEvent.changeText(tree.getByLabelText(/skuLabel/), 'BP-1234');
+        expect(tree.getByDisplayValue('BP-1234')).toBeTruthy();
 
         await act(async () => {});
-        expect(tree.getAllByText('AutoZone')).toHaveLength(2); // the search link and the store
+        expect(tree.getByText('AutoZone')).toBeTruthy();
     });
 });
