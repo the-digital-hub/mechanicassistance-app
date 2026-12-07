@@ -231,8 +231,9 @@ export default function VehicleDocumentationScreen() {
                             <TouchableOpacity onPress={() => askLibrary()} hitSlop={8} accessibilityRole="button" className="self-center" style={{ paddingVertical: 10 }} testID="doc-library">
                                 <Text className="font-outfit-semibold" style={{ fontSize: 15, color: '#1E56E3' }}>{t(`${voc}.fromLibrary`)}</Text>
                             </TouchableOpacity>
-                            <TouchableOpacity onPress={handleContinue} hitSlop={8} accessibilityRole="button" className="self-center" style={{ paddingVertical: 6 }} testID="doc-skip">
-                                <Text className="font-outfit-medium" style={{ fontSize: 15, color: '#6B7490' }}>{t(`${voc}.skip`)}</Text>
+                            {/* The secondary button of the app, smaller: soft slate, filled, never a bare link. */}
+                            <TouchableOpacity onPress={handleContinue} activeOpacity={0.85} accessibilityRole="button" className="self-center items-center justify-center" style={{ minHeight: 44, paddingHorizontal: 28, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', marginTop: 4 }} testID="doc-skip">
+                                <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>{t(`${voc}.skip`)}</Text>
                             </TouchableOpacity>
                         </View>
                     ) : (
