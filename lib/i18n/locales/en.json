@@ -1911,6 +1911,8 @@
         "skuLabel": "Part number of {{part}}",
         "removePart": "Remove {{part}}",
         "addCustom": "Add \"{{text}}\"",
+        "nearbyFor": "Auto-parts stores around the job address that are open now come first. Ask them for: {{parts}}.",
+        "findStores": "Find stores",
         "nearbyTitle": "Parts stores near you",
         "nearbySub": "Around the job address. Pick the one where you will buy the parts",
         "nearbyLoading": "Looking for stores near you…",

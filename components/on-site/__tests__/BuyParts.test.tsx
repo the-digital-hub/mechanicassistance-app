@@ -50,6 +50,8 @@ describe('ScreenBuyParts', () => {
         fireEvent.press(tree.getByLabelText(/removePart/));
         expect(tree.queryByText('Front brake pads')).toBeNull();
 
+        expect(searched).toHaveLength(0); // nothing is looked up until the button is pressed
+        fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
         await act(async () => {});
         expect(tree.getByText('AutoZone')).toBeTruthy();
         expect(searched[0]).toEqual([25.8, -80.2]); // around the job address, not the technician's position
@@ -58,6 +60,7 @@ describe('ScreenBuyParts', () => {
     it('needs no separate "shop is open" check: picking the open store is the confirmation', async () => {
         const onDone = jest.fn();
         const tree = render(<ScreenBuyParts obdFilled vehicle="Ford Mustang (2024)" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={onDone} />);
+        fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
         await act(async () => {});
         expect(tree.queryByText('appointments.onSite.buyParts.shopOpen')).toBeNull();
         fireEvent.press(tree.getByText('appointments.onSite.buyParts.sendApproval')); // no store chosen yet: nothing is sent

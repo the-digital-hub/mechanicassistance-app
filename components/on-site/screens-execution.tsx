@@ -7,6 +7,7 @@ import { ActivityIndicator, Linking, Text, TextInput, TouchableOpacity, View } f
 import MapView, { Marker } from 'react-native-maps';
 import { MAP_PROVIDER } from '@/lib/maps/provider';
 import { TYPE } from '@/lib/ui/type';
+import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 import { openDirections } from '@/lib/maps/directions';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
@@ -80,18 +81,18 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
     // The stores around the technician (Google Places) and the one chosen.
     const [nearby, setNearby] = React.useState<NearbyStore[] | null>(null);
     const [storeId, setStoreId] = React.useState<string | null>(null);
-    React.useEffect(() => {
-        let alive = true;
-        (async () => {
-            // Around the job address; the technician's own position only when the job has none.
-            const pos = jobLocation ? null : await getCurrentPositionOrNull();
-            const lat = jobLocation?.lat ?? pos?.coords.latitude;
-            const lng = jobLocation?.lng ?? pos?.coords.longitude;
-            const found = lat != null && lng != null ? await searchNearbyPartsStores(lat, lng) : [];
-            if (alive) setNearby(found);
-        })();
-        return () => { alive = false; };
-    }, [jobLocation?.lat, jobLocation?.lng]);
+    const [searching, setSearching] = React.useState(false);
+    const findStores = async () => {
+        setSearching(true);
+        // Around the job address; the technician's own position only when the job has none.
+        const pos = jobLocation ? null : await getCurrentPositionOrNull();
+        const lat = jobLocation?.lat ?? pos?.coords.latitude;
+        const lng = jobLocation?.lng ?? pos?.coords.longitude;
+        const found = lat != null && lng != null ? await searchNearbyPartsStores(lat, lng) : [];
+        // The ones open right now first: that is the one that can sell the part today.
+        setNearby([...found].sort((x, y) => Number(y.openNow === true) - Number(x.openNow === true)));
+        setSearching(false);
+    };
     const chosen = nearby?.find((n) => n.id === storeId) ?? null;
     const store: Store = chosen
         ? { name: chosen.name, address: chosen.address, latitude: chosen.latitude, longitude: chosen.longitude, distanceMiles: chosen.distanceMiles, etaMinutes: Math.max(3, Math.round((chosen.distanceMiles / 25) * 60)) }
@@ -273,9 +274,16 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                         <Text className="font-outfit-medium text-[13px] mt-0.5" style={{ color: OS.mutedLight }}>{t(`${k}.nearbySub`)}</Text>
                     </View>
                     {nearby === null ? (
-                        <View className="flex-row items-center gap-2.5 px-4 py-4">
-                            <ActivityIndicator size="small" color={OS.blue} />
-                            <Text className="font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.nearbyLoading`)}</Text>
+                        <View className="px-4 py-4">
+                            {parts.some((p) => p.checked) ? (
+                                <Text className="font-outfit-regular text-[13px] mb-3" style={{ color: OS.muted }}>
+                                    {t(`${k}.nearbyFor`, { parts: parts.filter((p) => p.checked).map((p) => p.label).join(', ') })}
+                                </Text>
+                            ) : null}
+                            <TouchableOpacity onPress={() => void findStores()} disabled={searching} accessibilityRole="button" className="flex-row items-center justify-center py-3" style={{ gap: 8, borderRadius: BUTTON_RADIUS, backgroundColor: OS.blue }}>
+                                {searching ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="search" size={18} color="#fff" />}
+                                <Text className="text-white font-outfit-bold text-sm">{searching ? t(`${k}.nearbyLoading`) : t(`${k}.findStores`)}</Text>
+                            </TouchableOpacity>
                         </View>
                     ) : nearby.length === 0 ? (
                         <>
