@@ -336,7 +336,7 @@ export default function OnSiteFlowScreen() {
             body = <ScreenFinalCheck checklist={checklist} onChecklistChange={saveChecklist} onDone={() => setScreen('resolve-outcome')} />;
             break;
         case 'checkout-start':
-            body = <ScreenCheckoutStart issue={reportedIssue(appointment)} workStartedAt={visit?.workStartedAt ?? null} checklist={checklist} onStart={() => setScreen('proof')} />;
+            body = <ScreenCheckoutStart issue={reportedIssue(appointment)} parts={partsOrder ? { count: partsOrder.parts.length, total: partsOrder.partsTotal } : null} workStartedAt={visit?.workStartedAt ?? null} checklist={checklist} onStart={() => setScreen('proof')} />;
             break;
         case 'resolve-outcome':
         case 'proof':

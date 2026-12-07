@@ -2195,6 +2195,8 @@
         "minutes": "{{count}} min",
         "start": "Comenzar check-out",
         "items": {
+          "parts": "Repuestos comprados y cambiados",
+          "partsSub": "{{count}} repuestos · ${{total}}",
           "fixed": "Problema resuelto",
           "time": "Tiempo en el trabajo",
           "check": "Checklist de mantenimiento",
