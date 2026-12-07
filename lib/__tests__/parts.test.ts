@@ -50,3 +50,21 @@ describe('parsePhotonStores', () => {
         expect(out[0]).toMatchObject({ address: '10 Main St, Miami' });
     });
 });
+
+describe('openNowFromOsmHours', () => {
+    const { openNowFromOsmHours } = jest.requireActual('../parts');
+    const at = (iso: string) => new Date(iso); // local time
+    it('says open with the closing time, per day of the week', () => {
+        const mon = at('2026-12-07T10:00:00'); // Monday
+        expect(openNowFromOsmHours('Mo-Sa 07:30-22:00; Su 08:00-20:00', mon)).toMatchObject({ openNow: true });
+        expect(new Date(openNowFromOsmHours('Mo-Sa 07:30-22:00; Su 08:00-20:00', mon).closesAt).getHours()).toBe(22);
+        expect(openNowFromOsmHours('Mo-Sa 07:30-22:00; Su 08:00-20:00', at('2026-12-07T23:00:00'))).toEqual({ openNow: false });
+        expect(openNowFromOsmHours('Mo-Sa 07:30-22:00; Su 08:00-20:00', at('2026-12-13T07:00:00'))).toEqual({ openNow: false }); // Sunday opens at 8
+    });
+    it('handles 24/7, off days and unknown formats', () => {
+        expect(openNowFromOsmHours('24/7')).toEqual({ openNow: true });
+        expect(openNowFromOsmHours('Mo-Sa 09:00-18:00; Su off', at('2026-12-13T12:00:00'))).toEqual({ openNow: false });
+        expect(openNowFromOsmHours('sunrise-sunset')).toBeUndefined();
+        expect(openNowFromOsmHours(undefined)).toBeUndefined();
+    });
+});

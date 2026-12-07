@@ -141,6 +141,72 @@ export function parsePhotonStores(features: PhotonFeature[], lat: number, lng: n
     return stores.sort((a, b) => a.distanceMiles - b.distanceMiles);
 }
 
+const OSM_DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+function osmDaySet(spec: string): Set<number> | null {
+    const out = new Set<number>();
+    if (!spec) { for (let d = 0; d < 7; d++) out.add(d); return out; }
+    for (const part of spec.split(',')) {
+        const [a, b] = part.trim().split('-');
+        const from = OSM_DAYS.indexOf(a);
+        const to = b ? OSM_DAYS.indexOf(b) : from;
+        if (from < 0 || to < 0) return null;
+        for (let d = from; ; d = (d + 1) % 7) { out.add(d); if (d === to) break; }
+    }
+    return out;
+}
+
+/**
+ * Whether a shop is open now and until when, from an OpenStreetMap `opening_hours` text such as
+ * "Mo-Sa 07:30-22:00; Su 08:00-20:00" or "24/7". Only these plain forms are understood; anything else gives undefined.
+ */
+export function openNowFromOsmHours(text: string | undefined, now: Date = new Date()): { openNow: boolean; closesAt?: string } | undefined {
+    const hours = (text ?? '').trim();
+    if (!hours) return undefined;
+    if (hours === '24/7') return { openNow: true };
+    const perDay: (string[] | null)[] = [null, null, null, null, null, null, null];
+    for (const rule of hours.split(';')) {
+        const m = rule.trim().match(/^((?:[A-Z][a-z](?:-[A-Z][a-z])?(?:,\s*)?)*)\s*(off|\d{1,2}:\d{2}-\d{1,2}:\d{2}(?:\s*,\s*\d{1,2}:\d{2}-\d{1,2}:\d{2})*)$/);
+        if (!m) return undefined;
+        const days = osmDaySet(m[1].replace(/\s/g, ''));
+        if (!days) return undefined;
+        const times = m[2] === 'off' ? [] : m[2].split(',').map((x) => x.trim());
+        days.forEach((d) => { perDay[d] = times; });
+    }
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    for (const range of perDay[now.getDay()] ?? []) {
+        const [o, c] = range.split('-').map((t) => { const [h, mi] = t.split(':').map(Number); return h * 60 + mi; });
+        const close = c <= o ? c + 24 * 60 : c; // closes after midnight
+        if (minutes >= o && minutes < close) {
+            const at = new Date(now);
+            at.setHours(0, 0, 0, 0);
+            at.setMinutes(close);
+            return { openNow: true, closesAt: at.toISOString() };
+        }
+    }
+    return { openNow: false };
+}
+
+/** Adds phone and opening hours to OpenStreetMap stores (Nominatim keeps those tags). Stores it knows nothing more about stay as they are. */
+async function enrichOsmStores(stores: NearbyStore[]): Promise<NearbyStore[]> {
+    const ids = stores.map((x) => x.id.match(/^osm-([NWR])-(\d+)$/)).filter((m): m is RegExpMatchArray => !!m).map((m) => `${m[1]}${m[2]}`);
+    if (!ids.length) return stores;
+    try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/lookup?osm_ids=${ids.join(',')}&extratags=1&format=json`, { headers: { 'User-Agent': 'MechanicAssistanceApp/1.0' } });
+        if (!res.ok) return stores;
+        const rows = (await res.json()) as { osm_type?: string; osm_id?: number; extratags?: Record<string, string> | null }[];
+        const tagsById = new Map(rows.map((r) => [`osm-${(r.osm_type ?? '')[0]?.toUpperCase()}-${r.osm_id}`, r.extratags ?? {}]));
+        return stores.map((x) => {
+            const tags = tagsById.get(x.id);
+            if (!tags) return x;
+            const open = openNowFromOsmHours(tags.opening_hours);
+            return { ...x, phone: tags.phone ?? tags['contact:phone'] ?? x.phone, openNow: open?.openNow ?? x.openNow, closesAt: open?.closesAt ?? x.closesAt };
+        });
+    } catch {
+        return stores;
+    }
+}
+
 /** Keyless fallback: auto-parts shops (OpenStreetMap, through Photon) around a point. */
 async function searchOpenStreetMap(lat: number, lng: number): Promise<NearbyStore[]> {
     try {
@@ -148,7 +214,8 @@ async function searchOpenStreetMap(lat: number, lng: number): Promise<NearbyStor
         if (!res.ok) return [];
         const json = (await res.json()) as { features?: PhotonFeature[] };
         // Photon ranks by relevance with a bias to the point; keep the ones within the search radius.
-        return parsePhotonStores(json.features ?? [], lat, lng).filter((x) => x.distanceMiles <= RADIUS_METERS / 1609.34).slice(0, 8);
+        const near = parsePhotonStores(json.features ?? [], lat, lng).filter((x) => x.distanceMiles <= RADIUS_METERS / 1609.34).slice(0, 8);
+        return enrichOsmStores(near);
     } catch (e) {
         console.warn('[parts] OpenStreetMap search failed', e);
         return [];
