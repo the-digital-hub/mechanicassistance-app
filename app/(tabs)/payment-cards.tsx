@@ -16,6 +16,7 @@ import { paymentMethodDAO } from '@/lib/dao/PaymentMethodDAO';
 import { brandName, isExpired } from '@/lib/payments/cardLabel';
 import { RETURN_TO_BACK } from '@/lib/payments/cardRequired';
 import { TYPE } from '@/lib/ui/type';
+import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 
 /** Matches `scheme` in app.json: Stripe returns here after a 3-D Secure check. */
 const STRIPE_URL_SCHEME = 'mechanic';
@@ -258,20 +259,32 @@ function PaymentCardsContent() {
                   )}
                 </View>
 
-                <View className="flex-row justify-end gap-4 mt-3 pt-3" style={{ borderTopWidth: 1, borderTopColor: '#E1EAFB' }}>
+                <View style={{ gap: 10, marginTop: 14 }}>
                   {busyId === card.id ? (
                     <ActivityIndicator color="#0047AB" />
                   ) : (
                     <>
                       {!card.isDefault && (
-                        <TouchableOpacity onPress={() => handleSetDefault(card)} disabled={busyId !== null}>
-                          <Text className="text-blue-600 font-outfit-semibold text-sm">
+                        <TouchableOpacity
+                          onPress={() => handleSetDefault(card)}
+                          disabled={busyId !== null}
+                          activeOpacity={0.8}
+                          accessibilityRole="button"
+                          style={{ minHeight: 46, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}
+                        >
+                          <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>
                             {t('paymentCards.makeDefault')}
                           </Text>
                         </TouchableOpacity>
                       )}
-                      <TouchableOpacity onPress={() => setPendingRemoval(card)} disabled={busyId !== null}>
-                        <Text className="font-outfit-semibold text-sm" style={{ color: '#CF6B6B' }}>
+                      <TouchableOpacity
+                        onPress={() => setPendingRemoval(card)}
+                        disabled={busyId !== null}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                        style={{ minHeight: 46, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}
+                      >
+                        <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#CF6B6B' }}>
                           {t('paymentCards.delete')}
                         </Text>
                       </TouchableOpacity>

@@ -44,6 +44,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { ChangeBadge } from '@/components/ui/ChangeBadge';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 
 /**
  * Last step of the video-call wizard (vehicle → issue → OBD scanner → here): the owner picks
@@ -603,7 +604,7 @@ export default function VideoCallWhenScreen() {
                 </View>
 
                 {loading ? (
-                    <ActivityIndicator size="large" color={C.blue} style={{ marginTop: 32 }} />
+                    <View style={{ marginTop: 24 }}><SkeletonCards count={2} /></View>
                 ) : loadFailed ? (
                     <View style={{ alignItems: 'center', gap: 10, marginTop: 24 }}>
                         <Text className="font-outfit-medium" style={{ color: C.muted, textAlign: 'center' }}>

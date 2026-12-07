@@ -34,6 +34,7 @@ import { ActivityIndicator, Platform, ScrollView, Text, TouchableOpacity, View }
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { appAlert } from '@/lib/ui/appAlert';
 import { TYPE } from '@/lib/ui/type';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 
 /** Minutes in an ETA the mechanic typed ("5 min", "1h", "2hs", "20"), or null when it can't be read. */
 function etaMinutes(eta?: string | null): number | null {
@@ -255,9 +256,8 @@ export default function MechanicFoundScreen() {
 
     if (isLoading) {
         return (
-            <View className="flex-1 justify-center items-center" style={{ backgroundColor: AO.page }}>
-                <ActivityIndicator size="large" color={AO.blue} />
-                <Text className="text-gray-500 font-outfit-medium mt-4">{t(`${k}.loading`)}</Text>
+            <View className="flex-1" style={{ backgroundColor: AO.page, padding: 20 }}>
+                <SkeletonCards count={2} />
             </View>
         );
     }

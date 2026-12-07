@@ -6,10 +6,11 @@ import { ApiError } from '@/lib/api/types';
 import { formatAseId, isCompleteAseId, toAseIdRaw } from '@/lib/ase-id';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { AlertCircle, User } from 'lucide-react-native';
 import { SETUP_BG, SetupFooter, SetupHeading } from '@/components/setup/SetupKit';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 
 export default function ASEScreen() {
     const { t } = useTranslation();
@@ -103,7 +104,7 @@ export default function ASEScreen() {
                 <SetupHeading badge={t('ase.badge')} title={t('ase.title')} subtitle={t('ase.subtitle')} />
 
                 {isLoading ? (
-                    <ActivityIndicator size="large" color="#0047AB" style={{ marginTop: 40 }} />
+                    <SkeletonCards count={2} />
                 ) : notLinked || !data ? (
                     <View>
                         {/* ASE branding */}

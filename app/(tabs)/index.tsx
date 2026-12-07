@@ -567,7 +567,7 @@ export default function ProfileScreen() {
         })()}
 
         {/* Installed version, small, at the very bottom */}
-        <Animated.Text layout={MENU_GLIDE} className="font-outfit-regular" style={{ fontSize: 12, color: '#B4BBC9', marginTop: -12, marginBottom: 12, textAlign: 'center', letterSpacing: 0.3 }} testID="profile-app-version">
+        <Animated.Text layout={MENU_GLIDE} className="font-outfit-regular" style={{ fontSize: 13, color: '#B4BBC9', marginTop: -12, marginBottom: 12, textAlign: 'center', letterSpacing: 0.3 }} testID="profile-app-version">
           {installedVersionLabel()}
         </Animated.Text>
 
