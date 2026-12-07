@@ -407,7 +407,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                     <Card>
                         {suggestions.map((sg) => (
                             <TouchableOpacity key={sg.id} onPress={() => addPart(sg.label)} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
-                                <Ionicons name="add-circle-outline" size={20} color={OS.blue} />
+                                <Checkbox checked={false} size={20} />
                                 <View className="flex-1">
                                     <View className="self-start px-2.5 py-1 rounded-full" style={{ backgroundColor: OS.blueSoft }}>
                                         <Text className="font-outfit-bold text-[14px]" style={{ color: OS.blueDark }}>{sg.label}</Text>
