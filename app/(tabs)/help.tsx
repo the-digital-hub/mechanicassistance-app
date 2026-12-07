@@ -69,7 +69,7 @@ export default function HelpScreen() {
 
     return (
         <View className="flex-1" style={{ backgroundColor: '#F6F8FC' }}>
-        <KeyboardAwareScrollView className="flex-1 px-6 pt-6">
+        <KeyboardAwareScrollView className="flex-1 px-[20px] pt-6">
             {/* Section Badge */}
             <View style={{ marginTop: 11 }}>
               <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -140,7 +140,7 @@ export default function HelpScreen() {
                             <View className="px-2.5 py-0.5 rounded-full" style={{ backgroundColor: '#E9F1FF' }}>
                                 <Text className="text-blue-600 font-outfit-semibold text-[13px]">{section.items.length}</Text>
                             </View>
-                            {collapsed ? <ChevronRight size={20} color="#9CA3AF" /> : <ChevronDown size={20} color="#9CA3AF" />}
+                            {collapsed ? <ChevronRight size={24} color="#0047AB" /> : <ChevronDown size={24} color="#0047AB" />}
                         </TouchableOpacity>
                         {!collapsed && (
                         <View className="bg-white rounded-2xl" style={CARD_SHADOW}>
@@ -199,7 +199,7 @@ export default function HelpScreen() {
                     <Text className="text-gray-900 font-outfit-semibold text-base">{t('report.helpTitle')}</Text>
                     <Text className="text-gray-500 font-outfit-regular text-[14px] mt-0.5">{t('report.helpBody')}</Text>
                 </View>
-                <ChevronRight size={20} color="#9CA3AF" />
+                <ChevronRight size={24} color="#0047AB" />
             </TouchableOpacity>
             <View className="h-10" />
         </KeyboardAwareScrollView>

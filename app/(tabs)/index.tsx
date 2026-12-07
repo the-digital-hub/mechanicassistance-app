@@ -227,7 +227,7 @@ export default function ProfileScreen() {
   ];
 
   return (
-    <View className="flex-1 px-6 pt-4" style={{ backgroundColor: '#F6F8FC' }}>
+    <View className="flex-1 px-[20px] pt-4" style={{ backgroundColor: '#F6F8FC' }}>
       {isLoading || !user ? (
         <View className="flex-1">
           <SkeletonCards count={3} />

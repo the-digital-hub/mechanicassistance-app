@@ -209,7 +209,7 @@ export default function PersonalInfoScreen() {
         >
             <ScrollView
                 ref={scrollViewRef}
-                className="flex-1 px-6 pt-4"
+                className="flex-1 px-[20px] pt-4"
                 style={{ backgroundColor: '#F6F8FC' }}
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{ paddingBottom: 40 + tabInset }}

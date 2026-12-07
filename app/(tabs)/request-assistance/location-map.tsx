@@ -271,7 +271,7 @@ export default function LocationMapScreen() {
                 <HeaderBell />
             </View>
             <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
-                <View className="px-6 pt-4">
+                <View className="px-[20px] pt-4">
                         <RequestSteps type={params.type} step="location" flush />
                     <View className="flex-row items-center justify-between" style={{ marginBottom: 16 }}>
                         <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>

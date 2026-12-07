@@ -274,7 +274,7 @@ export default function IssueSelectionScreen() {
                 </Text>
                 <HeaderBell />
             </View>
-            <KeyboardAwareScrollView className="flex-1 px-6 pt-4" contentContainerStyle={{ paddingBottom: 24 }}>
+            <KeyboardAwareScrollView className="flex-1 px-[20px] pt-4" contentContainerStyle={{ paddingBottom: 24 }}>
                     <RequestSteps type={params.type} step="issue" flush />
                 <View className="flex-row items-center justify-between" style={{ marginBottom: 16 }}>
                     <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>

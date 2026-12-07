@@ -50,7 +50,7 @@ export default function ReportScreen() {
 
     return (
         <View style={{ flex: 1, backgroundColor: '#F6F8FC' }}>
-            <KeyboardAwareScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 }}>
+            <KeyboardAwareScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40 }}>
                 <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#FDE8E8', alignSelf: 'flex-start' }}>
                     <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#D92D20' }} />
                     <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: '#B42318' }}>{t('report.badge')}</Text>

@@ -146,7 +146,7 @@ export default function ScheduledFinalQuoteScreen() {
                 }}
                 onClose={() => setCardModal(false)}
             />
-            <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 32, gap: 16 }}>
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingTop: 32, gap: 16 }}>
                 <StepHead eyebrow={t('finalQuote.eyebrow')} title={money(customerTotal?.amount)} sub={t('finalQuote.sub')} />
                 {notice ? <Note tone="amber">{notice}</Note> : null}
                 <QuoteDetails description={quote.description} />

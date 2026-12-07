@@ -440,7 +440,7 @@
         "rated": "You rated",
         "notRated": "Rating pending",
         "title": "Recent activity",
-        "seeAll": "View all"
+        "seeAll": "See all"
       },
       "sheet": {
         "title": "Request assistance",
@@ -500,7 +500,7 @@
         "title": "Recent jobs",
         "rated": "Your rating",
         "notRated": "Rating pending",
-        "seeAll": "View all"
+        "seeAll": "See all"
       },
       "activeJob": {
         "caption_one": "The job you are working on now",

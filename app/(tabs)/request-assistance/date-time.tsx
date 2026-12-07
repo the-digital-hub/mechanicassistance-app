@@ -115,7 +115,7 @@ export default function DateTimeScreen() {
                 <HeaderBell />
             </View>
 
-            <ScrollView className="flex-1 px-6" contentContainerStyle={{ paddingTop: 32, paddingBottom: 24 }}>
+            <ScrollView className="flex-1 px-[20px]" contentContainerStyle={{ paddingTop: 32, paddingBottom: 24 }}>
                 <View
                     className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full"
                     style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}

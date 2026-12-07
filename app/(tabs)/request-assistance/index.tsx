@@ -294,7 +294,7 @@ export default function RequestAssistanceTypeScreen() {
                 }}
                 onClose={() => setCardRequiredReturnTo(null)}
             />
-            <ScrollView className="flex-1 px-6 pt-6">
+            <ScrollView className="flex-1 px-[20px] pt-6">
                 {/* Section Badge */}
                 <View style={{ marginTop: 11 }}>
                   <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>

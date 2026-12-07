@@ -80,7 +80,7 @@ export default function PrivacyScreen() {
     return (
         <View className="flex-1" style={{ backgroundColor: '#F6F8FC' }}>
             <ScrollView
-                className="flex-1 px-6 pt-6"
+                className="flex-1 px-[20px] pt-6"
                 contentContainerStyle={{ paddingBottom: pending.length > 0 ? 130 : 40 }}
                 {...scrollProps}
             >

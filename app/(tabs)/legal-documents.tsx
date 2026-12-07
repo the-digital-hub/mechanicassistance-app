@@ -117,7 +117,7 @@ export default function LegalDocumentsScreen() {
 
       <ScrollView
         style={{ backgroundColor: '#F6F8FC' }}
-        contentContainerStyle={{ padding: 24, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 }}
       >
         {/* Section Badge */}
         <View style={{ marginTop: 8 }}>

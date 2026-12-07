@@ -265,7 +265,7 @@ export default function AssistanceRequestsScreen() {
     // The shape of the screen, not a spinner: the heading is already there and the cards are placeholders, so the real ones replace them in place.
     return (
       <View className="flex-1" style={{ backgroundColor: '#F6F8FC' }}>
-        <ScrollView {...scrollProps} scrollEnabled={false} contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 24, paddingBottom: 40 + tabInset }}>
+        <ScrollView {...scrollProps} scrollEnabled={false} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 + tabInset }}>
           <View style={{ marginTop: 8 }}>
             <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
               <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
@@ -282,7 +282,7 @@ export default function AssistanceRequestsScreen() {
 
   return (
     <View className="flex-1" style={{ backgroundColor: '#F6F8FC' }}>
-      <ScrollView {...scrollProps} contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 24, paddingBottom: 40 + tabInset }}>
+      <ScrollView {...scrollProps} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 + tabInset }}>
         {/* Section Badge */}
         <View style={{ marginTop: 8 }}>
           <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>

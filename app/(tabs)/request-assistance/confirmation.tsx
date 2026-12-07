@@ -362,7 +362,7 @@ export default function ConfirmationScreen() {
             </View>
             <ScrollView
                 className="flex-1"
-                contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 14, paddingBottom: 24, gap: 14 }}
+                contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 24, gap: 14 }}
             >
                     <RequestSteps type={params.type} step="confirm" gap={14} flush />
                 <View>

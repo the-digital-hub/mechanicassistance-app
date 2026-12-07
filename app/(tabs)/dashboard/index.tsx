@@ -467,7 +467,7 @@ export default function DashboardScreen() {
         return (
             <View className="flex-1">
                 <KeyboardAwareScrollView {...scrollProps} style={{ backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingBottom: 40 + tabInset }}>
-                    <View className="px-6 pt-4">
+                    <View className="px-[20px] pt-4">
                     {/* Section Badge */}
                     <View style={{ marginTop: 18 }}>
                       <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -849,7 +849,7 @@ export default function DashboardScreen() {
                                         snapToInterval={requestCardWidth + REQUEST_CARD_GAP}
                                         snapToAlignment="start"
                                         style={{ marginHorizontal: -24 }}
-                                        contentContainerStyle={{ paddingHorizontal: 24, gap: REQUEST_CARD_GAP, alignItems: 'flex-start' }}
+                                        contentContainerStyle={{ paddingHorizontal: 20, gap: REQUEST_CARD_GAP, alignItems: 'flex-start' }}
                                         onMomentumScrollEnd={(e) => {
                                             const idx = Math.round(e.nativeEvent.contentOffset.x / (requestCardWidth + REQUEST_CARD_GAP));
                                             setRequestPage(Math.max(0, Math.min(visibleRequests.length - 1, idx)));

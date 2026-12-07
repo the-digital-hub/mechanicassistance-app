@@ -211,7 +211,7 @@ function VehiclesScreen() {
     }
 
     return (
-        <View className="flex-1 px-6 pt-4" style={{ backgroundColor: '#F6F8FC' }}>
+        <View className="flex-1 px-[20px] pt-4" style={{ backgroundColor: '#F6F8FC' }}>
             {/* Section Badge */}
             <View style={{ marginTop: 18 }}>
               <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -241,10 +241,11 @@ function VehiclesScreen() {
                         <TouchableOpacity
                             key={v.id}
                             onPress={() => handleEditVehicle(v)}
-                            className="bg-white rounded-2xl p-5 mb-4 border border-gray-300 flex-row items-center"
+                            className="bg-white p-5 mb-4 flex-row items-center"
+                            style={{ borderRadius: 20, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }}
                         >
                             <View className="flex-1" style={{ paddingRight: 40 }}>
-                                <Text className="text-lg font-outfit-bold text-[#0F172A] uppercase"><VehicleTitle vehicle={v} /></Text>
+                                <Text className="text-lg font-outfit-bold text-[#0F172A]"><VehicleTitle vehicle={v} /></Text>
                                 <VehicleIdsRow plate={v.plate} vin={v.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} mileage={v.mileage} mileageLabel={t('vehicles.mileageBadge')} />
                                 {/* The way to this vehicle's records (services, documents, maintenance), without going through the dashboard. */}
                                 <TouchableOpacity

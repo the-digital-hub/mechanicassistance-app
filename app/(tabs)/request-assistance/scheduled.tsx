@@ -453,7 +453,7 @@ export default function ScheduledRequestScreen() {
                     ref={scrollRef}
                     className="flex-1"
                     keyboardShouldPersistTaps="handled"
-                    contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 14, paddingBottom: 28, gap: 20 }}
+                    contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28, gap: 20 }}
                 >
                         <Timeline steps={STEP_KEYS.map((key) => ({ key, label: t(`scheduled.steps.${key}`) }))} current={step - 1} gap={20} flush />
                     {restored ? (

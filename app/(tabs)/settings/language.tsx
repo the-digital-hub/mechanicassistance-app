@@ -10,7 +10,7 @@ export default function LanguageScreen() {
     const current = i18n.language?.startsWith('es') ? 'es' : 'en';
 
     return (
-        <ScrollView style={{ backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 24, paddingBottom: 40 + tabInset }}>
+        <ScrollView style={{ backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 + tabInset }}>
             <View style={{ marginTop: 8 }}>
 <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
                 <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />

@@ -197,7 +197,7 @@ export default function MembershipScreen() {
 
     return (
         <View style={{ flex: 1, backgroundColor: '#F6F8FC' }}>
-        <KeyboardAwareScrollView ref={scroller} style={{ flex: 1, backgroundColor: '#F6F8FC' }} contentContainerStyle={{ padding: 24, paddingBottom: 48 + tabInset, gap: 18 }} keyboardShouldPersistTaps="handled" testID="membership-screen">
+        <KeyboardAwareScrollView ref={scroller} style={{ flex: 1, backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 48 + tabInset, gap: 18 }} keyboardShouldPersistTaps="handled" testID="membership-screen">
             <View>
                 <View className="flex-row items-center self-start" style={{ gap: 6, marginTop: 8, marginBottom: 14, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: '#E9F1FF' }}>
                     <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#0047AB' }} />

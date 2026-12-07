@@ -69,7 +69,7 @@ export default function OtherCertificationsScreen() {
                 onClose={() => setRemoving(null)}
             />
 
-            <KeyboardAwareScrollView  className="flex-1" contentContainerStyle={{ padding: 24, paddingBottom: 28, gap: 12 }}>
+            <KeyboardAwareScrollView  className="flex-1" contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 28, gap: 12 }}>
                 <View style={{ marginTop: 8 }}>
 <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
                     <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />

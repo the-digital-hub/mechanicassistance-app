@@ -419,7 +419,7 @@ function PaymentCardsContent() {
 
       <ScrollView
         style={{ backgroundColor: '#F6F8FC' }}
-        contentContainerStyle={{ padding: 24, paddingBottom: 40 + tabInset }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 + tabInset }}
         keyboardShouldPersistTaps="handled"
       >
         {/* Section Badge */}
