@@ -41,7 +41,8 @@ describe('ScreenBuyParts', () => {
         fireEvent.press(tree.getByText('Front brake pads'));
         expect(tree.getByText('Front brake pads')).toBeTruthy(); // now on the list, no longer a suggestion
 
-        expect(tree.queryByLabelText(/priceLabel/)).toBeNull(); // the price is the store's: it is asked after the store is chosen
+        fireEvent.changeText(tree.getByLabelText(/priceLabel/), '89.50');
+        expect(tree.getByText(/\$89.5/)).toBeTruthy();
         fireEvent.changeText(tree.getByLabelText(/skuLabel/), 'BP-1234');
         expect(tree.getByDisplayValue('BP-1234')).toBeTruthy();
 
@@ -62,13 +63,6 @@ describe('ScreenBuyParts', () => {
         const tree = render(<ScreenBuyParts obdFilled vehicle="Ford Mustang (2024)" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={onDone} />);
         fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
         await act(async () => {});
-        // Every checked part needs its price at that store before it can go to the owner.
-        const prices = tree.getAllByLabelText(/priceLabel/);
-        expect(prices).toHaveLength(2);
-        expect(tree.getByText('appointments.onSite.buyParts.sendApproval')).toBeDisabled();
-        fireEvent.changeText(prices[0], '89.50');
-        fireEvent.changeText(prices[1], '20');
-        expect(tree.getByText(/\$109.5/)).toBeTruthy();
         jest.useFakeTimers();
         fireEvent.press(tree.getByText('appointments.onSite.buyParts.sendApproval'));
         expect(tree.getByText('appointments.onSite.buyParts.waiting')).toBeTruthy();
