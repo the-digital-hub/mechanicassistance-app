@@ -92,8 +92,8 @@ export function PartsSummary({ order }: { order: PartsOrder }) {
                     </View>
                 ))}
                 <View className="flex-row justify-between px-4 py-3">
-                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
-                    <Text className="font-outfit-bold text-sm" style={{ color: OS.blueDark }}>{`$${order.partsTotal}`}</Text>
+                    <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
+                    <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{`$${order.partsTotal}`}</Text>
                 </View>
             </Card>
             <Section title={t(`${k}.summaryStore`)} />
@@ -337,8 +337,8 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                         style={{ color: OS.muted }}
                                     />
                                 </TouchableOpacity>
-                                <View className="flex-row items-center px-2.5" style={{ borderRadius: 10, borderWidth: 1.5, borderColor: OS.border, backgroundColor: OS.page }}>
-                                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.mutedLight }}>$</Text>
+                                <View className="flex-row items-center px-3" style={{ minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: OS.border, backgroundColor: OS.page }}>
+                                    <Text className="font-outfit-bold text-base" style={{ color: OS.mutedLight }}>$</Text>
                                     <TextInput
                                         value={p.price != null ? String(p.price) : ''}
                                         onChangeText={(v) => setPrice(p.id, v)}
@@ -346,8 +346,8 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                         placeholderTextColor={OS.mutedLight}
                                         keyboardType="decimal-pad"
                                         accessibilityLabel={t(`${k}.priceLabel`, { part: p.label })}
-                                        className="font-outfit-bold text-[13px] py-2 text-right"
-                                        style={{ width: 56, color: OS.blueDark }}
+                                        className="font-outfit-bold text-base py-2 text-right"
+                                        style={{ width: 84, color: OS.blueDark }}
                                     />
                                 </View>
                                 <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`}>
@@ -389,8 +389,8 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         </View>
                     ) : null}
                     <View className="flex-row justify-between px-4 py-3" style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
-                        <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
-                        <Text className="font-outfit-bold text-sm" style={{ color: OS.blueDark }}>${partsTotal}</Text>
+                        <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
+                        <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>${partsTotal}</Text>
                     </View>
                 </Card>
 
