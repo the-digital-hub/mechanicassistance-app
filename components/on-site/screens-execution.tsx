@@ -15,10 +15,10 @@ import { partsRequestDAO, PartsRequest } from '@/lib/dao/PartsRequestDAO';
 import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
-import { ExtraCaptures, MediaSlot, useExistingCaptures } from './MediaSlot';
+import { ExtraCaptures, useExistingCaptures } from './MediaSlot';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
-    ActionBar, Body, Card, CardTitle, Checkbox, Eyebrow, InfoRow, Intro, MaintenanceChecklist, NoteInput, OS,
+    ActionBar, Body, Card, Checkbox, Eyebrow, InfoRow, Intro, MaintenanceChecklist, NoteInput, OS,
     OnSiteDialog, PrimaryButton, GhostButton, Segmented, StackedBarContext, Tip, useMaintenanceItems,
 } from './ui';
 
@@ -141,8 +141,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         { id: 'p3', label: t(`${k}.parts.p3`), price: null, checked: false },
     ], [t]);
 
-    const [localObd, setLocalObd] = React.useState(obdFilled);
-    const [showObdUpload, setShowObdUpload] = React.useState(false);
     const [parts, setParts] = React.useState<Part[]>(() => (obdFilled ? suggested() : []));
     const [search, setSearch] = React.useState('');
     const [approval, setApproval] = React.useState<'idle' | 'sent' | 'approved'>('idle');
@@ -252,10 +250,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         }
     };
 
-    const handleObd = (v: boolean) => {
-        setLocalObd(v);
-        if (v) setParts((ps) => (ps.length ? ps : suggested()));
-    };
     const toggle = (id: string) => { withdrawIfPending(); setParts((ps) => ps.map((p) => (p.id === id ? { ...p, checked: !p.checked } : p))); };
     const addPart = (text: string) => {
         const label = text.trim();
@@ -408,7 +402,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 ) : null}
 
 
-                <Section title={t(`${k}.listTitle`)} sub={localObd ? t(`${k}.matched`) : t(`${k}.searchHint`)} />
+                <Section title={t(`${k}.listTitle`)} sub={obdFilled ? t(`${k}.matched`) : t(`${k}.searchHint`)} />
                 <View className="flex-row mx-4 mt-3.5" style={{ gap: 8 }}>
                     <TextInput
                         value={search}
@@ -577,25 +571,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                     </Card>
                 ) : null}
                 {sendError ? <Text className="font-outfit-medium text-[13px] mx-5 mt-3" style={{ color: OS.red }}>{t(`${k}.sendFailed`)}</Text> : null}
-
-                {!localObd ? (
-                    <>
-                        {!showObdUpload ? (
-                            <View className="flex-row items-center mx-5 mt-3" style={{ gap: 6 }}>
-                                <Ionicons name="information-circle-outline" size={16} color={OS.mutedLight} />
-                                <Text className="flex-1 font-outfit-regular text-[13px]" style={{ color: OS.muted }}>
-                                    {t(`${k}.noObd`)}{' '}
-                                    <Text onPress={() => setShowObdUpload(true)} accessibilityRole="button" className="font-outfit-semibold" style={{ color: OS.blue }}>{t(`${k}.uploadObd`)}</Text>
-                                </Text>
-                            </View>
-                        ) : (
-                            <Card>
-                                <CardTitle title={t('appointments.onSite.obd.file')} optional />
-                                <MediaSlot kind="file" compact actionLabel={t('appointments.onSite.obd.upload')} actionIcon="cloud-upload-outline" height={150} placeholder={t('appointments.onSite.obd.placeholder')} onChange={handleObd} />
-                            </Card>
-                        )}
-                    </>
-                ) : null}
             </Body>
             <ActionBar>
                 <PrimaryButton
