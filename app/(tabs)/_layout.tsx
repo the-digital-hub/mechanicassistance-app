@@ -355,7 +355,7 @@ export default function TabLayout() {
         name="personal-info"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.personalInfo'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -374,7 +374,7 @@ export default function TabLayout() {
         name="phone-change"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.personalInfo'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -383,7 +383,7 @@ export default function TabLayout() {
         name="email-change"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.personalInfo'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -419,7 +419,7 @@ export default function TabLayout() {
         name="ase"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.ase'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -428,7 +428,7 @@ export default function TabLayout() {
         name="certification-form"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.ase'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -437,7 +437,7 @@ export default function TabLayout() {
         name="other-certifications"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.otherCertifications'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -446,7 +446,7 @@ export default function TabLayout() {
         name="legal-documents"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.legalDocuments'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -455,7 +455,7 @@ export default function TabLayout() {
         name="payments"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.payments'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -464,7 +464,7 @@ export default function TabLayout() {
         name="promotions"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.promotions'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -482,7 +482,7 @@ export default function TabLayout() {
         name="help"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.help'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -491,7 +491,7 @@ export default function TabLayout() {
         name="privacy"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.privacy'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -500,7 +500,7 @@ export default function TabLayout() {
         name="membership"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.membership'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -509,7 +509,7 @@ export default function TabLayout() {
         name="settings"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.settings'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -518,7 +518,7 @@ export default function TabLayout() {
         name="vehicles"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.vehicles'),
           headerLeft: () => <HeaderBackButton onPress={() => goBackOr(router, "/(tabs)")} />,
         }}
       />
@@ -534,7 +534,7 @@ export default function TabLayout() {
         name="addresses"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.addresses'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
           tabBarStyle: { ...FLOATING_TAB_BAR, height: PILL_HEIGHT, paddingBottom: 0 },

@@ -373,8 +373,8 @@ export default function DashboardScreen() {
         // Nothing to show (or still loading the first time): hide the whole section.
         const multiRequests = visibleRequests.length > 1;
         const requestPageIdx = Math.min(requestPage, Math.max(0, visibleRequests.length - 1));
-        // Same width as a single request: screen minus the 24px side padding.
-        const requestCardWidth = screenWidth - 48;
+        // Same width as a single request: screen minus the 20px side margins.
+        const requestCardWidth = screenWidth - 40;
         const showRequests = !isLoadingRequests && requestCandidates.length > 0;
 
         const attentionItems: AttentionItem[] = [];
