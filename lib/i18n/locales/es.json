@@ -1225,6 +1225,7 @@
     }
   },
   "appointments": {
+    "partsApproval": {"title": "Repuestos para aprobar", "sub": "Tu mecánico quiere comprar estos repuestos en {{store}}", "total": "Total", "approve": "Aprobar y pagar ${{total}}", "decline": "Rechazar", "paymentFailed": "El pago no se pudo procesar. Revisá tu tarjeta y probá de nuevo.", "failed": "Algo salió mal. Probá de nuevo."},
     "filters": {
       "searchPlaceholder": "Código, vehículo o servicio",
       "clearSearch": "Borrar búsqueda",
@@ -1917,6 +1918,10 @@
         "pickOnMap": "Tocá una tienda en el mapa",
         "summaryParts": "Repuestos a comprar",
         "summaryStore": "Dónde comprarlos",
+        "rejected": "El dueño rechazó los repuestos",
+        "expired": "La solicitud de aprobación venció",
+        "editAndResend": "Cambiá la lista si hace falta y volvé a enviarla.",
+        "sendFailed": "No se pudo enviar la solicitud. Probá de nuevo.",
         "findStores": "Buscar tiendas",
         "nearbyTitle": "Tiendas de repuestos cerca",
         "nearbySub": "Cerca de la dirección del trabajo. Elegí la tienda donde vas a comprar los repuestos",

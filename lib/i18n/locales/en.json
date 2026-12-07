@@ -1224,6 +1224,7 @@
     }
   },
   "appointments": {
+    "partsApproval": {"title": "Parts need your approval", "sub": "Your technician wants to buy these at {{store}}", "total": "Total", "approve": "Approve and pay ${{total}}", "decline": "Decline", "paymentFailed": "The payment didn't go through. Check your card and try again.", "failed": "Something went wrong. Try again."},
     "filters": {
       "searchPlaceholder": "Code, vehicle or service",
       "clearSearch": "Clear search",
@@ -1916,6 +1917,10 @@
         "pickOnMap": "Tap a store on the map",
         "summaryParts": "Parts to buy",
         "summaryStore": "Where to buy them",
+        "rejected": "The owner declined the parts",
+        "expired": "The approval request expired",
+        "editAndResend": "Change the list if you need to and send it again.",
+        "sendFailed": "Couldn't send the request. Try again.",
         "findStores": "Find stores",
         "nearbyTitle": "Parts stores near you",
         "nearbySub": "Around the job address. Pick the one where you will buy the parts",

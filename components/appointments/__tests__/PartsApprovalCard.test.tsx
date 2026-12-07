@@ -1,0 +1,52 @@
+import { act, fireEvent, render } from '@testing-library/react-native';
+import React from 'react';
+
+import { PartsApprovalCard } from '../PartsApprovalCard';
+
+jest.mock('@/lib/ui/fonts', () => ({ FONT: { bold: 'x', medium: 'x', regular: 'x', semibold: 'x' } }));
+jest.mock('react-i18next', () => ({
+    useTranslation: () => ({ i18n: { language: 'en' }, t: (key: string, o?: Record<string, unknown>) => (o ? `${key}:${JSON.stringify(o)}` : key) }),
+}));
+jest.mock('expo-router', () => ({ useFocusEffect: (cb: () => void) => { require('react').useEffect(cb, [cb]); } }));
+jest.mock('@/context/SocketContext', () => ({ useSocket: () => ({ lastMessage: null }) }));
+
+const pending = {
+    id: 'r1', appointmentId: 'a1', status: 'pending', parts: [{ label: 'Front brake pads', partNumber: 'BC1Z-2001-A', price: 89.5 }],
+    store: { name: 'AutoZone', address: '1 Main St', latitude: 1, longitude: 2, phone: null }, total: 89.5, reason: null,
+    createdAt: '', respondedAt: null, paidAt: null, expiresAt: '',
+};
+const mockDao = { getCurrent: jest.fn(), approve: jest.fn(), reject: jest.fn() };
+jest.mock('@/lib/dao/PartsRequestDAO', () => ({ partsRequestDAO: { getCurrent: (...a: unknown[]) => mockDao.getCurrent(...a), approve: (...a: unknown[]) => mockDao.approve(...a), reject: (...a: unknown[]) => mockDao.reject(...a) } }));
+
+describe('PartsApprovalCard', () => {
+    beforeEach(() => jest.clearAllMocks());
+
+    it('renders nothing while the flag is off', async () => {
+        mockDao.getCurrent.mockResolvedValue(pending);
+        const tree = render(<PartsApprovalCard appointmentId="a1" enabled live={false} />);
+        await act(async () => {});
+        expect(tree.queryByTestId('parts-approval-card')).toBeNull();
+        expect(mockDao.getCurrent).not.toHaveBeenCalled();
+    });
+
+    it('shows a pending request and approves it', async () => {
+        mockDao.getCurrent.mockResolvedValue(pending);
+        mockDao.approve.mockResolvedValue({ ...pending, status: 'approved' });
+        const tree = render(<PartsApprovalCard appointmentId="a1" enabled live />);
+        expect(await tree.findByText('Front brake pads')).toBeTruthy();
+        expect(tree.getByText('#BC1Z-2001-A')).toBeTruthy();
+        await act(async () => { fireEvent.press(tree.getByTestId('parts-approve')); });
+        expect(mockDao.approve).toHaveBeenCalledWith('a1', 'r1');
+        expect(tree.queryByTestId('parts-approval-card')).toBeNull(); // answered: the card goes away
+    });
+
+    it('declines a pending request', async () => {
+        mockDao.getCurrent.mockResolvedValue(pending);
+        mockDao.reject.mockResolvedValue({ ...pending, status: 'rejected' });
+        const tree = render(<PartsApprovalCard appointmentId="a1" enabled live />);
+        await tree.findByText('Front brake pads');
+        await act(async () => { fireEvent.press(tree.getByText('appointments.partsApproval.decline')); });
+        expect(mockDao.reject).toHaveBeenCalledWith('a1', 'r1');
+        expect(tree.queryByTestId('parts-approval-card')).toBeNull();
+    });
+});

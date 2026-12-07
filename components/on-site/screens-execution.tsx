@@ -12,7 +12,8 @@ import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 import { openDirections } from '@/lib/maps/directions';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
-import { NearbyStore, searchNearbyPartsStores, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
+import { partsRequestDAO, PartsRequest } from '@/lib/dao/PartsRequestDAO';
+import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ExtraCaptures, MediaSlot, useExistingCaptures } from './MediaSlot';
@@ -124,7 +125,7 @@ export function PartsSummary({ order }: { order: PartsOrder }) {
 }
 
 // ─────────── Buy parts ───────────
-export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }: { obdFilled: boolean; vehicle?: string | null; vin?: string | null; /** Where the job is (the address the technician checked in at): the stores are searched around it. */ jobLocation?: { lat: number; lng: number } | null; onDone: (order: PartsOrder) => void }) {
+export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLocation, onDone }: { /** Needed for the real owner approval (PARTS_APPROVAL_LIVE). */ appointmentId?: string; obdFilled: boolean; vehicle?: string | null; vin?: string | null; /** Where the job is (the address the technician checked in at): the stores are searched around it. */ jobLocation?: { lat: number; lng: number } | null; onDone: (order: PartsOrder) => void }) {
     const { t, i18n } = useTranslation();
     const k = 'appointments.onSite.buyParts';
     const suggested = React.useCallback((): Part[] => [
@@ -174,30 +175,78 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
     const specs = vehicleSpecs(decoded).join(' · ');
     const specRows = vehicleSpecRows(decoded);;
     const setPrice = (id: string, text: string) => {
+        withdrawIfPending();
         const cleaned = text.replace(/[^0-9.]/g, '');
         const value = cleaned === '' || Number.isNaN(Number(cleaned)) ? null : Number(cleaned);
         setParts((ps) => ps.map((p) => (p.id === id ? { ...p, price: value } : p)));
     };
     const [receiptCode] = React.useState(() => `PT-${Math.floor(100000 + Math.random() * 900000)}`);
 
+    const live = PARTS_APPROVAL_LIVE && !!appointmentId;
+    const [request, setRequest] = React.useState<PartsRequest | null>(null);
+    const [sendError, setSendError] = React.useState(false);
+    const applyRequest = React.useCallback((r: PartsRequest | null) => {
+        setRequest(r);
+        if (!r) return;
+        if (r.status === 'approved') setApproval('approved');
+        else if (r.status === 'pending') setApproval('sent');
+        else setApproval('idle'); // rejected / cancelled / expired: the technician can edit and send again
+    }, []);
+    // Simulation: the owner "approves" after 2 s.
     React.useEffect(() => {
-        if (approval !== 'sent') return;
+        if (live || approval !== 'sent') return;
         const id = setTimeout(() => setApproval('approved'), 2000);
         return () => clearTimeout(id);
-    }, [approval]);
+    }, [approval, live]);
+    // Live: pick up a request already sent (the app was closed) and poll it while waiting.
+    React.useEffect(() => {
+        if (!live || !appointmentId) return;
+        let alive = true;
+        const read = () => partsRequestDAO.getCurrent(appointmentId).then((r) => alive && r && applyRequest(r)).catch(() => undefined);
+        void read();
+        if (approval !== 'sent') return () => { alive = false; };
+        const id = setInterval(read, 5000);
+        return () => { alive = false; clearInterval(id); };
+    }, [live, appointmentId, approval, applyRequest]);
+    const sendApproval = async () => {
+        if (!live || !appointmentId) { setApproval('sent'); return; }
+        setSendError(false);
+        setApproval('sent');
+        try {
+            const items = parts.filter((p) => p.checked);
+            const created = await partsRequestDAO.create(appointmentId, {
+                parts: items.map((p) => ({ label: p.label, partNumber: p.sku ?? null, price: p.price ?? 0 })),
+                store: { name: store.name, address: store.address, latitude: store.latitude, longitude: store.longitude, phone: store.phone ?? null },
+                total: partsTotal,
+            });
+            applyRequest(created);
+        } catch {
+            setApproval('idle');
+            setSendError(true);
+        }
+    };
+    // Editing the list while the owner has not answered withdraws the request.
+    const withdrawIfPending = () => {
+        if (live && appointmentId && request?.status === 'pending') {
+            void partsRequestDAO.cancel(appointmentId, request.id).catch(() => undefined);
+            setRequest(null);
+            setApproval('idle');
+        }
+    };
 
     const handleObd = (v: boolean) => {
         setLocalObd(v);
         if (v) setParts((ps) => (ps.length ? ps : suggested()));
     };
-    const toggle = (id: string) => setParts((ps) => ps.map((p) => (p.id === id ? { ...p, checked: !p.checked } : p)));
+    const toggle = (id: string) => { withdrawIfPending(); setParts((ps) => ps.map((p) => (p.id === id ? { ...p, checked: !p.checked } : p))); };
     const addPart = (text: string) => {
         const label = text.trim();
         if (!label) return;
+        withdrawIfPending();
         setParts((ps) => (ps.some((p) => p.label.toLowerCase() === label.toLowerCase()) ? ps : [...ps, { id: `custom-${Date.now()}`, label, price: null, checked: true }]));
         setSearch('');
     };
-    const removePart = (id: string) => setParts((ps) => ps.filter((p) => p.id !== id));
+    const removePart = (id: string) => { withdrawIfPending(); setParts((ps) => ps.filter((p) => p.id !== id)); };
     const addSearched = () => addPart(search);
     // Names for this vehicle that match what is typed, as an address field lists places (those already on the list are left out).
     const suggestions = suggestParts(search, i18n.language).filter((sg) => !parts.some((p) => p.label.toLowerCase() === sg.label.toLowerCase()));
@@ -413,6 +462,19 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                         </View>
                     </Card>
                 ) : null}
+                {request?.status === 'rejected' || request?.status === 'expired' ? (
+                    <Card>
+                        <View className="flex-row items-center gap-2.5 px-4 py-3.5">
+                            <Ionicons name="close-circle" size={22} color={OS.red} />
+                            <View className="flex-1">
+                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{t(`${k}.${request.status === 'rejected' ? 'rejected' : 'expired'}`)}</Text>
+                                {request.status === 'rejected' && request.reason ? <Text className="font-outfit-medium text-[13px] mt-0.5" style={{ color: OS.muted }}>{request.reason}</Text> : null}
+                                <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }}>{t(`${k}.editAndResend`)}</Text>
+                            </View>
+                        </View>
+                    </Card>
+                ) : null}
+                {sendError ? <Text className="font-outfit-medium text-[13px] mx-5 mt-3" style={{ color: OS.red }}>{t(`${k}.sendFailed`)}</Text> : null}
 
                 {!localObd ? (
                     <>
@@ -442,7 +504,7 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                 ) : (
                     <PrimaryButton
                         label={approval === 'sent' ? t(`${k}.waiting`) : t(`${k}.sendApproval`)}
-                        onPress={() => setApproval('sent')}
+                        onPress={() => void sendApproval()}
                         disabled={approval === 'sent' || !parts.some((p) => p.checked)}
                     />
                 )}

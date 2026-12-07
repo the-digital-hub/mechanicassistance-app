@@ -7,6 +7,12 @@ import type { VinDecodeResult } from './dao/interfaces';
  * the vehicle as a parts site names it, and the nearby auto-parts stores (Google Places).
  */
 
+/**
+ * When on, "Send approval" creates a real parts request the owner approves and pays (docs/backend-parts-approval-request.md, MA-689).
+ * Off: the approval is simulated on the phone. Turn on once the backend is deployed.
+ */
+export const PARTS_APPROVAL_LIVE = false;
+
 /** "Ford Mustang (2024)" → "2024 Ford Mustang": the order a parts site expects (year, make, model). */
 export function vehicleSearchText(car: string | null | undefined): string {
     const text = (car ?? '').trim();
