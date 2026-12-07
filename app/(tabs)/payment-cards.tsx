@@ -282,7 +282,7 @@ function PaymentCardsContent() {
             ))}
 
             {actionError && (
-              <Text className="font-outfit-regular text-sm mb-3" style={{ color: '#EF4444' }}>
+              <Text className="font-outfit-regular text-sm mb-3" style={{ color: '#CF6B6B' }}>
                 {actionError}
               </Text>
             )}
@@ -314,7 +314,7 @@ function PaymentCardsContent() {
                 />
 
                 {formError && (
-                  <Text className="font-outfit-regular text-sm mt-2" style={{ color: '#EF4444' }}>
+                  <Text className="font-outfit-regular text-sm mt-2" style={{ color: '#CF6B6B' }}>
                     {formError}
                   </Text>
                 )}

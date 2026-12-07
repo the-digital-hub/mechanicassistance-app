@@ -92,6 +92,7 @@ import { parseAttachments } from '@/lib/media/attachments';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 import { usePaymentCards } from '@/lib/payments/usePaymentCards';
 import { useTranslation } from 'react-i18next';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { ActivityIndicator, Dimensions, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { chatAvailability } from '@/lib/chat/chatAvailability';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
@@ -704,8 +705,8 @@ export default function AppointmentDetailScreen() {
     if (!appointment) {
         if (appointmentsLoading || reloading) {
             return (
-                <View className="flex-1 bg-white justify-center items-center p-6">
-                    <ActivityIndicator size="large" color="#1E56E3" />
+                <View className="flex-1 bg-white" style={{ padding: 20 }}>
+                    <SkeletonCards count={3} />
                 </View>
             );
         }

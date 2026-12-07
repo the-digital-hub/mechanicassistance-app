@@ -434,7 +434,7 @@ export default function ProfileScreen() {
             action: () => setShowRoleSheet(true),
             busy: isSwitchingRole,
           };
-          const logout: MenuItem = { key: 'logout', icon: LogOut, label: t('profile.menu.logout'), action: askLogout, color: '#EF4444' };
+          const logout: MenuItem = { key: 'logout', icon: LogOut, label: t('profile.menu.logout'), action: askLogout, color: '#CF6B6B' };
           const technicianMenu: MenuItem[] = [
             {
               key: 'account',

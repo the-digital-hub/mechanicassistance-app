@@ -318,9 +318,9 @@ export default function EditAddressScreen() {
                     style={{ borderColor: '#FCA5A5', backgroundColor: '#FEF2F2' }}
                 >
                     {isDeleting ? (
-                        <ActivityIndicator color="#EF4444" />
+                        <ActivityIndicator color="#CF6B6B" />
                     ) : (
-                        <Text className="font-outfit-semibold text-base" style={{ color: '#EF4444' }}>
+                        <Text className="font-outfit-semibold text-base" style={{ color: '#CF6B6B' }}>
                             {t('addressForm.delete')}
                         </Text>
                     )}

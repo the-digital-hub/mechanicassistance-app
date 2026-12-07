@@ -193,7 +193,7 @@ export default function HelpScreen() {
                 style={CARD_SHADOW}
             >
                 <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: '#FEE2E2' }}>
-                    <Flag size={20} color="#DC2626" />
+                    <Flag size={20} color="#CF6B6B" />
                 </View>
                 <View className="flex-1">
                     <Text className="text-gray-900 font-outfit-semibold text-base">{t('report.helpTitle')}</Text>

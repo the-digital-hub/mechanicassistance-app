@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { ActivityIndicator, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { EarnNudgeStrip } from '@/components/dashboard/MechanicHomeBlocks';
@@ -175,7 +176,7 @@ function VehicleVaultScreen() {
     };
 
     if (state === 'loading') {
-        return <View className="flex-1 items-center justify-center" style={{ backgroundColor: '#F6F8FC' }}><ActivityIndicator color="#0047AB" /></View>;
+        return <View className="flex-1" style={{ backgroundColor: '#F6F8FC', padding: 20 }}><SkeletonCards count={3} /></View>;
     }
 
     const recallCount = recalls?.status === 'ok' ? recalls.recalls.length : 0;

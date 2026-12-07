@@ -392,7 +392,7 @@ export default function RequestDetailScreen() {
                                 <Text className="font-outfit-bold text-lg text-gray-900" numberOfLines={1}>{serviceLabel}</Text>
                                 {isUrgent && (
                                     <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FEE2E2' }}>
-                                        <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#EF4444' }}>{t('requestDetail.urgent')}</Text>
+                                        <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#CF6B6B' }}>{t('requestDetail.urgent')}</Text>
                                     </View>
                                 )}
                             </View>

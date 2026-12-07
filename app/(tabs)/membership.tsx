@@ -365,7 +365,7 @@ export default function MembershipScreen() {
                                     <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: '#4B5563' }}>{t('membership.coupon.off', { percent: plan.coupon.percentOff })}</Text>
                                 </View>
                                 <TouchableOpacity onPress={takeCouponOff} hitSlop={10} accessibilityRole="button" testID="promo-remove">
-                                    <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: '#DC2626' }}>{t('membership.coupon.remove')}</Text>
+                                    <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{t('membership.coupon.remove')}</Text>
                                 </TouchableOpacity>
                             </View>
                         ) : (
@@ -465,8 +465,8 @@ export default function MembershipScreen() {
                     {/* Quiet on purpose: a small red link, not a button (same as cancelling a quote). */}
                     {plan.status !== 'cancelled' ? (
                         <TouchableOpacity onPress={askCancel} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 16, right: 16 }} className="self-center flex-row items-center" style={{ gap: 6, paddingVertical: 6 }} testID="membership-cancel">
-                            <X size={14} color="#DC2626" />
-                            <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: '#DC2626' }}>{t('membership.actions.cancel')}</Text>
+                            <X size={14} color="#CF6B6B" />
+                            <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{t('membership.actions.cancel')}</Text>
                         </TouchableOpacity>
                     ) : null}
 

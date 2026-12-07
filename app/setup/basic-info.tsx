@@ -178,7 +178,7 @@ export default function BasicInfoScreen() {
   const shown = (key: keyof typeof errors) => (attempted ? errors[key] : null);
   const errorBox = "bg-white border border-[#DC2626] rounded-[14px]";
   const fieldError = (message: string | null) =>
-    message ? <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#DC2626' }}>{message}</Text> : null;
+    message ? <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{message}</Text> : null;
 
   const handleContinue = async () => {
     setAttempted(true);
@@ -304,7 +304,7 @@ export default function BasicInfoScreen() {
                 <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#6B7490' }}>{t("setup.basicInfo.checkingAvailability")}</Text>
               )}
               {emailStatus === 'taken' && (
-                <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#DC2626' }}>{t("setup.basicInfo.emailTaken")}</Text>
+                <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{t("setup.basicInfo.emailTaken")}</Text>
               )}
               {emailStatus === 'available' && (
                 <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#10B981' }}>{t("setup.basicInfo.emailAvailable")}</Text>

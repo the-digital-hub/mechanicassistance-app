@@ -169,8 +169,8 @@ export function QuoteWaitingCard({ request, onOpen, onDecline }: { request: Assi
                         style={{ gap: 6, paddingVertical: 6 }}
                         testID={`quote-decline-${request.id}`}
                     >
-                        <X size={14} color="#DC2626" />
-                        <Text className="font-outfit-semibold" style={{ fontSize: 14, color: '#DC2626' }}>{t('scheduledProvider.sent.cancelQuote')}</Text>
+                        <X size={14} color="#CF6B6B" />
+                        <Text className="font-outfit-semibold" style={{ fontSize: 14, color: '#CF6B6B' }}>{t('scheduledProvider.sent.cancelQuote')}</Text>
                     </TouchableOpacity>
                 ) : null}
             </View>

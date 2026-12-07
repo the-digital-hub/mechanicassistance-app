@@ -452,8 +452,8 @@ function ScheduledRequestScreen() {
                     {requestDetails}
                     {/* A small red link, not a button, above the ID. */}
                     <TouchableOpacity onPress={() => setView('decline')} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 16, right: 16 }} className="self-center flex-row items-center" style={{ gap: 6, paddingVertical: 8, marginBottom: 8 }} testID="sent-cancel-quote">
-                        <X size={14} color="#DC2626" />
-                        <Text className="font-outfit-semibold" style={{ fontSize: 14, color: '#DC2626' }}>{t('scheduledProvider.sent.cancelQuote')}</Text>
+                        <X size={14} color="#CF6B6B" />
+                        <Text className="font-outfit-semibold" style={{ fontSize: 14, color: '#CF6B6B' }}>{t('scheduledProvider.sent.cancelQuote')}</Text>
                     </TouchableOpacity>
                     <Text className="font-outfit-regular text-center" style={{ fontSize: 13, lineHeight: 19, color: SC.mutedLight }}>{t('scheduledProvider.id', { id: refLabel(request.refCode, request.id) })}</Text>
                 </ScrollView>

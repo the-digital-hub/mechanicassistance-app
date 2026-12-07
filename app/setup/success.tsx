@@ -210,7 +210,7 @@ export default function SuccessScreen() {
     return (
       <View className="flex-1" style={{ backgroundColor: SETUP_BG }}>
         <View className="flex-1 items-center justify-center p-6">
-          <Text className="font-outfit-bold text-center mb-3" style={{ fontSize: 26, lineHeight: 32, letterSpacing: -0.5, color: '#DC2626' }}>
+          <Text className="font-outfit-bold text-center mb-3" style={{ fontSize: 26, lineHeight: 32, letterSpacing: -0.5, color: '#CF6B6B' }}>
             {t("setup.success.errorTitle")}
           </Text>
           <Text className="font-outfit-regular text-center" style={{ ...TYPE.body, color: '#6B7490' }}>

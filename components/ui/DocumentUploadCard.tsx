@@ -39,7 +39,7 @@ const STATUS_STYLES: Record<
   },
   declined: {
     bg: '#FEE2E2',
-    color: '#EF4444',
+    color: '#CF6B6B',
     key: 'setup.legalDocs.statusDeclined',
   },
 };
@@ -143,8 +143,8 @@ export function DocumentUploadCard({
             className="mt-3 flex-row items-center self-start"
             style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: '#FEE2E2' }}
           >
-            <Trash2 size={14} color="#DC2626" />
-            <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#DC2626' }}>
+            <Trash2 size={14} color="#CF6B6B" />
+            <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#CF6B6B' }}>
               {t('setup.legalDocs.remove')}
             </Text>
           </TouchableOpacity>

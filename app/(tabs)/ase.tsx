@@ -174,7 +174,7 @@ export default function ASEScreen() {
                         {searchError && (
                             <View className="flex-row items-center" style={{ gap: 12, marginTop: 12, padding: 14, borderRadius: 16, backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FBD5D5' }}>
                                 <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#FDE2E2' }}>
-                                    <AlertCircle size={22} color="#DC2626" />
+                                    <AlertCircle size={22} color="#CF6B6B" />
                                 </View>
                                 <Text className="flex-1 font-outfit-semibold" style={{ ...TYPE.helper, color: '#B42318' }}>{searchError}</Text>
                             </View>
