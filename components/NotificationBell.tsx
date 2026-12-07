@@ -32,7 +32,7 @@ export function NotificationBell({ size = 24, color = '#0047AB' }: { size?: numb
                         width,
                         height: 22,
                         borderRadius: 11,
-                        backgroundColor: '#EF4444',
+                        backgroundColor: '#CF6B6B',
                         borderWidth: 1.5,
                         borderColor: '#FFFFFF',
                         justifyContent: 'center',
