@@ -32,7 +32,8 @@ import { DismissRequestButton, ShowHiddenPill } from '@/components/dashboard/Req
 import { UndoToast } from '@/components/dashboard/UndoToast';
 import { useDismissedRequests } from '@/lib/requests/dismissed';
 import { useScrollPressGuard } from '@/hooks/useScrollPressGuard';
-import { ActivityIndicator, Animated, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
+import { Animated, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 
 /** "Listening for new requests": a small chip whose dot breathes, so the empty feed feels alive. */
@@ -261,9 +262,20 @@ export default function AssistanceRequestsScreen() {
   // The scheduled requests and the quotes come from a second call: the list waits for both on the first load. Shown with only the first,
   // the screen filled in twice and the second batch pushed everything down (the jump).
   if (userLoading || isLoading || (!marketplaceReady.current && marketplaceFeed.loading)) {
+    // The shape of the screen, not a spinner: the heading is already there and the cards are placeholders, so the real ones replace them in place.
     return (
-      <View className="flex-1 justify-center items-center" style={{ backgroundColor: '#F6F8FC' }}>
-        <ActivityIndicator size="large" color="#0047AB" />
+      <View className="flex-1" style={{ backgroundColor: '#F6F8FC' }}>
+        <ScrollView {...scrollProps} scrollEnabled={false} contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 24, paddingBottom: 40 + tabInset }}>
+          <View style={{ marginTop: 8 }}>
+            <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
+              <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
+              <Text className="text-blue-600 font-outfit-semibold text-xs tracking-widest">{t('assist.badge')}</Text>
+            </View>
+          </View>
+          <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>{t('assist.title')}</Text>
+          <Text className="text-gray-500 font-outfit-regular text-base mb-6">{t('assist.subtitle')}</Text>
+          <SkeletonCards count={3} />
+        </ScrollView>
       </View>
     );
   }
