@@ -3,10 +3,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { MAP_PROVIDER } from '@/lib/maps/provider';
 import { TYPE } from '@/lib/ui/type';
+import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
+import { openDirections } from '@/lib/maps/directions';
+import { NearbyStore, partSearchLinks, searchNearbyPartsStores, vehicleSearchText } from '@/lib/parts';
 import { ExtraCaptures, MediaSlot, useExistingCaptures } from './MediaSlot';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
@@ -53,7 +56,7 @@ const STORES: Store[] = [
 ];
 
 // ─────────── Buy parts ───────────
-export function ScreenBuyParts({ obdFilled, onDone }: { obdFilled: boolean; onDone: (order: PartsOrder) => void }) {
+export function ScreenBuyParts({ obdFilled, vehicle, onDone }: { obdFilled: boolean; vehicle?: string | null; onDone: (order: PartsOrder) => void }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.buyParts';
     const suggested = React.useCallback((): Part[] => [
@@ -68,7 +71,31 @@ export function ScreenBuyParts({ obdFilled, onDone }: { obdFilled: boolean; onDo
     const [search, setSearch] = React.useState('');
     const [shopOpen, setShopOpen] = React.useState(false);
     const [approval, setApproval] = React.useState<'idle' | 'sent' | 'approved'>('idle');
-    const [store] = React.useState(() => STORES[Math.floor(Math.random() * STORES.length)]);
+    const [fallbackStore] = React.useState(() => STORES[Math.floor(Math.random() * STORES.length)]);
+    // Part whose "where to buy" links are open, the stores around the technician (Google Places) and the one chosen.
+    const [findFor, setFindFor] = React.useState<string | null>(null);
+    const [nearby, setNearby] = React.useState<NearbyStore[] | null>(null);
+    const [storeId, setStoreId] = React.useState<string | null>(null);
+    React.useEffect(() => {
+        let alive = true;
+        (async () => {
+            const pos = await getCurrentPositionOrNull();
+            const found = pos ? await searchNearbyPartsStores(pos.coords.latitude, pos.coords.longitude) : [];
+            if (alive) setNearby(found);
+        })();
+        return () => { alive = false; };
+    }, []);
+    const chosen = nearby?.find((n) => n.id === storeId) ?? null;
+    const store: Store = chosen
+        ? { name: chosen.name, address: chosen.address, latitude: chosen.latitude, longitude: chosen.longitude, distanceMiles: chosen.distanceMiles, etaMinutes: Math.max(3, Math.round((chosen.distanceMiles / 25) * 60)) }
+        : fallbackStore;
+    const closeTime = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
+    const vehicleText = vehicleSearchText(vehicle);
+    const setPrice = (id: string, text: string) => {
+        const cleaned = text.replace(/[^0-9.]/g, '');
+        const value = cleaned === '' || Number.isNaN(Number(cleaned)) ? null : Number(cleaned);
+        setParts((ps) => ps.map((p) => (p.id === id ? { ...p, price: value } : p)));
+    };
     const [receiptCode] = React.useState(() => `PT-${Math.floor(100000 + Math.random() * 900000)}`);
 
     React.useEffect(() => {
@@ -95,6 +122,13 @@ export function ScreenBuyParts({ obdFilled, onDone }: { obdFilled: boolean; onDo
             <Body>
                 <Intro eyebrow={t(`${k}.eyebrow`)} title={t(`${k}.title`)} subtitle={t(`${k}.subtitle`)} />
 
+                {vehicleText ? (
+                    <View className="flex-row items-center mx-4 mt-2.5 px-3 py-2.5" style={{ gap: 8, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                        <Ionicons name="car-sport-outline" size={18} color={OS.blue} />
+                        <Text className="flex-1 font-outfit-semibold" style={{ ...TYPE.helper, color: OS.blueDark }}>{t(`${k}.vehicleFor`, { vehicle: vehicleText })}</Text>
+                    </View>
+                ) : null}
+
                 {!localObd ? (
                     <>
                         <Tip tone="orange">{t(`${k}.noObd`)}</Tip>
@@ -119,16 +153,51 @@ export function ScreenBuyParts({ obdFilled, onDone }: { obdFilled: boolean; onDo
                         </Text>
                     </View>
                     {parts.map((p, i) => (
-                        <TouchableOpacity
-                            key={p.id}
-                            onPress={() => toggle(p.id)}
-                            className="flex-row items-center gap-3 px-4 py-3"
-                            style={i < parts.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}
-                        >
-                            <Checkbox checked={p.checked} size={20} />
-                            <Text className="flex-1 font-outfit-medium text-[13px]" style={{ color: OS.text }}>{p.label}</Text>
-                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blueDark }}>{p.price != null ? `$${p.price}` : '—'}</Text>
-                        </TouchableOpacity>
+                        <View key={p.id} style={i < parts.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}>
+                            <View className="flex-row items-center gap-3 px-4 py-3">
+                                <TouchableOpacity onPress={() => toggle(p.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: p.checked }}>
+                                    <Checkbox checked={p.checked} size={20} />
+                                </TouchableOpacity>
+                                <TouchableOpacity className="flex-1" onPress={() => toggle(p.id)} activeOpacity={0.7}>
+                                    <Text className="font-outfit-medium text-[13px]" style={{ color: OS.text }}>{p.label}</Text>
+                                    <TouchableOpacity onPress={() => setFindFor((cur) => (cur === p.id ? null : p.id))} hitSlop={8} accessibilityRole="button" className="flex-row items-center mt-1" style={{ gap: 4 }}>
+                                        <Ionicons name="search-outline" size={14} color={OS.blue} />
+                                        <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.find`)}</Text>
+                                    </TouchableOpacity>
+                                </TouchableOpacity>
+                                <View className="flex-row items-center px-2.5" style={{ borderRadius: 10, borderWidth: 1.5, borderColor: OS.border, backgroundColor: OS.page }}>
+                                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.mutedLight }}>$</Text>
+                                    <TextInput
+                                        value={p.price != null ? String(p.price) : ''}
+                                        onChangeText={(v) => setPrice(p.id, v)}
+                                        placeholder="0"
+                                        placeholderTextColor={OS.mutedLight}
+                                        keyboardType="decimal-pad"
+                                        accessibilityLabel={t(`${k}.priceLabel`, { part: p.label })}
+                                        className="font-outfit-bold text-[13px] py-2 text-right"
+                                        style={{ width: 56, color: OS.blueDark }}
+                                    />
+                                </View>
+                            </View>
+                            {findFor === p.id ? (
+                                <View className="px-4 pb-3">
+                                    <Text className="font-outfit-medium text-[13px] mb-2" style={{ color: OS.muted }}>{t(`${k}.findIn`)}</Text>
+                                    <View className="flex-row flex-wrap" style={{ gap: 8 }}>
+                                        {partSearchLinks(vehicle, p.label).map((link) => (
+                                            <TouchableOpacity
+                                                key={link.id}
+                                                onPress={() => void Linking.openURL(link.url).catch(() => undefined)}
+                                                accessibilityRole="link"
+                                                className="px-3 py-2"
+                                                style={{ borderRadius: 12, backgroundColor: OS.blueSoft }}
+                                            >
+                                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{link.label}</Text>
+                                            </TouchableOpacity>
+                                        ))}
+                                    </View>
+                                </View>
+                            ) : null}
+                        </View>
                     ))}
                     <View className="flex-row gap-2 px-4 py-3">
                         <TextInput
@@ -152,15 +221,72 @@ export function ScreenBuyParts({ obdFilled, onDone }: { obdFilled: boolean; onDo
                 </Card>
 
                 <Card>
+                    <View className="px-4 py-3" style={{ borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                        <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{t(`${k}.nearbyTitle`)}</Text>
+                        <Text className="font-outfit-medium text-[13px] mt-0.5" style={{ color: OS.mutedLight }}>{t(`${k}.nearbySub`)}</Text>
+                    </View>
+                    {nearby === null ? (
+                        <View className="flex-row items-center gap-2.5 px-4 py-4">
+                            <ActivityIndicator size="small" color={OS.blue} />
+                            <Text className="font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.nearbyLoading`)}</Text>
+                        </View>
+                    ) : nearby.length === 0 ? (
+                        <Text className="font-outfit-regular text-[13px] px-4 py-4" style={{ color: OS.muted }}>{t(`${k}.nearbyEmpty`)}</Text>
+                    ) : (
+                        nearby.slice(0, 5).map((n, i, list) => {
+                            const selected = n.id === storeId;
+                            return (
+                                <View key={n.id} className="px-4 py-3" style={i < list.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}>
+                                    <TouchableOpacity onPress={() => setStoreId(selected ? null : n.id)} activeOpacity={0.7} accessibilityRole="radio" accessibilityState={{ selected }} className="flex-row items-start gap-3">
+                                        <View style={{ marginTop: 1 }}><Checkbox checked={selected} size={20} /></View>
+                                        <View className="flex-1">
+                                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{n.name}</Text>
+                                            <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }} numberOfLines={2}>{n.address}</Text>
+                                            <View className="flex-row items-center flex-wrap mt-1.5" style={{ gap: 8 }}>
+                                                {n.openNow !== undefined ? (
+                                                    <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: n.openNow ? OS.greenSoft : OS.blueSoft }}>
+                                                        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: n.openNow ? OS.green : OS.mutedLight }} />
+                                                        <Text className="font-outfit-bold text-[13px]" style={{ color: n.openNow ? OS.greenDark : OS.muted }}>
+                                                            {n.openNow ? (n.closesAt ? t(`${k}.openUntil`, { time: closeTime(n.closesAt) }) : t(`${k}.openNow`)) : t(`${k}.closed`)}
+                                                        </Text>
+                                                    </View>
+                                                ) : null}
+                                                <Text className="font-outfit-semibold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: n.distanceMiles })}</Text>
+                                            </View>
+                                        </View>
+                                    </TouchableOpacity>
+                                    <View className="flex-row mt-2.5" style={{ gap: 8, marginLeft: 32 }}>
+                                        {n.phone ? (
+                                            <TouchableOpacity onPress={() => void Linking.openURL(`tel:${n.phone!.replace(/[^0-9+]/g, '')}`).catch(() => undefined)} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                                                <Ionicons name="call-outline" size={16} color={OS.blue} />
+                                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.call`)}</Text>
+                                            </TouchableOpacity>
+                                        ) : null}
+                                        <TouchableOpacity onPress={() => void openDirections({ address: n.address, lat: n.latitude, lng: n.longitude }, t('appointments.detail.info.mapsFailed'))} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                                            <Ionicons name="navigate-outline" size={16} color={OS.blue} />
+                                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.directions`)}</Text>
+                                        </TouchableOpacity>
+                                    </View>
+                                </View>
+                            );
+                        })
+                    )}
+                </Card>
+
+                <Card>
                     <TouchableOpacity onPress={() => setShopOpen((v) => !v)} className="flex-row items-start gap-3 px-4 py-3.5" style={{ borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
                         <View style={{ marginTop: 1 }}><Checkbox checked={shopOpen} size={20} /></View>
                         <View className="flex-1">
                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{t(`${k}.shopOpen`)}</Text>
                             <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }}>{t(`${k}.shopOpenSub`)}</Text>
-                            <View className="flex-row items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full" style={{ backgroundColor: OS.greenSoft, alignSelf: 'flex-start' }}>
-                                <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: OS.green }} />
-                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.greenDark }}>{t(`${k}.shopBadge`)}</Text>
-                            </View>
+                            {chosen && chosen.openNow ? (
+                                <View className="flex-row items-center gap-1.5 mt-2 px-2.5 py-1 rounded-full" style={{ backgroundColor: OS.greenSoft, alignSelf: 'flex-start' }}>
+                                    <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: OS.green }} />
+                                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.greenDark }}>
+                                        {`${chosen.name} · ${chosen.closesAt ? t(`${k}.openUntil`, { time: closeTime(chosen.closesAt) }) : t(`${k}.openNow`)} · ${t(`${k}.milesAway`, { miles: chosen.distanceMiles })}`}
+                                    </Text>
+                                </View>
+                            ) : null}
                         </View>
                     </TouchableOpacity>
                     <View className="p-4">

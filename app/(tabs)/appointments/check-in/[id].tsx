@@ -306,7 +306,7 @@ export default function OnSiteFlowScreen() {
                 />
             );
             break;
-        case 'buy-parts': body = <ScreenBuyParts obdFilled={obdFilled} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} />; break;
+        case 'buy-parts': body = <ScreenBuyParts obdFilled={obdFilled} vehicle={appointment.car ?? null} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} />; break;
         case 'options-checkin':
             body = <ScreenEvaluateOptions context="checkin" onSelect={redirect} checklist={checklist} onChecklistChange={saveChecklist} step={optionsStep} onStepChange={setOptionsStep} />;
             break;
