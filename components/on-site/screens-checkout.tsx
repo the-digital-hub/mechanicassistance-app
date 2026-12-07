@@ -23,9 +23,11 @@ function formatAmount(amount: string | null): string {
     return Number.isFinite(n) && n > 0 ? `$${n.toFixed(2)}` : amount;
 }
 
-export function ScreenCloseService({ variant, partsCost, redirectReason, serviceAmount, checkedInAt, onClose, visit, vehicle, vin, requestCode }: {
+export function ScreenCloseService({ variant, partsCost, partsList, redirectReason, serviceAmount, checkedInAt, onClose, visit, vehicle, vin, requestCode }: {
     variant: DoneVariant;
     partsCost: number;
+    /** The parts that were bought and replaced, one line each. */
+    partsList?: { label: string; sku?: string; price: number | null }[];
     redirectReason: RedirectReason | null;
     /** Price agreed when the job was accepted, as the server stores it. */
     serviceAmount: string | null;
@@ -138,10 +140,21 @@ export function ScreenCloseService({ variant, partsCost, redirectReason, service
                 {partsCost > 0 ? (
                     <>
                         <View className="px-5 pt-4"><Eyebrow>{t(`${k}.paidEyebrow`)}</Eyebrow></View>
-                        <View className="mx-4 flex-row items-center justify-between px-4 py-3" style={cardShadow}>
-                            <Text className="font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.partsPaid`)}</Text>
-                            <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: OS.greenSoft }}>
-                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.greenDark }}>{t(`${k}.paidBadge`, { amount: partsCost })}</Text>
+                        <View className="mx-4" style={cardShadow}>
+                            {(partsList ?? []).map((p, i) => (
+                                <View key={`${p.label}-${i}`} className="flex-row items-center justify-between px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                    <View className="flex-1">
+                                        <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
+                                        {p.sku?.trim() ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{`#${p.sku.trim()}`}</Text> : null}
+                                    </View>
+                                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price}` : '—'}</Text>
+                                </View>
+                            ))}
+                            <View className="flex-row items-center justify-between px-4 py-3">
+                                <Text className="font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.partsPaid`)}</Text>
+                                <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: OS.greenSoft }}>
+                                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.greenDark }}>{t(`${k}.paidBadge`, { amount: partsCost })}</Text>
+                                </View>
                             </View>
                         </View>
                     </>

@@ -363,6 +363,7 @@ export default function OnSiteFlowScreen() {
                 <ScreenCloseService
                     variant={doneVariant}
                     partsCost={partsOrder?.partsTotal ?? 0}
+                    partsList={partsOrder?.parts}
                     redirectReason={redirectReason}
                     serviceAmount={visit?.serviceAmount ?? null}
                     checkedInAt={visit?.checkedInAt ?? null}
