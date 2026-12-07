@@ -44,7 +44,7 @@ import { countCompletedToday } from '@/lib/dashboard/mechanicKpis';
 import { useMechanicKpis } from '@/lib/dashboard/useMechanicKpis';
 import { formatMoney } from '@/lib/payments/paymentSource';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { FileText, RotateCcw, Calendar, Video, Zap, MapPin, Wrench, DollarSign, Clock, Car, Gauge, Lock, Power, CreditCard, AlertTriangle, Star, Briefcase, CheckCircle2, ChevronDown, ChevronRight, Inbox, ScanLine, Send, BadgePercent } from 'lucide-react-native';
+import { ClipboardList, FileText, RotateCcw, Calendar, Video, Zap, MapPin, Wrench, DollarSign, Clock, Car, Gauge, Lock, Power, CreditCard, AlertTriangle, Star, Briefcase, CheckCircle2, ChevronDown, ChevronRight, Inbox, ScanLine, Send, BadgePercent } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useScrollPressGuard } from '@/hooks/useScrollPressGuard';
@@ -1286,7 +1286,12 @@ export default function DashboardScreen() {
 
     // ── Vehicle care & activity ──
     const vehicle = vehicles.find((v) => v.id === vehicleId) ?? vehicles[0];
-    const vehicleShort = (a: Appointment) => a.car || '';
+    // An old job saved without the year ("Ford Mustang") borrows it from the vehicle it belongs to, so the rows read alike.
+    const vehicleShort = (a: Appointment) => {
+        const car = a.car || '';
+        const year = vehicle?.year ? String(vehicle.year) : '';
+        return car && year && !car.includes(year) && vehicle?.model && car.toLowerCase().includes(vehicle.model.toLowerCase()) ? `${car} (${year})` : car;
+    };
     const recent = appointments
         .filter((a) => a.status === 'completed')
         .filter((a) => !vehicle || (vehicle.model ? a.car?.toLowerCase().includes(vehicle.model.toLowerCase()) : true))
@@ -1478,6 +1483,7 @@ export default function DashboardScreen() {
                                         sub: vehicleShort(a) || '',
                                         date: dateLabel(a.completedAt || a.date) || undefined,
                                         kicker: t(`dashboard.user.recent.kind.${a.type === 'videocall' ? 'video' : a.type === 'scheduled' ? 'scheduled' : 'immediate'}`),
+                                        icon: a.type === 'videocall' ? Video : a.type === 'scheduled' ? ClipboardList : Clock,
                                         meta: a.reviewRating != null
                                             ? { text: t('dashboard.user.recent.rated'), tone: 'done', stars: a.reviewRating }
                                             : a.mechanicId ? { text: t('dashboard.user.recent.notRated'), tone: 'todo' } : undefined,

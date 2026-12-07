@@ -291,6 +291,8 @@ export type ActivityItem = {
     date?: string;
     /** The small label above the title: what kind of job it was. */
     kicker?: string;
+    /** The kind of job as an icon (video, scheduled, immediate); a document when none. */
+    icon?: LucideIcon;
     /** A third line with one fact about it (e.g. how it was rated), green when done and amber when it still asks something of the person. */
     meta?: { text: string; tone: 'done' | 'todo'; /** With `done`: the stars given, drawn in yellow after the text. */ stars?: number };
 };
@@ -298,7 +300,9 @@ export type ActivityItem = {
 export function RecentActivityList({ items }: { items: ActivityItem[] }) {
     return (
         <View style={{ ...CARD, overflow: 'hidden' }}>
-            {items.map((h, i) => (
+            {items.map((h, i) => {
+                const KindIcon = h.icon ?? FileText;
+                return (
                 <TouchableOpacity
                     key={h.id}
                     onPress={h.onPress}
@@ -309,11 +313,11 @@ export function RecentActivityList({ items }: { items: ActivityItem[] }) {
                 >
                     {/* The icon sits at the top, next to the kicker and the title, not centred against the whole entry. */}
                     <View className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: C.blueSoft }}>
-                        <FileText size={17} color={C.blue} />
+                        <KindIcon size={17} color={C.blue} />
                     </View>
                     <View className="flex-1">
                         {h.kicker ? <Text className="font-outfit-semibold uppercase" style={{ fontSize: 11, lineHeight: 14, letterSpacing: 0.8, color: C.blue }} numberOfLines={1}>{h.kicker}</Text> : null}
-                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: C.text, marginTop: h.kicker ? 1 : 0 }} numberOfLines={1}>{h.title}</Text>
+                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: C.text, marginTop: h.kicker ? 1 : 0 }} numberOfLines={2}>{h.title}</Text>
                         {h.sub ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: C.muted, marginTop: 1 }} numberOfLines={1}>{h.sub}</Text> : null}
                         {h.date ? (
                             <View className="flex-row items-center" style={{ gap: 5, marginTop: 1 }} testID={`recent-date-${h.id}`}>
@@ -337,7 +341,8 @@ export function RecentActivityList({ items }: { items: ActivityItem[] }) {
                     </View>
                     {h.amount ? <Text className="font-outfit-bold" style={{ fontSize: 17, letterSpacing: -0.2, color: C.text, alignSelf: 'center' }}>{h.amount}</Text> : null}
                 </TouchableOpacity>
-            ))}
+                );
+            })}
         </View>
     );
 }
