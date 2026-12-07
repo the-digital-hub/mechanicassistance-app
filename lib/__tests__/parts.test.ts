@@ -38,15 +38,15 @@ describe('nearby stores', () => {
     });
 });
 
-describe('parseOsmStores', () => {
-    it('keeps named shops with a position, nearest first, with address and phone', () => {
-        const { parseOsmStores } = jest.requireActual('../parts');
-        const out = parseOsmStores([
-            { id: 1, type: 'node', lat: 25.9, lon: -80.2, tags: { name: 'Far Parts' } },
-            { id: 2, type: 'way', center: { lat: 25.801, lon: -80.2 }, tags: { name: 'NAPA', 'addr:housenumber': '10', 'addr:street': 'Main St', 'addr:city': 'Miami', phone: '+1 305 555 0100' } },
-            { id: 3, type: 'node', lat: 25.8, lon: -80.2, tags: {} },
+describe('parsePhotonStores', () => {
+    it('keeps named shops with a position, nearest first, with their address', () => {
+        const { parsePhotonStores } = jest.requireActual('../parts');
+        const out = parsePhotonStores([
+            { geometry: { coordinates: [-80.2, 25.9] }, properties: { name: 'Far Parts', osm_id: 1, osm_type: 'N' } },
+            { geometry: { coordinates: [-80.2, 25.801] }, properties: { name: 'NAPA', osm_id: 2, osm_type: 'W', housenumber: '10', street: 'Main St', city: 'Miami' } },
+            { geometry: { coordinates: [-80.2, 25.8] }, properties: {} },
         ], 25.8, -80.2);
-        expect(out.map((s: { name: string }) => s.name)).toEqual(['NAPA', 'Far Parts']);
-        expect(out[0]).toMatchObject({ address: '10 Main St, Miami', phone: '+1 305 555 0100' });
+        expect(out.map((x: { name: string }) => x.name)).toEqual(['NAPA', 'Far Parts']);
+        expect(out[0]).toMatchObject({ address: '10 Main St, Miami' });
     });
 });

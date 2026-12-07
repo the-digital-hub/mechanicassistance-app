@@ -82,7 +82,6 @@ interface GooglePlace {
 
 const NEARBY_URL = 'https://places.googleapis.com/v1/places:searchNearby';
 const RADIUS_METERS = 16000;
-const OVERPASS_URLS = ['https://overpass.kumi.systems/api/interpreter', 'https://overpass-api.de/api/interpreter'];
 
 /** Maps Google's answer to stores nearest-first. Entries without a position are dropped. */
 export function parseNearbyStores(places: GooglePlace[], lat: number, lng: number): NearbyStore[] {
@@ -117,57 +116,43 @@ export async function searchNearbyPartsStores(lat: number, lng: number): Promise
     return google.length ? google : searchOpenStreetMap(lat, lng);
 }
 
-interface OsmElement {
-    id: number;
-    type: string;
-    lat?: number;
-    lon?: number;
-    center?: { lat: number; lon: number };
-    tags?: Record<string, string>;
+interface PhotonFeature {
+    geometry?: { coordinates?: [number, number] };
+    properties?: { osm_id?: number; osm_type?: string; name?: string; housenumber?: string; street?: string; city?: string; state?: string };
 }
 
-/** Maps OpenStreetMap shops (shop=car_parts) to stores, nearest first. Opening hours are free text there, so openNow is left unknown. */
-export function parseOsmStores(elements: OsmElement[], lat: number, lng: number): NearbyStore[] {
+/** Maps Photon (OpenStreetMap) shops to stores, nearest first. OSM has no live opening hours, so openNow is left unknown. */
+export function parsePhotonStores(features: PhotonFeature[], lat: number, lng: number): NearbyStore[] {
     const stores: NearbyStore[] = [];
-    for (const e of elements) {
-        const latitude = e.lat ?? e.center?.lat;
-        const longitude = e.lon ?? e.center?.lon;
-        const tags = e.tags ?? {};
-        const name = tags.name ?? tags.brand;
-        if (latitude === undefined || longitude === undefined || !name) continue;
-        const street = [tags['addr:housenumber'], tags['addr:street']].filter(Boolean).join(' ');
+    for (const f of features) {
+        const [longitude, latitude] = f.geometry?.coordinates ?? [];
+        const p = f.properties ?? {};
+        if (latitude === undefined || longitude === undefined || !p.name) continue;
+        const street = [p.housenumber, p.street].filter(Boolean).join(' ');
         stores.push({
-            id: `osm-${e.type}-${e.id}`,
-            name,
-            address: [street, tags['addr:city'], tags['addr:state']].filter(Boolean).join(', '),
+            id: `osm-${p.osm_type ?? ''}-${p.osm_id ?? `${latitude},${longitude}`}`,
+            name: p.name,
+            address: [street, p.city, p.state].filter(Boolean).join(', '),
             latitude,
             longitude,
             distanceMiles: Math.round(distanceMiles(lat, lng, latitude, longitude) * 10) / 10,
-            phone: tags.phone ?? tags['contact:phone'],
         });
     }
     return stores.sort((a, b) => a.distanceMiles - b.distanceMiles);
 }
 
-/** Keyless fallback: auto-parts shops from OpenStreetMap around a point. */
+/** Keyless fallback: auto-parts shops (OpenStreetMap, through Photon) around a point. */
 async function searchOpenStreetMap(lat: number, lng: number): Promise<NearbyStore[]> {
-    const query = `[out:json][timeout:15];nwr["shop"="car_parts"](around:${RADIUS_METERS},${lat},${lng});out center tags 20;`;
-    // The public Overpass servers are often at capacity, so a second one is tried.
-    for (const url of OVERPASS_URLS) {
-        try {
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: '*/*', 'User-Agent': 'MechanicAssistanceApp/1.0' },
-                body: `data=${encodeURIComponent(query)}`,
-            });
-            if (!res.ok) continue;
-            const json = (await res.json()) as { elements?: OsmElement[] };
-            return parseOsmStores(json.elements ?? [], lat, lng).slice(0, 8);
-        } catch (e) {
-            console.warn('[parts] OpenStreetMap search failed', url, e);
-        }
+    try {
+        const res = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent('auto parts')}&lat=${lat}&lon=${lng}&osm_tag=shop:car_parts&limit=15`);
+        if (!res.ok) return [];
+        const json = (await res.json()) as { features?: PhotonFeature[] };
+        // Photon ranks by relevance with a bias to the point; keep the ones within the search radius.
+        return parsePhotonStores(json.features ?? [], lat, lng).filter((x) => x.distanceMiles <= RADIUS_METERS / 1609.34).slice(0, 8);
+    } catch (e) {
+        console.warn('[parts] OpenStreetMap search failed', e);
+        return [];
     }
-    return [];
 }
 
 async function searchGooglePlaces(key: string, lat: number, lng: number): Promise<NearbyStore[]> {
