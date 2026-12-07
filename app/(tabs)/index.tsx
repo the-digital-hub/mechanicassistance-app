@@ -248,7 +248,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* Title */}
-        <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>{t('profile.title')}</Text>
+        <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{t('profile.title')}</Text>
 
         {/* Subtitle */}
         <Text className="text-gray-500 font-outfit-regular text-base mb-8">

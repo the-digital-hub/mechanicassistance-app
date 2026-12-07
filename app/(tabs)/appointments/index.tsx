@@ -146,7 +146,7 @@ export default function AppointmentsScreen() {
                         </View>
 
                         {/* Title */}
-                        <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>{t(user?.role === 'mechanic' ? 'appointments.list.title' : 'appointments.list.titleOwner')}</Text>
+                        <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{t(user?.role === 'mechanic' ? 'appointments.list.title' : 'appointments.list.titleOwner')}</Text>
                         <Text className="text-gray-500 font-outfit-regular text-base" style={{ marginBottom: 8 }}>{t('appointments.list.subtitle')}</Text>
 
                         {/* Tab switcher: Upcoming and Past, always, so the history is one tap away and never the first thing shown */}

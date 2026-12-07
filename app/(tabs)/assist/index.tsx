@@ -272,7 +272,7 @@ export default function AssistanceRequestsScreen() {
               <Text className="text-blue-600 font-outfit-semibold text-xs tracking-widest">{t('assist.badge')}</Text>
             </View>
           </View>
-          <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>{t('assist.title')}</Text>
+          <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{t('assist.title')}</Text>
           <Text className="text-gray-500 font-outfit-regular text-base mb-6">{t('assist.subtitle')}</Text>
           <SkeletonCards count={3} />
         </ScrollView>
@@ -294,7 +294,7 @@ export default function AssistanceRequestsScreen() {
         </View>
 
         {/* Title: it says which of the two sections this is */}
-        <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>
+        <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>
           {section === 'quotes' ? t('assist.quotesTitle') : t('assist.title')}
         </Text>
 

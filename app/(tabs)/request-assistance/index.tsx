@@ -304,7 +304,7 @@ export default function RequestAssistanceTypeScreen() {
                 </View>
 
                 {/* Title */}
-                <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>{t('requestAssistance.type.title')}</Text>
+                <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{t('requestAssistance.type.title')}</Text>
 
                 {/* Subtitle */}
                 <Text className="text-gray-500 font-outfit-regular text-base mb-8">

@@ -14,7 +14,7 @@ export function ScreenHeading({ badge, title, subtitle }: { badge: string; title
                 <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
                 <Text className="text-blue-600 font-outfit-semibold text-xs tracking-widest">{badge}</Text>
             </View>
-            <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>{title}</Text>
+            <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{title}</Text>
             {subtitle ? <Text className="text-gray-500 font-outfit-regular text-base">{subtitle}</Text> : null}
         </View>
     );

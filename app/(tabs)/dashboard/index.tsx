@@ -493,7 +493,7 @@ export default function DashboardScreen() {
                     </View>
 
                     {/* Title */}
-                    <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>
+                    <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>
                         {t('dashboard.mechanic.readyToWork')}{user?.name ? `, ${user.name.split(' ')[0]}` : ''}
                     </Text>
 

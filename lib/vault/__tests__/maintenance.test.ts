@@ -34,8 +34,9 @@ describe('upcomingMaintenance', () => {
     it('with no record, estimates the next milestone from the mileage and says so', () => {
         const oil = get(upcomingMaintenance({ items: [], mileage: 15000, now }), 'oil')!;
         expect(oil.estimated).toBe(true);
-        expect(oil.dueMiles).toBe(15000);
-        expect(oil.milesLeft).toBe(0);
+        // Exactly on a milestone with nothing recorded is not "due now": it points to the next one.
+        expect(oil.dueMiles).toBe(22500);
+        expect(oil.milesLeft).toBe(7500);
         const rot = get(upcomingMaintenance({ items: [], mileage: 15500, now }), 'rotation')!;
         expect(rot.dueMiles).toBe(18000);
     });

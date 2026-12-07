@@ -86,6 +86,8 @@ export function upcomingMaintenance(opts: { items: readonly VaultItem[]; mileage
             else if (opts.mileage !== null) {
                 // Never recorded (or with no mileage): the next milestone of the usual interval above the mileage now.
                 dueMiles = Math.max(rule.miles, Math.ceil(opts.mileage / rule.miles) * rule.miles);
+                // Sitting exactly on a milestone with nothing recorded is no proof it is overdue: point to the next one.
+                if (dueMiles === opts.mileage) dueMiles += rule.miles;
                 estimated = true;
             }
         }
