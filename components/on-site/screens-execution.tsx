@@ -63,10 +63,18 @@ const STORES: Store[] = [
 ];
 
 /** A heading above its card: what the block is, in a line, and what to do in it. */
-export function Section({ title, sub }: { title: string; sub?: string }) {
+export function Section({ title, sub, action }: { title: string; sub?: string; /** A small pill at the right of the title (same look as "See all vehicles"). */ action?: { label: string; onPress: () => void; testID?: string } }) {
     return (
         <View className="px-5 mt-6">
-            <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{title}</Text>
+            <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
+                <Text className="flex-1 font-outfit-bold text-base" style={{ color: OS.text }}>{title}</Text>
+                {action ? (
+                    <TouchableOpacity onPress={action.onPress} accessibilityRole="button" activeOpacity={0.85} testID={action.testID} className="flex-row items-center rounded-full" style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: OS.blueSoft }}>
+                        <Ionicons name="swap-horizontal" size={15} color={OS.blue} />
+                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: OS.blue }}>{action.label}</Text>
+                    </TouchableOpacity>
+                ) : null}
+            </View>
             {sub ? <Text className="font-outfit-regular mt-0.5" style={{ ...TYPE.helper, color: OS.muted }}>{sub}</Text> : null}
         </View>
     );
@@ -474,7 +482,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 </Card>
                 ) : null}
 
-                <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} />
+                <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} action={chosen && !picking ? { label: t(`${k}.changeStore`), onPress: () => setPicking(true), testID: 'change-store' } : undefined} />
                 {nearby === null ? (
                     <View className="mx-4 mt-3.5">
                         <StackedBarContext.Provider value>
@@ -489,12 +497,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 ) : (
                     <Card>
                         {chosen && !picking ? (
-                            <>
-                                {renderStore(chosen, 0, [chosen])}
-                                <TouchableOpacity onPress={() => setPicking(true)} accessibilityRole="button" testID="change-store" className="px-4 pb-3.5" style={{ marginLeft: 32 }}>
-                                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.changeStore`)}</Text>
-                                </TouchableOpacity>
-                            </>
+                            renderStore(chosen, 0, [chosen])
                         ) : (
                         <>
                             <View className="mt-3">
