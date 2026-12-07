@@ -317,8 +317,40 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
 
                 <Section title={t(`${k}.listTitle`)} sub={localObd ? t(`${k}.matched`) : t(`${k}.searchHint`)} />
                 <Card>
+                    <View className="flex-row gap-2 px-4 py-3">
+                        <TextInput
+                            value={search}
+                            onChangeText={setSearch}
+                            onSubmitEditing={addSearched}
+                            placeholder={t(`${k}.searchPh`)}
+                            placeholderTextColor={OS.mutedLight}
+                            returnKeyType="done"
+                            className="flex-1 font-outfit-medium text-[15px] px-4"
+                            style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: OS.border, backgroundColor: OS.page, color: OS.text }}
+                        />
+                        <TouchableOpacity onPress={addSearched} className="justify-center px-5" style={{ minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }}>
+                            <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t(`${k}.add`)}</Text>
+                        </TouchableOpacity>
+                    </View>
+                    {search.trim() ? (
+                        <View style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
+                            {suggestions.map((sg) => (
+                                <TouchableOpacity key={sg.id} onPress={() => addPart(sg.label)} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                    <Ionicons name="add-circle-outline" size={20} color={OS.blue} />
+                                    <View className="flex-1">
+                                        <Text className="font-outfit-semibold text-[13px]" style={{ color: OS.text }}>{sg.label}</Text>
+                                        {vehicleText ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{[vehicleText, specs].filter(Boolean).join(' · ')}</Text> : null}
+                                    </View>
+                                </TouchableOpacity>
+                            ))}
+                            <TouchableOpacity onPress={addSearched} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10 }}>
+                                <Ionicons name="create-outline" size={20} color={OS.muted} />
+                                <Text className="flex-1 font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.addCustom`, { text: search.trim() })}</Text>
+                            </TouchableOpacity>
+                        </View>
+                    ) : null}
                     {parts.map((p, i) => (
-                        <View key={p.id} style={{ marginHorizontal: 12, marginTop: 12, borderRadius: 14, backgroundColor: '#EDF0F6', borderWidth: 1, borderColor: OS.border }}>
+                        <View key={p.id} style={{ marginHorizontal: 12, marginTop: 12, marginBottom: i === parts.length - 1 ? 12 : 0, borderRadius: 14, backgroundColor: '#EDF0F6', borderWidth: 1, borderColor: OS.border }}>
                             <View className="px-4 py-3" style={{ gap: 10 }}>
                                 <View className="flex-row items-center" style={{ gap: 12 }}>
                                     <TouchableOpacity onPress={() => toggle(p.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: p.checked }}>
@@ -360,38 +392,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                             </View>
                         </View>
                     ))}
-                    <View className="flex-row gap-2 px-4 py-3">
-                        <TextInput
-                            value={search}
-                            onChangeText={setSearch}
-                            onSubmitEditing={addSearched}
-                            placeholder={t(`${k}.searchPh`)}
-                            placeholderTextColor={OS.mutedLight}
-                            returnKeyType="done"
-                            className="flex-1 font-outfit-medium text-[15px] px-4"
-                            style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: OS.border, backgroundColor: OS.page, color: OS.text }}
-                        />
-                        <TouchableOpacity onPress={addSearched} className="justify-center px-5" style={{ minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }}>
-                            <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t(`${k}.add`)}</Text>
-                        </TouchableOpacity>
-                    </View>
-                    {search.trim() ? (
-                        <View style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
-                            {suggestions.map((sg) => (
-                                <TouchableOpacity key={sg.id} onPress={() => addPart(sg.label)} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
-                                    <Ionicons name="add-circle-outline" size={20} color={OS.blue} />
-                                    <View className="flex-1">
-                                        <Text className="font-outfit-semibold text-[13px]" style={{ color: OS.text }}>{sg.label}</Text>
-                                        {vehicleText ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{[vehicleText, specs].filter(Boolean).join(' · ')}</Text> : null}
-                                    </View>
-                                </TouchableOpacity>
-                            ))}
-                            <TouchableOpacity onPress={addSearched} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10 }}>
-                                <Ionicons name="create-outline" size={20} color={OS.muted} />
-                                <Text className="flex-1 font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.addCustom`, { text: search.trim() })}</Text>
-                            </TouchableOpacity>
-                        </View>
-                    ) : null}
                     <View className="flex-row justify-between px-4 py-3" style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
                         <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
                         <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>${partsTotal}</Text>
