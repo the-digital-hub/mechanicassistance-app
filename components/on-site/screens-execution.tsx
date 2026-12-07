@@ -450,7 +450,15 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                     </Card>
                 )}
 
-                <Section title={t(`${k}.approvalTitle`)} sub={t(`${k}.approvalSub`)} />
+                {approval !== 'idle' ? <Section title={t(`${k}.approvalTitle`)} /> : null}
+                {approval === 'sent' ? (
+                    <Card>
+                        <View className="flex-row items-center gap-2.5 px-4 py-3.5">
+                            <ActivityIndicator size="small" color={OS.blue} />
+                            <Text className="flex-1 font-outfit-bold text-[14px]" style={{ color: OS.text }}>{t(`${k}.approvalSub`)}</Text>
+                        </View>
+                    </Card>
+                ) : null}
                 {approval === 'approved' ? (
                     <Card>
                         <View className="flex-row items-center gap-2.5 px-4 py-3.5">
