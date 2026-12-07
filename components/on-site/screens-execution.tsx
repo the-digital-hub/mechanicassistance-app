@@ -348,8 +348,10 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         </TouchableOpacity>
                     </Card>
                 ) : null}
+                {parts.length > 0 ? (
+                <Card>
                 {parts.map((p) => (
-                    <Card key={p.id}>
+                    <View key={p.id} style={{ borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
                         <View className="px-4 py-3" style={{ gap: 10 }}>
                             <View className="flex-row items-center" style={{ gap: 12 }}>
                                 {/* Unticking a part takes it off the list. */}
@@ -385,12 +387,14 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                 </View>
                             </View>
                         </View>
-                    </Card>
+                    </View>
                 ))}
-                <View className="flex-row justify-between items-center mx-5 mt-4 px-0">
+                <View className="flex-row justify-between items-center px-4 py-3.5">
                     <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
                     <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>${partsTotal}</Text>
                 </View>
+                </Card>
+                ) : null}
 
                 <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} />
                 {nearby === null ? (
