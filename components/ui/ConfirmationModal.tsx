@@ -97,7 +97,7 @@ export function ConfirmationModal({
   title,
   message,
   icon: Icon,
-  iconColor = "#EF4444",
+  iconColor = "#CF6B6B",
   confirmText = "Yes",
   cancelText = "No",
   hideCancel = false,

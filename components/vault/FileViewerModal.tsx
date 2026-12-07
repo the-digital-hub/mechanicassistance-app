@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Shows a private file (a scanner report: photo or PDF) inside the app, under our own title. The address it loads is a short-lived signed
@@ -13,6 +14,7 @@ import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
  * Android's WebView cannot draw a PDF, so there the file goes to the system browser instead.
  */
 export function FileViewerModal({ url, title, onClose }: { url: string | null; title: string; onClose: () => void }) {
+    const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const [loading, setLoading] = useState(true);
 
@@ -34,7 +36,7 @@ export function FileViewerModal({ url, title, onClose }: { url: string | null; t
             <View style={{ flex: 1, backgroundColor: '#F6F8FC' }}>
                 <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 10, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                     <Text className="font-outfit-bold" style={{ flex: 1, fontSize: 18, color: '#0B1530' }} numberOfLines={1}>{title}</Text>
-                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }} testID="file-viewer-close">
+                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }} testID="file-viewer-close">
                         <Ionicons name="close" size={20} color="#4A5470" />
                     </TouchableOpacity>
                 </View>

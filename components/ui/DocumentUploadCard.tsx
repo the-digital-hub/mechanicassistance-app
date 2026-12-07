@@ -130,7 +130,7 @@ export function DocumentUploadCard({
           )}
 
           {document.declineReason && (
-            <Text className="font-outfit-regular text-red-500 text-[13px] mt-2">
+            <Text className="font-outfit-regular text-[#CF6B6B] text-[13px] mt-2">
               {document.declineReason}
             </Text>
           )}
@@ -188,7 +188,7 @@ export function DocumentUploadCard({
       )}
 
       {error && (
-        <Text className="font-outfit-regular text-red-500 text-[13px] mt-2">
+        <Text className="font-outfit-regular text-[#CF6B6B] text-[13px] mt-2">
           {error}
         </Text>
       )}

@@ -242,7 +242,7 @@ export default function ChatScreen() {
                 )}
                 {loadError && (
                     <TouchableOpacity onPress={load} className="items-center mt-6">
-                        <Text className="text-red-500 font-outfit-regular text-[13px] text-center">{t('chat.loadFailed')}</Text>
+                        <Text className="text-[#CF6B6B] font-outfit-regular text-[13px] text-center">{t('chat.loadFailed')}</Text>
                     </TouchableOpacity>
                 )}
                 {!loadError && messages.length === 0 && (
@@ -280,7 +280,7 @@ export default function ChatScreen() {
                                         </Text>
                                     ) : null}
                                 </View>
-                                <Text className={`text-[13px] mt-1 font-outfit-medium ${failed ? 'text-red-500' : 'text-gray-400'} ${isMe ? 'text-right' : 'text-left'}`}>
+                                <Text className={`text-[13px] mt-1 font-outfit-medium ${failed ? 'text-[#CF6B6B]' : 'text-gray-400'} ${isMe ? 'text-right' : 'text-left'}`}>
                                     {failed ? t('chat.sendFailed') : time}
                                 </Text>
                             </View>
@@ -292,7 +292,7 @@ export default function ChatScreen() {
             {/* Input Area */}
             <View className="px-4 pb-10 pt-4 border-t border-gray-100">
                 {notice && (
-                    <Text className="text-red-500 text-[13px] font-outfit-regular mb-2 text-center">{notice}</Text>
+                    <Text className="text-[#CF6B6B] text-[13px] font-outfit-regular mb-2 text-center">{notice}</Text>
                 )}
                 {conversation && !canWrite ? (
                     <View className="flex-row items-center bg-gray-50 rounded-2xl px-4 py-3 border border-gray-200">

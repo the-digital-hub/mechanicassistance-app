@@ -635,7 +635,7 @@ export default function DashboardScreen() {
                             const cards = visibleRequests.map((request) => {
                                 const iconType = request.type === 'videocall' ? 'video' : request.type === 'scheduled' ? 'scheduled' : 'urgent';
                                 const iconBgColor = iconType === 'urgent' ? '#FEE2E2' : iconType === 'scheduled' ? '#EDE9FE' : '#DBEAFE';
-                                const iconColor = iconType === 'urgent' ? '#DC2626' : iconType === 'scheduled' ? '#7C3AED' : '#0047AB';
+                                const iconColor = iconType === 'urgent' ? '#CF6B6B' : iconType === 'scheduled' ? '#7C3AED' : '#0047AB';
                                 const serviceTypeLabel = request.type === 'videocall' ? t('requestAssistance.header.videoCall') : request.type === 'scheduled' ? t('requestAssistance.header.scheduled') : t('requestAssistance.header.immediate');
                                 const badge = request.type === 'immediate' ? t('dashboard.mechanic.urgent') : null;
 

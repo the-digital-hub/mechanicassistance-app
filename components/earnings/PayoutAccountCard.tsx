@@ -135,7 +135,7 @@ export function PayoutAccountCard({
                     </TouchableOpacity>
                 ))}
 
-            {failed && <Text className="font-outfit-semibold mt-3" style={{ ...TYPE.helper, color: '#B91C1C' }}>{t(`${K}.openFailed`)}</Text>}
+            {failed && <Text className="font-outfit-semibold mt-3" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{t(`${K}.openFailed`)}</Text>}
         </View>
     );
 }

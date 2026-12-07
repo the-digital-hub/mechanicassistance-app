@@ -96,7 +96,7 @@ export function AppAlertHost() {
                             onPress={dismiss}
                             hitSlop={10}
                             accessibilityRole="button"
-                            accessibilityLabel="Close"
+                            accessibilityLabel={t('a11y.close')}
                             className="items-center justify-center"
                             style={{ position: 'absolute', top: 14, right: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: '#EEF1F6', zIndex: 2 }}
                             testID="app-alert-close"

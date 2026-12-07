@@ -217,7 +217,7 @@ export function ObdReportSheet({ appointments, onClose, onChanged }: {
             <Animated.View style={{ ...SHEET, paddingTop: 16, height: panelAnim }} testID="obd-report-sheet">
                 <View className="flex-row items-center justify-between px-5 pb-3">
                     <Text className="font-outfit-bold" style={{ fontSize: 22, letterSpacing: -0.4, color: OS.text }}>{t('appointments.closeout.obdTitle')}</Text>
-                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
+                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
                         <Ionicons name="close" size={16} color="#4B5563" />
                     </TouchableOpacity>
                 </View>

@@ -154,7 +154,7 @@ export default function CancelReasonScreen() {
                             activeOpacity={0.8}
                         >
                             <LinearGradient
-                                colors={selectedReason ? ['#EF4444', '#DC2626'] : ['#FECACA', '#FECACA']}
+                                colors={selectedReason ? ['#CF6B6B', '#CF6B6B'] : ['#FECACA', '#FECACA']}
                                 start={{ x: 0, y: 1 }}
                                 end={{ x: 1, y: 0 }}
                                 style={{

@@ -176,7 +176,7 @@ export default function BasicInfoScreen() {
     confirm: isAddRole || (formData.confirmPassword.length > 0 && ruleMatch) ? null : t("setup.basicInfo.errorConfirm"),
   };
   const shown = (key: keyof typeof errors) => (attempted ? errors[key] : null);
-  const errorBox = "bg-white border border-[#DC2626] rounded-[14px]";
+  const errorBox = "bg-white border border-[#CF6B6B] rounded-[14px]";
   const fieldError = (message: string | null) =>
     message ? <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{message}</Text> : null;
 
@@ -322,7 +322,7 @@ export default function BasicInfoScreen() {
                 value={formData.dob}
                 onChange={(date) => setFormData((p) => ({ ...p, dob: date }))}
                 minAge={minAge}
-                placeholder="MM / DD / YYYY"
+                placeholder={t("setup.basicInfo.dobPlaceholder")}
                 containerClassName={shown("dob") ? errorBox : inputBox}
               />
               {fieldError(shown("dob"))}

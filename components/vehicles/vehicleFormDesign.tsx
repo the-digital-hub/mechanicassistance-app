@@ -21,7 +21,7 @@ export const AV = {
     greenSoft: '#ECFBF3',
     greenText: '#0E8A5F',
     disabled: '#B7BECD',
-    error: '#EF4444',
+    error: '#CF6B6B',
 } as const;
 
 export const MONO_FONT = Platform.select({ ios: 'Menlo', default: 'monospace' });

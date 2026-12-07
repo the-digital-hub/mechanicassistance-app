@@ -529,14 +529,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="live-chat"
-        options={{
-          tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
-          headerLeft: () => <HeaderBackButton onPress={() => goBackOr(router, "/(tabs)")} />,
-        }}
-      />
-      <Tabs.Screen
         name="vehicles"
         options={{
           tabBarItemStyle: { display: "none" },

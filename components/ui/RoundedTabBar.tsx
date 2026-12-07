@@ -8,6 +8,7 @@ import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTi
 
 import { PAGE_BG, TAB_BAR_HEIGHT } from '@/lib/ui/header';
 import { setTabBarHidden, useTabBarFooter, useTabBarHidden } from '@/lib/ui/tabBarVisibility';
+import { useTranslation } from 'react-i18next';
 
 /** Screens that end in a fixed white footer (the wizard steps, the quote and check-in flows), and the ones with a white page of their own. */
 const WHITE_PATHS = /^\/(request-assistance(\/.+)?|assist\/scheduled.*|dashboard\/filter|privacy|appointments\/check-in.*|addresses.*)$/;
@@ -54,6 +55,7 @@ const SHADOW = {
  * The row shrinks with it, so the screen above grows into the freed room in the same movement.
  */
 export function RoundedTabBar(props: BottomTabBarProps) {
+    const { t } = useTranslation();
     const pathname = usePathname();
     const hidden = useTabBarHidden();
     // On Android (edge-to-edge) the system buttons / gesture bar sit over the bottom of the screen: the bar grows by their height, so its icons stay above them. iOS's 88 already includes it.
@@ -109,7 +111,7 @@ export function RoundedTabBar(props: BottomTabBarProps) {
                     onPress={() => setTabBarHidden(false)}
                     activeOpacity={0.8}
                     accessibilityRole="button"
-                    accessibilityLabel="Show navigation"
+                    accessibilityLabel={t('a11y.showNavigation')}
                     hitSlop={{ top: 22, bottom: 0, left: 60, right: 60 }}
                     style={{ height: TIP_HEIGHT, alignItems: 'center' }}
                     testID="tab-bar-tip"

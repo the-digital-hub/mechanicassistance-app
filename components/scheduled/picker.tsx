@@ -6,6 +6,7 @@ import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useShare
 
 import { CARD_STYLE, SC } from '@/components/scheduled/ui';
 import { TYPE } from '@/lib/ui/type';
+import { useTranslation } from 'react-i18next';
 
 /**
  * One look for every "pick what is wrong / what you need" list: immediate and video call (issues) and
@@ -83,6 +84,7 @@ export function PickCheck({ on }: { on: boolean }) {
 
 /** The search field, always on show. */
 export function SearchField({ value, onChangeText, placeholder, testID }: { value: string; onChangeText: (v: string) => void; placeholder: string; testID?: string }) {
+    const { t } = useTranslation();
     return (
         <View className="flex-row items-center" style={{ ...CARD_STYLE, borderRadius: 16, height: 52, paddingHorizontal: 14, gap: 10 }}>
             <Search size={19} color={SC.mutedLight} />
@@ -99,7 +101,7 @@ export function SearchField({ value, onChangeText, placeholder, testID }: { valu
                 testID={testID}
             />
             {value.length > 0 ? (
-                <TouchableOpacity onPress={() => onChangeText('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear">
+                <TouchableOpacity onPress={() => onChangeText('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.clear')}>
                     <X size={18} color={SC.mutedLight} />
                 </TouchableOpacity>
             ) : null}

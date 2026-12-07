@@ -1,5 +1,6 @@
 import { ChevronLeft } from 'lucide-react-native';
 import { TouchableOpacity, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 /**
  * The one back arrow every screen header uses: a white circle with the arrow inside, same
@@ -8,13 +9,14 @@ import { TouchableOpacity, View } from 'react-native';
  * that draw their own padded header pass 0.
  */
 export function HeaderBackButton({ onPress, testID, marginLeft = 16 }: { onPress: () => void; testID?: string; marginLeft?: number }) {
+    const { t } = useTranslation();
     return (
         <TouchableOpacity
             onPress={onPress}
             style={{ marginLeft }}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={t('a11y.back')}
             testID={testID}
         >
             <View

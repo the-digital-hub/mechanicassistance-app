@@ -110,7 +110,7 @@ export default function LegalDocumentsScreen() {
         icon={Trash2}
         confirmText={t('setup.legalDocs.remove')}
         cancelText={t('setup.legalDocs.cancel')}
-        confirmButtonColor="#EF4444"
+        confirmButtonColor="#CF6B6B"
         onConfirm={handleRemove}
         onClose={() => setPendingRemoval(null)}
       />

@@ -516,7 +516,7 @@ export default function ProfileScreen() {
                 <View className={`w-12 h-12 rounded-full ${item.color ? 'bg-red-50' : 'bg-blue-50'} justify-center items-center mr-4`}>
                   <item.icon size={24} color={item.color || '#0047AB'} />
                 </View>
-                <Text className={`flex-1 font-outfit-semibold text-lg ${item.color ? 'text-red-500' : 'text-gray-900'}`}>
+                <Text className={`flex-1 font-outfit-semibold text-lg ${item.color ? 'text-[#CF6B6B]' : 'text-gray-900'}`}>
                   {item.label}
                 </Text>
                 {pendingLabel ? (

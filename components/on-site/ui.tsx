@@ -75,6 +75,7 @@ export function PhaseBar({ phase }: { phase: Phase }) {
  * screens hide the tab header above them, so there are never two stacked headers; this one takes the status-bar room itself.
  */
 export function FlowHeader({ title, onBack, closeIcon }: { title: string; onBack?: () => void; closeIcon?: boolean }) {
+    const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     return (
         <View className="flex-row items-center px-4 pb-3" style={[ROUNDED_HEADER, { paddingTop: insets.top - 2 }]}>
@@ -84,7 +85,7 @@ export function FlowHeader({ title, onBack, closeIcon }: { title: string; onBack
                         onPress={onBack}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         accessibilityRole="button"
-                        accessibilityLabel="Close"
+                        accessibilityLabel={t('a11y.close')}
                         className="items-center justify-center bg-white"
                         style={{ width: 30, height: 30, borderRadius: 15, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}
                         testID="on-site-back"

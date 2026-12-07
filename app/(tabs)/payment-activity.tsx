@@ -120,7 +120,7 @@ export default function PaymentActivityScreen() {
         >
             <Text className="text-gray-900 font-outfit-medium text-3xl mb-6">{t(`${K}.activity.title`)}</Text>
 
-            {error && <Text className="font-outfit-semibold text-sm mb-3" style={{ color: '#B91C1C' }}>{t(`${K}.activity.loadFailed`)}</Text>}
+            {error && <Text className="font-outfit-semibold text-sm mb-3" style={{ color: '#CF6B6B' }}>{t(`${K}.activity.loadFailed`)}</Text>}
 
             <EarningsFiltersBar value={filters} onChange={setFilters} statement={{ onDownload: downloadStatement, busy: downloading, failed: statementError, withStatus: false }} />
 

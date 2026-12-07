@@ -282,7 +282,7 @@ export default function EmailChangeScreen() {
 
                         <View className="mb-4 min-h-[20px]">
                             {attemptsLeft !== null && attemptsLeft > 0 ? (
-                                <Text className="text-center font-outfit-medium text-red-600">
+                                <Text className="text-center font-outfit-medium text-[#CF6B6B]">
                                     {t('setup.otp.attemptsRemaining', { count: attemptsLeft })}
                                 </Text>
                             ) : expiresIn > 0 ? (
@@ -290,7 +290,7 @@ export default function EmailChangeScreen() {
                                     {t('setup.otp.codeExpiresIn', { time: formatCountdown(expiresIn) })}
                                 </Text>
                             ) : (
-                                <Text className="text-center font-outfit-medium text-red-600">{t('setup.otp.codeExpired')}</Text>
+                                <Text className="text-center font-outfit-medium text-[#CF6B6B]">{t('setup.otp.codeExpired')}</Text>
                             )}
                         </View>
 
@@ -323,7 +323,7 @@ export default function EmailChangeScreen() {
                             <Ionicons
                                 name={modal.isSuccess ? 'checkmark-circle' : 'alert-circle'}
                                 size={32}
-                                color={modal.isSuccess ? '#10B981' : '#EF4444'}
+                                color={modal.isSuccess ? '#10B981' : '#CF6B6B'}
                             />
                         </View>
                         <Text className="text-xl font-outfit-bold text-[#0F172A] mb-2 text-center">{modal.title}</Text>

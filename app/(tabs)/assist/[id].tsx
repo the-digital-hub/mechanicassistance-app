@@ -385,7 +385,7 @@ export default function RequestDetailScreen() {
                             {isVideo ? (
                                 <Video size={26} color="#0047AB" />
                             ) : (
-                                <Zap size={26} color={isUrgent ? '#EF4444' : '#0047AB'} fill={isUrgent ? '#EF4444' : '#0047AB'} />
+                                <Zap size={26} color={isUrgent ? '#CF6B6B' : '#0047AB'} fill={isUrgent ? '#CF6B6B' : '#0047AB'} />
                             )}
                         </View>
                         <View className="flex-1">

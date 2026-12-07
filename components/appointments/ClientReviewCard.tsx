@@ -88,7 +88,7 @@ export function ClientReviewCard({ rating, setRating, tags, setTags, reviewText,
                     <View style={{ ...SHEET, maxHeight: '90%', paddingTop: 16 }} testID="client-review-sheet">
                         <View className="flex-row items-center justify-between px-5 pb-2">
                             <Text className="font-outfit-bold flex-1" style={{ fontSize: 22, letterSpacing: -0.4, color: AO.text, paddingRight: 12 }}>{t(`${K}.title`)}</Text>
-                            <TouchableOpacity onPress={() => setSheet(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
+                            <TouchableOpacity onPress={() => setSheet(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
                                 <Ionicons name="close" size={16} color="#4B5563" />
                             </TouchableOpacity>
                         </View>

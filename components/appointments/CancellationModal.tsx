@@ -80,7 +80,7 @@ export function CancellationModal({ visible, onClose, onConfirm, departedAt, fre
 
                     <Text className="font-outfit-bold text-xl text-gray-900 mb-2">{t('appointments.list.cancelModalTitle')}</Text>
                     <Text
-                        className={`text-center font-outfit-regular text-sm mb-6 ${stage === 'review' ? 'text-red-600' : 'text-gray-500'}`}
+                        className={`text-center font-outfit-regular text-sm mb-6 ${stage === 'review' ? 'text-[#CF6B6B]' : 'text-gray-500'}`}
                         testID={`cancel-modal-${stage}`}
                     >
                         {message}

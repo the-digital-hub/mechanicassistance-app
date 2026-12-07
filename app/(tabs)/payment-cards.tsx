@@ -241,7 +241,7 @@ function PaymentCardsContent() {
                     {card.expMonth && card.expYear ? (
                       <Text
                         className="font-outfit-regular text-sm"
-                        style={{ color: isExpired(card) ? '#EF4444' : '#6B7280' }}
+                        style={{ color: isExpired(card) ? '#CF6B6B' : '#6B7280' }}
                       >
                         {t(isExpired(card) ? 'paymentCards.expired' : 'paymentCards.expires', {
                           date: `${String(card.expMonth).padStart(2, '0')}/${String(card.expYear).slice(-2)}`,
@@ -307,7 +307,7 @@ function PaymentCardsContent() {
                     borderRadius: 16,
                     textColor: '#111827',
                     placeholderColor: '#9CA3AF',
-                    textErrorColor: '#EF4444',
+                    textErrorColor: '#CF6B6B',
                     fontSize: 17,
                   }}
                   style={{ height: 52, width: '100%' }}
@@ -399,7 +399,7 @@ function PaymentCardsContent() {
         icon={Trash2}
         confirmText={t('paymentCards.delete')}
         cancelText={t('paymentCards.cancel')}
-        confirmButtonColor="#EF4444"
+        confirmButtonColor="#CF6B6B"
         onConfirm={handleRemove}
         onClose={() => setPendingRemoval(null)}
       />

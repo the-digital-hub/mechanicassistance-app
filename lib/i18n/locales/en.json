@@ -3600,6 +3600,7 @@
       "emailAvailable": "Email available",
       "emailCheckError": "Could not verify email",
       "dob": "Date of birth",
+      "dobPlaceholder": "MM / DD / YYYY",
       "accountPassword": "Account password",
       "confirmPassword": "Confirm password",
       "ruleNoNameEmail": "Must not contain your name or email.",
@@ -4506,6 +4507,16 @@
       "cancel": "Cancel",
       "failed": "We couldn't save it. Check your connection and try again."
     }
+  },
+  "a11y": {
+    "close": "Close",
+    "back": "Back",
+    "clear": "Clear",
+    "nextMonth": "Next month",
+    "previousMonth": "Previous month",
+    "notNow": "Not now",
+    "notifications": "Notifications",
+    "showNavigation": "Show navigation"
   },
   "common": {
     "updateRequired": {

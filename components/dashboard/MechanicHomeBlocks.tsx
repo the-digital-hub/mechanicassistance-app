@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Animated, Easing, Pressable, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
 import type { MechanicStatus } from '@/lib/dao/interfaces';
+import { useTranslation } from 'react-i18next';
 
 /** Building blocks of the technician home, following the Mechanic Home design. */
 const C = {
@@ -239,6 +240,7 @@ function TapPage({ onTap, style, children, testID, accessibilityLabel }: { onTap
 }
 
 export function EarnNudgeStrip({ nudge, soft }: { nudge: EarnNudge; /** The soft blue of the owner's vehicle card (tint and thin line) instead of white, the icon on white. */ soft?: boolean }) {
+    const { t } = useTranslation();
     const tips = nudge.tips ?? [];
     const hasStatus = !!nudge.text;
     const pages = (hasStatus ? 1 : 0) + tips.length;
@@ -295,7 +297,7 @@ export function EarnNudgeStrip({ nudge, soft }: { nudge: EarnNudge; /** The soft
                                     </View>
                                 ) : null}
                                 {onDismiss ? (
-                                    <TouchableOpacity onPress={onDismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel="Not now" testID={`tip-dismiss-${key}`} style={{ position: 'absolute', top: -4, right: 8 }}>
+                                    <TouchableOpacity onPress={onDismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.notNow')} testID={`tip-dismiss-${key}`} style={{ position: 'absolute', top: -4, right: 8 }}>
                                         <X size={16} color={C.mutedLight} />
                                     </TouchableOpacity>
                                 ) : null}

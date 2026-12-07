@@ -163,21 +163,21 @@ export default function PasswordScreen() {
       {/* Validation Feedback */}
       <View className="mb-10">
         <Text
-          className={`font-outfit-regular text-[15px] mb-1 ${!hasMinLength ? "text-red-500" : "text-green-500"}`}
+          className={`font-outfit-regular text-[15px] mb-1 ${!hasMinLength ? "text-[#CF6B6B]" : "text-green-500"}`}
         >
           {t('password.ruleMinLength')}
         </Text>
         <Text
-          className={`font-outfit-regular text-[15px] ${!hasSymbolOrNumber ? "text-red-500" : "text-green-500"}`}
+          className={`font-outfit-regular text-[15px] ${!hasSymbolOrNumber ? "text-[#CF6B6B]" : "text-green-500"}`}
         >
           {t('password.ruleSymbolOrNumber')}
         </Text>
       </View>
 
       {passwords.confirm.length > 0 && !matches ? (
-        <Text className="font-outfit-regular text-red-500 mb-3" style={{ fontSize: 15 }}>{t('password.mismatch')}</Text>
+        <Text className="font-outfit-regular text-[#CF6B6B] mb-3" style={{ fontSize: 15 }}>{t('password.mismatch')}</Text>
       ) : null}
-      {error ? <Text className="font-outfit-medium text-red-500 mb-3" style={{ fontSize: 15 }}>{error}</Text> : null}
+      {error ? <Text className="font-outfit-medium text-[#CF6B6B] mb-3" style={{ fontSize: 15 }}>{error}</Text> : null}
 
       {/* Buttons Row */}
       <View className="gap-3">

@@ -9,6 +9,7 @@ import { KeyboardSheetScroll } from '@/components/ui/KeyboardSheetScroll';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
+import { useTranslation } from 'react-i18next';
 
 /** Building blocks of the vehicle owner home, following the Vehicle Owner Dashboard V2 design. */
 const C = {
@@ -349,6 +350,7 @@ export function RecentActivityList({ items }: { items: ActivityItem[] }) {
 
 /** Bottom sheet used by the service picker, the vehicle switcher and the mileage editor. */
 export function OwnerSheet({ visible, title, subtitle, onClose, children, scrollBody, maxHeightFraction, fixedHeight, fixed }: { visible: boolean; title: string; subtitle?: string; onClose: () => void; children: ReactNode; /** A sheet with a text field or a long list: it fits above the keyboard and its body scrolls. */ scrollBody?: boolean; /** With `scrollBody`: the sheet is never taller than this share of the screen (0.5 = half), instead of nearly all of it. */ maxHeightFraction?: number; /** With `maxHeightFraction`: the sheet is exactly that tall from the first frame, instead of growing as its content arrives (a list that loads would otherwise slide up twice). */ fixedHeight?: boolean; /** With `scrollBody`: what stays pinned under the title while the rest scrolls (e.g. the average and the number of ratings). */ fixed?: ReactNode }) {
+    const { t } = useTranslation();
     const { height: windowHeight } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const keyboard = useKeyboardHeight();
@@ -400,7 +402,7 @@ export function OwnerSheet({ visible, title, subtitle, onClose, children, scroll
                     <View className="self-center" style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#DCE3F0', marginBottom: 14 }} />
                     <View className="flex-row items-start justify-between" style={{ marginBottom: subtitle ? 4 : 16 }}>
                         <Text className="font-outfit-bold" style={{ fontSize: 22, letterSpacing: -0.4, color: C.text }}>{title}</Text>
-                        <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" className="items-center justify-center rounded-full" style={{ width: 28, height: 28, backgroundColor: '#EEF1F6' }}>
+                        <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} className="items-center justify-center rounded-full" style={{ width: 28, height: 28, backgroundColor: '#EEF1F6' }}>
                             <X size={15} color="#4B5563" />
                         </TouchableOpacity>
                     </View>

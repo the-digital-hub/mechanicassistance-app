@@ -64,7 +64,7 @@ export default function OtherCertificationsScreen() {
                 icon={Trash2}
                 confirmText={t(`${K}.remove`)}
                 cancelText={t(`${K}.cancel`)}
-                confirmButtonColor="#EF4444"
+                confirmButtonColor="#CF6B6B"
                 onConfirm={confirmRemove}
                 onClose={() => setRemoving(null)}
             />

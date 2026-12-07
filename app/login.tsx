@@ -892,13 +892,13 @@ export default function LoginScreen() {
                           : "alert-circle"
                       }
                       size={20}
-                      color={forgotMsg.type === "success" ? "#16A34A" : "#EF4444"}
+                      color={forgotMsg.type === "success" ? "#16A34A" : "#CF6B6B"}
                     />
                     <Text
                       className={`flex-1 ml-2 font-outfit-medium ${
                         forgotMsg.type === "success"
                           ? "text-green-700"
-                          : "text-red-600"
+                          : "text-[#CF6B6B]"
                       }`}
                     >
                       {forgotMsg.text}

@@ -3601,6 +3601,7 @@
       "emailAvailable": "Email disponible",
       "emailCheckError": "No se pudo verificar el email",
       "dob": "Fecha de nacimiento",
+      "dobPlaceholder": "MM / DD / AAAA",
       "accountPassword": "Contraseña de la cuenta",
       "confirmPassword": "Confirmar contraseña",
       "ruleNoNameEmail": "No debe contener tu nombre ni tu email.",
@@ -4507,6 +4508,16 @@
       "cancel": "Cancelar",
       "failed": "No pudimos guardarlo. Revisá tu conexión e intentá de nuevo."
     }
+  },
+  "a11y": {
+    "close": "Cerrar",
+    "back": "Atrás",
+    "clear": "Borrar",
+    "nextMonth": "Mes siguiente",
+    "previousMonth": "Mes anterior",
+    "notNow": "Ahora no",
+    "notifications": "Notificaciones",
+    "showNavigation": "Mostrar navegación"
   },
   "common": {
     "updateRequired": {

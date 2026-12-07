@@ -173,7 +173,7 @@ export default function CreateAddressScreen() {
                     <AddressNameField value={name} onChange={setName} />
 
                     <View>
-                        <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.street')} <Text className="text-red-500">*</Text></Text>
+                        <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.street')} <Text className="text-[#CF6B6B]">*</Text></Text>
                         <AddressAutocomplete
                             value={formData.street}
                             onChangeText={handleStreetChange}
@@ -195,7 +195,7 @@ export default function CreateAddressScreen() {
 
                     <View className="flex-row gap-4">
                         <View className="flex-1">
-                            <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.city')} <Text className="text-red-500">*</Text></Text>
+                            <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.city')} <Text className="text-[#CF6B6B]">*</Text></Text>
                             <Input
                                 value={formData.city}
                                 onChangeText={(text) => setFormData({ ...formData, city: text })}
@@ -216,7 +216,7 @@ export default function CreateAddressScreen() {
                     </View>
 
                     <View>
-                        <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.zip')} <Text className="text-red-500">*</Text></Text>
+                        <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.zip')} <Text className="text-[#CF6B6B]">*</Text></Text>
                         <Input
                             value={formData.zip}
                             onChangeText={(text) => {
