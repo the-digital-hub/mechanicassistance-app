@@ -1,3 +1,4 @@
+import { AMOUNT_STYLE, DATE_COLOR, REF_COLOR, paymentStatusColor } from '@/components/payments/statusTone';
 import { type Href, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Plus, Wallet as WalletIcon } from 'lucide-react-native';
@@ -183,10 +184,10 @@ export function WalletSection({ cards, cardsContent }: { cards: PaymentCard[]; c
                                         {info.movements[m.id]?.title ? (
                                             <Text className="text-gray-600 font-outfit-regular text-[13px]" numberOfLines={1}>{info.movements[m.id].title}</Text>
                                         ) : null}
-                                        <Text className="text-gray-500 font-outfit-regular text-[13px]">{formatLocalDateTime(m.createdAt, i18n.language)}</Text>
-                                        {info.movements[m.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 13, lineHeight: 16 }} numberOfLines={1} selectable>{info.movements[m.id].ref}</Text>}
+                                        <Text className="font-outfit-regular text-[13px]" style={{ color: DATE_COLOR }}>{formatLocalDateTime(m.createdAt, i18n.language)}</Text>
+                                        {info.movements[m.id] && <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 16, color: REF_COLOR }} numberOfLines={1} selectable>{info.movements[m.id].ref}</Text>}
                                     </View>
-                                    <Text className="font-outfit-bold text-sm" style={{ color: credit ? '#15803D' : '#111827' }}>
+                                    <Text className="font-outfit-bold" style={{ ...AMOUNT_STYLE, color: credit ? '#15803D' : '#0B1530' }}>
                                         {credit ? '+' : '−'}
                                         {formatMoney(Math.abs(Number(m.amount)))}
                                     </Text>
@@ -220,12 +221,12 @@ export function WalletSection({ cards, cardsContent }: { cards: PaymentCard[]; c
                             <View key={p.id} className="flex-row items-center bg-white rounded-xl px-4 py-3 mb-2">
                                 <View className="flex-1">
                                     <Text className="text-gray-900 font-outfit-semibold text-sm">
-                                        {t(`${K}.activity.status.${p.status}`, { defaultValue: t(`${K}.activity.status.other`) })} · {t(`${K}.activity.method.${p.method}`, { defaultValue: t(`${K}.activity.method.other`) })}
+                                        <Text style={{ color: paymentStatusColor(p.status) }}>{t(`${K}.activity.status.${p.status}`, { defaultValue: t(`${K}.activity.status.other`) })}</Text> · {t(`${K}.activity.method.${p.method}`, { defaultValue: t(`${K}.activity.method.other`) })}
                                     </Text>
-                                    <Text className="text-gray-500 font-outfit-regular text-[13px]">{formatLocalDateTime(p.createdAt, i18n.language)}</Text>
-                                    {info.payments[p.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 13, lineHeight: 16 }} numberOfLines={1} selectable>{info.payments[p.id].ref}</Text>}
+                                    <Text className="font-outfit-regular text-[13px]" style={{ color: DATE_COLOR }}>{formatLocalDateTime(p.createdAt, i18n.language)}</Text>
+                                    {info.payments[p.id] && <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 16, color: REF_COLOR }} numberOfLines={1} selectable>{info.payments[p.id].ref}</Text>}
                                 </View>
-                                <Text className="font-outfit-bold text-sm text-gray-900">{formatMoney(paymentHeadline(p))}</Text>
+                                <Text className="font-outfit-bold" style={{ ...AMOUNT_STYLE, color: '#0B1530' }}>{formatMoney(paymentHeadline(p))}</Text>
                             </View>
                         ))
                     )}
