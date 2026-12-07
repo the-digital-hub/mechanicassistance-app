@@ -1949,6 +1949,10 @@
         "waiting": "Esperando la aprobación del dueño…",
         "approved": "El dueño aprobó los repuestos",
         "approvedSub": "Andá a comprarlos. Cuando vuelvas, seguí con el trabajo.",
+        "goEyebrow": "Repuestos aprobados",
+        "goTitle": "Vas a buscar los repuestos",
+        "goSubtitle": "Comprálos en la tienda de abajo. Cuando vuelvas, seguí con el trabajo.",
+        "partsToBuy": "Repuestos a comprar",
         "confirm": "Ya tengo los repuestos — seguir con el trabajo",
         "parts": {
           "p1": "Batería (Grupo 35, AGM)",

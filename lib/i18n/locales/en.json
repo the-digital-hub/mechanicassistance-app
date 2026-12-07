@@ -1948,6 +1948,10 @@
         "waiting": "Waiting for owner approval…",
         "approved": "Owner approved the parts",
         "approvedSub": "Go buy them. When you're back, continue to the job.",
+        "goEyebrow": "Parts approved",
+        "goTitle": "You're on your way to get the parts",
+        "goSubtitle": "Buy them at the store below. When you're back, continue to the job.",
+        "partsToBuy": "Parts to buy",
         "confirm": "I have the parts — continue to the job",
         "parts": {
           "p1": "Battery (Group 35, AGM)",

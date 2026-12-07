@@ -299,6 +299,45 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                             );
     };
 
+    // Approved: the list and the search are done with. One screen says "go get them" with the store (Call / Directions) and what to buy.
+    if (approval === 'approved') {
+        const chosen = parts.filter((p) => p.checked);
+        return (
+            <>
+                <Body>
+                    <Intro eyebrow={t(`${k}.goEyebrow`)} title={t(`${k}.goTitle`)} subtitle={t(`${k}.goSubtitle`)} />
+                    <Card>
+                        <View className="flex-row items-center gap-2.5 px-4 py-3.5">
+                            <Ionicons name="checkmark-circle" size={22} color={OS.green} />
+                            <Text className="flex-1 font-outfit-bold text-[14px]" style={{ color: OS.greenDark }}>{t(`${k}.approved`)}</Text>
+                        </View>
+                    </Card>
+                    <Section title={t(`${k}.buyAt`)} />
+                    <PartsStoreCard store={store} />
+                    <Section title={t(`${k}.partsToBuy`)} />
+                    <Card>
+                        {chosen.map((p) => (
+                            <View key={p.id} className="flex-row items-center px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                <View className="flex-1">
+                                    <Text className="font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
+                                    {p.sku ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{`#${p.sku}`}</Text> : null}
+                                </View>
+                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price}` : '—'}</Text>
+                            </View>
+                        ))}
+                        <View className="flex-row justify-between px-4 py-3">
+                            <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
+                            <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{`$${partsTotal}`}</Text>
+                        </View>
+                    </Card>
+                </Body>
+                <ActionBar>
+                    <PrimaryButton label={t(`${k}.confirm`)} onPress={() => onDone({ partsTotal, parts: chosen, store })} />
+                </ActionBar>
+            </>
+        );
+    }
+
     return (
         <>
             <Body>
@@ -465,23 +504,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         </View>
                     </Card>
                 ) : null}
-                {approval === 'approved' ? (
-                    <Card>
-                        <View className="flex-row items-center gap-2.5 px-4 py-3.5">
-                            <Ionicons name="checkmark-circle" size={22} color={OS.green} />
-                            <View className="flex-1">
-                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.greenDark }}>{t(`${k}.approved`)}</Text>
-                                <Text className="font-outfit-medium text-[13px] mt-0.5" style={{ color: OS.greenDark }}>{t(`${k}.approvedSub`)}</Text>
-                            </View>
-                        </View>
-                    </Card>
-                ) : null}
-                {approval === 'approved' ? (
-                    <>
-                        <Section title={t(`${k}.buyAt`)} />
-                        <PartsStoreCard store={store} />
-                    </>
-                ) : null}
                 {request?.status === 'rejected' || request?.status === 'expired' ? (
                     <Card>
                         <View className="flex-row items-center gap-2.5 px-4 py-3.5">
@@ -516,18 +538,12 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 ) : null}
             </Body>
             <ActionBar>
-                {approval === 'approved' ? (
-                    <PrimaryButton
-                        label={t(`${k}.confirm`)}
-                        onPress={() => onDone({ partsTotal, parts: parts.filter((p) => p.checked), store })}
-                    />
-                ) : (
-                    <PrimaryButton
-                        label={approval === 'sent' ? t(`${k}.waiting`) : t(`${k}.sendApproval`)}
-                        onPress={() => void sendApproval()}
-                        disabled={approval === 'sent' || !parts.some((p) => p.checked)}
-                    />
-                )}
+                <PrimaryButton
+                    label={approval === 'sent' ? t(`${k}.waiting`) : t(`${k}.sendApproval`)}
+                    onPress={() => void sendApproval()}
+                    disabled={approval === 'sent' || !parts.some((p) => p.checked)}
+                />
+
             </ActionBar>
         </>
     );
