@@ -351,32 +351,17 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                 </Card>
 
                 <Section title={t(`${k}.approvalTitle`)} sub={t(`${k}.approvalSub`)} />
-                <Card>
-                    <View className="p-4">
-                        {approval === 'idle' ? (
-                            <TouchableOpacity
-                                onPress={() => setApproval('sent')}
-                                                                className="items-center py-3.5"
-                                style={{ borderRadius: 13, backgroundColor: OS.blue }}
-                            >
-                                <Text className="text-white font-outfit-bold text-sm">{t(`${k}.sendApproval`)}</Text>
-                            </TouchableOpacity>
-                        ) : approval === 'sent' ? (
-                            <View className="flex-row items-center gap-2.5 py-3 px-1">
-                                <ActivityIndicator size="small" color={OS.blue} />
-                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.waiting`)}</Text>
+                {approval === 'approved' ? (
+                    <Card>
+                        <View className="flex-row items-center gap-2.5 px-4 py-3.5">
+                            <Ionicons name="checkmark-circle" size={22} color={OS.green} />
+                            <View className="flex-1">
+                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.greenDark }}>{t(`${k}.approved`)}</Text>
+                                <Text className="font-outfit-medium text-[13px] mt-0.5" style={{ color: OS.greenDark }}>{t(`${k}.approvedSub`)}</Text>
                             </View>
-                        ) : (
-                            <View className="flex-row items-center gap-2.5 px-3.5 py-3" style={{ borderRadius: 13, backgroundColor: OS.greenSoft }}>
-                                <Ionicons name="checkmark-circle" size={20} color={OS.green} />
-                                <View className="flex-1">
-                                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.greenDark }}>{t(`${k}.approved`)}</Text>
-                                    <Text className="font-outfit-medium text-[13px] mt-0.5" style={{ color: OS.greenDark }}>{t(`${k}.approvedSub`)}</Text>
-                                </View>
-                            </View>
-                        )}
-                    </View>
-                </Card>
+                        </View>
+                    </Card>
+                ) : null}
 
                 {!localObd ? (
                     <>
@@ -398,11 +383,18 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                 ) : null}
             </Body>
             <ActionBar>
-                <PrimaryButton
-                    label={t(`${k}.confirm`)}
-                    onPress={() => onDone({ partsTotal, parts: parts.filter((p) => p.checked), store, receiptCode })}
-                    disabled={approval !== 'approved'}
-                />
+                {approval === 'approved' ? (
+                    <PrimaryButton
+                        label={t(`${k}.confirm`)}
+                        onPress={() => onDone({ partsTotal, parts: parts.filter((p) => p.checked), store, receiptCode })}
+                    />
+                ) : (
+                    <PrimaryButton
+                        label={approval === 'sent' ? t(`${k}.waiting`) : t(`${k}.sendApproval`)}
+                        onPress={() => setApproval('sent')}
+                        disabled={approval === 'sent' || !parts.some((p) => p.checked)}
+                    />
+                )}
             </ActionBar>
         </>
     );
