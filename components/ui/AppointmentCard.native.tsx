@@ -30,6 +30,7 @@ import { chatAvailability } from '@/lib/chat/chatAvailability';
 import { InfoRows } from '@/components/ui/CardInfoRows';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
 import { isRemoteAddress, localizedAddress } from '@/lib/ui/remoteAddress';
+import { vehicleName } from '@/lib/vehicle';
 
 interface AppointmentCardProps {
     appointment: Appointment;
@@ -259,7 +260,7 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
     // What the transcript's PDF says about the call (the row and the button of the card open the same sheet).
     const transcriptInfo = {
         ref: appointment.refCode ?? null,
-        vehicle: appointment.car ?? null,
+        vehicle: appointment.car ? vehicleName(appointment.car) : null,
         callDate: whenLabel || null,
         durationMinutes: (appointment.durationMinutes ?? 0) + extraMinutes || null,
         selfName: [user?.name, user?.surname].filter(Boolean).join(' ') || null,
@@ -290,7 +291,7 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
                     </View>
                 ),
             }
-            : { icon: Car, label: t('appointments.list.card.rows.vehicle'), value: appointment.car },
+            : { icon: Car, label: t('appointments.list.card.rows.vehicle'), value: vehicleName(appointment.car) },
         ...(isVideoCall || !conditionLabel ? [] : [{ icon: Gauge, label: t('appointments.list.card.rows.condition'), value: conditionLabel }]),
         ...(isVideoCall
             ? []

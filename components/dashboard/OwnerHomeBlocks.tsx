@@ -10,6 +10,7 @@ import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
 import { useTranslation } from 'react-i18next';
+import { vehicleName } from '@/lib/vehicle';
 
 /** Building blocks of the vehicle owner home, following the Vehicle Owner Dashboard V2 design. */
 const C = {
@@ -319,7 +320,7 @@ export function RecentActivityList({ items }: { items: ActivityItem[] }) {
                     <View className="flex-1">
                         {h.kicker ? <Text className="font-outfit-semibold uppercase" style={{ fontSize: 11, lineHeight: 14, letterSpacing: 0.8, color: C.blue }} numberOfLines={1}>{h.kicker}</Text> : null}
                         <Text className="font-outfit-bold" style={{ fontSize: 14, color: C.text, marginTop: h.kicker ? 1 : 0 }} numberOfLines={2}>{h.title}</Text>
-                        {h.sub ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: C.muted, marginTop: 1 }} numberOfLines={1}>{h.sub}</Text> : null}
+                        {h.sub ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: C.muted, marginTop: 1 }} numberOfLines={1}>{vehicleName(h.sub)}</Text> : null}
                         {h.date ? (
                             <View className="flex-row items-center" style={{ gap: 5, marginTop: 1 }} testID={`recent-date-${h.id}`}>
                                 <Calendar size={12} color={C.muted} />

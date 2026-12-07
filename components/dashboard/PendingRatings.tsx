@@ -17,6 +17,7 @@ import { userDAO } from '@/lib/dao/UserDAO';
 import { appAlert } from '@/lib/ui/appAlert';
 import { TYPE } from '@/lib/ui/type';
 import { splitJobTitle } from '@/lib/ui/jobTitle';
+import { vehicleName } from '@/lib/vehicle';
 
 const GAP = 12;
 const SIDE = 20; // the sheet's side padding
@@ -144,7 +145,7 @@ function RatingCard({ appointment, role, width, position, total, onSent, onSkip 
                 {appointment.car ? (
                     <View style={{ ...pill, backgroundColor: '#E9EEF8' }}>
                         <Ionicons name="car-outline" size={13} color={OS.muted} />
-                        <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.text, flexShrink: 1 }} numberOfLines={1}>{appointment.car}</Text>
+                        <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.text, flexShrink: 1 }} numberOfLines={1}>{vehicleName(appointment.car)}</Text>
                     </View>
                 ) : null}
                 {issue ? (

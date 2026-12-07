@@ -123,3 +123,13 @@ export const decodeVin = async (
     }
 };
 
+
+/**
+ * How a vehicle's name is shown. Some jobs were saved in capitals ("HUMMER H2 (2008)"): long words come back as words ("Hummer H2 (2008)"),
+ * while short ones (KIA, VW, BMW, H2, Q7) and anything already in mixed case stay as they are.
+ */
+export function vehicleName(car: string | null | undefined): string {
+    const text = (car ?? '').trim();
+    if (!text || text !== text.toUpperCase()) return text;
+    return text.replace(/[A-Za-z]{4,}/g, (w) => w[0] + w.slice(1).toLowerCase());
+}

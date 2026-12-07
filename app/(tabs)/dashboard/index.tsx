@@ -490,7 +490,7 @@ export default function DashboardScreen() {
                             openRequests.length > 0 ? { key: 'requests', Icon: Inbox, text: t('dashboard.mechanic.summaryRequests', { count: openRequests.length }) } : null,
                         ]
                             .filter((x): x is { key: string; Icon: typeof Briefcase; text: string } => !!x)
-                            .concat(activeJobs.length === 0 && openRequests.length === 0 ? [{ key: 'clear', Icon: CheckCircle2, text: t('dashboard.mechanic.summaryEmpty') }] : [])
+                            .concat(activeJobs.length === 0 && openRequests.length === 0 && shownAll.length === 0 ? [{ key: 'clear', Icon: CheckCircle2, text: t('dashboard.mechanic.summaryEmpty') }] : [])
                             .map(({ key, Icon, text }) => (
                                 <View
                                     key={key}
@@ -972,6 +972,7 @@ export default function DashboardScreen() {
                                     sub: a.car || '',
                                     date: formatLocalDateTime(a.completedAt || a.date, i18n.language) || undefined,
                                     kicker: t(`dashboard.user.recent.kind.${a.type === 'videocall' ? 'video' : a.type === 'scheduled' ? 'scheduled' : 'immediate'}`),
+                                    icon: a.type === 'videocall' ? Video : a.type === 'scheduled' ? ClipboardList : Clock,
                                     meta: a.clientRating != null
                                         ? { text: t('dashboard.mechanic.recent.rated'), tone: 'done', stars: a.clientRating }
                                         : { text: t('dashboard.mechanic.recent.notRated'), tone: 'todo' },
