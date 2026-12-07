@@ -270,7 +270,7 @@ export function EarnNudgeStrip({ nudge, soft }: { nudge: EarnNudge; /** The soft
     // After every hook (an early return above them changes the hook count between renders).
     if (pages === 0) return null;
     return (
-        <View style={{ paddingTop: 14, paddingBottom: pages > 1 ? 12 : 14, borderRadius: 20, backgroundColor: soft ? '#F4F8FF' : '#FFFFFF', borderWidth: 1, borderColor: soft ? '#DCE8FF' : C.borderSoft }} testID="earn-nudge">
+        <View style={{ paddingTop: 14, paddingBottom: pages > 1 ? 12 : 14, borderRadius: 20, backgroundColor: soft ? '#F4F8FF' : '#FFFFFF', borderWidth: 1, borderColor: soft ? '#DCE8FF' : C.borderSoft, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }} testID="earn-nudge">
             <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
                 {/* Pages of different heights share the tallest one's room; each sits in the middle of it, so a short tip does not hang from the top. */}
                 <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onSwipeEnd} scrollEventThrottle={16} bounces={false} scrollEnabled={pages > 1} contentContainerStyle={{ alignItems: 'center' }}>
