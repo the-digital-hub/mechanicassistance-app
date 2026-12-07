@@ -33,9 +33,9 @@ describe('PartsApprovalCard', () => {
         mockDao.getCurrent.mockResolvedValue(pending);
         mockDao.approve.mockResolvedValue({ ...pending, status: 'approved' });
         const tree = render(<PartsApprovalCard appointmentId="a1" enabled live />);
-        expect(await tree.findByText('Front brake pads')).toBeTruthy();
+        expect((await tree.findAllByText('Front brake pads')).length).toBe(2);
         expect(tree.getByText('#BC1Z-2001-A')).toBeTruthy();
-        await act(async () => { fireEvent.press(tree.getByTestId('parts-approve')); });
+        await act(async () => { fireEvent.press(tree.getByTestId('parts-modal-approve')); });
         expect(mockDao.approve).toHaveBeenCalledWith('a1', 'r1');
         expect(tree.queryByTestId('parts-approval-card')).toBeNull(); // answered: the card goes away
     });
@@ -44,8 +44,8 @@ describe('PartsApprovalCard', () => {
         mockDao.getCurrent.mockResolvedValue(pending);
         mockDao.reject.mockResolvedValue({ ...pending, status: 'rejected' });
         const tree = render(<PartsApprovalCard appointmentId="a1" enabled live />);
-        await tree.findByText('Front brake pads');
-        await act(async () => { fireEvent.press(tree.getByText('appointments.partsApproval.decline')); });
+        await tree.findAllByText('Front brake pads');
+        await act(async () => { fireEvent.press(tree.getAllByText('appointments.partsApproval.decline')[0]); });
         expect(mockDao.reject).toHaveBeenCalledWith('a1', 'r1');
         expect(tree.queryByTestId('parts-approval-card')).toBeNull();
     });

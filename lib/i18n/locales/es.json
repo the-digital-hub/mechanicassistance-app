@@ -1225,7 +1225,7 @@
     }
   },
   "appointments": {
-    "partsApproval": {"title": "Repuestos para aprobar", "sub": "Tu mecánico quiere comprar estos repuestos en {{store}}", "total": "Total", "approve": "Aprobar y pagar ${{total}}", "decline": "Rechazar", "paymentFailed": "El pago no se pudo procesar. Revisá tu tarjeta y probá de nuevo.", "failed": "Algo salió mal. Probá de nuevo."},
+    "partsApproval": {"later": "Más tarde","title": "Repuestos para aprobar", "sub": "Tu mecánico quiere comprar estos repuestos en {{store}}", "total": "Total", "approve": "Aprobar y pagar ${{total}}", "decline": "Rechazar", "paymentFailed": "El pago no se pudo procesar. Revisá tu tarjeta y probá de nuevo.", "failed": "Algo salió mal. Probá de nuevo."},
     "filters": {
       "searchPlaceholder": "Código, vehículo o servicio",
       "clearSearch": "Borrar búsqueda",

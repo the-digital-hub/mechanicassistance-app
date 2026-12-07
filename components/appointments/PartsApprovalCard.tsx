@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Text, View } from 'react-native';
 
 import { useSocket } from '@/context/SocketContext';
 import { ApiError } from '@/lib/api/types';
@@ -37,6 +37,9 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
         if (lastMessage?.type === 'parts_request_update' && lastMessage.payload?.appointmentId === appointmentId) void load();
     }, [lastMessage, appointmentId, load]);
 
+    // The modal pops up once per request; "Later" leaves the card on the screen.
+    const [dismissedId, setDismissedId] = React.useState<string | null>(null);
+
     if (!live || !request || request.status !== 'pending') return null;
 
     const answer = async (kind: 'approve' | 'reject') => {
@@ -52,7 +55,7 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
         }
     };
 
-    return (
+    const body = (
         <View testID="parts-approval-card" style={{ borderRadius: 16, backgroundColor: '#fff', padding: 16, gap: 10, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
             <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{t(`${k}.title`)}</Text>
             <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{t(`${k}.sub`, { store: request.store.name })}</Text>
@@ -77,5 +80,36 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
                 </View>
             )}
         </View>
+    );
+    return (
+        <>
+            {body}
+            <Modal visible={dismissedId !== request.id} transparent animationType="fade" onRequestClose={() => setDismissedId(request.id)}>
+                <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.5)', justifyContent: 'center', padding: 20 }}>
+                    <View testID="parts-approval-modal" style={{ borderRadius: 20, backgroundColor: '#fff', padding: 16, gap: 10 }}>
+                        <Text className="font-outfit-bold text-lg" style={{ color: OS.text }}>{t(`${k}.title`)}</Text>
+                        <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{t(`${k}.sub`, { store: request.store.name })}</Text>
+                        {request.parts.map((p, i) => (
+                            <View key={`m-${p.label}-${i}`} className="flex-row justify-between" style={{ gap: 12 }}>
+                                <Text className="flex-1 font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
+                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{`$${p.price}`}</Text>
+                            </View>
+                        ))}
+                        <View className="flex-row justify-between" style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft, paddingTop: 10 }}>
+                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
+                            <Text className="font-outfit-bold text-sm" style={{ color: OS.blueDark }}>{`$${request.total}`}</Text>
+                        </View>
+                        {error ? <Text className="font-outfit-medium text-[13px]" style={{ color: OS.red }}>{t(`${k}.${error === 'payment' ? 'paymentFailed' : 'failed'}`)}</Text> : null}
+                        {busy ? <ActivityIndicator color={OS.blue} /> : (
+                            <View style={{ gap: 8 }}>
+                                <PrimaryButton tone="green" label={t(`${k}.approve`, { total: request.total })} onPress={() => void answer('approve')} testID="parts-modal-approve" />
+                                <GhostButton label={t(`${k}.decline`)} onPress={() => void answer('reject')} />
+                                <GhostButton label={t(`${k}.later`)} onPress={() => setDismissedId(request.id)} />
+                            </View>
+                        )}
+                    </View>
+                </View>
+            </Modal>
+        </>
     );
 }

@@ -1224,7 +1224,7 @@
     }
   },
   "appointments": {
-    "partsApproval": {"title": "Parts need your approval", "sub": "Your technician wants to buy these at {{store}}", "total": "Total", "approve": "Approve and pay ${{total}}", "decline": "Decline", "paymentFailed": "The payment didn't go through. Check your card and try again.", "failed": "Something went wrong. Try again."},
+    "partsApproval": {"later": "Later","title": "Parts need your approval", "sub": "Your technician wants to buy these at {{store}}", "total": "Total", "approve": "Approve and pay ${{total}}", "decline": "Decline", "paymentFailed": "The payment didn't go through. Check your card and try again.", "failed": "Something went wrong. Try again."},
     "filters": {
       "searchPlaceholder": "Code, vehicle or service",
       "clearSearch": "Clear search",
