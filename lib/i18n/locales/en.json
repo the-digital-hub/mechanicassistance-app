@@ -755,7 +755,7 @@
       "accident": {
         "title": "Accident",
         "description": "Insurance support and on-scene response.",
-        "badge": "24H PERIOD"
+        "badge": "24H"
       },
       "additionalServices": "ADDITIONAL SERVICES"
     },

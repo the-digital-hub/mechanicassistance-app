@@ -755,7 +755,7 @@
       "accident": {
         "title": "Accidente",
         "description": "Soporte de seguro y respuesta en el lugar.",
-        "badge": "PERÍODO DE 24H"
+        "badge": "24H"
       },
       "additionalServices": "SERVICIOS ADICIONALES"
     },
