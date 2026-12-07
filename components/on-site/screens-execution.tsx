@@ -351,7 +351,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                     />
                                 </View>
                                 <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`}>
-                                    <Ionicons name="close" size={24} color={OS.red} />
+                                    <Ionicons name="close" size={18} color="#8C96AE" />
                                 </TouchableOpacity>
                             </View>
                         </View>
