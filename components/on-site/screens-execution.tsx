@@ -61,7 +61,7 @@ const STORES: Store[] = [
 ];
 
 // ─────────── Buy parts ───────────
-export function ScreenBuyParts({ obdFilled, vehicle, vin, onDone }: { obdFilled: boolean; vehicle?: string | null; vin?: string | null; onDone: (order: PartsOrder) => void }) {
+export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }: { obdFilled: boolean; vehicle?: string | null; vin?: string | null; /** Where the job is (the address the technician checked in at): the stores are searched around it. */ jobLocation?: { lat: number; lng: number } | null; onDone: (order: PartsOrder) => void }) {
     const { t, i18n } = useTranslation();
     const k = 'appointments.onSite.buyParts';
     const suggested = React.useCallback((): Part[] => [
@@ -83,12 +83,15 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, onDone }: { obdFilled:
     React.useEffect(() => {
         let alive = true;
         (async () => {
-            const pos = await getCurrentPositionOrNull();
-            const found = pos ? await searchNearbyPartsStores(pos.coords.latitude, pos.coords.longitude) : [];
+            // Around the job address; the technician's own position only when the job has none.
+            const pos = jobLocation ? null : await getCurrentPositionOrNull();
+            const lat = jobLocation?.lat ?? pos?.coords.latitude;
+            const lng = jobLocation?.lng ?? pos?.coords.longitude;
+            const found = lat != null && lng != null ? await searchNearbyPartsStores(lat, lng) : [];
             if (alive) setNearby(found);
         })();
         return () => { alive = false; };
-    }, []);
+    }, [jobLocation?.lat, jobLocation?.lng]);
     const chosen = nearby?.find((n) => n.id === storeId) ?? null;
     const store: Store = chosen
         ? { name: chosen.name, address: chosen.address, latitude: chosen.latitude, longitude: chosen.longitude, distanceMiles: chosen.distanceMiles, etaMinutes: Math.max(3, Math.round((chosen.distanceMiles / 25) * 60)) }

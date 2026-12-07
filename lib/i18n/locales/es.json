@@ -1911,7 +1911,7 @@
         "removePart": "Quitar {{part}}",
         "addCustom": "Agregar \"{{text}}\"",
         "nearbyTitle": "Tiendas de repuestos cerca",
-        "nearbySub": "Elegí la tienda donde vas a comprar los repuestos",
+        "nearbySub": "Cerca de la dirección del trabajo. Elegí la tienda donde vas a comprar los repuestos",
         "nearbyLoading": "Buscando tiendas cerca tuyo…",
         "nearbyEmpty": "No encontramos tiendas de repuestos cerca. Buscá la pieza arriba y llamá antes de ir.",
         "openUntil": "Abierto hasta las {{time}}",

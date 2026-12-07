@@ -18,15 +18,17 @@ jest.mock('@/lib/parts', () => {
     const actual = jest.requireActual('@/lib/parts');
     return {
         ...actual,
-        searchNearbyPartsStores: async () => [
+        searchNearbyPartsStores: (...args: unknown[]) => { searched.push(args); return Promise.resolve([
             { id: 's1', name: 'AutoZone', address: '1 Main St', latitude: 25.77, longitude: -80.19, distanceMiles: 1.2, openNow: true, closesAt: '2026-12-07T23:00:00Z', phone: '(305) 555-0100' },
-        ],
+        ]); },
     };
 });
 
+const searched: unknown[][] = [];
+
 describe('ScreenBuyParts', () => {
     it('names the vehicle, suggests parts as you type, takes a price and part number, and lists the stores nearby', async () => {
-        const tree = render(<ScreenBuyParts obdFilled={false} vehicle="Ford Mustang (2024)" vin="1FA6P8CF5H5100001" onDone={jest.fn()} />);
+        const tree = render(<ScreenBuyParts obdFilled={false} vehicle="Ford Mustang (2024)" vin="1FA6P8CF5H5100001" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={jest.fn()} />);
         expect(tree.getByText(/vehicleFor.*2024 Ford Mustang/)).toBeTruthy();
         expect(tree.getByText('VIN 1FA6P8CF5H5100001')).toBeTruthy();
         expect(await tree.findByText('GT · 5L 8-cyl 460 hp · RWD · Automatic')).toBeTruthy();
@@ -48,5 +50,6 @@ describe('ScreenBuyParts', () => {
 
         await act(async () => {});
         expect(tree.getByText('AutoZone')).toBeTruthy();
+        expect(searched[0]).toEqual([25.8, -80.2]); // around the job address, not the technician's position
     });
 });

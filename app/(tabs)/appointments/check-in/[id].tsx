@@ -79,6 +79,13 @@ export default function OnSiteFlowScreen() {
     const [screen, setScreen] = React.useState<Screen>('checkin');
     // The VIN of the vehicle the owner asked help for, to check the one the mechanic captures against it.
     const [requestVin, setRequestVin] = React.useState<string | null>(null);
+    // The job's address as coordinates: the parts stores are looked up around it.
+    const jobLat = Number(appointment?.locationLat);
+    const jobLng = Number(appointment?.locationLng);
+    const jobLocation = React.useMemo(
+        () => (appointment?.locationLat != null && appointment?.locationLng != null && Number.isFinite(jobLat) && Number.isFinite(jobLng) ? { lat: jobLat, lng: jobLng } : null),
+        [appointment?.locationLat, appointment?.locationLng, jobLat, jobLng],
+    );
     React.useEffect(() => {
         if (!id) return;
         let cancelled = false;
@@ -306,7 +313,7 @@ export default function OnSiteFlowScreen() {
                 />
             );
             break;
-        case 'buy-parts': body = <ScreenBuyParts obdFilled={obdFilled} vehicle={appointment.car ?? null} vin={requestVin} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} />; break;
+        case 'buy-parts': body = <ScreenBuyParts obdFilled={obdFilled} vehicle={appointment.car ?? null} vin={requestVin} jobLocation={jobLocation} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} />; break;
         case 'options-checkin':
             body = <ScreenEvaluateOptions context="checkin" onSelect={redirect} checklist={checklist} onChecklistChange={saveChecklist} step={optionsStep} onStepChange={setOptionsStep} />;
             break;
