@@ -221,14 +221,14 @@ export default function IssueSelectionScreen() {
     ]));
 
     // The picks as badges: a direct issue by its name, a symptom as "issue · symptom".
-    const pickedChips: { key: string; label: string; onRemove: () => void; onOpen?: () => void }[] = catalog.flatMap((category, categoryIndex) => category.issues.map(issue => ({ issue, categoryKey: category.id ?? `uncategorised-${categoryIndex}` }))).flatMap(({ issue, categoryKey }) => {
+    const pickedChips: { key: string; label: string; onRemove: () => void; onOpen?: () => void; parent?: string }[] = catalog.flatMap((category, categoryIndex) => category.issues.map(issue => ({ issue, categoryKey: category.id ?? `uncategorised-${categoryIndex}`, categoryName: category.id ? translatedName(category, languageId) : '' }))).flatMap(({ issue, categoryKey, categoryName }) => {
         const issueName = translatedName(issue, languageId);
         const direct = directSelectedIssues.includes(issue.id)
-            ? [{ key: `i-${issue.id}`, label: issueName, onRemove: () => toggleDirectIssue(issue.id), onOpen: () => openCategory(categoryKey) }]
+            ? [{ key: `i-${issue.id}`, label: issueName, parent: categoryName || undefined, onRemove: () => toggleDirectIssue(issue.id), onOpen: () => openCategory(categoryKey) }]
             : [];
         const symptoms = (issue.symptoms ?? [])
             .filter(sy => selectedSymptomIds.includes(sy.id))
-            .map(sy => ({ key: `s-${sy.id}`, label: `${issueName} · ${translatedName(sy, languageId)}`, onRemove: () => toggleSymptom(sy.id), onOpen: () => openCategory(categoryKey, issue.id) }));
+            .map(sy => ({ key: `s-${sy.id}`, label: translatedName(sy, languageId), parent: [categoryName, issueName].filter(Boolean).join(' › '), onRemove: () => toggleSymptom(sy.id), onOpen: () => openCategory(categoryKey, issue.id) }));
         return [...direct, ...symptoms];
     });
     if (otherClean) pickedChips.push({ key: 'other', label: `${t('requestAssistance.issueSelection.other')} · ${otherClean}`, onRemove: () => setOtherText('') });

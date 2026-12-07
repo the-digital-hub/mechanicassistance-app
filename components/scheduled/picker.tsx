@@ -108,15 +108,16 @@ export function SearchField({ value, onChangeText, placeholder, testID }: { valu
 }
 
 /** What is picked, as removable badges. */
-export function PickedChips({ chips }: { chips: { key: string; label: string; onRemove: () => void; /** With it, the badge's own text opens where it was picked and only the X takes it off. */ onOpen?: () => void }[] }) {
+export function PickedChips({ chips }: { chips: { key: string; label: string; onRemove: () => void; /** With it, the badge's own text opens where it was picked and only the X takes it off. */ onOpen?: () => void; /** Where it sits (category, issue): a small line above the pick, so the two levels do not run together. */ parent?: string }[] }) {
     if (chips.length === 0) return null;
     return (
         <View className="flex-row flex-wrap" style={{ gap: 8 }} testID="picked-chips">
             {chips.map((c) => (
                 c.onOpen ? (
-                    <View key={c.key} className="flex-row items-center" style={{ gap: 8, paddingLeft: 14, paddingRight: 6, paddingVertical: 6, borderRadius: 100, backgroundColor: SC.blueSoft, maxWidth: '100%' }}>
-                        <TouchableOpacity onPress={c.onOpen} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={c.label} hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }} style={{ flexShrink: 1 }}>
-                            <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: SC.blue }} numberOfLines={1}>{c.label}</Text>
+                    <View key={c.key} className="flex-row items-center" style={{ gap: 8, paddingLeft: 14, paddingRight: 8, paddingVertical: c.parent ? 8 : 6, borderRadius: c.parent ? 16 : 100, backgroundColor: SC.blueSoft, maxWidth: '100%' }}>
+                        <TouchableOpacity onPress={c.onOpen} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={c.parent ? `${c.parent}: ${c.label}` : c.label} hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }} style={{ flexShrink: 1 }}>
+                            {c.parent ? <Text className="font-outfit-medium" style={{ fontSize: 13, lineHeight: 17, color: SC.muted }} numberOfLines={1}>{c.parent}</Text> : null}
+                            <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: SC.blue }} numberOfLines={2}>{c.label}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity onPress={c.onRemove} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`${c.label} (remove)`} hitSlop={8} className="items-center justify-center" style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(30,86,227,0.14)' }}>
                             <X size={12} color={SC.blue} strokeWidth={2.5} />
