@@ -300,12 +300,12 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
             <>
                 <Body>
                     <Intro eyebrow={t(`${k}.goEyebrow`)} title={t(`${k}.goTitle`)} subtitle={t(`${k}.goSubtitle`)} />
-                    <View className="mx-4 mt-3.5 flex-row items-center overflow-hidden" style={{ gap: 12, borderRadius: 16, backgroundColor: OS.green, paddingVertical: 16, paddingHorizontal: 16 }}>
-                        <Ionicons name="checkmark-circle" size={30} color="#fff" />
-                        <View className="flex-1">
-                            <Text className="font-outfit-bold text-lg" style={{ color: '#fff' }}>{t(`${k}.approved`)}</Text>
-                            <Text className="font-outfit-medium text-[13px] mt-0.5" style={{ color: 'rgba(255,255,255,0.92)' }}>{t(`${k}.approvedSub`)}</Text>
+                    <View className="mx-4 mt-3.5 items-center overflow-hidden" style={{ borderRadius: 20, backgroundColor: OS.green, paddingVertical: 24, paddingHorizontal: 20, shadowColor: OS.green, shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4 }}>
+                        <View className="items-center justify-center" style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.22)' }}>
+                            <Ionicons name="checkmark" size={38} color="#fff" />
                         </View>
+                        <Text className="font-outfit-bold text-2xl text-center mt-3" style={{ color: '#fff' }}>{t(`${k}.approved`)}</Text>
+                        <Text className="font-outfit-medium text-base text-center mt-1.5" style={{ color: 'rgba(255,255,255,0.95)' }}>{t(`${k}.approvedPayment`)}</Text>
                     </View>
                     <Section title={t(`${k}.buyAt`)} />
                     <View className="overflow-hidden mx-4 mt-3.5" style={{ height: 200, borderRadius: 14 }}>
