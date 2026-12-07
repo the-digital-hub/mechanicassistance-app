@@ -42,32 +42,29 @@ function FeaturedTypeCard({ item, title, description, badge, onPress, checking }
                 colors={['#2B66F8', '#081E72']}
                 start={{ x: 0, y: 1 }}
                 end={{ x: 1, y: 0 }}
-                style={{ borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center' }}
+                style={{ borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, minHeight: 124, flexDirection: 'row', alignItems: 'center' }}
             >
                 <View
-                    className="w-14 h-14 rounded-2xl justify-center items-center mr-3"
+                    className="w-14 h-14 rounded-2xl justify-center items-center mr-1"
                     style={{ backgroundColor: '#4D77EF', borderWidth: 1, borderColor: '#6789F1' }}
                 >
                     <Icon size={28} color="white" strokeWidth={2.5} />
                 </View>
 
-                <View className="flex-1">
-                    {badge ? (
-                        <View className="flex-row items-center gap-2 mb-1">
-                            <View
-                                className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
-                                style={{ backgroundColor: 'transparent', borderWidth: 1, borderColor: '#6789F1' }}
-                            >
-                                <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#49DE7F' }} />
-                                <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#FFFFFF' }}>
-                                    {badge}
-                                </Text>
-                            </View>
-                        </View>
-                    ) : null}
-                    <Text className="text-white font-outfit-bold text-xl">{title}</Text>
+                <View className="flex-1 ml-2">
+                    <Text className="text-white font-outfit-bold text-lg">{title}</Text>
                     {description ? (
-                        <Text className="text-blue-100 font-outfit-regular text-base mt-1">{description}</Text>
+                        <Text className="text-blue-100 font-outfit-regular text-base mt-0.5" numberOfLines={2}>{description}</Text>
+                    ) : null}
+                    {/* Same place and pill as the other two cards; the green dot (live, now) takes the clock's slot. */}
+                    {badge ? (
+                        <View
+                            className="flex-row items-center gap-1 mt-2 px-2.5 py-1 rounded-full"
+                            style={{ backgroundColor: 'transparent', borderWidth: 1, borderColor: '#6789F1', alignSelf: 'flex-start' }}
+                        >
+                            <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#49DE7F' }} />
+                            <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#FFFFFF' }}>{badge}</Text>
+                        </View>
                     ) : null}
                 </View>
 
@@ -118,6 +115,7 @@ function TypeCard({
                 {description ? (
                     <Text
                         className={`font-outfit-regular text-base mt-0.5 ${isGradient ? 'text-blue-100' : 'text-gray-600'}`}
+                        numberOfLines={2}
                     >
                         {description}
                     </Text>
@@ -185,6 +183,7 @@ function TypeCard({
                         borderRadius: 14,
                         paddingHorizontal: 16,
                         paddingVertical: 14,
+                        minHeight: 124,
                         flexDirection: 'row',
                         alignItems: 'center',
                     }}
