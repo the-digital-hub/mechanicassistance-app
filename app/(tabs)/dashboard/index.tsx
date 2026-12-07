@@ -1497,6 +1497,7 @@ export default function DashboardScreen() {
                         <View style={{ marginTop: 24, marginBottom: 8 }}>
                             <AseCta
                                 icon={BadgePercent}
+                                liveDot={false}
                                 badge={t('dashboard.user.promo.badge')}
                                 title={t('dashboard.user.promo.title')}
                                 subtitle={t('dashboard.user.promo.subtitle')}

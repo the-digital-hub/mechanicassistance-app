@@ -533,13 +533,13 @@ export function AttentionList({ items, hideLabel, onDismiss, restore }: { items:
 }
 
 /** Blue card inviting the technician to add an ASE certification. */
-export function AseCta({ badge, title, subtitle, onPress, icon: Icon = Award }: { badge: string; title: string; subtitle: string; onPress: () => void; /** The big icon of the card (the certification award by default). */ icon?: LucideIcon }) {
+export function AseCta({ badge, title, subtitle, onPress, icon: Icon = Award, liveDot = true }: { badge: string; title: string; subtitle: string; onPress: () => void; /** The big icon of the card (the certification award by default). */ icon?: LucideIcon; /** The green dot before the badge says "live, now": off where the badge is only a label (partner discounts). */ liveDot?: boolean }) {
     return (
         <TouchableOpacity
             onPress={onPress}
             activeOpacity={0.9}
             accessibilityRole="button"
-            style={{ borderRadius: 22, shadowColor: C.blue, shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.3, shadowRadius: 16, elevation: 6, backgroundColor: C.blue }}
+            style={{ borderRadius: 22, shadowColor: C.blue, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 12, elevation: 4, backgroundColor: C.blue }}
         >
             <LinearGradient colors={['#2F6BFF', '#1E56E3', '#0B2A8E', '#061A66']} locations={[0, 0.38, 0.8, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <View className="items-center justify-center" style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.15)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' }}>
@@ -547,7 +547,7 @@ export function AseCta({ badge, title, subtitle, onPress, icon: Icon = Award }: 
                 </View>
                 <View className="flex-1">
                     <View className="flex-row items-center self-start rounded-full" style={{ gap: 5, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', marginBottom: 6 }}>
-                        <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: '#4ADE80' }} />
+                        {liveDot ? <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: '#4ADE80' }} /> : null}
                         <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.1, color: '#FFFFFF' }}>{badge}</Text>
                     </View>
                     <Text className="font-outfit-bold" style={{ fontSize: 16.5, letterSpacing: -0.3, color: '#FFFFFF' }}>{title}</Text>
