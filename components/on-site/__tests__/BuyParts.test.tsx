@@ -61,6 +61,8 @@ describe('ScreenBuyParts', () => {
     it('has no shop-is-open check: the owner approval is the only gate', async () => {
         const onDone = jest.fn();
         const tree = render(<ScreenBuyParts obdFilled vehicle="Ford Mustang (2024)" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={onDone} />);
+        // No store chosen yet: nothing goes to the owner (no made-up store).
+        expect(tree.getByText('appointments.onSite.buyParts.sendApproval')).toBeDisabled();
         fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
         await act(async () => {});
         jest.useFakeTimers();

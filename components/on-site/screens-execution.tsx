@@ -548,7 +548,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 <PrimaryButton
                     label={approval === 'sent' ? t(`${k}.waiting`) : t(`${k}.sendApproval`)}
                     onPress={() => void sendApproval()}
-                    disabled={approval === 'sent' || !parts.some((p) => p.checked)}
+                    disabled={approval === 'sent' || !parts.some((p) => p.checked) || !chosen}
                 />
 
             </ActionBar>
