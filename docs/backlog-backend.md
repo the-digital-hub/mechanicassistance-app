@@ -630,3 +630,16 @@ Juan Pablo construye la web del dueño sobre este backend. Los pedidos (CORS y s
 
 - **Qué cambió en la app:** el registro acepta dueños desde los 16 años (mecánicos, desde los 18); valida el día exacto del cumpleaños y manda `dob` como siempre.
 - **Qué falta:** confirmar que el backend (Users/Auth) no rechaza `dob` de menores de 18 para el rol de dueño, y que no hay otra validación de edad. Términos de uso, política de privacidad y cuestionarios de edad de App Store y Google Play siguen diciendo «18+» y los revisa quien lleva lo legal.
+
+
+---
+
+## BJ — Que Apple (y Google) puedan crear una cuenta, no solo entrar a una existente
+
+- **Qué pasó:** Apple rechazó el build 146 (guideline 2.1(a)): al probar «Sign in with Apple» con un Apple ID sin cuenta, la app muestra «No account is registered with this Apple account». El alta existe solo por teléfono con SMS.
+- **Qué falta:** que el backend acepte registrar un usuario a partir del token de Firebase de Apple o Google (sin teléfono verificado, o pidiéndolo después), con el `dob` y el rol del alta, y que la app lleve ese Apple ID al asistente de registro con su nombre y correo. Mientras no esté, el build explica la situación en las notas de App Review.
+- **Qué hizo la app:** nada; se respondió a Apple con explicación y videos, y se mantienen los botones.
+
+## BK — Aviso al dueño cuando su pedido agendado recibe la primera cotización
+
+- Hoy el dueño tiene que entrar para ver que llegó una cotización. Un push («Tu pedido recibió una cotización») al llegar la primera, y no por cada una, aumentaría la tasa de respuesta. Falta el evento en el servicio de notificaciones.
