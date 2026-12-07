@@ -40,15 +40,6 @@ const ICON: Record<VaultItem['type'], keyof typeof Ionicons.glyphMap> = {
     document: 'document-text-outline',
 };
 
-function Stat({ label, value }: { label: string; value: string }) {
-    return (
-        // A soft blue tint with a thin blue line, like the tiles of the vehicle care card on the dashboard.
-        <View style={{ ...CARD, flex: 1, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: '#F4F8FF', borderColor: '#DCE8FF' }}>
-            <Text className="font-outfit-regular" style={{ fontSize: 13, color: '#6B7690' }}>{label}</Text>
-            <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 21, color: '#0B1530', marginTop: 0 }} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
-        </View>
-    );
-}
 
 /**
  * The tab navigator keeps a screen it already has and only swaps its params, so opening the records of another vehicle would have shown the
@@ -232,7 +223,7 @@ function VehicleVaultScreen() {
                     <TouchableOpacity onPress={() => vehicles.length > 1 && setPickerOpen(true)} disabled={vehicles.length < 2} activeOpacity={0.8} accessibilityRole="button" style={{ ...CARD, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 12 }}>
                         <View style={{ flex: 1 }}>
                             <Text className="font-outfit-bold" style={{ fontSize: 17, color: '#0B1530' }} numberOfLines={1}><VehicleTitle vehicle={vehicle} /></Text>
-                            <VehicleIdsRow plate={vehicle.plate} vin={vehicle.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} />
+                            <VehicleIdsRow plate={vehicle.plate} vin={vehicle.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} mileage={summary.mileage ?? vehicle.mileage ?? null} mileageLabel={t('vault.stat.mileage')} />
                         </View>
                         {vehicles.length > 1 ? <Ionicons name="chevron-down" size={20} color="#6B7690" /> : null}
                     </TouchableOpacity>
@@ -254,12 +245,6 @@ function VehicleVaultScreen() {
 
                 {vehicle && state === 'ready' ? (
                     <>
-                        <View className="flex-row" style={{ gap: 8, marginBottom: 12 }}>
-                            {summary.mileage != null ? <Stat label={t('vault.stat.mileage')} value={miles(summary.mileage)} /> : null}
-                            {summary.services != null ? <Stat label={t('vault.stat.services')} value={String(summary.services)} /> : null}
-                            {summary.lastServiceAt ? <Stat label={t('vault.stat.lastService')} value={dateOf(summary.lastServiceAt)} /> : null}
-                        </View>
-
                         {/* What to do next, read from the history: the same swipeable strip as the dashboard's tips. */}
                         <View style={{ marginTop: 6, marginBottom: 20 }}>
                             <OwnerSectionTitle title={t('vault.next.title')} />
