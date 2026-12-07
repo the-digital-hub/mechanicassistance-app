@@ -90,7 +90,7 @@ export const MAX_SERVICES = 20;
 /** The requested start must be at least this far from now (same-day requests). */
 export const LEAD_MINUTES = 60;
 /** How many days ahead the owner can book, counting today. 8 until the backend confirms it takes a longer window (it was 15: set it back, and the card's badge text in the locales). */
-export const DAYS_AHEAD = 8;
+export const DAYS_AHEAD = 15;
 export const MAX_EVIDENCE = 5;
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
