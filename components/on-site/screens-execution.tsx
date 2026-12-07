@@ -275,11 +275,6 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                     </View>
                     {nearby === null ? (
                         <View className="px-4 py-4">
-                            {parts.some((p) => p.checked) ? (
-                                <Text className="font-outfit-regular text-[13px] mb-3" style={{ color: OS.muted }}>
-                                    {t(`${k}.nearbyFor`, { parts: parts.filter((p) => p.checked).map((p) => p.label).join(', ') })}
-                                </Text>
-                            ) : null}
                             <TouchableOpacity onPress={() => void findStores()} disabled={searching} accessibilityRole="button" className="flex-row items-center justify-center py-3" style={{ gap: 8, borderRadius: BUTTON_RADIUS, backgroundColor: OS.blue }}>
                                 {searching ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="search" size={18} color="#fff" />}
                                 <Text className="text-white font-outfit-bold text-sm">{searching ? t(`${k}.nearbyLoading`) : t(`${k}.findStores`)}</Text>

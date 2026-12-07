@@ -1912,7 +1912,6 @@
         "skuLabel": "Número de pieza de {{part}}",
         "removePart": "Quitar {{part}}",
         "addCustom": "Agregar \"{{text}}\"",
-        "nearbyFor": "Primero las autopartes abiertas ahora cerca de la dirección del trabajo. Pedíles: {{parts}}.",
         "findStores": "Buscar tiendas",
         "nearbyTitle": "Tiendas de repuestos cerca",
         "nearbySub": "Cerca de la dirección del trabajo. Elegí la tienda donde vas a comprar los repuestos",
