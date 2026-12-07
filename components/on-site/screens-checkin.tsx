@@ -410,7 +410,7 @@ export function ScreenArrived({ appointment, onStart }: { appointment: OnSiteApp
 }
 
 // ─────────── Check-in done: the scanner report is in, the assistance begins ───────────
-export function ScreenCheckinDone({ visit, vin, feasibility, onStart }: { visit: OnSiteVisit | null; /** The VIN given on the VIN step; empty or null when that step was skipped. */ vin?: string | null; /** What the technician answered to "can you resolve it on site?". */ feasibility?: 'yes' | 'parts' | 'no' | null; onStart: () => void }) {
+export function ScreenCheckinDone({ visit, vin, feasibility, extra, onStart }: { visit: OnSiteVisit | null; /** Shown under the checklist (the parts bought, when there were any). */ extra?: React.ReactNode; /** The VIN given on the VIN step; empty or null when that step was skipped. */ vin?: string | null; /** What the technician answered to "can you resolve it on site?". */ feasibility?: 'yes' | 'parts' | 'no' | null; onStart: () => void }) {
     const { t } = useTranslation();
     const k = 'appointments.checkIn.done';
     const media = visit?.media ?? [];
@@ -464,6 +464,7 @@ export function ScreenCheckinDone({ visit, vin, feasibility, onStart }: { visit:
                     </View>
                 ))}
             </Card>
+            {extra}
         </Milestone>
     );
 }

@@ -1915,6 +1915,8 @@
         "view": { "list": "Lista", "map": "Mapa" },
         "jobHere": "Dirección del trabajo",
         "pickOnMap": "Tocá una tienda en el mapa",
+        "summaryParts": "Repuestos a comprar",
+        "summaryStore": "Dónde comprarlos",
         "findStores": "Buscar tiendas",
         "nearbyTitle": "Tiendas de repuestos cerca",
         "nearbySub": "Cerca de la dirección del trabajo. Elegí la tienda donde vas a comprar los repuestos",

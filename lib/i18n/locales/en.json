@@ -1914,6 +1914,8 @@
         "view": { "list": "List", "map": "Map" },
         "jobHere": "Job address",
         "pickOnMap": "Tap a store on the map",
+        "summaryParts": "Parts to buy",
+        "summaryStore": "Where to buy them",
         "findStores": "Find stores",
         "nearbyTitle": "Parts stores near you",
         "nearbySub": "Around the job address. Pick the one where you will buy the parts",

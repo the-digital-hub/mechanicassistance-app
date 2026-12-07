@@ -1,7 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import { ScreenBuyParts } from '../screens-execution';
+import { PartsSummary, ScreenBuyParts } from '../screens-execution';
 
 jest.mock('@/lib/ui/fonts', () => ({ FONT: { bold: 'x', medium: 'x', regular: 'x', semibold: 'x' } }));
 jest.mock('react-native-maps', () => ({ __esModule: true, default: 'MapView', Marker: 'Marker' }));
@@ -70,5 +70,30 @@ describe('ScreenBuyParts', () => {
         jest.useRealTimers();
         fireEvent.press(tree.getByText('appointments.onSite.buyParts.confirm'));
         expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ store: expect.objectContaining({ name: 'AutoZone' }) }));
+    });
+});
+
+describe('PartsSummary', () => {
+    it('lists the parts with their price, the total and the store with Call and Directions', () => {
+        const tree = render(
+            <PartsSummary
+                order={{
+                    partsTotal: 209.5,
+                    receiptCode: 'PT-1',
+                    parts: [
+                        { id: 'a', label: 'Front brake pads', price: 89.5, checked: true, sku: 'BP-1' },
+                        { id: 'b', label: 'Battery', price: 120, checked: true },
+                    ],
+                    store: { name: 'Advance Auto Parts', address: '303 N University Dr', latitude: 26, longitude: -80.2, etaMinutes: 5, distanceMiles: 1.7, phone: '+19549816452' },
+                }}
+            />,
+        );
+        expect(tree.getByText('Front brake pads')).toBeTruthy();
+        expect(tree.getByText('#BP-1')).toBeTruthy();
+        expect(tree.getByText('$89.5')).toBeTruthy();
+        expect(tree.getByText('$209.5')).toBeTruthy();
+        expect(tree.getByText('Advance Auto Parts')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.buyParts.call')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.buyParts.directions')).toBeTruthy();
     });
 });

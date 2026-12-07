@@ -8,7 +8,7 @@ import { getVinCapture, saveVinCapture, type VinCapture } from '@/lib/onsite/vin
 import { reportedIssue, ScreenArrived, ScreenCheckIn, ScreenCheckinDone, ScreenCheckoutStart, ScreenDiagnosticsObd, ScreenDiagnosticsPhotos, ScreenFeasibility, ScreenRetry } from '@/components/on-site/screens-checkin';
 import { DoneVariant, ScreenCloseService } from '@/components/on-site/screens-checkout';
 import { ScreenCloseout } from '@/components/on-site/screens-closeout';
-import { PartsOrder, RedirectReason, ScreenBuyParts, ScreenEvaluateOptions, ScreenFinalCheck, ScreenResolveIncident } from '@/components/on-site/screens-execution';
+import { PartsOrder, PartsSummary, RedirectReason, ScreenBuyParts, ScreenEvaluateOptions, ScreenFinalCheck, ScreenResolveIncident } from '@/components/on-site/screens-execution';
 import { FlowHeader, OS, Phase, PhaseContext, Spinner } from '@/components/on-site/ui';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
 import { goBackOr } from '@/lib/navigation/goBackOr';
@@ -300,7 +300,7 @@ export default function OnSiteFlowScreen() {
             break;
         case 'checkin-done':
             // The close of the check-in: what it covered, and the way into the assistance.
-            body = <ScreenCheckinDone visit={visit} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} onStart={() => go('resolve')} />;
+            body = <ScreenCheckinDone visit={visit} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} extra={partsOrder ? <PartsSummary order={partsOrder} /> : undefined} onStart={() => go('resolve')} />;
             break;
         case 'feasibility':
             body = (

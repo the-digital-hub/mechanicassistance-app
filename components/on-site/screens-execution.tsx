@@ -41,6 +41,7 @@ export interface Store {
     longitude: number;
     etaMinutes: number;
     distanceMiles: number;
+    phone?: string;
 }
 
 export interface PartsOrder {
@@ -63,12 +64,62 @@ const STORES: Store[] = [
 ];
 
 /** A heading above its card: what the block is, in a line, and what to do in it. */
-function Section({ title, sub }: { title: string; sub?: string }) {
+export function Section({ title, sub }: { title: string; sub?: string }) {
     return (
         <View className="px-5 mt-6">
             <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{title}</Text>
             {sub ? <Text className="font-outfit-regular mt-0.5" style={{ ...TYPE.helper, color: OS.muted }}>{sub}</Text> : null}
         </View>
+    );
+}
+
+// ─────────── What was bought: the parts, the store and the total ───────────
+export function PartsSummary({ order }: { order: PartsOrder }) {
+    const { t } = useTranslation();
+    const k = 'appointments.onSite.buyParts';
+    const { store } = order;
+    return (
+        <>
+            <Section title={t(`${k}.summaryParts`)} />
+            <Card>
+                {order.parts.map((p) => (
+                    <View key={p.id} className="flex-row items-center px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                        <View className="flex-1">
+                            <Text className="font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
+                            {p.sku ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{`#${p.sku}`}</Text> : null}
+                        </View>
+                        <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price}` : '—'}</Text>
+                    </View>
+                ))}
+                <View className="flex-row justify-between px-4 py-3">
+                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
+                    <Text className="font-outfit-bold text-sm" style={{ color: OS.blueDark }}>{`$${order.partsTotal}`}</Text>
+                </View>
+            </Card>
+            <Section title={t(`${k}.summaryStore`)} />
+            <Card>
+                <View className="px-4 py-3">
+                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{store.name}</Text>
+                    {store.address ? <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }}>{store.address}</Text> : null}
+                    <Text className="font-outfit-semibold text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: store.distanceMiles })}</Text>
+                    <View className="flex-row mt-2.5" style={{ gap: 8 }}>
+                        <TouchableOpacity
+                            onPress={() => void Linking.openURL(store.phone ? `tel:${store.phone.replace(/[^0-9+]/g, '')}` : `https://www.google.com/search?q=${encodeURIComponent(`${store.name} ${store.address} phone`)}`).catch(() => undefined)}
+                            accessibilityRole="button"
+                            className="flex-row items-center px-3 py-2"
+                            style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}
+                        >
+                            <Ionicons name="call-outline" size={16} color={OS.blue} />
+                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.call`)}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => void openDirections({ address: store.address, lat: store.latitude, lng: store.longitude }, t('appointments.detail.info.mapsFailed'))} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                            <Ionicons name="navigate-outline" size={16} color={OS.blue} />
+                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.directions`)}</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </Card>
+        </>
     );
 }
 
@@ -108,7 +159,7 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
     };
     const chosen = nearby?.find((n) => n.id === storeId) ?? null;
     const store: Store = chosen
-        ? { name: chosen.name, address: chosen.address, latitude: chosen.latitude, longitude: chosen.longitude, distanceMiles: chosen.distanceMiles, etaMinutes: Math.max(3, Math.round((chosen.distanceMiles / 25) * 60)) }
+        ? { name: chosen.name, address: chosen.address, latitude: chosen.latitude, longitude: chosen.longitude, distanceMiles: chosen.distanceMiles, phone: chosen.phone, etaMinutes: Math.max(3, Math.round((chosen.distanceMiles / 25) * 60)) }
         : fallbackStore;
     const closeTime = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
     const vehicleText = vehicleSearchText(vehicle);
