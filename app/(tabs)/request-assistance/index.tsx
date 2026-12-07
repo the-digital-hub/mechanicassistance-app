@@ -226,7 +226,8 @@ export default function RequestAssistanceTypeScreen() {
     // No badge column in the catalog, so an unknown type gets none.
     const badgeFor = (item: AssistanceTypeCatalogItem) => {
         const key = i18nKeyFor(item);
-        return key ? t(`requestAssistance.type.${key}.badge`) : null;
+        // Accident has no badge: there is no period to announce, and the card reads cleaner without one.
+        return key && key !== 'accident' ? t(`requestAssistance.type.${key}.badge`) : null;
     };
 
     // A type with no resolvable code cannot be navigated — render it disabled rather
@@ -320,9 +321,11 @@ export default function RequestAssistanceTypeScreen() {
 
                 {additional.length > 0 ? (
                     <View className="mt-6">
-                        <Text className="font-outfit-bold text-[12px] tracking-widest mb-3" style={{ color: '#8C96AE' }}>
-                            {t('requestAssistance.type.additionalServices')}
-                        </Text>
+                        {/* The same pill as the screen's own badge above: one eyebrow style per screen. */}
+                        <View className="flex-row items-center gap-1.5 mb-3 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
+                            <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
+                            <Text className="text-blue-600 font-outfit-semibold text-xs tracking-widest">{t('requestAssistance.type.additionalServices')}</Text>
+                        </View>
                         <View className="gap-2">
                             {additional.map(item => (
                                 <TypeCard key={item.id} {...cardProps(item)} variant="plain" />
