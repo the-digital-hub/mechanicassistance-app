@@ -3172,7 +3172,7 @@
       "design": {
         "vinTitle": "Start with your VIN",
         "vinDescription": "We use it to fill in your vehicle's make, model, year and factory specs for you.",
-        "vinPlaceholder": "1HGCM82633A004352",
+        "vinPlaceholder": "Type or scan your VIN",
         "scanVin": "Scan the VIN",
         "vinManual": "Prefer to type? Edit any field below.",
         "vinFound": "✓ Vehicle found · details filled in below",

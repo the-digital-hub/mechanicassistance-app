@@ -3173,7 +3173,7 @@
       "design": {
         "vinTitle": "Empezá con tu VIN",
         "vinDescription": "Lo usamos para completar por vos la marca, el modelo, el año y los datos de fábrica.",
-        "vinPlaceholder": "1HGCM82633A004352",
+        "vinPlaceholder": "Escribí o escaneá tu VIN",
         "scanVin": "Escanear el VIN",
         "vinManual": "¿Preferís cargarlo vos? Editá cualquier campo.",
         "vinFound": "✓ Vehículo encontrado · completamos los datos de abajo",

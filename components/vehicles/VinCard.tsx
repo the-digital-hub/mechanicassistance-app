@@ -1,5 +1,6 @@
 import { AV, AVIcon, MONO_FONT } from '@/components/vehicles/vehicleFormDesign';
 import { TYPE } from '@/lib/ui/type';
+import { FONT } from '@/lib/ui/fonts';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
@@ -106,9 +107,10 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                         backgroundColor: locked ? 'rgba(255,255,255,0.85)' : '#fff',
                         borderWidth: 1,
                         borderColor: error ? '#FCA5A5' : 'transparent',
-                        fontFamily: MONO_FONT,
-                        fontSize: 20,
-                        letterSpacing: 0.5,
+                        // Empty, it is a quiet hint in the app's own font; the big bold monospace is for the characters typed.
+                        fontFamily: value ? MONO_FONT : FONT.regular,
+                        fontSize: value ? 20 : 16,
+                        letterSpacing: value ? 0.5 : 0,
                         fontWeight: value ? '700' : '400',
                         color: AV.text,
                     }}
