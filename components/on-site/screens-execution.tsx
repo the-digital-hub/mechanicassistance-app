@@ -409,8 +409,10 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                             <TouchableOpacity key={sg.id} onPress={() => addPart(sg.label)} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
                                 <Ionicons name="add-circle-outline" size={20} color={OS.blue} />
                                 <View className="flex-1">
-                                    <Text className="font-outfit-semibold text-[13px]" style={{ color: OS.text }}>{sg.label}</Text>
-                                    {vehicleText ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{[vehicleText, specs].filter(Boolean).join(' · ')}</Text> : null}
+                                    <View className="self-start px-2.5 py-1 rounded-full" style={{ backgroundColor: OS.blueSoft }}>
+                                        <Text className="font-outfit-bold text-[14px]" style={{ color: OS.blueDark }}>{sg.label}</Text>
+                                    </View>
+                                    {vehicleText ? <Text className="font-outfit-regular text-[13px] mt-1" style={{ color: OS.muted }}>{[vehicleText, specs].filter(Boolean).join(' · ')}</Text> : null}
                                 </View>
                             </TouchableOpacity>
                         ))}
