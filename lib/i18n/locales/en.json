@@ -1948,6 +1948,7 @@
         "waiting": "Waiting for owner approval…",
         "approved": "Owner approved the parts",
         "approvedSub": "Go buy them. When you're back, continue to the job.",
+        "openInMaps": "Open in Google Maps",
         "goEyebrow": "Parts approved",
         "goTitle": "You're on your way to get the parts",
         "goSubtitle": "Buy them at the store below. When you're back, continue to the job.",

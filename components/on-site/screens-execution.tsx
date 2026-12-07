@@ -306,14 +306,46 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
             <>
                 <Body>
                     <Intro eyebrow={t(`${k}.goEyebrow`)} title={t(`${k}.goTitle`)} subtitle={t(`${k}.goSubtitle`)} />
-                    <Card>
-                        <View className="flex-row items-center gap-2.5 px-4 py-3.5">
-                            <Ionicons name="checkmark-circle" size={22} color={OS.green} />
-                            <Text className="flex-1 font-outfit-bold text-[14px]" style={{ color: OS.greenDark }}>{t(`${k}.approved`)}</Text>
+                    <View className="mx-4 mt-3.5 flex-row items-center overflow-hidden" style={{ gap: 12, borderRadius: 16, backgroundColor: OS.green, paddingVertical: 16, paddingHorizontal: 16 }}>
+                        <Ionicons name="checkmark-circle" size={30} color="#fff" />
+                        <View className="flex-1">
+                            <Text className="font-outfit-bold text-lg" style={{ color: '#fff' }}>{t(`${k}.approved`)}</Text>
+                            <Text className="font-outfit-medium text-[13px] mt-0.5" style={{ color: 'rgba(255,255,255,0.92)' }}>{t(`${k}.approvedSub`)}</Text>
                         </View>
-                    </Card>
+                    </View>
                     <Section title={t(`${k}.buyAt`)} />
-                    <PartsStoreCard store={store} />
+                    <View className="overflow-hidden mx-4 mt-3.5" style={{ height: 200, borderRadius: 14 }}>
+                        <MapView
+                            provider={MAP_PROVIDER}
+                            style={{ width: '100%', height: '100%' }}
+                            scrollEnabled={false}
+                            zoomEnabled={false}
+                            rotateEnabled={false}
+                            pitchEnabled={false}
+                            initialRegion={{
+                                latitude: jobLocation ? (jobLocation.lat + store.latitude) / 2 : store.latitude,
+                                longitude: jobLocation ? (jobLocation.lng + store.longitude) / 2 : store.longitude,
+                                latitudeDelta: Math.max(0.02, jobLocation ? Math.abs(jobLocation.lat - store.latitude) * 2.4 : 0),
+                                longitudeDelta: Math.max(0.02, jobLocation ? Math.abs(jobLocation.lng - store.longitude) * 2.4 : 0),
+                            }}
+                        >
+                            {jobLocation ? <Marker coordinate={{ latitude: jobLocation.lat, longitude: jobLocation.lng }} title={t(`${k}.jobHere`)} pinColor="#2B66F8" /> : null}
+                            <Marker coordinate={{ latitude: store.latitude, longitude: store.longitude }} title={store.name} pinColor="#1FA971" />
+                        </MapView>
+                        <TouchableOpacity
+                            testID="parts-store-map"
+                            accessibilityRole="button"
+                            accessibilityLabel={t(`${k}.openInMaps`)}
+                            activeOpacity={0.85}
+                            onPress={() => void openDirections({ address: store.address, lat: store.latitude, lng: store.longitude }, t('appointments.detail.info.mapsFailed'))}
+                            style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
+                        />
+                        <View pointerEvents="none" className="absolute flex-row items-center" style={{ right: 10, bottom: 10, gap: 6, borderRadius: 12, backgroundColor: '#fff', paddingHorizontal: 10, paddingVertical: 6 }}>
+                            <Ionicons name="open-outline" size={14} color={OS.blue} />
+                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.openInMaps`)}</Text>
+                        </View>
+                    </View>
+                    <View className="mt-3"><PartsStoreCard store={store} /></View>
                     <Section title={t(`${k}.partsToBuy`)} />
                     <Card>
                         {chosen.map((p) => (
