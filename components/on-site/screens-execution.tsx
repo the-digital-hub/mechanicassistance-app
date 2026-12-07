@@ -136,9 +136,9 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
     const { t, i18n } = useTranslation();
     const k = 'appointments.onSite.buyParts';
     const suggested = React.useCallback((): Part[] => [
-        { id: 'p1', label: t(`${k}.parts.p1`), price: 145, checked: true },
-        { id: 'p2', label: t(`${k}.parts.p2`), price: 38, checked: true },
-        { id: 'p3', label: t(`${k}.parts.p3`), price: 22, checked: false },
+        { id: 'p1', label: t(`${k}.parts.p1`), price: null, checked: true },
+        { id: 'p2', label: t(`${k}.parts.p2`), price: null, checked: true },
+        { id: 'p3', label: t(`${k}.parts.p3`), price: null, checked: false },
     ], [t]);
 
     const [localObd, setLocalObd] = React.useState(obdFilled);
@@ -166,6 +166,17 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         setSearching(false);
     };
     const chosen = nearby?.find((n) => n.id === storeId) ?? null;
+    // The price belongs to the store: another store clears the prices entered so far, and the section says to enter them again.
+    const [pricesReset, setPricesReset] = React.useState(false);
+    const pickStore = (id: string | null) => {
+        if (id === storeId) return;
+        if (parts.some((p) => p.price != null)) {
+            setParts((ps) => ps.map((p) => ({ ...p, price: null })));
+            setPricesReset(true);
+        }
+        withdrawIfPending();
+        setStoreId(id);
+    };
     const store: Store = chosen
         ? { name: chosen.name, address: chosen.address, latitude: chosen.latitude, longitude: chosen.longitude, distanceMiles: chosen.distanceMiles, phone: chosen.phone, etaMinutes: Math.max(3, Math.round((chosen.distanceMiles / 25) * 60)) }
         : fallbackStore;
@@ -185,6 +196,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         withdrawIfPending();
         const cleaned = text.replace(/[^0-9.]/g, '');
         const value = cleaned === '' || Number.isNaN(Number(cleaned)) ? null : Number(cleaned);
+        setPricesReset(false);
         setParts((ps) => ps.map((p) => (p.id === id ? { ...p, price: value } : p)));
     };
 
@@ -257,12 +269,15 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
     // Names for this vehicle that match what is typed, as an address field lists places (those already on the list are left out).
     const suggestions = suggestParts(search, i18n.language).filter((sg) => !parts.some((p) => p.label.toLowerCase() === sg.label.toLowerCase()));
     const partsTotal = parts.filter((p) => p.checked).reduce((s, p) => s + (p.price ?? 0), 0);
+    // Prices come after the store (they are that store's): the section shows once one is chosen, and sending needs every price.
+    const showPrices = parts.some((p) => p.checked) && (chosen !== null || nearby?.length === 0);
+    const canSend = showPrices && parts.filter((p) => p.checked).every((p) => (p.price ?? 0) > 0);
 
     const renderStore = (n: NearbyStore, i: number, list: NearbyStore[]) => {
                             const selected = n.id === storeId;
                             return (
                                 <View key={n.id} className="px-4 py-3" style={i < list.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}>
-                                    <TouchableOpacity onPress={() => setStoreId(selected ? null : n.id)} activeOpacity={0.7} accessibilityRole="radio" accessibilityState={{ selected }} className="flex-row items-start gap-3">
+                                    <TouchableOpacity onPress={() => pickStore(selected ? null : n.id)} activeOpacity={0.7} accessibilityRole="radio" accessibilityState={{ selected }} className="flex-row items-start gap-3">
                                         <View style={{ marginTop: 1 }}><Checkbox checked={selected} size={20} /></View>
                                         <View className="flex-1">
                                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{n.name}</Text>
@@ -450,27 +465,10 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                     className="flex-1 font-outfit-medium text-[13px] px-3"
                                     style={{ minHeight: 48, borderRadius: 12, backgroundColor: OS.page, color: OS.text }}
                                 />
-                                <View className="flex-row items-center px-3" style={{ minHeight: 48, borderRadius: 12, backgroundColor: OS.page }}>
-                                    <Text className="font-outfit-bold text-base" style={{ color: OS.mutedLight }}>$</Text>
-                                    <TextInput
-                                        value={p.price != null ? String(p.price) : ''}
-                                        onChangeText={(v) => setPrice(p.id, v)}
-                                        placeholder="0"
-                                        placeholderTextColor={OS.mutedLight}
-                                        keyboardType="decimal-pad"
-                                        accessibilityLabel={t(`${k}.priceLabel`, { part: p.label })}
-                                        className="font-outfit-bold text-base py-2 text-right"
-                                        style={{ width: 84, color: OS.blueDark }}
-                                    />
-                                </View>
                             </View>
                         </View>
                     </View>
                 ))}
-                <View className="flex-row justify-between items-center px-4 py-3.5">
-                    <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
-                    <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>${partsTotal}</Text>
-                </View>
                 </Card>
                 ) : null}
 
@@ -516,7 +514,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                         >
                                             {jobLocation ? <Marker coordinate={{ latitude: jobLocation.lat, longitude: jobLocation.lng }} title={t(`${k}.jobHere`)} pinColor="#2B66F8" /> : null}
                                             {nearby.slice(0, 5).map((n) => (
-                                                <Marker key={n.id} coordinate={{ latitude: n.latitude, longitude: n.longitude }} title={n.name} pinColor={n.id === storeId ? '#1FA971' : '#CF6B6B'} onPress={() => setStoreId(n.id)} />
+                                                <Marker key={n.id} coordinate={{ latitude: n.latitude, longitude: n.longitude }} title={n.name} pinColor={n.id === storeId ? '#1FA971' : '#CF6B6B'} onPress={() => pickStore(n.id)} />
                                             ))}
                                         </MapView>
                                     </View>
@@ -526,6 +524,36 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         </>
                     </Card>
                 )}
+
+                {showPrices ? (
+                    <>
+                        <Section title={t(`${k}.pricesTitle`, { store: store.name })} sub={pricesReset ? t(`${k}.pricesReset`) : t(`${k}.pricesSub`)} />
+                        <Card>
+                            {parts.filter((p) => p.checked).map((p) => (
+                                <View key={p.id} className="flex-row items-center px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                    <Text className="flex-1 font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
+                                    <View className="flex-row items-center px-3" style={{ minHeight: 48, borderRadius: 12, backgroundColor: OS.page }}>
+                                        <Text className="font-outfit-bold text-base" style={{ color: OS.mutedLight }}>$</Text>
+                                        <TextInput
+                                            value={p.price != null ? String(p.price) : ''}
+                                            onChangeText={(v) => setPrice(p.id, v)}
+                                            placeholder="0"
+                                            placeholderTextColor={OS.mutedLight}
+                                            keyboardType="decimal-pad"
+                                            accessibilityLabel={t(`${k}.priceLabel`, { part: p.label })}
+                                            className="font-outfit-bold text-base py-2 text-right"
+                                            style={{ width: 84, color: OS.blueDark }}
+                                        />
+                                    </View>
+                                </View>
+                            ))}
+                            <View className="flex-row justify-between items-center px-4 py-3.5">
+                                <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
+                                <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{`$${partsTotal}`}</Text>
+                            </View>
+                        </Card>
+                    </>
+                ) : null}
 
                 {approval !== 'idle' ? <Section title={t(`${k}.approvalTitle`)} /> : null}
                 {approval === 'sent' ? (
@@ -573,7 +601,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 <PrimaryButton
                     label={approval === 'sent' ? t(`${k}.waiting`) : t(`${k}.sendApproval`)}
                     onPress={() => void sendApproval()}
-                    disabled={approval === 'sent' || !parts.some((p) => p.checked)}
+                    disabled={approval === 'sent' || !canSend}
                 />
 
             </ActionBar>
