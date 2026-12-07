@@ -875,7 +875,21 @@
       "videoCardTitle": "Video",
       "photoCardHint": "Sacá o elegí una foto de lo que falla.",
       "videoCardHint": "Grabá o elegí un video corto del problema.",
-      "detailPlaceholder": "¿Qué se ve? (opcional)"
+      "detailPlaceholder": "¿Qué se ve? (opcional)",
+      "heroTitle": "Mostranos qué está pasando",
+      "heroSubtitle": "Una foto o un video rápido ayuda al mecánico a llegar preparado. Toma unos 10 segundos.",
+      "moreSubtitle": "Sumá más si ayuda, o seguí.",
+      "takePhoto": "Sacar una foto",
+      "recordVideo": "Grabar un video",
+      "fromLibrary": "Elegir de tu galería",
+      "libraryPhoto": "Foto de tu galería",
+      "libraryVideo": "Video de tu galería",
+      "noteLabel": "¿Qué tiene que mirar el mecánico?",
+      "notePlaceholder": "Con unas palabras alcanza (opcional)",
+      "chipNoise": "Ruido",
+      "chipLeak": "Pérdida",
+      "chipWarning": "Luz de alerta",
+      "chipWontStart": "No arranca"
     },
     "locationMap": {
       "myCurrentLocation": "Mi ubicación actual",

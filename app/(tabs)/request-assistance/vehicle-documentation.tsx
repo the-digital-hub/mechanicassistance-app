@@ -1,6 +1,7 @@
 import { HeaderBell } from '@/components/HeaderBell';
 import { FONT } from '@/lib/ui/fonts';
 import { Footer } from '@/components/scheduled/ui';
+import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import { ROUNDED_HEADER } from '@/lib/ui/header';
 import { RequestSteps, stepEyebrow } from '@/components/ui/RequestSteps';
 import { TYPE } from '@/lib/ui/type';
@@ -30,6 +31,8 @@ export default function VehicleDocumentationScreen() {
 
     const [video, setVideo] = useState<VideoSlot | null>(null);
     const [photos, setPhotos] = useState<PhotoSlot[]>([]);
+    const [note, setNote] = useState('');
+    const voc = 'requestAssistance.vehicleDocumentation';
 
 
     const getTitle = () => {
@@ -131,15 +134,47 @@ export default function VehicleDocumentationScreen() {
 
     const hasMedia = !!video || photos.length > 0;
 
-    const setPhotoNote = (index: number, note: string) => {
-        setPhotos(photos.map((photo, i) => (i === index ? { ...photo, note } : photo)));
+    /** From the library, the person says first whether it is a photo or a video. */
+    const askLibrary = () => {
+        appAlert(
+            t(`${voc}.fromLibrary`),
+            undefined,
+            [
+                { text: t(`${voc}.libraryPhoto`), onPress: () => pickPhoto('library') },
+                { text: t(`${voc}.libraryVideo`), onPress: () => pickVideo('library') },
+                { text: t(`${voc}.cancel`), style: 'cancel' },
+            ]
+        );
     };
 
+    const addChip = (text: string) => setNote((prev) => (prev.trim() ? `${prev.trim()}, ${text.toLowerCase()}` : text));
+
+    const TILE = 96;
+    /** A picture (or the video) already added: small, with an X to take it off. */
+    const tile = (key: string, uri: string | null, onRemove: () => void, testID: string) => (
+        <View key={key} className="items-center justify-center" style={{ width: TILE, height: TILE, borderRadius: 16, backgroundColor: '#0B1530', overflow: 'hidden' }} testID={testID}>
+            {uri ? <Image source={{ uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" /> : <Ionicons name="play-circle-outline" size={40} color="rgba(255,255,255,0.88)" />}
+            <TouchableOpacity onPress={onRemove} hitSlop={8} accessibilityRole="button" accessibilityLabel={t(`${voc}.remove`)} className="items-center justify-center" style={{ position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(11,21,48,0.65)' }} testID={`${testID}-remove`}>
+                <Ionicons name="close" size={15} color="#FFFFFF" />
+            </TouchableOpacity>
+        </View>
+    );
+    /** The tile that adds one more. */
+    const addTile = (icon: 'camera-outline' | 'videocam-outline', label: string, onPress: () => void, testID: string) => (
+        <TouchableOpacity key={testID} onPress={onPress} activeOpacity={0.8} accessibilityRole="button" className="items-center justify-center" style={{ width: TILE, height: TILE, borderRadius: 16, backgroundColor: '#EAF1FF', borderWidth: 1.5, borderColor: '#CFDDFB', borderStyle: 'dashed', gap: 4 }} testID={testID}>
+            <Ionicons name={icon} size={24} color="#1E56E3" />
+            <Text className="font-outfit-semibold" style={{ fontSize: 13, color: '#1E56E3' }}>+ {label}</Text>
+        </TouchableOpacity>
+    );
+
     const handleContinue = () => {
+        // The single note goes on the first thing attached: the backend keeps one note per attachment.
+        const trimmed = note.trim();
         const attachments: PendingAttachment[] = [
-            ...(video ? [{ uri: video.uri, type: 'video' as const, note: video.note.trim() }] : []),
-            ...photos.map((photo) => ({ uri: photo.uri, type: 'photo' as const, note: photo.note.trim() })),
+            ...(video ? [{ uri: video.uri, type: 'video' as const, note: '' }] : []),
+            ...photos.map((photo) => ({ uri: photo.uri, type: 'photo' as const, note: '' })),
         ];
+        if (attachments.length > 0) attachments[0].note = trimmed;
 
         router.push({
             pathname: '/request-assistance/location-map',
@@ -175,106 +210,68 @@ export default function VehicleDocumentationScreen() {
                     </View>
                 </View>
 
-                <Text className="text-gray-900 font-outfit-medium text-3xl mb-3">
-                    {t('requestAssistance.vehicleDocumentation.title')}
-                </Text>
-                <Text className="text-gray-500 font-outfit-regular text-base mb-6">
-                    {t('requestAssistance.vehicleDocumentation.subtitle', { max: MAX_PHOTOS })}
-                </Text>
+                {/* One column in the middle: on a tablet the buttons would otherwise stretch edge to edge. */}
+                <View style={{ width: '100%', maxWidth: 560, alignSelf: 'center' }}>
+                    <Text className="text-gray-900 font-outfit-medium text-3xl mb-3">{t(`${voc}.heroTitle`)}</Text>
+                    <Text className="text-gray-500 font-outfit-regular text-base mb-6">{t(hasMedia ? `${voc}.moreSubtitle` : `${voc}.heroSubtitle`)}</Text>
 
-                {/* Like the legal documents: one white card per item, top to bottom. A card with something in it shows the picture,
-                    its own detail field and "Remove"; the next empty card carries the blue button to add it. */}
-                {(() => {
-                    const voc = 'requestAssistance.vehicleDocumentation';
-                    const card = (key: string, title: string, body: React.ReactNode) => (
-                        <View key={key} style={{ backgroundColor: '#FFFFFF', borderRadius: 20, padding: 16, borderWidth: 1, borderColor: '#EEF2FA', shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 14, elevation: 2 }} testID={`doc-card-${key}`}>
-                            <Text className="font-outfit-bold text-[#0B1530]" style={{ fontSize: 17, lineHeight: 23, marginBottom: 12 }}>{title}</Text>
-                            {body}
-                        </View>
-                    );
-                    const filled = (uri: string, isVideo: boolean, note: string, onChange: (note: string) => void, onRemove: () => void, testID: string) => (
+                    {!hasMedia ? (
                         <View style={{ gap: 12 }}>
-                            <View style={{ gap: 12 }}>
-                                <View className="items-center justify-center overflow-hidden" style={{ width: '100%', height: 170, borderRadius: 14, backgroundColor: '#0B1530' }}>
-                                    {isVideo ? (
-                                        <Ionicons name="play-circle-outline" size={52} color="rgba(255,255,255,0.88)" />
-                                    ) : (
-                                        <Image source={{ uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
-                                    )}
+                            <View className="items-center justify-center self-center" style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: '#EAF1FF', marginBottom: 8 }}>
+                                <Ionicons name="camera-outline" size={44} color="#1E56E3" />
+                            </View>
+                            <TouchableOpacity onPress={() => pickPhoto('camera')} activeOpacity={0.85} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 10, minHeight: 56, borderRadius: BUTTON_RADIUS, backgroundColor: '#1E56E3' }} testID="doc-add-photo">
+                                <Ionicons name="camera-outline" size={22} color="#FFFFFF" />
+                                <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t(`${voc}.takePhoto`)}</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity onPress={() => pickVideo('camera')} activeOpacity={0.85} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 10, minHeight: 56, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }} testID="doc-add-video">
+                                <Ionicons name="videocam-outline" size={22} color="#4A5470" />
+                                <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#4A5470' }}>{t(`${voc}.recordVideo`)}</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity onPress={() => askLibrary()} hitSlop={8} accessibilityRole="button" className="self-center" style={{ paddingVertical: 10 }} testID="doc-library">
+                                <Text className="font-outfit-semibold" style={{ fontSize: 15, color: '#1E56E3' }}>{t(`${voc}.fromLibrary`)}</Text>
+                            </TouchableOpacity>
+                            <TouchableOpacity onPress={handleContinue} hitSlop={8} accessibilityRole="button" className="self-center" style={{ paddingVertical: 6 }} testID="doc-skip">
+                                <Text className="font-outfit-medium" style={{ fontSize: 15, color: '#6B7490' }}>{t(`${voc}.skip`)}</Text>
+                            </TouchableOpacity>
+                        </View>
+                    ) : (
+                        <View style={{ gap: 20 }}>
+                            {/* What was added, as small pictures with an X; the tiles that add more sit next to them. */}
+                            <View className="flex-row flex-wrap" style={{ gap: 12 }}>
+                                {video ? tile('video', null, () => setVideo(null), 'doc-video') : null}
+                                {photos.map((photo, index) => tile(`photo-${index}`, photo.uri, () => setPhotos(photos.filter((_, i) => i !== index)), `doc-photo-${index}`))}
+                                {photos.length < MAX_PHOTOS ? addTile('camera-outline', t(`${voc}.tilePhoto`), () => askSource(pickPhoto), 'doc-add-photo') : null}
+                                {!video ? addTile('videocam-outline', t(`${voc}.tileVideo`), () => askSource(pickVideo), 'doc-add-video') : null}
+                            </View>
+
+                            {/* One optional line for all of it, with the usual reasons to tap, instead of a field under every picture. */}
+                            <View style={{ gap: 10 }}>
+                                <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#0B1530' }}>{t(`${voc}.noteLabel`)}</Text>
+                                <View className="flex-row flex-wrap" style={{ gap: 8 }}>
+                                    {(['chipNoise', 'chipLeak', 'chipWarning', 'chipWontStart'] as const).map((k) => (
+                                        <TouchableOpacity key={k} onPress={() => addChip(t(`${voc}.${k}`))} activeOpacity={0.8} accessibilityRole="button" style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: '#EAF1FF' }}>
+                                            <Text className="font-outfit-semibold" style={{ fontSize: 14, color: '#1E56E3' }}>{t(`${voc}.${k}`)}</Text>
+                                        </TouchableOpacity>
+                                    ))}
                                 </View>
                                 <TextInput
                                     multiline
                                     value={note}
-                                    onChangeText={onChange}
-                                    placeholder={t(`${voc}.detailPlaceholder`)}
+                                    onChangeText={setNote}
+                                    placeholder={t(`${voc}.notePlaceholder`)}
                                     placeholderTextColor="#9AA4BC"
                                     className="font-outfit-regular"
-                                    style={{ minHeight: 72, borderRadius: 14, borderWidth: 1.5, borderColor: '#D5DCEB', backgroundColor: '#F8FAFE', paddingHorizontal: 12, paddingVertical: 10, textAlignVertical: 'top', ...TYPE.body, color: '#0F172A' }}
-                                    testID={`${testID}-note`}
+                                    style={{ minHeight: 72, borderRadius: 14, borderWidth: 1.5, borderColor: '#D5DCEB', backgroundColor: '#F8FAFE', paddingHorizontal: 12, paddingVertical: 10, textAlignVertical: 'top', ...TYPE.body }}
+                                    testID="doc-note"
                                 />
                             </View>
-                            <TouchableOpacity
-                                onPress={onRemove}
-                                activeOpacity={0.8}
-                                accessibilityRole="button"
-                                className="flex-row items-center self-start"
-                                style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: '#FEE2E2' }}
-                                testID={`${testID}-remove`}
-                            >
-                                <Ionicons name="trash-outline" size={14} color="#DC2626" />
-                                <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#DC2626' }}>{t(`${voc}.remove`)}</Text>
-                            </TouchableOpacity>
                         </View>
-                    );
-                    const empty = (icon: 'camera-outline' | 'videocam-outline', hint: string, label: string, onPress: () => void, testID: string) => (
-                        <View style={{ gap: 14 }}>
-                            <View className="flex-row items-center" style={{ gap: 12 }}>
-                                <View className="items-center justify-center" style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#EAF1FF' }}>
-                                    <Ionicons name={icon} size={22} color="#1E56E3" />
-                                </View>
-                                <Text className="flex-1 font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490' }}>{hint}</Text>
-                            </View>
-                            <TouchableOpacity
-                                onPress={onPress}
-                                activeOpacity={0.85}
-                                accessibilityRole="button"
-                                className="flex-row items-center justify-center"
-                                style={{ gap: 8, minHeight: 56, borderRadius: 14, backgroundColor: '#1E56E3' }}
-                                testID={testID}
-                            >
-                                <Ionicons name={icon} size={20} color="#FFFFFF" />
-                                <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{label}</Text>
-                            </TouchableOpacity>
-                        </View>
-                    );
-                    return (
-                        <View style={{ gap: 16 }}>
-                            {photos.map((photo, index) => card(
-                                `photo-${index}`,
-                                t(`${voc}.photoCardTitle`, { n: index + 1 }),
-                                filled(photo.uri, false, photo.note, (note) => setPhotoNote(index, note), () => setPhotos(photos.filter((_, i) => i !== index)), `doc-photo-${index}`),
-                            ))}
-                            {photos.length < MAX_PHOTOS ? card(
-                                'photo-next',
-                                t(`${voc}.photoCardTitle`, { n: photos.length + 1 }),
-                                empty('camera-outline', t(`${voc}.photoCardHint`), t(`${voc}.addPhoto`), () => askSource(pickPhoto), 'doc-add-photo'),
-                            ) : null}
-                            {card(
-                                'video',
-                                t(`${voc}.videoCardTitle`),
-                                video
-                                    ? filled(video.uri, true, video.note, (note) => setVideo((v) => (v ? { ...v, note } : v)), () => setVideo(null), 'doc-video')
-                                    : empty('videocam-outline', t(`${voc}.videoCardHint`), t(`${voc}.addVideo`), () => askSource(pickVideo), 'doc-add-video'),
-                            )}
-                        </View>
-                    );
-                })()}
+                    )}
+                </View>
             </KeyboardAwareScrollView>
 
-            <Footer
-                label={hasMedia ? t('requestAssistance.continue') : t('requestAssistance.vehicleDocumentation.skip')}
-                onPress={handleContinue}
-            />
+            {hasMedia ? <Footer label={t('requestAssistance.continue')} onPress={handleContinue} /> : null}
         </View>
     );
 }

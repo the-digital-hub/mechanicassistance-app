@@ -874,7 +874,21 @@
       "videoCardTitle": "Video",
       "photoCardHint": "Take or choose a photo of what is wrong.",
       "videoCardHint": "Record or choose a short video of the problem.",
-      "detailPlaceholder": "What does it show? (optional)"
+      "detailPlaceholder": "What does it show? (optional)",
+      "heroTitle": "Show us what's happening",
+      "heroSubtitle": "A quick photo or video helps the technician arrive prepared. It takes about 10 seconds.",
+      "moreSubtitle": "Add more if it helps, or continue.",
+      "takePhoto": "Take a photo",
+      "recordVideo": "Record a video",
+      "fromLibrary": "Choose from your library",
+      "libraryPhoto": "Photo from your library",
+      "libraryVideo": "Video from your library",
+      "noteLabel": "What should the technician look at?",
+      "notePlaceholder": "A few words are enough (optional)",
+      "chipNoise": "Noise",
+      "chipLeak": "Leak",
+      "chipWarning": "Warning light",
+      "chipWontStart": "Won't start"
     },
     "locationMap": {
       "myCurrentLocation": "My Current Location",
