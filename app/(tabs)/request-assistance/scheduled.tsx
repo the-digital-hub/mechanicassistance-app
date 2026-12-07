@@ -302,15 +302,34 @@ export default function ScheduledRequestScreen() {
     };
 
     // ── Step 4: evidence ──
-    const addEvidence = async () => {
+    const addEvidence = async (source: 'photo' | 'video' | 'library') => {
         const room = MAX_EVIDENCE - evidence.length;
         if (room <= 0) return;
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images', 'videos'],
-            allowsMultipleSelection: true,
-            selectionLimit: room,
-            quality: 0.6,
-        });
+        let result: ImagePicker.ImagePickerResult;
+        try {
+            if (source === 'library') {
+                result = await ImagePicker.launchImageLibraryAsync({
+                    mediaTypes: ['images', 'videos'],
+                    allowsMultipleSelection: true,
+                    selectionLimit: room,
+                    quality: 0.6,
+                });
+            } else {
+                // The camera needs an explicit grant; asked for here, when the person taps for it.
+                const permission = await ImagePicker.requestCameraPermissionsAsync();
+                if (!permission.granted) {
+                    appAlert(t('requestAssistance.vehicleDocumentation.cameraPermissionTitle'), t('requestAssistance.vehicleDocumentation.cameraPermissionMessage'));
+                    return;
+                }
+                result = await ImagePicker.launchCameraAsync(
+                    source === 'photo' ? { mediaTypes: ['images'], quality: 0.6 } : { mediaTypes: ['videos'], videoMaxDuration: 60, quality: 0.5 },
+                );
+            }
+        } catch (error) {
+            console.warn('[scheduled] picker failed', error);
+            appAlert(t('requestAssistance.vehicleDocumentation.pickerErrorTitle'), t('requestAssistance.vehicleDocumentation.pickerErrorMessage'));
+            return;
+        }
         if (result.canceled) return;
         let skipped = false;
         const added: PendingAttachment[] = [];

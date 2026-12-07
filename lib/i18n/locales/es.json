@@ -4868,6 +4868,7 @@
       "optional": "(opcional)",
       "detailsSub": "Síntomas o pedidos especiales, para que las cotizaciones sean precisas.",
       "evidenceTitle": "Fotos o videos de evidencia",
+      "evidenceHint": "Una foto o un video corto del problema ayuda a cotizar mejor.",
       "uploadTitle": "Subir fotos o videos",
       "uploadHint": "máx. 5MB fotos · 50MB videos",
       "morning": "Mañana",

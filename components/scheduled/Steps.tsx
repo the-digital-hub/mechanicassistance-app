@@ -24,7 +24,6 @@ import {
     SlidersHorizontal,
     Store,
     Thermometer,
-    Upload,
     User,
     Video,
     Wrench,
@@ -42,6 +41,7 @@ import { addressDisplayName } from '@/lib/address';
 import { CalendarPanel, DateField, SelectField, type SelectOption } from '@/components/scheduled/DateTime';
 import { RadiusSlider } from '@/components/scheduled/RadiusSlider';
 import type { PendingAttachment } from '@/lib/media/attachments';
+import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import {
     bookableDates,
     dateFromKey,
@@ -461,7 +461,7 @@ export function AvailabilityStep({
     draft: ScheduledDraft;
     patch: Patch;
     evidence: PendingAttachment[];
-    onAddEvidence: () => void;
+    onAddEvidence: (source: 'photo' | 'video' | 'library') => void;
     onRemoveEvidence: (index: number) => void;
     now: Date;
 }) {
@@ -618,20 +618,23 @@ export function AvailabilityStep({
                         {t('scheduled.availability.evidenceTitle')} <Text className="font-outfit-semibold" style={{ color: SC.muted }}>{t('scheduled.availability.optional')}</Text>
                     </Text>
                 </View>
-                <TouchableOpacity
-                    onPress={onAddEvidence}
-                    disabled={evidence.length >= MAX_EVIDENCE}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    className="flex-row items-center justify-center"
-                    style={{ gap: 10, paddingVertical: 16, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: SC.border, backgroundColor: SC.blueSofter, opacity: evidence.length >= MAX_EVIDENCE ? 0.5 : 1 }}
-                >
-                    <Upload size={20} color={SC.blue} />
-                    <View>
-                        <Text className="font-outfit-semibold text-center" style={{ ...TYPE.cardTitle, lineHeight: 20, color: SC.text }}>{t('scheduled.availability.uploadTitle')}</Text>
-                        <Text className="font-outfit-regular text-center" style={{ ...TYPE.caption, color: SC.muted }}>{t('scheduled.availability.uploadHint')}</Text>
+                {/* The same asking as the photos step of the other requests: one blue action, the other soft, the library as a link. */}
+                {evidence.length < MAX_EVIDENCE ? (
+                    <View style={{ gap: 10 }}>
+                        <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted }}>{t('scheduled.availability.evidenceHint')}</Text>
+                        <TouchableOpacity onPress={() => onAddEvidence('photo')} activeOpacity={0.85} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 10, minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: SC.blue }} testID="evidence-photo">
+                            <Camera size={20} color="#FFFFFF" />
+                            <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t('requestAssistance.vehicleDocumentation.takePhoto')}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => onAddEvidence('video')} activeOpacity={0.85} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 10, minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }} testID="evidence-video">
+                            <Video size={20} color="#4A5470" />
+                            <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#4A5470' }}>{t('requestAssistance.vehicleDocumentation.recordVideo')}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => onAddEvidence('library')} hitSlop={8} accessibilityRole="button" className="self-center" style={{ paddingVertical: 6 }} testID="evidence-library">
+                            <Text className="font-outfit-semibold" style={{ fontSize: 15, color: SC.blue }}>{t('requestAssistance.vehicleDocumentation.fromLibrary')}</Text>
+                        </TouchableOpacity>
                     </View>
-                </TouchableOpacity>
+                ) : null}
                 {evidence.length > 0 ? (
                     <View className="flex-row flex-wrap" style={{ gap: 10 }}>
                         {evidence.map((file, i) => (

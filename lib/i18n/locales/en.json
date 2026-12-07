@@ -4867,6 +4867,7 @@
       "optional": "(optional)",
       "detailsSub": "Symptoms or special requests, so quotes are accurate.",
       "evidenceTitle": "Evidence photos or videos",
+      "evidenceHint": "A photo or a short video of the problem helps providers quote better.",
       "uploadTitle": "Upload photos or videos",
       "uploadHint": "max 5MB photos · 50MB videos",
       "morning": "Morning",
