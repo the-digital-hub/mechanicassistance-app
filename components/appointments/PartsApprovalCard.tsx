@@ -7,6 +7,7 @@ import { useSocket } from '@/context/SocketContext';
 import { ApiError } from '@/lib/api/types';
 import { PartsRequest, partsRequestDAO } from '@/lib/dao/PartsRequestDAO';
 import { PARTS_APPROVAL_LIVE } from '@/lib/parts';
+import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
 import { GhostButton, OS, PrimaryButton } from '@/components/on-site/ui';
 
 /**
@@ -84,7 +85,7 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
     return (
         <>
             {body}
-            <Modal visible={dismissedId !== request.id} transparent animationType="fade" onRequestClose={() => setDismissedId(request.id)}>
+            <Modal supportedOrientations={MODAL_ORIENTATIONS} visible={dismissedId !== request.id} transparent animationType="fade" onRequestClose={() => setDismissedId(request.id)}>
                 <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.5)', justifyContent: 'center', padding: 20 }}>
                     <View testID="parts-approval-modal" style={{ borderRadius: 20, backgroundColor: '#fff', padding: 16, gap: 10 }}>
                         <Text className="font-outfit-bold text-lg" style={{ color: OS.text }}>{t(`${k}.title`)}</Text>
