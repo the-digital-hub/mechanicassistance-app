@@ -19,7 +19,7 @@ import { ExtraCaptures, MediaSlot, useExistingCaptures } from './MediaSlot';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
     ActionBar, Body, Card, CardTitle, Checkbox, Eyebrow, InfoRow, Intro, MaintenanceChecklist, NoteInput, OS,
-    OnSiteDialog, PrimaryButton, GhostButton, StackedBarContext, Tip, useMaintenanceItems,
+    OnSiteDialog, PrimaryButton, GhostButton, Segmented, StackedBarContext, Tip, useMaintenanceItems,
 } from './ui';
 
 // Parts purchase, "can't resolve" options and the repair itself. All data here is
@@ -407,13 +407,15 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 ) : (
                     <Card>
                         <>
-                            <View className="flex-row mx-4 mt-3 p-1" style={{ gap: 4, borderRadius: 12, backgroundColor: OS.blueSoft }}>
-                                {(['list', 'map'] as const).map((m) => (
-                                    <TouchableOpacity key={m} onPress={() => setViewMode(m)} accessibilityRole="button" accessibilityState={{ selected: viewMode === m }} className="flex-1 flex-row items-center justify-center py-2" style={{ gap: 6, borderRadius: 10, backgroundColor: viewMode === m ? '#fff' : 'transparent' }}>
-                                        <Ionicons name={m === 'list' ? 'list' : 'map-outline'} size={16} color={viewMode === m ? OS.blue : OS.muted} />
-                                        <Text className="font-outfit-bold text-[13px]" style={{ color: viewMode === m ? OS.blue : OS.muted }}>{t(`${k}.view.${m}`)}</Text>
-                                    </TouchableOpacity>
-                                ))}
+                            <View className="mt-3">
+                                <Segmented
+                                    value={viewMode}
+                                    onChange={setViewMode}
+                                    options={[
+                                        { key: 'list', label: t(`${k}.view.list`), icon: 'list' },
+                                        { key: 'map', label: t(`${k}.view.map`), icon: 'map-outline' },
+                                    ]}
+                                />
                             </View>
                             {viewMode === 'list' ? (
                                 nearby.slice(0, 5).map((n, i, list) => renderStore(n, i, list))
