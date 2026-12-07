@@ -830,7 +830,7 @@ function ChipBtn({ on, onPress, children, disabled }: { on: boolean; onPress: ()
 function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
     return (
         <TouchableOpacity onPress={() => onChange(!on)} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }} activeOpacity={0.8} style={{ width: 44, height: 26, borderRadius: 13, backgroundColor: on ? SC.blue : '#D5DBE8' }}>
-            <View style={{ position: 'absolute', top: 3, left: on ? 21 : 3, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }} />
+            <View style={{ position: 'absolute', top: 3, left: on ? 21 : 3, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOpacity: 0.25, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }} />
         </TouchableOpacity>
     );
 }

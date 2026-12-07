@@ -16,6 +16,7 @@ interface MechanicAssistanceInfoTabProps {
 }
 
 const ClientSideMap = ({ appointment }: { appointment: any }) => {
+    const { t } = useTranslation();
     const [LeafletComponents, setLeafletComponents] = useState<any>(null);
 
     useEffect(() => {
@@ -42,7 +43,7 @@ const ClientSideMap = ({ appointment }: { appointment: any }) => {
         return (
             <View className="flex-1 items-center justify-center h-full">
                 <Ionicons name="map-outline" size={32} color="#9CA3AF" />
-                <Text className="text-gray-500 font-outfit-regular mt-2">Location not available</Text>
+                <Text className="text-gray-500 font-outfit-regular mt-2">{t('appointments.list.card.locationNotAvailable')}</Text>
             </View>
         );
     }

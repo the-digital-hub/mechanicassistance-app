@@ -104,7 +104,7 @@ export default function DateTimeScreen() {
                 <TouchableOpacity onPress={() => router.back()}>
                     <View
                         className="rounded-full justify-center items-center"
-                        style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}
+                        style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}
                     >
                         <ChevronLeft size={16} color="#0047AB" />
                     </View>
