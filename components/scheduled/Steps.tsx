@@ -350,6 +350,12 @@ export function ServicesStep({
     const toggleService = (code: string) => {
         const has = draft.services.includes(code);
         if (!has && draft.services.length >= MAX_SERVICES) return;
+        // A pick folds its category away, as on the immediate flow: the list is clean again and the pick stays above, as a badge.
+        if (!has) {
+            cancelTimers();
+            setOpen(new Set<string>());
+            setOutlineId(null);
+        }
         patch({ services: has ? draft.services.filter((c) => c !== code) : [...draft.services, code] });
     };
 
