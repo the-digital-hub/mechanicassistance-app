@@ -19,7 +19,7 @@ import { ExtraCaptures, MediaSlot, useExistingCaptures } from './MediaSlot';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
     ActionBar, Body, Card, CardTitle, Checkbox, Eyebrow, InfoRow, Intro, MaintenanceChecklist, NoteInput, OS,
-    OnSiteDialog, PrimaryButton, Tip, useMaintenanceItems,
+    OnSiteDialog, PrimaryButton, GhostButton, StackedBarContext, Tip, useMaintenanceItems,
 } from './ui';
 
 // Parts purchase, "can't resolve" options and the repair itself. All data here is
@@ -351,7 +351,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                     />
                                 </View>
                                 <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`}>
-                                    <Ionicons name="trash-outline" size={20} color={OS.red} />
+                                    <Ionicons name="close" size={24} color={OS.red} />
                                 </TouchableOpacity>
                             </View>
                         </View>
@@ -367,8 +367,8 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                             className="flex-1 font-outfit-medium text-[15px] px-4"
                             style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: OS.border, backgroundColor: OS.page, color: OS.text }}
                         />
-                        <TouchableOpacity onPress={addSearched} className="justify-center px-5" style={{ minHeight: 52, borderRadius: 14, backgroundColor: OS.blueSoft }}>
-                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.add`)}</Text>
+                        <TouchableOpacity onPress={addSearched} className="justify-center px-5" style={{ minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }}>
+                            <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t(`${k}.add`)}</Text>
                         </TouchableOpacity>
                     </View>
                     {search.trim() ? (
@@ -396,16 +396,15 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
 
                 <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} />
                 {nearby === null ? (
-                    <TouchableOpacity onPress={() => void findStores()} disabled={searching} accessibilityRole="button" className="flex-row items-center justify-center mx-5 mt-3" style={{ minHeight: 52, gap: 8, borderRadius: BUTTON_RADIUS, backgroundColor: OS.blue }}>
-                        {searching ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="search" size={18} color="#fff" />}
-                        <Text className="text-white font-outfit-bold text-sm">{searching ? t(`${k}.nearbyLoading`) : t(`${k}.findStores`)}</Text>
-                    </TouchableOpacity>
+                    <View className="mx-5 mt-3">
+                        <StackedBarContext.Provider value>
+                            <PrimaryButton label={searching ? t(`${k}.nearbyLoading`) : t(`${k}.findStores`)} onPress={() => void findStores()} disabled={searching} testID="find-stores" />
+                        </StackedBarContext.Provider>
+                    </View>
                 ) : nearby.length === 0 ? (
                     <View className="mx-5 mt-3">
                         <Text className="font-outfit-regular text-[13px] mb-3" style={{ color: OS.muted }}>{t(`${k}.nearbyEmpty`)}</Text>
-                        <TouchableOpacity onPress={() => { setNearby(null); void findStores(); }} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }}>
-                            <Text className="font-outfit-bold text-sm" style={{ color: '#4A5470' }}>{t(`${k}.findStores`)}</Text>
-                        </TouchableOpacity>
+                        <GhostButton label={t(`${k}.findStores`)} onPress={() => { setNearby(null); void findStores(); }} />
                     </View>
                 ) : (
                     <Card>

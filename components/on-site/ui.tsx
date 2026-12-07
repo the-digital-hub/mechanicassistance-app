@@ -238,7 +238,8 @@ export function InfoRow({ icon, label, value, last }: {
 }
 
 /** Fixed bottom bar for the screen's main actions. */
-const StackedBarContext = React.createContext(false);
+/** Inside it, PrimaryButton takes its own full-width line (as in a stacked action bar) instead of flex-1. */
+export const StackedBarContext = React.createContext(false);
 
 export function ActionBar({ children, stacked }: { children: React.ReactNode; stacked?: boolean }) {
     return (
