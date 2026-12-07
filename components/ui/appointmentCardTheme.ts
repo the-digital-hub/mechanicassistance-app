@@ -1,6 +1,6 @@
 import { isFarScheduled } from '@/lib/scheduled/timing';
 import { Appointment } from '@/context/AppointmentsContext';
-import { Calendar, Clock, LucideIcon, ShieldCheck, Video } from 'lucide-react-native';
+import { ClipboardList, Clock, LucideIcon, ShieldCheck, Video } from 'lucide-react-native';
 
 /** Which state the card renders — collapses the raw statuses the design treats alike. */
 export type CardState =
@@ -92,7 +92,7 @@ export function getTypeBar(appointment: Appointment): { icon: LucideIcon; labelK
         case 'videocall':
             return { icon: Video, labelKey: 'appointments.list.card.type.videocall' };
         default:
-            return { icon: Calendar, labelKey: 'appointments.list.card.type.scheduled' };
+            return { icon: ClipboardList, labelKey: 'appointments.list.card.type.scheduled' };
     }
 }
 

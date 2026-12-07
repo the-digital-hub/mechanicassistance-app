@@ -51,10 +51,12 @@ export function MaintenanceTimeline({ steps, mileage, onSchedule }: { steps: Mai
 
             {shown.map((s, i) => {
                 const tone = TONES[s.state];
+                // On the mark exactly: the badge says so too ("Coming up" next to "Due now" contradicted itself).
+                const dueNow = s.dueMiles !== null && s.milesLeft === 0;
                 const byMiles = s.dueMiles !== null;
                 // The figure that says how far: miles when the job is by distance, days when it is only by time.
                 const away = byMiles && s.milesLeft !== null
-                    ? s.milesLeft < 0 ? t('vault.maintenance.pastMiles', { miles: num(-s.milesLeft) }) : s.milesLeft === 0 ? t('vault.maintenance.dueNow') : t('vault.maintenance.leftMiles', { miles: num(s.milesLeft) })
+                    ? s.milesLeft < 0 ? t('vault.maintenance.pastMiles', { miles: num(-s.milesLeft) }) : s.milesLeft === 0 ? null : t('vault.maintenance.leftMiles', { miles: num(s.milesLeft) })
                     : s.daysLeft !== null
                         ? s.daysLeft < 0 ? t('vault.maintenance.pastDays', { count: -s.daysLeft }) : t('vault.maintenance.leftDays', { count: s.daysLeft })
                         : null;
@@ -68,7 +70,7 @@ export function MaintenanceTimeline({ steps, mileage, onSchedule }: { steps: Mai
                         <View className="flex-row items-start justify-between" style={{ gap: 8 }}>
                             <Text className="font-outfit-bold flex-1" style={{ fontSize: 16, lineHeight: 22, color: INK.text }}>{t(`vault.maintenance.kind.${s.kind}`)}</Text>
                             <View style={{ paddingHorizontal: 10, paddingVertical: 2, borderRadius: 100, backgroundColor: tone.bg }}>
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: tone.fg }}>{t(`vault.maintenance.state.${s.state}`)}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: tone.fg }}>{dueNow ? t('vault.maintenance.dueNow') : t(`vault.maintenance.state.${s.state}`)}</Text>
                             </View>
                         </View>
                         <Text className="font-outfit-semibold" style={{ fontSize: 14, lineHeight: 20, color: INK.text, marginTop: 2 }}>

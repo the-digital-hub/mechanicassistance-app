@@ -398,6 +398,7 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
             {!compactOffer ? (
                 <>
             <View className="flex-row items-center mt-3" style={{ alignSelf: 'flex-start', gap: 8, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 100, backgroundColor: status.bg }}>
+                <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: status.title }} />
                 <Text className="font-outfit-bold text-[12px] uppercase" style={{ color: status.title, letterSpacing: 0.8 }}>
                     {quotesReceived > 0
                         ? t('appointments.list.card.status.quotesReceived', { count: quotesReceived })

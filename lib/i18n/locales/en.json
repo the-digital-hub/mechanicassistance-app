@@ -324,7 +324,7 @@
         "accidentSubtitle": "Support"
       },
       "requestGroups": {"all": "All", "ongoing": "Ongoing", "upcoming": "Upcoming", "quotes": "Quotes", "searching": "Searching"},
-      "activeRequestTitle": "Your active request!",
+      "activeRequestTitle": "Your active request",
       "promo": {
         "badge": "PARTNER DISCOUNTS",
         "title": "Promotions and discounts",
@@ -447,7 +447,7 @@
         "videoCall": "Solve it with a technician via video call.",
         "subtitle": "How do you want to be helped?"
       },
-      "activeRequestTitle_other": "Your active requests!",
+      "activeRequestTitle_other": "Your active requests",
       "tips": {
         "card": {
           "label": "Add a payment card",

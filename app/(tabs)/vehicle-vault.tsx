@@ -28,7 +28,7 @@ import { sentenceCase } from '@/lib/vault/sentenceCase';
 import { VAULT_FILTERS, countByType, documentExpiry, dropRepeatedMileage, filterItems, formatDay, paginate, mergePages, normalizeSummary, type VaultFilter } from '@/lib/vault/history';
 import { CalendarClock, Car, CircleDot, FileText, ShieldCheck, TriangleAlert, Video } from 'lucide-react-native';
 
-const CARD = { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E3E8F2' } as const;
+const CARD = { backgroundColor: '#FFFFFF', borderRadius: 16, borderWidth: 1, borderColor: '#E3E8F2', shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 2 } as const;
 const PAGE = 50;
 /** Rows of the history shown at a time. */
 const PAGE_SIZE = 10;
