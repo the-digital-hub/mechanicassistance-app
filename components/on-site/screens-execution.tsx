@@ -398,13 +398,13 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
 
                 <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} />
                 {nearby === null ? (
-                    <View className="mx-5 mt-3">
+                    <View className="mx-4 mt-3.5">
                         <StackedBarContext.Provider value>
                             <PrimaryButton label={searching ? t(`${k}.nearbyLoading`) : t(`${k}.findStores`)} onPress={() => void findStores()} disabled={searching} testID="find-stores" />
                         </StackedBarContext.Provider>
                     </View>
                 ) : nearby.length === 0 ? (
-                    <View className="mx-5 mt-3">
+                    <View className="mx-4 mt-3.5">
                         <Text className="font-outfit-regular text-[13px] mb-3" style={{ color: OS.muted }}>{t(`${k}.nearbyEmpty`)}</Text>
                         <GhostButton label={t(`${k}.findStores`)} onPress={() => { setNearby(null); void findStores(); }} />
                     </View>
