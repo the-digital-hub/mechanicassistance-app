@@ -353,15 +353,11 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         <View key={p.id} style={{ marginHorizontal: 12, marginTop: 12, marginBottom: i === parts.length - 1 ? 12 : 0, borderRadius: 14, backgroundColor: '#EDF0F6', borderWidth: 1, borderColor: OS.border }}>
                             <View className="px-4 py-3" style={{ gap: 10 }}>
                                 <View className="flex-row items-center" style={{ gap: 12 }}>
-                                    <TouchableOpacity onPress={() => toggle(p.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: p.checked }}>
-                                        <Checkbox checked={p.checked} size={20} />
+                                    {/* Unticking a part takes it off the list. */}
+                                    <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: true }} accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`}>
+                                        <Checkbox checked size={20} />
                                     </TouchableOpacity>
-                                    <TouchableOpacity className="flex-1" onPress={() => toggle(p.id)} activeOpacity={0.7}>
-                                        <Text className="font-outfit-bold text-[15px]" style={{ color: OS.text }}>{p.label}</Text>
-                                    </TouchableOpacity>
-                                    <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`} className="items-center justify-center" style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff' }}>
-                                        <Ionicons name="close" size={15} color="#4A5470" />
-                                    </TouchableOpacity>
+                                    <Text className="flex-1 font-outfit-bold text-[15px]" style={{ color: OS.text }}>{p.label}</Text>
                                 </View>
                                 <View className="flex-row" style={{ gap: 10 }}>
                                     <TextInput
