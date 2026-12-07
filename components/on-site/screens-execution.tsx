@@ -1,6 +1,7 @@
 import { parseWorkNotes, serializeWorkNotes } from '@/lib/onsite/workNotes';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Car } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -60,6 +61,16 @@ const STORES: Store[] = [
     { name: 'NAPA Auto Parts', address: '1210 Congress Ave, Austin, TX', latitude: 30.2747, longitude: -97.7404, etaMinutes: 14, distanceMiles: 5.4 },
     { name: 'AutoZone', address: '900 E 5th St, Austin, TX', latitude: 30.2650, longitude: -97.7340, etaMinutes: 11, distanceMiles: 4.0 },
 ];
+
+/** A heading above its card: what the block is, in a line, and what to do in it. */
+function Section({ title, sub }: { title: string; sub?: string }) {
+    return (
+        <View className="px-5 mt-6">
+            <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{title}</Text>
+            {sub ? <Text className="font-outfit-regular mt-0.5" style={{ ...TYPE.helper, color: OS.muted }}>{sub}</Text> : null}
+        </View>
+    );
+}
 
 // ─────────── Buy parts ───────────
 export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }: { obdFilled: boolean; vehicle?: string | null; vin?: string | null; /** Where the job is (the address the technician checked in at): the stores are searched around it. */ jobLocation?: { lat: number; lng: number } | null; onDone: (order: PartsOrder) => void }) {
@@ -164,12 +175,15 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                                         </View>
                                     </TouchableOpacity>
                                     <View className="flex-row mt-2.5" style={{ gap: 8, marginLeft: 32 }}>
-                                        {n.phone ? (
-                                            <TouchableOpacity onPress={() => void Linking.openURL(`tel:${n.phone!.replace(/[^0-9+]/g, '')}`).catch(() => undefined)} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
-                                                <Ionicons name="call-outline" size={16} color={OS.blue} />
-                                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.call`)}</Text>
-                                            </TouchableOpacity>
-                                        ) : null}
+                                        <TouchableOpacity
+                                            onPress={() => void Linking.openURL(n.phone ? `tel:${n.phone.replace(/[^0-9+]/g, '')}` : `https://www.google.com/search?q=${encodeURIComponent(`${n.name} ${n.address} phone`)}`).catch(() => undefined)}
+                                            accessibilityRole="button"
+                                            className="flex-row items-center px-3 py-2"
+                                            style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}
+                                        >
+                                            <Ionicons name="call-outline" size={16} color={OS.blue} />
+                                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.call`)}</Text>
+                                        </TouchableOpacity>
                                         <TouchableOpacity onPress={() => void openDirections({ address: n.address, lat: n.latitude, lng: n.longitude }, t('appointments.detail.info.mapsFailed'))} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
                                             <Ionicons name="navigate-outline" size={16} color={OS.blue} />
                                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.directions`)}</Text>
@@ -187,7 +201,7 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                 {vehicleText ? (
                     <Card>
                         <View className="flex-row items-center px-4 py-3" style={{ gap: 10 }}>
-                            <Ionicons name="car-sport-outline" size={22} color={OS.blue} />
+                            <Car size={20} color="#0047AB" />
                             <View className="flex-1">
                                 <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.vehicleEyebrow`)}</Text>
                                 <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{vehicleText}</Text>
@@ -202,32 +216,9 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                     </Card>
                 ) : null}
 
-                {!localObd ? (
-                    <>
-                        {!showObdUpload ? (
-                            <View className="flex-row items-center mx-5 mt-3" style={{ gap: 6 }}>
-                                <Ionicons name="information-circle-outline" size={16} color={OS.mutedLight} />
-                                <Text className="flex-1 font-outfit-regular text-[13px]" style={{ color: OS.muted }}>
-                                    {t(`${k}.noObd`)}{' '}
-                                    <Text onPress={() => setShowObdUpload(true)} accessibilityRole="button" className="font-outfit-semibold" style={{ color: OS.blue }}>{t(`${k}.uploadObd`)}</Text>
-                                </Text>
-                            </View>
-                        ) : (
-                            <Card>
-                                <CardTitle title={t('appointments.onSite.obd.file')} optional />
-                                <MediaSlot kind="file" compact actionLabel={t('appointments.onSite.obd.upload')} actionIcon="cloud-upload-outline" height={150} placeholder={t('appointments.onSite.obd.placeholder')} onChange={handleObd} />
-                            </Card>
-                        )}
-                    </>
-                ) : null}
 
+                <Section title={t(`${k}.listTitle`)} sub={localObd ? t(`${k}.matched`) : t(`${k}.searchHint`)} />
                 <Card>
-                    <View className="px-4 py-3" style={{ borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
-                        <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{t(`${k}.listTitle`)}</Text>
-                        <Text className="font-outfit-medium text-[13px] mt-0.5" style={{ color: OS.mutedLight }}>
-                            {localObd ? t(`${k}.matched`) : t(`${k}.searchHint`)}
-                        </Text>
-                    </View>
                     {parts.map((p, i) => (
                         <View key={p.id} style={i < parts.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}>
                             <View className="flex-row items-center gap-3 px-4 py-3">
@@ -305,11 +296,8 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                     </View>
                 </Card>
 
+                <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} />
                 <Card>
-                    <View className="px-4 py-3" style={{ borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
-                        <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{t(`${k}.nearbyTitle`)}</Text>
-                        <Text className="font-outfit-medium text-[13px] mt-0.5" style={{ color: OS.mutedLight }}>{t(`${k}.nearbySub`)}</Text>
-                    </View>
                     {nearby === null ? (
                         <View className="px-4 py-4">
                             <TouchableOpacity onPress={() => void findStores()} disabled={searching} accessibilityRole="button" className="flex-row items-center justify-center py-3" style={{ gap: 8, borderRadius: BUTTON_RADIUS, backgroundColor: OS.blue }}>
@@ -360,9 +348,11 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                             )}
                         </>
                     )}
-                    <View className="p-4" style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
-                        <Text className="font-outfit-bold text-[13px] mb-1" style={{ color: OS.text }}>{t(`${k}.approvalTitle`)}</Text>
-                        <Text className="font-outfit-regular text-[13px] mb-3" style={{ color: OS.muted }}>{t(`${k}.approvalSub`)}</Text>
+                </Card>
+
+                <Section title={t(`${k}.approvalTitle`)} sub={t(`${k}.approvalSub`)} />
+                <Card>
+                    <View className="p-4">
                         {approval === 'idle' ? (
                             <TouchableOpacity
                                 onPress={() => setApproval('sent')}
@@ -387,6 +377,25 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                         )}
                     </View>
                 </Card>
+
+                {!localObd ? (
+                    <>
+                        {!showObdUpload ? (
+                            <View className="flex-row items-center mx-5 mt-3" style={{ gap: 6 }}>
+                                <Ionicons name="information-circle-outline" size={16} color={OS.mutedLight} />
+                                <Text className="flex-1 font-outfit-regular text-[13px]" style={{ color: OS.muted }}>
+                                    {t(`${k}.noObd`)}{' '}
+                                    <Text onPress={() => setShowObdUpload(true)} accessibilityRole="button" className="font-outfit-semibold" style={{ color: OS.blue }}>{t(`${k}.uploadObd`)}</Text>
+                                </Text>
+                            </View>
+                        ) : (
+                            <Card>
+                                <CardTitle title={t('appointments.onSite.obd.file')} optional />
+                                <MediaSlot kind="file" compact actionLabel={t('appointments.onSite.obd.upload')} actionIcon="cloud-upload-outline" height={150} placeholder={t('appointments.onSite.obd.placeholder')} onChange={handleObd} />
+                            </Card>
+                        )}
+                    </>
+                ) : null}
             </Body>
             <ActionBar>
                 <PrimaryButton

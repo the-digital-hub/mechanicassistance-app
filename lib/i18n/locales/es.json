@@ -1904,7 +1904,7 @@
         "subtitle": "Confirmá los repuestos. Al dueño se le va a pedir que los pague en la plataforma antes de que los vayas a buscar.",
         "noObd": "No hay escaneo OBD cargado.",
         "uploadObd": "Subir escaneo OBD",
-        "vehicleEyebrow": "Repuestos para este vehículo",
+        "vehicleEyebrow": "Vehículo",
         "spec": { "trim": "Versión", "engine": "Motor", "drive": "Tracción", "transmission": "Transmisión" },
         "vehicleFor": "Repuestos para {{vehicle}}",
         "priceLabel": "Precio de {{part}}",

@@ -54,6 +54,7 @@ describe('ScreenBuyParts', () => {
         fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
         await act(async () => {});
         expect(tree.getByText('AutoZone')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.buyParts.call')).toBeTruthy();
         expect(searched[0]).toEqual([25.8, -80.2]); // around the job address, not the technician's position
     });
 
