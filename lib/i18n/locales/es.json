@@ -4389,10 +4389,10 @@
     "notNow": "Ahora no"
   },
   "vault": {
-    "header": "Historial del vehículo",
-    "title": "Historial del vehículo",
+    "header": "Mantenimiento del vehículo",
+    "title": "Mantenimiento del vehículo",
     "link": "Mantenimiento del vehículo",
-    "linkSub": "Servicios, documentos y mantenimiento",
+    "linkSub": "Servicios, documentos y retiros",
     "timeline": "Historial",
     "documents": "Documentos",
     "miles": "{{miles}} mi",
@@ -4403,7 +4403,7 @@
     "expiresOn": "Vence el {{date}}",
     "noVehicle": {
       "title": "Primero agregá un vehículo",
-      "body": "El historial del vehículo guarda lo de cada vehículo que registres."
+      "body": "El mantenimiento del vehículo guarda lo de cada vehículo que registres."
     },
     "empty": {
       "title": "Todavía no hay nada",
@@ -4432,7 +4432,7 @@
     },
     "assistance": {"immediate": "Asistencia inmediata", "scheduled": "Servicio programado", "videocall": "Videollamada"},
     "obd": {"title": "Reporte OBD", "subtitle": "Lo que leyó el escáner.", "noDescription": "Sin descripción disponible.", "noCodes": "Este escaneo no registró códigos.", "processing": "Este reporte todavía se está leyendo.", "vinMismatch": "El VIN de este escaneo es de otro vehículo.", "note": "Estos códigos dicen qué revisar, no qué está roto. Un mecánico debe confirmarlo.", "openFile": "Abrir el reporte del escaneo", "openFileError": "No pudimos abrir el archivo. Intentá de nuevo."},
-    "hero": {"badge": "MI VEHÍCULO", "title": "Todo sobre tu vehículo", "subtitle": "Servicios, documentos, mantenimiento y retiros en un solo lugar."},
+    "hero": {"badge": "MI VEHÍCULO", "title": "Todo sobre tu vehículo", "subtitle": "Servicios, documentos, retiros y lo que toca hacer, en un solo lugar."},
     "maintenance": {"title": "Calendario de mantenimiento", "hint": "Intervalos típicos para la mayoría de los vehículos. El manual de tu auto tiene el plan exacto para tu VIN.", "now": "Ahora", "kind": {"oil": "Cambio de aceite y filtro", "rotation": "Rotación de neumáticos", "brakes": "Revisión de frenos", "cabinFilter": "Filtro de aire del habitáculo", "airFilter": "Filtro de aire del motor", "brakeFluid": "Líquido de frenos", "battery": "Revisión de batería", "coolant": "Refrigerante", "transmission": "Líquido de transmisión", "sparkPlugs": "Bujías"}, "state": {"overdue": "Vencido", "soon": "Próximo", "later": "Más adelante"}, "atMiles": "A las {{miles}} mi", "aroundMiles": "Cerca de las {{miles}} mi", "dueNow": "Toca ahora", "byDate": "Antes del {{date}}", "leftMiles": "faltan {{miles}} mi", "pastMiles": "pasado por {{miles}} mi", "leftDays_one": "en {{count}} día", "leftDays_other": "en {{count}} días", "pastDays_one": "{{count}} día de atraso", "pastDays_other": "{{count}} días de atraso", "last": "Última vez: {{when}}", "noRecord": "Sin registro · suele hacerse cada {{miles}} mi", "noRecordTime": "Sin registro", "showAll": "Ver {{count}} más", "showLess": "Ver menos", "schedule": "Agendar un servicio"},
     "next": {"title": "Recomendado para vos", "obd": {"label": "Escaneo OBD", "text_one": "Tu último escaneo marcó {{count}} código. Mostráselo a un mecánico por videollamada.", "text_other": "Tu último escaneo marcó {{count}} códigos. Mostráselos a un mecánico por videollamada."}, "video": {"label": "Videollamada", "text": "¿Algo no anda bien? Mostráselo a un mecánico por videollamada, desde donde estés.", "cta": "Pedir una videollamada"}, "due": {"label": "Chequeo", "text_one": "Pasó {{count}} mes desde tu último servicio. Programá un chequeo.", "text_other": "Pasaron {{count}} meses desde tu último servicio. Programá un chequeo."}, "schedule": {"label": "Servicio programado", "text": "Planificá tu próximo servicio: pedí cotizaciones para el día y la hora que elijas.", "cta": "Programar un servicio"}, "recalls": {"label": "Retiros de seguridad", "text_one": "Hay {{count}} retiro publicado para tu modelo. Tocá para leerlo.", "text_other": "Hay {{count}} retiros publicados para tu modelo. Tocá para leerlos.", "cta": "Ver los retiros"}, "docExpiring": {"label": "Documento", "text_one": "{{title}} vence en {{count}} día. Tocá para agregar el renovado.", "text_other": "{{title}} vence en {{count}} días. Tocá para agregar el renovado.", "text_expired": "{{title}} está vencido. Tocá para agregar el renovado.", "cta": "Agregar el nuevo"}, "noInsurance": {"label": "Seguro", "text": "Agregá tu póliza de seguro para tenerla a mano.", "cta": "Agregar mi seguro"}, "tireSize": {"label": "Neumáticos", "text": "Cargá la medida de tus neumáticos (ancho, perfil y rodado) para que el mecánico cotice los correctos.", "cta": "Cargar la medida"}, "empty": {"label": "Tu historial", "text": "Agregá los servicios que ya te hicieron para completarlo.", "cta": "Agregar un servicio"}},
     "pager": {"range": "{{from}}–{{to}} de {{total}}", "prev": "Página anterior", "next": "Página siguiente"},
