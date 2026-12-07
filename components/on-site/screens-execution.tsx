@@ -397,22 +397,20 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 </Card>
 
                 <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} />
-                <Card>
-                    {nearby === null ? (
-                        <View className="px-4 py-4">
-                            <TouchableOpacity onPress={() => void findStores()} disabled={searching} accessibilityRole="button" className="flex-row items-center justify-center py-3" style={{ gap: 8, borderRadius: BUTTON_RADIUS, backgroundColor: OS.blue }}>
-                                {searching ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="search" size={18} color="#fff" />}
-                                <Text className="text-white font-outfit-bold text-sm">{searching ? t(`${k}.nearbyLoading`) : t(`${k}.findStores`)}</Text>
-                            </TouchableOpacity>
-                        </View>
-                    ) : nearby.length === 0 ? (
-                        <View className="px-4 py-4">
-                            <Text className="font-outfit-regular text-[13px] mb-3" style={{ color: OS.muted }}>{t(`${k}.nearbyEmpty`)}</Text>
-                            <TouchableOpacity onPress={() => { setNearby(null); void findStores(); }} accessibilityRole="button" className="items-center py-3" style={{ borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }}>
-                                <Text className="font-outfit-bold text-sm" style={{ color: '#4A5470' }}>{t(`${k}.findStores`)}</Text>
-                            </TouchableOpacity>
-                        </View>
-                    ) : (
+                {nearby === null ? (
+                    <TouchableOpacity onPress={() => void findStores()} disabled={searching} accessibilityRole="button" className="flex-row items-center justify-center mx-5 mt-3" style={{ minHeight: 52, gap: 8, borderRadius: BUTTON_RADIUS, backgroundColor: OS.blue }}>
+                        {searching ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="search" size={18} color="#fff" />}
+                        <Text className="text-white font-outfit-bold text-sm">{searching ? t(`${k}.nearbyLoading`) : t(`${k}.findStores`)}</Text>
+                    </TouchableOpacity>
+                ) : nearby.length === 0 ? (
+                    <View className="mx-5 mt-3">
+                        <Text className="font-outfit-regular text-[13px] mb-3" style={{ color: OS.muted }}>{t(`${k}.nearbyEmpty`)}</Text>
+                        <TouchableOpacity onPress={() => { setNearby(null); void findStores(); }} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }}>
+                            <Text className="font-outfit-bold text-sm" style={{ color: '#4A5470' }}>{t(`${k}.findStores`)}</Text>
+                        </TouchableOpacity>
+                    </View>
+                ) : (
+                    <Card>
                         <>
                             <View className="flex-row mx-4 mt-3 p-1" style={{ gap: 4, borderRadius: 12, backgroundColor: OS.blueSoft }}>
                                 {(['list', 'map'] as const).map((m) => (
@@ -447,8 +445,8 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                 </>
                             )}
                         </>
-                    )}
-                </Card>
+                    </Card>
+                )}
 
                 <Section title={t(`${k}.approvalTitle`)} sub={t(`${k}.approvalSub`)} />
                 {approval === 'approved' ? (
