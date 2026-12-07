@@ -2105,7 +2105,7 @@
         "allowCamera": "Permitir la cámara para escanear",
         "cameraBlocked": "El acceso a la cámara está desactivado. Activalo en Ajustes, o escribí el VIN abajo.",
         "or": "o escribilo",
-        "placeholder": "VIN de 17 caracteres",
+        "placeholder": "Escribí el VIN",
         "charCount": "{{count}} / 17",
         "invalid": "Un VIN tiene 17 letras y números, sin I, O ni Q.",
         "valid": "El VIN parece correcto",

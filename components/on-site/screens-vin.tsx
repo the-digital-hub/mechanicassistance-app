@@ -16,6 +16,7 @@ import { compareVins, declaredVin, extractVin, extractVinFromText, isValidVin, n
 import { LinearGradient } from 'expo-linear-gradient';
 import { AV, MONO_FONT } from '@/components/vehicles/vehicleFormDesign';
 import { TYPE } from '@/lib/ui/type';
+import { FONT } from '@/lib/ui/fonts';
 import { ActionBar, Body, Card, CardTitle, Checkbox, Intro, OnSiteDialog, OS, PrimaryButton, Tip } from './ui';
 
 // Step 1 of the diagnostic: the vehicle's VIN (scanned from its barcode or typed) and,
@@ -501,6 +502,7 @@ export function ScreenDiagnosticsVin({ initial, requestVin, onNext }: {
                                 <View style={{ flex: 1, height: 1, backgroundColor: noVin ? '#CBD2E1' : 'rgba(255,255,255,0.3)' }} />
                             </View>
 
+                            <View style={{ justifyContent: 'center' }}>
                             <TextInput
                                 value={vin}
                                 onChangeText={(v) => {
@@ -514,22 +516,29 @@ export function ScreenDiagnosticsVin({ initial, requestVin, onNext }: {
                                 maxLength={20}
                                 editable={!noVin}
                                 style={{
-                                    height: 52, borderRadius: 14, paddingHorizontal: 16, backgroundColor: noVin ? '#F4F6FA' : '#fff',
+                                    height: 60, borderRadius: 14, paddingLeft: 16, paddingRight: 64, backgroundColor: noVin ? '#F4F6FA' : '#fff',
                                     borderWidth: 1, borderColor: typedSomething && !valid && clean.length >= 17 && !noVin ? '#FCA5A5' : 'transparent',
-                                    fontFamily: MONO_FONT, fontSize: 16, letterSpacing: 0.5, color: AV.text, opacity: noVin ? 0.6 : 1,
+                                    // Empty, a quiet hint in the app's font; the typed characters are big, bold and monospaced, as in "Add vehicle".
+                                    fontFamily: vin ? MONO_FONT : FONT.regular, fontSize: vin ? 20 : 16, letterSpacing: vin ? 0.5 : 0, fontWeight: vin ? '700' : '400',
+                                    color: AV.text, opacity: noVin ? 0.6 : 1,
                                 }}
                                 testID="vin-input"
                             />
+                            {/* The count is a small tag in the field, in its own colour (green once complete), apart from the characters. */}
+                            <View pointerEvents="none" style={{ position: 'absolute', right: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: clean.length === 17 ? '#D1FAE5' : AV.blueSoft, opacity: noVin ? 0.5 : 1 }}>
+                                <Text className="font-outfit-bold" style={{ fontSize: 12, color: clean.length === 17 ? '#047857' : AV.blue, fontVariant: ['tabular-nums'] }}>{clean.length}/17</Text>
+                            </View>
+                            </View>
                         </View>
 
-                        <View className="flex-row items-start justify-between" style={{ gap: 12, marginTop: 14 }}>
-                            <Text className="font-outfit-regular" style={{ flex: 1, ...TYPE.helper, color: noVin ? '#8C96AE' : typedSomething && !valid && clean.length >= 17 ? '#FECACA' : 'rgba(255,255,255,0.85)' }}>
-                                {valid
-                                    ? (justScanned ? t(`${k}.scanned`) : t(`${k}.valid`))
-                                    : typedSomething && clean.length >= 17 ? t(`${k}.invalid`) : t(`${k}.charCount`, { count: clean.length })}
-                            </Text>
-                            {valid && !noVin ? <Ionicons name="checkmark-circle" size={20} color="#86EFAC" /> : null}
-                        </View>
+                        {valid || (typedSomething && clean.length >= 17) ? (
+                            <View className="flex-row items-start justify-between" style={{ gap: 12, marginTop: 14 }}>
+                                <Text className="font-outfit-regular" style={{ flex: 1, ...TYPE.helper, color: noVin ? '#8C96AE' : !valid ? '#FECACA' : 'rgba(255,255,255,0.85)' }}>
+                                    {valid ? (justScanned ? t(`${k}.scanned`) : t(`${k}.valid`)) : t(`${k}.invalid`)}
+                                </Text>
+                                {valid && !noVin ? <Ionicons name="checkmark-circle" size={20} color="#86EFAC" /> : null}
+                            </View>
+                        ) : null}
                     </LinearGradient>
                 </View>
 
