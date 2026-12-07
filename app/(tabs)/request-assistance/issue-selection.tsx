@@ -153,13 +153,32 @@ export default function IssueSelectionScreen() {
         });
     };
 
+    /** What was just picked folds its category away: the list is clean again and the pick stays above, as a badge. */
+    const closeAfterPick = () => {
+        cancelTimers();
+        setExpandedCategories(new Set<string>());
+        setExpandedIssues(new Set<string>());
+        setOutlineKey(null);
+    };
+
+    /** Opens a category (and, for a symptom, its issue) already showing what is ticked in it. */
+    const openCategory = (categoryKey: string, issueId?: string) => {
+        cancelTimers();
+        setSearchQuery('');
+        setExpandedCategories(new Set<string>([categoryKey]));
+        setOutlineKey(categoryKey);
+        setExpandedIssues(issueId ? new Set<string>([issueId]) : new Set<string>());
+    };
+
     const toggleDirectIssue = (id: string) => {
+        if (!directSelectedIssues.includes(id)) closeAfterPick();
         setDirectSelectedIssues(prev =>
             prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
         );
     };
 
     const toggleSymptom = (symptomId: string) => {
+        if (!selectedSymptomIds.includes(symptomId)) closeAfterPick();
         setSelectedSymptomIds(prev =>
             prev.includes(symptomId) ? prev.filter(item => item !== symptomId) : [...prev, symptomId]
         );
@@ -202,14 +221,14 @@ export default function IssueSelectionScreen() {
     ]));
 
     // The picks as badges: a direct issue by its name, a symptom as "issue · symptom".
-    const pickedChips: { key: string; label: string; onRemove: () => void }[] = catalog.flatMap(category => category.issues).flatMap((issue) => {
+    const pickedChips: { key: string; label: string; onRemove: () => void; onOpen?: () => void }[] = catalog.flatMap((category, categoryIndex) => category.issues.map(issue => ({ issue, categoryKey: category.id ?? `uncategorised-${categoryIndex}` }))).flatMap(({ issue, categoryKey }) => {
         const issueName = translatedName(issue, languageId);
         const direct = directSelectedIssues.includes(issue.id)
-            ? [{ key: `i-${issue.id}`, label: issueName, onRemove: () => toggleDirectIssue(issue.id) }]
+            ? [{ key: `i-${issue.id}`, label: issueName, onRemove: () => toggleDirectIssue(issue.id), onOpen: () => openCategory(categoryKey) }]
             : [];
         const symptoms = (issue.symptoms ?? [])
             .filter(sy => selectedSymptomIds.includes(sy.id))
-            .map(sy => ({ key: `s-${sy.id}`, label: `${issueName} · ${translatedName(sy, languageId)}`, onRemove: () => toggleSymptom(sy.id) }));
+            .map(sy => ({ key: `s-${sy.id}`, label: `${issueName} · ${translatedName(sy, languageId)}`, onRemove: () => toggleSymptom(sy.id), onOpen: () => openCategory(categoryKey, issue.id) }));
         return [...direct, ...symptoms];
     });
     if (otherClean) pickedChips.push({ key: 'other', label: `${t('requestAssistance.issueSelection.other')} · ${otherClean}`, onRemove: () => setOtherText('') });
