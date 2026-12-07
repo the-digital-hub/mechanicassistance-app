@@ -457,11 +457,9 @@ export default function ScheduledRequestScreen() {
                 >
                         <Timeline steps={STEP_KEYS.map((key) => ({ key, label: t(`scheduled.steps.${key}`) }))} current={step - 1} gap={20} flush />
                     {restored ? (
-                        <View className="flex-row items-center justify-between" style={{ gap: 12, paddingRight: 52 }}>
-                            <View style={{ flex: 1 }}>
-                                <Note tone="blue">{t('scheduled.draftRestored')}</Note>
-                            </View>
-                            <TouchableOpacity onPress={startOver} accessibilityRole="button" hitSlop={8}>
+                        <View style={{ gap: 10 }}>
+                            <Note tone="blue">{t('scheduled.draftRestored')}</Note>
+                            <TouchableOpacity onPress={startOver} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-end' }}>
                                 <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.blue }}>{t('scheduled.startOver')}</Text>
                             </TouchableOpacity>
                         </View>
