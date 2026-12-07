@@ -169,8 +169,12 @@ export default function AssistanceRequestsScreen() {
   // The spinner is for the first load only: coming back to the tab, a socket event or a change of status refresh the feed in the
   // background, with the cards that are already there still on screen (they used to vanish behind a full-screen spinner each time).
   const loadedOnce = useRef(feedCache.userId === user?.id && feedCache.items.length > 0);
+  // Focus and socket events can fire together: a load already in flight answers them all instead of repeating the same GETs.
+  const inFlight = useRef<Promise<void> | null>(null);
   const loadRequests = useCallback(async () => {
     if (!user?.id) return;
+    if (inFlight.current) return inFlight.current;
+    inFlight.current = (async () => {
     if (!loadedOnce.current) setIsLoading(true);
     try {
       // Shared with the dashboard: both mechanic feeds must ask the backend
@@ -201,7 +205,10 @@ export default function AssistanceRequestsScreen() {
     } finally {
       loadedOnce.current = true;
       setIsLoading(false);
+      inFlight.current = null;
     }
+    })();
+    return inFlight.current;
   }, [user?.id]);
 
   useFocusEffect(useCallback(() => { loadRequests(); }, [loadRequests]));

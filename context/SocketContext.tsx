@@ -165,7 +165,6 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
     const connect = () => {
         const url = toIoUrl(ConfigService.getWsUrl());
-        console.log('[Socket] Connecting to', url);
 
         // Tear down any prior socket before creating a new one.
         if (currentSocket.current) {

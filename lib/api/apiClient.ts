@@ -324,8 +324,6 @@ async function send<T>(
     );
     const url = buildUrl(ConfigService.getApiBaseUrl(), endpoint);
 
-    console.log(`[apiClient] ${method} ${url}`);
-
     let response: Response;
     try {
         response = await fetchWithTimeout(url, {
@@ -334,7 +332,7 @@ async function send<T>(
             headers: { ...(init.headers ?? {}), ...authHeaders },
         }, timeoutMs);
     } catch (error) {
-        console.log(`[apiClient] transport failure for ${url}:`, error);
+        console.log(`[apiClient] transport failure for ${method} ${endpoint.split('?')[0]}`);
         throw error;
     }
 
