@@ -1,7 +1,6 @@
 import { parseWorkNotes, serializeWorkNotes } from '@/lib/onsite/workNotes';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Car } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -301,9 +300,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 {vehicleText ? (
                     <Card>
                         <View className="flex-row items-center px-4 py-3" style={{ gap: 10 }}>
-                            <View className="w-11 h-11 rounded-xl justify-center items-center" style={{ backgroundColor: '#E9F1FF' }}>
-                                <Car size={20} color="#0047AB" />
-                            </View>
                             <View className="flex-1">
                                 <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.vehicleEyebrow`)}</Text>
                                 <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{vehicleText}</Text>
