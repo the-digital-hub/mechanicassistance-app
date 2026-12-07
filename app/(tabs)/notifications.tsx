@@ -356,7 +356,7 @@ export default function NotificationsScreen() {
                             <View className="mb-4">
                                 <Bell size={40} color="#8C96AE" strokeWidth={1.5} />
                             </View>
-                            <Text className="text-gray-400 font-outfit-medium text-base text-center">{filtering ? t('notifications.noResults') : t('notifications.empty')}</Text>
+                            <Text className="text-[#6B7490] font-outfit-medium text-base text-center">{filtering ? t('notifications.noResults') : t('notifications.empty')}</Text>
                             <Text className="text-gray-300 font-outfit-regular text-sm text-center mt-1">
                                 {filtering ? t('notifications.noResultsHint') : t('notifications.emptyHint')}
                             </Text>

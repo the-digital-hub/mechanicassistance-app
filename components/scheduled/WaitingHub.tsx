@@ -127,7 +127,7 @@ export function WaitingHub({
                 </View>
                 {offerCount > 0 ? (
                     <TouchableOpacity onPress={onCompare} activeOpacity={0.85} accessibilityRole="button">
-                        <LinearGradient colors={[SC.blue, SC.blueDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 17, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
+                        <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 17, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
                             <Text className="font-outfit-bold" style={{ fontSize: 17, color: '#FFFFFF' }}>{t('scheduledOffers.hub.compare')}</Text>
                             <ArrowRight size={16} color="#FFFFFF" strokeWidth={2.4} />
                         </LinearGradient>

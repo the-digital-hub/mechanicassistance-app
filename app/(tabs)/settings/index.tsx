@@ -54,7 +54,7 @@ export default function SettingsScreen() {
               {t('settingsMenu.subtitle')}
             </Text>
 
-            <View className="bg-white rounded-3xl overflow-hidden" style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.10, shadowRadius: 10, elevation: 5 }}>
+            <View className="bg-white rounded-3xl overflow-hidden" style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }}>
                 {menuItems.map((item, index) => (
                     <TouchableOpacity
                         key={index}

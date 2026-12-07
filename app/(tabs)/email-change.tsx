@@ -207,7 +207,7 @@ export default function EmailChangeScreen() {
                         </Text>
                         <Text className="text-gray-500 font-outfit-regular text-base mb-2">{t('emailChange.subtitle')}</Text>
                         {hasEmail && (
-                            <Text className="text-gray-400 font-outfit-regular text-base mb-6">
+                            <Text className="text-[#6B7490] font-outfit-regular text-base mb-6">
                                 {t('emailChange.current', { email: user?.email ?? '' })}
                             </Text>
                         )}

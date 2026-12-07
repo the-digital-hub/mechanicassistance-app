@@ -217,7 +217,7 @@ export default function PhoneChangeScreen() {
                         </Text>
                         <Text className="text-gray-500 font-outfit-regular text-base mb-2">{t('phoneChange.subtitle')}</Text>
                         {hasPhone && (
-                            <Text className="text-gray-400 font-outfit-regular text-base mb-6">
+                            <Text className="text-[#6B7490] font-outfit-regular text-base mb-6">
                                 {t('phoneChange.current', { phone: `+1 ${formatUsPhone(user?.phone ?? '')}` })}
                             </Text>
                         )}

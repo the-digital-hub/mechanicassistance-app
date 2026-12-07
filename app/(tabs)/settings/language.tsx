@@ -20,7 +20,7 @@ export default function LanguageScreen() {
             <Text className="text-gray-900 font-outfit-medium text-3xl mb-3">{t('settingsMenu.language')}</Text>
             <Text className="text-gray-500 font-outfit-regular text-base mb-8">{t('settingsMenu.languageSubtitle')}</Text>
 
-            <View className="bg-white rounded-3xl overflow-hidden" style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.10, shadowRadius: 10, elevation: 5 }}>
+            <View className="bg-white rounded-3xl overflow-hidden" style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }}>
                 {(['en', 'es'] as const).map((code, i) => {
                     const on = current === code;
                     return (

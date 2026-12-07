@@ -239,7 +239,7 @@ export default function ChatScreen() {
                 }}
             >
                 {loadingOlder && (
-                    <Text className="text-gray-400 text-[13px] text-center mb-4 font-outfit-regular">{t('chat.loadingOlder')}</Text>
+                    <Text className="text-[#6B7490] text-[13px] text-center mb-4 font-outfit-regular">{t('chat.loadingOlder')}</Text>
                 )}
                 {loadError && (
                     <TouchableOpacity onPress={load} className="items-center mt-6">
@@ -248,7 +248,7 @@ export default function ChatScreen() {
                 )}
                 {!loadError && messages.length === 0 && (
                     <View className="items-center justify-center mt-10">
-                        <Text className="text-gray-400 font-outfit-regular text-sm">{t('chat.noMessages')}</Text>
+                        <Text className="text-[#6B7490] font-outfit-regular text-sm">{t('chat.noMessages')}</Text>
                         <Text className="text-gray-300 text-[13px] mt-2 italic">{t('chat.savedNotice')}</Text>
                     </View>
                 )}
@@ -281,7 +281,7 @@ export default function ChatScreen() {
                                         </Text>
                                     ) : null}
                                 </View>
-                                <Text className={`text-[13px] mt-1 font-outfit-medium ${failed ? 'text-[#CF6B6B]' : 'text-gray-400'} ${isMe ? 'text-right' : 'text-left'}`}>
+                                <Text className={`text-[13px] mt-1 font-outfit-medium ${failed ? 'text-[#CF6B6B]' : 'text-[#6B7490]'} ${isMe ? 'text-right' : 'text-left'}`}>
                                     {failed ? t('chat.sendFailed') : time}
                                 </Text>
                             </View>

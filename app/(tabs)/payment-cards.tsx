@@ -22,9 +22,9 @@ import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 const STRIPE_URL_SCHEME = 'mechanic';
 
 const CARD_SHADOW = {
-  shadowColor: '#000',
+  shadowColor: '#0E2F8A',
   shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.12,
+  shadowOpacity: 0.08,
   shadowRadius: 8,
   elevation: 6,
 };
@@ -393,7 +393,7 @@ function PaymentCardsContent() {
 
             <View className="flex-row items-start gap-2 mt-6 px-1">
               <Lock size={14} color="#9CA3AF" style={{ marginTop: 2 }} />
-              <Text className="flex-1 text-gray-400 font-outfit-regular text-[13px]">
+              <Text className="flex-1 text-[#6B7490] font-outfit-regular text-[13px]">
                 {t('paymentCards.securityNote')}
               </Text>
               <StripeInfoButton audience="customer" size={20} testID="cards-stripe-info" />

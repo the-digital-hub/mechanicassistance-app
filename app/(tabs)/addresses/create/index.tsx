@@ -208,7 +208,7 @@ export default function CreateAddressScreen() {
                                 onPress={() => setShowStateModal(true)}
                                 className="bg-white border border-gray-300 rounded-2xl h-[52px] justify-center px-4"
                             >
-                                <Text className={`font-outfit-medium text-[17px] ${formData.state ? 'text-gray-900' : 'text-gray-400'}`}>
+                                <Text className={`font-outfit-medium text-[17px] ${formData.state ? 'text-gray-900' : 'text-[#6B7490]'}`}>
                                     {formData.state || 'FL'}
                                 </Text>
                             </TouchableOpacity>

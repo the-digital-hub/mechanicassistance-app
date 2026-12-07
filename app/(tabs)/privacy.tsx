@@ -136,7 +136,7 @@ export default function PrivacyScreen() {
                                     </View>
                                 ) : null}
                             </View>
-                            <Text className="font-outfit-regular text-gray-400 mt-1 mb-4" style={{ fontSize: 13 }}>
+                            <Text className="font-outfit-regular text-[#6B7490] mt-1 mb-4" style={{ fontSize: 13 }}>
                                 {[t('privacy.version', { version: p.version }), when(p.publishedAt) ? t('privacy.published', { date: when(p.publishedAt) }) : '', p.accepted && p.acceptedAt ? t('privacy.acceptedOn', { date: when(p.acceptedAt) }) : ''].filter(Boolean).join(' · ')}
                             </Text>
                             {policyBlocks(p.content ?? '').map((b, i) => b.kind === 'heading' ? (

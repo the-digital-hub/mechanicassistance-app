@@ -648,9 +648,9 @@ export default function DashboardScreen() {
                                     : String(localizedAddress(request.address, t) || '');
 
                                 const cardShadow = {
-                                    shadowColor: '#000',
+                                    shadowColor: '#0E2F8A',
                                     shadowOffset: { width: 0, height: 4 },
-                                    shadowOpacity: 0.12,
+                                    shadowOpacity: 0.08,
                                     shadowRadius: 8,
                                     elevation: 6,
                                 };
@@ -704,7 +704,7 @@ export default function DashboardScreen() {
                                                     <DollarSign size={20} color="#0047AB" />
                                                 </View>
                                                 <View className="flex-1">
-                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('dashboard.mechanic.budget')}</Text>
+                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('dashboard.mechanic.budget')}</Text>
                                                     <Text className="font-outfit-bold text-base text-gray-900">
                                                         {request.price ? `$${request.price}` : request.budget || t('dashboard.mechanic.priceCalculating')}
                                                     </Text>
@@ -717,7 +717,7 @@ export default function DashboardScreen() {
                                                     <Car size={20} color="#0047AB" />
                                                 </View>
                                                 <View className="flex-1">
-                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('dashboard.mechanic.vehicle')}</Text>
+                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('dashboard.mechanic.vehicle')}</Text>
                                                     <Text className="font-outfit-bold text-base text-gray-900">{request.car}</Text>
                                                 </View>
                                             </View>
@@ -729,7 +729,7 @@ export default function DashboardScreen() {
                                                         <Gauge size={20} color="#0047AB" />
                                                     </View>
                                                     <View className="flex-1">
-                                                        <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('appointments.list.card.rows.condition').toUpperCase()}</Text>
+                                                        <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('appointments.list.card.rows.condition').toUpperCase()}</Text>
                                                         <Text className="font-outfit-bold text-base text-gray-900">{t(`requestAssistance.vehicleInformation.condition.${request.vehicleCondition}`, { defaultValue: request.vehicleCondition })}</Text>
                                                     </View>
                                                 </View>
@@ -741,7 +741,7 @@ export default function DashboardScreen() {
                                                     <Wrench size={20} color="#0047AB" />
                                                 </View>
                                                 <View className="flex-1">
-                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('dashboard.mechanic.assistanceNeeded')}</Text>
+                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('dashboard.mechanic.assistanceNeeded')}</Text>
                                                     <RequestIssueText requestId={request.id} fallback={request.notes || request.title} className="font-outfit-bold text-base text-gray-900" />
                                                 </View>
                                             </View>
@@ -760,7 +760,7 @@ export default function DashboardScreen() {
 
                                                 <View className="flex-1">
 
-                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('appointments.list.card.rows.when')}</Text>
+                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('appointments.list.card.rows.when')}</Text>
 
                                                     {whenParts.days ? <Text className="font-outfit-bold text-base text-gray-900">{whenParts.days}</Text> : null}
 
@@ -783,10 +783,10 @@ export default function DashboardScreen() {
                                                     <Lock size={20} color="#0047AB" />
                                                 </View>
                                                 <View className="flex-1">
-                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-1.5">{t('dashboard.mechanic.address')}</Text>
+                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-1.5">{t('dashboard.mechanic.address')}</Text>
                                                     <View className="h-4 rounded-md mb-1.5" style={{ backgroundColor: '#E5E7EB', width: '75%' }} />
                                                     <Text className="font-outfit-bold text-base text-gray-900">{cityLine}</Text>
-                                                    <Text className="font-outfit-regular text-sm text-gray-400 mt-0.5">{t('dashboard.mechanic.addressUnlock')}</Text>
+                                                    <Text className="font-outfit-regular text-sm text-[#6B7490] mt-0.5">{t('dashboard.mechanic.addressUnlock')}</Text>
                                                 </View>
                                             </View>
                                             )}

@@ -92,7 +92,7 @@ export default function ReportScreen() {
                     style={{ minHeight: 150, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 16, fontSize: 16, color: '#111827', borderWidth: 1, borderColor: '#E2E8F0' }}
                 />
                 {ref ? (
-                    <Text className="font-outfit-regular text-gray-400 mt-2" style={{ fontSize: 13 }}>{t('report.referenceLine', { ref, who: who || '-' })}</Text>
+                    <Text className="font-outfit-regular text-[#6B7490] mt-2" style={{ fontSize: 13 }}>{t('report.referenceLine', { ref, who: who || '-' })}</Text>
                 ) : null}
             </KeyboardAwareScrollView>
 

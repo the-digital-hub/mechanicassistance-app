@@ -133,7 +133,7 @@ export default function DateTimeScreen() {
                     {t('requestAssistance.dateTime.subtitle')}
                 </Text>
 
-                <Text className="text-gray-400 font-outfit-medium text-sm uppercase tracking-wide mb-2">
+                <Text className="text-[#6B7490] font-outfit-medium text-sm uppercase tracking-wide mb-2">
                     {t('requestAssistance.dateTime.dayLabel')}
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-6">
@@ -170,7 +170,7 @@ export default function DateTimeScreen() {
                     })}
                 </ScrollView>
 
-                <Text className="text-gray-400 font-outfit-medium text-sm uppercase tracking-wide mb-2">
+                <Text className="text-[#6B7490] font-outfit-medium text-sm uppercase tracking-wide mb-2">
                     {t('requestAssistance.dateTime.timeLabel')}
                 </Text>
                 {slots.length === 0 ? (

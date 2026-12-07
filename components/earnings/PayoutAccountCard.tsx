@@ -12,7 +12,7 @@ import { StripeInfoButton } from '@/components/payments/StripeInfoButton';
 
 const K = 'payments.account';
 
-const SHADOW = { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 8, elevation: 6 };
+const SHADOW = { shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 6 };
 
 /**
  * Where the mechanic's earnings are deposited: a Stripe Express account.

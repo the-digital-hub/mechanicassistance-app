@@ -96,7 +96,7 @@ export function ScheduledCardRows({ request, when }: { request: AssistanceReques
                 <Lock size={18} color="#0047AB" />
                 <View className="flex-1">
                     {cityLine ? <Text className="font-outfit-bold text-base text-gray-900">{cityLine}</Text> : null}
-                    <Text className="font-outfit-regular text-sm text-gray-400">{t('scheduledProvider.addressUnlock')}</Text>
+                    <Text className="font-outfit-regular text-sm text-[#6B7490]">{t('scheduledProvider.addressUnlock')}</Text>
                 </View>
             </View>
         </View>

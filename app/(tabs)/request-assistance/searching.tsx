@@ -318,7 +318,7 @@ export default function SearchingScreen() {
                                     className={`flex-row items-center p-4 rounded-2xl ${isActive ? 'bg-white border-2' : 'bg-white'}`}
                                     style={{
                                         borderColor: isActive ? '#0047AB' : '#E5E7EB',
-                                        shadowColor: '#000',
+                                        shadowColor: '#0E2F8A',
                                         shadowOffset: { width: 0, height: 4 },
                                         shadowOpacity: 0.08,
                                         shadowRadius: 8,
@@ -363,11 +363,11 @@ export default function SearchingScreen() {
                 <View
                     className="bg-white rounded-2xl mb-8"
                     style={{
-                        shadowColor: '#000',
+                        shadowColor: '#0E2F8A',
                         shadowOffset: { width: 0, height: 4 },
                         shadowOpacity: 0.08,
                         shadowRadius: 8,
-                        elevation: 4,
+                        elevation: 3,
                     }}
                 >
                     {/* Header */}
@@ -447,7 +447,7 @@ export default function SearchingScreen() {
                 </TouchableOpacity>
 
                 <View className="mt-4 pb-6">
-                    <Text className="text-[13px] text-gray-400 text-center font-outfit-medium">
+                    <Text className="text-[13px] text-[#6B7490] text-center font-outfit-medium">
                         {t('requestAssistance.searching.footer')}
                     </Text>
                     {/* The request's own short code (AS-XXXXXX), the one support and every card use. */}

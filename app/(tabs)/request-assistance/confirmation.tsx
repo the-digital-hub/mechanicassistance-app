@@ -413,7 +413,7 @@ export default function ConfirmationScreen() {
                 {/* Summary */}
                 <View
                     className="bg-white rounded-2xl px-4"
-                    style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 3, elevation: 2 }}
+                    style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 3, elevation: 2 }}
                 >
                     <SummaryRow
                         icon={<CheckCircle2 size={18} color="#1E56E3" />}

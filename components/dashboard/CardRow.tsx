@@ -10,7 +10,7 @@ export function CardRow({ icon: Icon, label, children, last, testID }: { icon: L
                 <Icon size={20} color="#0047AB" />
             </View>
             <View className="flex-1">
-                <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{label}</Text>
+                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{label}</Text>
                 {children}
             </View>
         </View>

@@ -497,7 +497,7 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
                         </View>
                     ) : (
                         <LinearGradient
-                            colors={['#1E56E3', '#0B2A8E']}
+                            colors={['#2B66F8', '#081E72']}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 0 }}
                             style={{ minHeight: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}

@@ -347,7 +347,7 @@ export default function ProfileScreen() {
         {/* Status Block - Only for Mechanics */}
         {user?.role === 'mechanic' && (
           <View className="bg-white rounded-3xl p-6 mb-8" style={{
-            shadowColor: '#000',
+            shadowColor: '#0E2F8A',
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 0.08,
             shadowRadius: 4,

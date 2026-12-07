@@ -258,7 +258,7 @@ export default function PersonalInfoScreen() {
                     <Text className="text-gray-500 font-outfit-regular mt-2 text-[15px]">{t('personalInfo.tapToChangePhoto')}</Text>
                     {!!user?.refCode && (
                         // Selectable, so a long press copies it to read out or paste to support.
-                        <Text selectable className="text-gray-400 font-outfit-regular mt-3 text-[15px]" testID="personal-info-reference">
+                        <Text selectable className="text-[#6B7490] font-outfit-regular mt-3 text-[15px]" testID="personal-info-reference">
                             {t('personalInfo.reference')}: <Text className="font-outfit-semibold text-gray-600">{user.refCode}</Text>
                         </Text>
                     )}

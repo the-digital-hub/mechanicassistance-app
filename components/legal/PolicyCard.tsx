@@ -13,7 +13,7 @@ export function PolicyCard({ policy }: { policy: LegalPolicy }) {
     return (
         <View className="rounded-3xl bg-white mb-4 p-5" testID={`policy-${policy.id}`}>
             <Text className="font-outfit-bold text-gray-900" style={{ fontSize: 20, lineHeight: 26 }}>{policy.title}</Text>
-            <Text className="font-outfit-regular text-gray-400 mt-1 mb-4" style={{ fontSize: 13 }}>
+            <Text className="font-outfit-regular text-[#6B7490] mt-1 mb-4" style={{ fontSize: 13 }}>
                 {[t('privacy.version', { version: policy.version }), published ? t('privacy.published', { date: published }) : ''].filter(Boolean).join(' · ')}
             </Text>
             {policyBlocks(policy.content ?? '').map((b, i) => b.kind === 'heading' ? (

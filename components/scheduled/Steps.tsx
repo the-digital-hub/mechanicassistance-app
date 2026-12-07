@@ -787,7 +787,7 @@ export function SentStep({
             </ScrollView>
             <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 }}>
                 <TouchableOpacity onPress={onView} activeOpacity={0.85} accessibilityRole="button">
-                    <LinearGradient colors={[SC.blue, SC.blueDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 15, alignItems: 'center' }}>
+                    <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 15, alignItems: 'center' }}>
                         <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#FFFFFF' }}>{t('scheduled.sent.view')}</Text>
                     </LinearGradient>
                 </TouchableOpacity>

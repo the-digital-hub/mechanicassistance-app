@@ -376,7 +376,7 @@ export default function RequestDetailScreen() {
                     {/* Header Card: service, urgency, budget */}
                     <View
                         className="bg-white rounded-2xl p-5 mb-4 flex-row items-center"
-                        style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 4 }}
+                        style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 }}
                     >
                         <View
                             className="w-14 h-14 rounded-2xl justify-center items-center mr-4"
@@ -407,7 +407,7 @@ export default function RequestDetailScreen() {
                     {/* Details Card: budget, vehicle, assistance, address */}
                     <View
                         className="bg-white rounded-2xl mb-4"
-                        style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 4 }}
+                        style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 }}
                     >
                         {/* Budget */}
                         <View className="flex-row items-center px-5 py-4 border-b border-gray-100">
@@ -415,7 +415,7 @@ export default function RequestDetailScreen() {
                                 <DollarSign size={20} color="#0047AB" />
                             </View>
                             <View className="flex-1">
-                                <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t(isVideo ? 'requestDetail.videoPrice' : 'requestDetail.budget')}</Text>
+                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t(isVideo ? 'requestDetail.videoPrice' : 'requestDetail.budget')}</Text>
                                 <Text className="font-outfit-bold text-base text-gray-900">
                                     {isVideo && fetched?.providerBreakdown?.total
                                         ? `$${fetched.providerBreakdown.total}`
@@ -431,7 +431,7 @@ export default function RequestDetailScreen() {
                                     <Timer size={20} color="#0047AB" />
                                 </View>
                                 <View className="flex-1">
-                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('requestDetail.videoDuration')}</Text>
+                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('requestDetail.videoDuration')}</Text>
                                     <Text className="font-outfit-bold text-base text-gray-900" testID="video-call-duration">
                                         {t('requestDetail.videoDurationValue', { count: callMinutes })}
                                     </Text>
@@ -446,7 +446,7 @@ export default function RequestDetailScreen() {
                                     <Clock size={20} color="#0047AB" />
                                 </View>
                                 <View className="flex-1">
-                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('requestDetail.videoCallWhen')}</Text>
+                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('requestDetail.videoCallWhen')}</Text>
                                     <Text className="font-outfit-bold text-base text-gray-900">
                                         {videoCallStartLabel(typeof date === 'string' ? date : undefined, i18n.language) ?? t('requestDetail.videoCallNow')}
                                     </Text>
@@ -469,7 +469,7 @@ export default function RequestDetailScreen() {
                                 <Car size={20} color="#0047AB" />
                             </View>
                             <View className="flex-1">
-                                <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('requestDetail.vehicle')}</Text>
+                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('requestDetail.vehicle')}</Text>
                                 <Text className="font-outfit-bold text-base text-gray-900">{car}</Text>
                             </View>
                         </View>
@@ -481,7 +481,7 @@ export default function RequestDetailScreen() {
                                     <Wrench size={20} color="#0047AB" />
                                 </View>
                                 <View className="flex-1">
-                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('requestDetail.vehicleIssue')}</Text>
+                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('requestDetail.vehicleIssue')}</Text>
                                     <Text className="font-outfit-bold text-base text-gray-900">{vehicleIssueNames}</Text>
                                 </View>
                             </View>
@@ -493,7 +493,7 @@ export default function RequestDetailScreen() {
                                 <Wrench size={20} color="#0047AB" />
                             </View>
                             <View className="flex-1">
-                                <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('requestDetail.assistanceNeeded')}</Text>
+                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('requestDetail.assistanceNeeded')}</Text>
                                 <RequestIssueText
                                     requestId={id ? String(Array.isArray(id) ? id[0] : id) : undefined}
                                     fallback={String(notes || title || '')}
@@ -509,11 +509,11 @@ export default function RequestDetailScreen() {
                                 <Lock size={20} color="#0047AB" />
                             </View>
                             <View className="flex-1">
-                                <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-1.5">{t('requestDetail.address')}</Text>
+                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-1.5">{t('requestDetail.address')}</Text>
                                 {/* Redacted street — unlocks after accept */}
                                 <View className="h-4 rounded-md mb-1.5" style={{ backgroundColor: '#E5E7EB', width: '75%' }} />
                                 <Text className="font-outfit-bold text-base text-gray-900">{cityLine}</Text>
-                                <Text className="font-outfit-regular text-sm text-gray-400 mt-0.5">{t('requestDetail.addressUnlock')}</Text>
+                                <Text className="font-outfit-regular text-sm text-[#6B7490] mt-0.5">{t('requestDetail.addressUnlock')}</Text>
                             </View>
                         </View>
                         )}
@@ -676,7 +676,7 @@ export default function RequestDetailScreen() {
                     {isVideo && !noLongerAvailable && !alreadyOffered ? (
                         <View
                             className="bg-white rounded-2xl mt-5"
-                            style={{ padding: 16, gap: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 6, elevation: 2 }}
+                            style={{ padding: 16, gap: 12, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 6, elevation: 2 }}
                             testID="video-call-good-to-know"
                         >
                             <Text className="font-outfit-bold" style={{ fontSize: 17, color: '#0B1530' }}>{t('requestDetail.goodToKnow.title')}</Text>

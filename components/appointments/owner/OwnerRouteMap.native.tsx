@@ -51,7 +51,7 @@ function RouteLayers({ destination, mechanic, route }: { destination: LatLng; me
     );
 }
 
-const floating = { backgroundColor: 'rgba(255,255,255,0.95)', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 };
+const floating = { backgroundColor: 'rgba(255,255,255,0.95)', shadowColor: '#0E2F8A', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3 };
 
 /**
  * The route in a card over the dimmed screen, so the owner follows the mechanic
