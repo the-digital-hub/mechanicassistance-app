@@ -378,13 +378,13 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         <View className="flex-row items-center px-4 py-3" style={{ gap: 10 }}>
                             <View className="flex-1">
                                 <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.vehicleEyebrow`)}</Text>
-                                <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{vehicleText}</Text>
+                                <Text className="font-outfit-bold text-xl" style={{ color: OS.text }}>{vehicleText}</Text>
                             </View>
                         </View>
                         {[...specRows.map((r) => ({ label: t(`${k}.spec.${r.key}`), value: r.value })), ...(vin ? [{ label: 'VIN', value: vin }] : [])].map((row) => (
                             <View key={row.label} className="flex-row justify-between px-4 py-2.5" style={{ gap: 12, borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
-                                <Text className="font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{row.label}</Text>
-                                <Text className="font-outfit-semibold text-[13px] flex-1 text-right" style={{ color: OS.text }} selectable>{row.value}</Text>
+                                <Text className="font-outfit-medium text-[15px]" style={{ color: OS.muted }}>{row.label}</Text>
+                                <Text className="font-outfit-semibold text-[15px] flex-1 text-right" style={{ color: OS.text }} selectable>{row.value}</Text>
                             </View>
                         ))}
                     </Card>
