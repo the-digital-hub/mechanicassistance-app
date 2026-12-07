@@ -350,8 +350,8 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                         style={{ width: 84, color: OS.blueDark }}
                                     />
                                 </View>
-                                <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`}>
-                                    <Ionicons name="close" size={18} color="#8C96AE" />
+                                <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`} className="items-center justify-center" style={{ alignSelf: 'flex-start', width: 24, height: 24, borderRadius: 12, backgroundColor: '#E6EAF2' }}>
+                                    <Ionicons name="close" size={14} color="#4A5470" />
                                 </TouchableOpacity>
                             </View>
                         </View>
