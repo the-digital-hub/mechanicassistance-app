@@ -30,6 +30,7 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import { goBackOr } from "@/lib/navigation/goBackOr";
 import { useTranslation } from "react-i18next";
 import { MechanicStatusSheet } from '@/components/profile/MechanicStatusSheet';
+import { mechanicStatusChip, mechanicStatusColor } from '@/lib/mechanicStatusUi';
 
 /** The brand's isologo, where the technician has their availability badge: the vehicle owner's root screens. Tapping it goes to the dashboard. */
 function BrandMark() {
@@ -94,18 +95,7 @@ function MechanicStatusBadge() {
     return null;
   }
 
-  const getStatusStyles = () => {
-    switch (mechanicStatus) {
-      case 'available':
-        return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-      case 'busy':
-        return { bgColor: '#FEF3C7', textColor: '#111827', dotColor: '#F97316' };
-      case 'offline':
-        return { bgColor: '#F3F4F6', textColor: '#6B7280', dotColor: '#9CA3AF' };
-      default:
-        return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-    }
-  };
+  const getStatusStyles = () => mechanicStatusChip(mechanicStatus);
 
   const getStatusLabel = () => {
     if (mechanicStatus === 'available') return t('profile.availability.available');
@@ -113,11 +103,7 @@ function MechanicStatusBadge() {
     return t('profile.availability.offline');
   };
 
-  const getStatusColor = (status: 'available' | 'busy' | 'offline') => {
-    if (status === 'available') return '#10B981';
-    if (status === 'busy') return '#F97316';
-    return '#9CA3AF';
-  };
+  const getStatusColor = mechanicStatusColor;
 
   const statusOptions: Array<{ id: 'available' | 'busy' | 'offline', label: string, description: string }> = [
     {

@@ -35,6 +35,7 @@ import { appAlert } from '@/lib/ui/appAlert';
 import { alertOpenWork, alertRoleSwitchBlocked } from '@/lib/roles/roleSwitchMessages';
 import { MechanicStatusSheet } from '@/components/profile/MechanicStatusSheet';
 import { TYPE } from '@/lib/ui/type';
+import { mechanicStatusColor } from '@/lib/mechanicStatusUi';
 
 /** The dropdowns' motion, the same as the issue pickers: soft and short. */
 const MENU_GLIDE = LinearTransition.duration(220);
@@ -205,11 +206,7 @@ export default function ProfileScreen() {
     }
   };
 
-  const getStatusColor = (status: 'available' | 'busy' | 'offline') => {
-    if (status === 'available') return '#10B981';
-    if (status === 'busy') return '#F97316';
-    return '#9CA3AF';
-  };
+  const getStatusColor = mechanicStatusColor;
 
   const statusOptions: Array<{ id: 'available' | 'busy' | 'offline', label: string, description: string }> = [
     {

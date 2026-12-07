@@ -67,6 +67,7 @@ import { VehicleTitle } from '@/components/ui/VehicleTitle';
 import { MechanicStatusSheet } from '@/components/profile/MechanicStatusSheet';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
+import { mechanicStatusChip, mechanicStatusColor } from '@/lib/mechanicStatusUi';
 
 /** Returns a translation key for the current time of day — resolve with t() at the call site. */
 const getTimeGreetingKey = (): string => {
@@ -211,18 +212,7 @@ export default function DashboardScreen() {
     const [confirmingId, setConfirmingId] = useState<string | null>(null);
     const { mechanicStatus, setMechanicStatus, isUpdatingStatus } = useMechanicStatus();
 
-    const getStatusStyles = () => {
-        switch (mechanicStatus) {
-            case 'available':
-                return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-            case 'busy':
-                return { bgColor: '#FEF3C7', textColor: '#111827', dotColor: '#F97316' };
-            case 'offline':
-                return { bgColor: '#F3F4F6', textColor: '#6B7280', dotColor: '#9CA3AF' };
-            default:
-                return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-        }
-    };
+    const getStatusStyles = () => mechanicStatusChip(mechanicStatus);
 
     const getStatusLabel = () => {
         if (mechanicStatus === 'available') return t('dashboard.mechanic.status.available.label');
@@ -230,11 +220,7 @@ export default function DashboardScreen() {
         return t('dashboard.mechanic.status.offline.label');
     };
 
-    const getStatusColor = (status: 'available' | 'busy' | 'offline') => {
-        if (status === 'available') return '#10B981';
-        if (status === 'busy') return '#F97316';
-        return '#9CA3AF';
-    };
+    const getStatusColor = mechanicStatusColor;
 
     const statusOptions: Array<{ id: MechanicStatus; label: string; description: string }> = [
         {
