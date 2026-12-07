@@ -301,7 +301,9 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 {vehicleText ? (
                     <Card>
                         <View className="flex-row items-center px-4 py-3" style={{ gap: 10 }}>
-                            <Car size={20} color="#0047AB" />
+                            <View className="w-11 h-11 rounded-xl justify-center items-center" style={{ backgroundColor: '#E9F1FF' }}>
+                                <Car size={20} color="#0047AB" />
+                            </View>
                             <View className="flex-1">
                                 <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.vehicleEyebrow`)}</Text>
                                 <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{vehicleText}</Text>
@@ -366,10 +368,10 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                             placeholder={t(`${k}.searchPh`)}
                             placeholderTextColor={OS.mutedLight}
                             returnKeyType="done"
-                            className="flex-1 font-outfit-regular text-[13px] px-3 py-2.5"
-                            style={{ borderRadius: 12, borderWidth: 1.5, borderColor: OS.border, backgroundColor: OS.page, color: OS.text }}
+                            className="flex-1 font-outfit-medium text-[15px] px-4"
+                            style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: OS.border, backgroundColor: OS.page, color: OS.text }}
                         />
-                        <TouchableOpacity onPress={addSearched} className="justify-center px-3.5 rounded-xl" style={{ backgroundColor: OS.blueSoft }}>
+                        <TouchableOpacity onPress={addSearched} className="justify-center px-5" style={{ minHeight: 52, borderRadius: 14, backgroundColor: OS.blueSoft }}>
                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.add`)}</Text>
                         </TouchableOpacity>
                     </View>
