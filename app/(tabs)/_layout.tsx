@@ -42,7 +42,8 @@ function BrandMark() {
       accessibilityRole="button"
       accessibilityLabel="Mechanic Assistance"
       testID="header-brand-mark"
-      style={{ marginLeft: 16 }}
+      // A little up: centered in the header it sat too close to its rounded bottom edge.
+      style={{ marginLeft: 16, transform: [{ translateY: -4 }] }}
     >
       <Image
         source={require("@/assets/images/mechanic_assistance_isologo.png")}
