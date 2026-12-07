@@ -1908,6 +1908,7 @@
         "priceLabel": "Precio de {{part}}",
         "skuPh": "N.º de pieza (opcional)",
         "skuLabel": "Número de pieza de {{part}}",
+        "removePart": "Quitar {{part}}",
         "addCustom": "Agregar \"{{text}}\"",
         "nearbyTitle": "Tiendas de repuestos cerca",
         "nearbySub": "Elegí la tienda donde vas a comprar los repuestos",

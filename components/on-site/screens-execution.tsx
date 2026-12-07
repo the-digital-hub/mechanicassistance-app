@@ -128,6 +128,7 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, onDone }: { obdFilled:
         setParts((ps) => (ps.some((p) => p.label.toLowerCase() === label.toLowerCase()) ? ps : [...ps, { id: `custom-${Date.now()}`, label, price: null, checked: true }]));
         setSearch('');
     };
+    const removePart = (id: string) => setParts((ps) => ps.filter((p) => p.id !== id));
     const addSearched = () => addPart(search);
     // Names for this vehicle that match what is typed, as an address field lists places (those already on the list are left out).
     const suggestions = suggestParts(search, i18n.language).filter((sg) => !parts.some((p) => p.label.toLowerCase() === sg.label.toLowerCase()));
@@ -205,6 +206,9 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, onDone }: { obdFilled:
                                         style={{ width: 56, color: OS.blueDark }}
                                     />
                                 </View>
+                                <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`}>
+                                    <Ionicons name="trash-outline" size={20} color={OS.red} />
+                                </TouchableOpacity>
                             </View>
                         </View>
                     ))}

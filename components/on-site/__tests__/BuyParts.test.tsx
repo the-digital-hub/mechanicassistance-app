@@ -42,6 +42,10 @@ describe('ScreenBuyParts', () => {
         fireEvent.changeText(tree.getByLabelText(/skuLabel/), 'BP-1234');
         expect(tree.getByDisplayValue('BP-1234')).toBeTruthy();
 
+        // A part added by mistake can be taken off the list.
+        fireEvent.press(tree.getByLabelText(/removePart/));
+        expect(tree.queryByText('Front brake pads')).toBeNull();
+
         await act(async () => {});
         expect(tree.getByText('AutoZone')).toBeTruthy();
     });

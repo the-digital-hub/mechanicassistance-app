@@ -1907,6 +1907,7 @@
         "priceLabel": "Price of {{part}}",
         "skuPh": "Part # (optional)",
         "skuLabel": "Part number of {{part}}",
+        "removePart": "Remove {{part}}",
         "addCustom": "Add \"{{text}}\"",
         "nearbyTitle": "Parts stores near you",
         "nearbySub": "Pick the one where you will buy the parts",
