@@ -271,7 +271,7 @@ function PaymentCardsContent() {
                         </TouchableOpacity>
                       )}
                       <TouchableOpacity onPress={() => setPendingRemoval(card)} disabled={busyId !== null}>
-                        <Text className="font-outfit-semibold text-sm" style={{ color: '#EF4444' }}>
+                        <Text className="font-outfit-semibold text-sm" style={{ color: '#CF6B6B' }}>
                           {t('paymentCards.delete')}
                         </Text>
                       </TouchableOpacity>

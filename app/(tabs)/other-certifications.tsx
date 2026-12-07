@@ -8,7 +8,7 @@ import { AO } from '@/components/offer/OfferSections';
 import { Footer } from '@/components/scheduled/ui';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { certificationsDAO, formatExpiry, isExpired, type Certification } from '@/lib/dao/CertificationsDAO';
-import { Trash2 } from 'lucide-react-native';
+import { Trash2, X } from 'lucide-react-native';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 
 const K = 'certifications';
@@ -124,8 +124,8 @@ export default function OtherCertificationsScreen() {
                                             <Text className="font-outfit-regular" style={{ fontSize: 14, color: '#B42318', marginTop: 8 }}>{c.declineReason}</Text>
                                         ) : null}
                                     </View>
-                                    <TouchableOpacity onPress={() => setRemoving(c)} hitSlop={10} accessibilityLabel={t(`${K}.remove`)}>
-                                        <Trash2 size={20} color="#EF4444" />
+                                    <TouchableOpacity onPress={() => setRemoving(c)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${K}.remove`)} className="items-center justify-center" style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(11,21,48,0.07)' }}>
+                                        <X size={17} color="#4B5563" />
                                     </TouchableOpacity>
                                 </View>
                             </TouchableOpacity>

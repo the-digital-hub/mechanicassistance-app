@@ -242,7 +242,7 @@ function VehiclesScreen() {
                             onPress={() => handleEditVehicle(v)}
                             className="bg-white rounded-2xl p-5 mb-4 border border-gray-300 flex-row items-center"
                         >
-                            <View className="flex-1">
+                            <View className="flex-1" style={{ paddingRight: 40 }}>
                                 <Text className="text-lg font-outfit-bold text-[#0F172A] uppercase"><VehicleTitle vehicle={v} /></Text>
                                 <VehicleIdsRow plate={v.plate} vin={v.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} mileage={v.mileage} mileageLabel={t('vehicles.mileageBadge')} />
                                 {/* The way to this vehicle's records (services, documents, maintenance), without going through the dashboard. */}
@@ -259,8 +259,9 @@ function VehiclesScreen() {
                                     <ChevronRight size={16} color="#1E56E3" />
                                 </TouchableOpacity>
                             </View>
-                            <TouchableOpacity onPress={() => handleDeleteVehicle(v)} className="p-2">
-                                <Ionicons name="trash-outline" size={20} color="#EF4444" style={{ opacity: 0.6 }} />
+                            {/* The X at the corner of the card, like the other cards that can be taken off (it asks first). */}
+                            <TouchableOpacity onPress={() => handleDeleteVehicle(v)} hitSlop={10} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={t('vehicles.delete')} className="items-center justify-center" style={{ position: 'absolute', top: 14, right: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(11,21,48,0.07)' }}>
+                                <Ionicons name="close" size={17} color="#4B5563" />
                             </TouchableOpacity>
                         </TouchableOpacity>
                     ))
