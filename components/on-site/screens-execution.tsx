@@ -9,7 +9,9 @@ import { MAP_PROVIDER } from '@/lib/maps/provider';
 import { TYPE } from '@/lib/ui/type';
 import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 import { openDirections } from '@/lib/maps/directions';
-import { NearbyStore, searchNearbyPartsStores, vehicleSearchText } from '@/lib/parts';
+import { vehicleDAO } from '@/lib/dao/VehicleDAO';
+import { NearbyStore, searchNearbyPartsStores, vehicleSearchText, vehicleSpecs } from '@/lib/parts';
+import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ExtraCaptures, MediaSlot, useExistingCaptures } from './MediaSlot';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
@@ -59,7 +61,7 @@ const STORES: Store[] = [
 ];
 
 // ─────────── Buy parts ───────────
-export function ScreenBuyParts({ obdFilled, vehicle, onDone }: { obdFilled: boolean; vehicle?: string | null; onDone: (order: PartsOrder) => void }) {
+export function ScreenBuyParts({ obdFilled, vehicle, vin, onDone }: { obdFilled: boolean; vehicle?: string | null; vin?: string | null; onDone: (order: PartsOrder) => void }) {
     const { t, i18n } = useTranslation();
     const k = 'appointments.onSite.buyParts';
     const suggested = React.useCallback((): Part[] => [
@@ -93,6 +95,15 @@ export function ScreenBuyParts({ obdFilled, vehicle, onDone }: { obdFilled: bool
         : fallbackStore;
     const closeTime = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
     const vehicleText = vehicleSearchText(vehicle);
+    // What the VIN adds to the name: trim, engine, drive. Without it the counter can't tell which brake pads fit.
+    const [decoded, setDecoded] = React.useState<VinDecodeResult | null>(null);
+    React.useEffect(() => {
+        if (!vin) return;
+        let alive = true;
+        vehicleDAO.decodeVin(vin).then((r) => alive && r.found && setDecoded(r)).catch(() => undefined);
+        return () => { alive = false; };
+    }, [vin]);
+    const specs = vehicleSpecs(decoded).join(' · ');
     const setPrice = (id: string, text: string) => {
         const cleaned = text.replace(/[^0-9.]/g, '');
         const value = cleaned === '' || Number.isNaN(Number(cleaned)) ? null : Number(cleaned);
@@ -130,7 +141,11 @@ export function ScreenBuyParts({ obdFilled, vehicle, onDone }: { obdFilled: bool
                 {vehicleText ? (
                     <View className="flex-row items-center mx-4 mt-2.5 px-3 py-2.5" style={{ gap: 8, borderRadius: 12, backgroundColor: OS.blueSoft }}>
                         <Ionicons name="car-sport-outline" size={18} color={OS.blue} />
-                        <Text className="flex-1 font-outfit-semibold" style={{ ...TYPE.helper, color: OS.blueDark }}>{t(`${k}.vehicleFor`, { vehicle: vehicleText })}</Text>
+                        <View className="flex-1">
+                            <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: OS.blueDark }}>{t(`${k}.vehicleFor`, { vehicle: vehicleText })}</Text>
+                            {specs ? <Text className="font-outfit-medium" style={{ ...TYPE.helper, color: OS.blueDark }}>{specs}</Text> : null}
+                            {vin ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: OS.muted }}>{`VIN ${vin}`}</Text> : null}
+                        </View>
                     </View>
                 ) : null}
 
@@ -215,7 +230,7 @@ export function ScreenBuyParts({ obdFilled, vehicle, onDone }: { obdFilled: bool
                                     <Ionicons name="add-circle-outline" size={20} color={OS.blue} />
                                     <View className="flex-1">
                                         <Text className="font-outfit-semibold text-[13px]" style={{ color: OS.text }}>{sg.label}</Text>
-                                        {vehicleText ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{vehicleText}</Text> : null}
+                                        {vehicleText ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{[vehicleText, specs].filter(Boolean).join(' · ')}</Text> : null}
                                     </View>
                                 </TouchableOpacity>
                             ))}

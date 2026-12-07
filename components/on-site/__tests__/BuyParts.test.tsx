@@ -8,6 +8,9 @@ jest.mock('react-native-maps', () => ({ __esModule: true, default: 'MapView', Ma
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({ i18n: { language: 'en' }, t: (key: string, o?: Record<string, unknown>) => (o ? `${key}:${JSON.stringify(o)}` : key) }),
 }));
+jest.mock('@/lib/dao/VehicleDAO', () => ({
+    vehicleDAO: { decodeVin: async () => ({ found: true, trim: 'GT', displacementL: 5, engineCylinders: 8, engineHP: 460, driveType: 'RWD', transmissionStyle: 'Automatic' }) },
+}));
 jest.mock('@/lib/location/currentPosition', () => ({
     getCurrentPositionOrNull: async () => ({ coords: { latitude: 25.76, longitude: -80.19 } }),
 }));
@@ -23,8 +26,10 @@ jest.mock('@/lib/parts', () => {
 
 describe('ScreenBuyParts', () => {
     it('names the vehicle, suggests parts as you type, takes a price and part number, and lists the stores nearby', async () => {
-        const tree = render(<ScreenBuyParts obdFilled={false} vehicle="Ford Mustang (2024)" onDone={jest.fn()} />);
+        const tree = render(<ScreenBuyParts obdFilled={false} vehicle="Ford Mustang (2024)" vin="1FA6P8CF5H5100001" onDone={jest.fn()} />);
         expect(tree.getByText(/vehicleFor.*2024 Ford Mustang/)).toBeTruthy();
+        expect(tree.getByText('VIN 1FA6P8CF5H5100001')).toBeTruthy();
+        expect(await tree.findByText('GT · 5L 8-cyl 460 hp · RWD · Automatic')).toBeTruthy();
 
         // Typing "brake" lists this vehicle's brake parts, as an address field lists places.
         fireEvent.changeText(tree.getByPlaceholderText('appointments.onSite.buyParts.searchPh'), 'brake');

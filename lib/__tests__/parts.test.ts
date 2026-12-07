@@ -1,10 +1,18 @@
-import { distanceMiles, parseNearbyStores, vehicleSearchText } from '../parts';
+import { distanceMiles, parseNearbyStores, vehicleSearchText, vehicleSpecs } from '../parts';
 
 describe('vehicle text', () => {
     it('puts the year first', () => {
         expect(vehicleSearchText('Ford Mustang (2024)')).toBe('2024 Ford Mustang');
         expect(vehicleSearchText('2021 VW Tiguan')).toBe('2021 VW Tiguan');
         expect(vehicleSearchText(null)).toBe('');
+    });
+});
+
+describe('vehicleSpecs', () => {
+    it('lists trim, engine, drive and transmission, skipping what is missing', () => {
+        expect(vehicleSpecs({ trim: 'GT', displacementL: 5, engineCylinders: 8, engineHP: 460, driveType: 'RWD', transmissionStyle: 'Automatic' })).toEqual(['GT', '5L 8-cyl 460 hp', 'RWD', 'Automatic']);
+        expect(vehicleSpecs({ displacementL: 2.5, trim: null })).toEqual(['2.5L']);
+        expect(vehicleSpecs(null)).toEqual([]);
     });
 });
 

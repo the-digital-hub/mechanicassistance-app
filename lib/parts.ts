@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import type { VinDecodeResult } from './dao/interfaces';
 
 /**
  * Helpers for the technician's "buy the parts" step while there is no parts-catalogue provider:
@@ -11,6 +12,20 @@ export function vehicleSearchText(car: string | null | undefined): string {
     if (!text) return '';
     const match = text.match(/^(.*?)\s*\((\d{4})\)\s*$/);
     return match ? `${match[2]} ${match[1]}`.trim() : text;
+}
+
+/**
+ * What the VIN says about the vehicle beyond make and model, in the order a parts counter asks for it:
+ * trim, engine (size, cylinders, power), drive and transmission. Fields NHTSA left empty are skipped.
+ */
+export function vehicleSpecs(r: Partial<VinDecodeResult> | null | undefined): string[] {
+    if (!r) return [];
+    const engine = [
+        r.displacementL ? `${Number(r.displacementL)}L` : null,
+        r.engineCylinders ? `${r.engineCylinders}-cyl` : null,
+        r.engineHP ? `${Math.round(Number(r.engineHP))} hp` : null,
+    ].filter(Boolean).join(' ');
+    return [r.trim, engine, r.driveType, r.transmissionStyle].map((x) => (x ?? '').toString().trim()).filter(Boolean);
 }
 
 const EARTH_MILES = 3958.8;
