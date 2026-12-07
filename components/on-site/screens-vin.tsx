@@ -480,28 +480,6 @@ export function ScreenDiagnosticsVin({ initial, requestVin, onNext }: {
                         <Text className="font-outfit-bold" style={{ ...TYPE.question, color: noVin ? '#8C96AE' : '#fff' }}>{t(`${k}.label`)}</Text>
 
                         <View style={{ gap: 12, marginTop: 16 }}>
-                            <TouchableOpacity
-                                onPress={() => void openScanner()}
-                                disabled={noVin}
-                                activeOpacity={0.85}
-                                accessibilityRole="button"
-                                className="flex-row items-center justify-center"
-                                style={{ gap: 10, height: 52, borderRadius: 14, backgroundColor: noVin ? '#CBD2E1' : '#10B981' }}
-                                testID="vin-scan"
-                            >
-                                <Ionicons name="barcode-outline" size={22} color={noVin ? '#8C96AE' : '#FFFFFF'} />
-                                <Text className="font-outfit-bold" style={{ ...TYPE.body, color: noVin ? '#8C96AE' : '#FFFFFF' }}>
-                                    {blocked ? t(`${k}.allowCamera`) : t(`${k}.scan`)}
-                                </Text>
-                            </TouchableOpacity>
-                            {blocked ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: noVin ? '#8C96AE' : 'rgba(255,255,255,0.88)' }}>{t(`${k}.cameraBlocked`)}</Text> : null}
-
-                            <View className="flex-row items-center" style={{ gap: 12 }}>
-                                <View style={{ flex: 1, height: 1, backgroundColor: noVin ? '#CBD2E1' : 'rgba(255,255,255,0.3)' }} />
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: noVin ? '#8C96AE' : 'rgba(255,255,255,0.85)' }}>{t(`${k}.or`)}</Text>
-                                <View style={{ flex: 1, height: 1, backgroundColor: noVin ? '#CBD2E1' : 'rgba(255,255,255,0.3)' }} />
-                            </View>
-
                             <View style={{ justifyContent: 'center' }}>
                             <TextInput
                                 value={vin}
@@ -529,6 +507,22 @@ export function ScreenDiagnosticsVin({ initial, requestVin, onNext }: {
                                 <Text className="font-outfit-bold" style={{ fontSize: 12, color: clean.length === 17 ? '#047857' : AV.blue, fontVariant: ['tabular-nums'] }}>{clean.length}/17</Text>
                             </View>
                             </View>
+                            {/* The scan button of "Add vehicle", the same: outlined on the card, the barcode and what it does, under the field. */}
+                            <TouchableOpacity
+                                onPress={() => void openScanner()}
+                                disabled={noVin}
+                                activeOpacity={0.8}
+                                accessibilityRole="button"
+                                className="flex-row items-center justify-center"
+                                style={{ gap: 8, height: 52, borderRadius: 14, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: noVin ? '#CBD2E1' : 'rgba(255,255,255,0.55)' }}
+                                testID="vin-scan"
+                            >
+                                <Ionicons name="barcode-outline" size={22} color={noVin ? '#8C96AE' : '#FFFFFF'} />
+                                <Text className="font-outfit-bold" style={{ ...TYPE.body, color: noVin ? '#8C96AE' : '#FFFFFF' }}>
+                                    {blocked ? t(`${k}.allowCamera`) : t('vehicles.form.design.scanVin')}
+                                </Text>
+                            </TouchableOpacity>
+                            {blocked ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: noVin ? '#8C96AE' : 'rgba(255,255,255,0.88)' }}>{t(`${k}.cameraBlocked`)}</Text> : null}
                         </View>
 
                         {valid || (typedSomething && clean.length >= 17) ? (
