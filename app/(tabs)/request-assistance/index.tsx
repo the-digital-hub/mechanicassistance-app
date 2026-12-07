@@ -151,12 +151,13 @@ function TypeCard({
             </View>
             <View
                 className="w-10 h-10 rounded-full justify-center items-center"
-                style={{ backgroundColor: isGradient ? '#FFFFFF' : '#F4F8FF' }}
+                // Same arrow as the blue cards (blue, bold); on white the circle is the soft blue instead of white.
+                style={{ backgroundColor: isGradient ? '#FFFFFF' : '#EAF1FF' }}
             >
                 {checking ? (
-                    <ActivityIndicator size="small" color={isGradient ? '#1D4ED8' : '#6B7280'} />
+                    <ActivityIndicator size="small" color="#1D4ED8" />
                 ) : (
-                    <ChevronRight size={20} color={isGradient ? '#1D4ED8' : '#6B7280'} strokeWidth={isGradient ? 3 : 2} />
+                    <ChevronRight size={20} color="#1D4ED8" strokeWidth={3} />
                 )}
             </View>
         </>
