@@ -80,6 +80,7 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
     // The stores around the technician (Google Places) and the one chosen.
     const [nearby, setNearby] = React.useState<NearbyStore[] | null>(null);
     const [storeId, setStoreId] = React.useState<string | null>(null);
+    const [viewMode, setViewMode] = React.useState<'list' | 'map'>('list');
     const [searching, setSearching] = React.useState(false);
     const findStores = async () => {
         setSearching(true);
@@ -139,6 +140,44 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
     // Names for this vehicle that match what is typed, as an address field lists places (those already on the list are left out).
     const suggestions = suggestParts(search, i18n.language).filter((sg) => !parts.some((p) => p.label.toLowerCase() === sg.label.toLowerCase()));
     const partsTotal = parts.filter((p) => p.checked).reduce((s, p) => s + (p.price ?? 0), 0);
+
+    const renderStore = (n: NearbyStore, i: number, list: NearbyStore[]) => {
+                            const selected = n.id === storeId;
+                            return (
+                                <View key={n.id} className="px-4 py-3" style={i < list.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}>
+                                    <TouchableOpacity onPress={() => setStoreId(selected ? null : n.id)} activeOpacity={0.7} accessibilityRole="radio" accessibilityState={{ selected }} className="flex-row items-start gap-3">
+                                        <View style={{ marginTop: 1 }}><Checkbox checked={selected} size={20} /></View>
+                                        <View className="flex-1">
+                                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{n.name}</Text>
+                                            <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }} numberOfLines={2}>{n.address}</Text>
+                                            <View className="flex-row items-center flex-wrap mt-1.5" style={{ gap: 8 }}>
+                                                {n.openNow !== undefined ? (
+                                                    <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: n.openNow ? OS.greenSoft : OS.blueSoft }}>
+                                                        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: n.openNow ? OS.green : OS.mutedLight }} />
+                                                        <Text className="font-outfit-bold text-[13px]" style={{ color: n.openNow ? OS.greenDark : OS.muted }}>
+                                                            {n.openNow ? (n.closesAt ? t(`${k}.openUntil`, { time: closeTime(n.closesAt) }) : t(`${k}.openNow`)) : t(`${k}.closed`)}
+                                                        </Text>
+                                                    </View>
+                                                ) : null}
+                                                <Text className="font-outfit-semibold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: n.distanceMiles })}</Text>
+                                            </View>
+                                        </View>
+                                    </TouchableOpacity>
+                                    <View className="flex-row mt-2.5" style={{ gap: 8, marginLeft: 32 }}>
+                                        {n.phone ? (
+                                            <TouchableOpacity onPress={() => void Linking.openURL(`tel:${n.phone!.replace(/[^0-9+]/g, '')}`).catch(() => undefined)} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                                                <Ionicons name="call-outline" size={16} color={OS.blue} />
+                                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.call`)}</Text>
+                                            </TouchableOpacity>
+                                        ) : null}
+                                        <TouchableOpacity onPress={() => void openDirections({ address: n.address, lat: n.latitude, lng: n.longitude }, t('appointments.detail.info.mapsFailed'))} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                                            <Ionicons name="navigate-outline" size={16} color={OS.blue} />
+                                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.directions`)}</Text>
+                                        </TouchableOpacity>
+                                    </View>
+                                </View>
+                            );
+    };
 
     return (
         <>
@@ -286,43 +325,40 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                             </TouchableOpacity>
                         </View>
                     ) : (
-                        nearby.slice(0, 5).map((n, i, list) => {
-                            const selected = n.id === storeId;
-                            return (
-                                <View key={n.id} className="px-4 py-3" style={i < list.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}>
-                                    <TouchableOpacity onPress={() => setStoreId(selected ? null : n.id)} activeOpacity={0.7} accessibilityRole="radio" accessibilityState={{ selected }} className="flex-row items-start gap-3">
-                                        <View style={{ marginTop: 1 }}><Checkbox checked={selected} size={20} /></View>
-                                        <View className="flex-1">
-                                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{n.name}</Text>
-                                            <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }} numberOfLines={2}>{n.address}</Text>
-                                            <View className="flex-row items-center flex-wrap mt-1.5" style={{ gap: 8 }}>
-                                                {n.openNow !== undefined ? (
-                                                    <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: n.openNow ? OS.greenSoft : OS.blueSoft }}>
-                                                        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: n.openNow ? OS.green : OS.mutedLight }} />
-                                                        <Text className="font-outfit-bold text-[13px]" style={{ color: n.openNow ? OS.greenDark : OS.muted }}>
-                                                            {n.openNow ? (n.closesAt ? t(`${k}.openUntil`, { time: closeTime(n.closesAt) }) : t(`${k}.openNow`)) : t(`${k}.closed`)}
-                                                        </Text>
-                                                    </View>
-                                                ) : null}
-                                                <Text className="font-outfit-semibold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: n.distanceMiles })}</Text>
-                                            </View>
-                                        </View>
+                        <>
+                            <View className="flex-row mx-4 mt-3 p-1" style={{ gap: 4, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                                {(['list', 'map'] as const).map((m) => (
+                                    <TouchableOpacity key={m} onPress={() => setViewMode(m)} accessibilityRole="button" accessibilityState={{ selected: viewMode === m }} className="flex-1 flex-row items-center justify-center py-2" style={{ gap: 6, borderRadius: 10, backgroundColor: viewMode === m ? '#fff' : 'transparent' }}>
+                                        <Ionicons name={m === 'list' ? 'list' : 'map-outline'} size={16} color={viewMode === m ? OS.blue : OS.muted} />
+                                        <Text className="font-outfit-bold text-[13px]" style={{ color: viewMode === m ? OS.blue : OS.muted }}>{t(`${k}.view.${m}`)}</Text>
                                     </TouchableOpacity>
-                                    <View className="flex-row mt-2.5" style={{ gap: 8, marginLeft: 32 }}>
-                                        {n.phone ? (
-                                            <TouchableOpacity onPress={() => void Linking.openURL(`tel:${n.phone!.replace(/[^0-9+]/g, '')}`).catch(() => undefined)} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
-                                                <Ionicons name="call-outline" size={16} color={OS.blue} />
-                                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.call`)}</Text>
-                                            </TouchableOpacity>
-                                        ) : null}
-                                        <TouchableOpacity onPress={() => void openDirections({ address: n.address, lat: n.latitude, lng: n.longitude }, t('appointments.detail.info.mapsFailed'))} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
-                                            <Ionicons name="navigate-outline" size={16} color={OS.blue} />
-                                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.directions`)}</Text>
-                                        </TouchableOpacity>
+                                ))}
+                            </View>
+                            {viewMode === 'list' ? (
+                                nearby.slice(0, 5).map((n, i, list) => renderStore(n, i, list))
+                            ) : (
+                                <>
+                                    <View className="overflow-hidden mx-4 mt-3" style={{ height: 260, borderRadius: 14 }}>
+                                        <MapView
+                                            provider={MAP_PROVIDER}
+                                            style={{ width: '100%', height: '100%' }}
+                                            initialRegion={{
+                                                latitude: jobLocation?.lat ?? nearby[0].latitude,
+                                                longitude: jobLocation?.lng ?? nearby[0].longitude,
+                                                latitudeDelta: Math.max(0.04, ...nearby.slice(0, 5).map((n) => Math.abs(n.latitude - (jobLocation?.lat ?? nearby[0].latitude)) * 2.4)),
+                                                longitudeDelta: Math.max(0.04, ...nearby.slice(0, 5).map((n) => Math.abs(n.longitude - (jobLocation?.lng ?? nearby[0].longitude)) * 2.4)),
+                                            }}
+                                        >
+                                            {jobLocation ? <Marker coordinate={{ latitude: jobLocation.lat, longitude: jobLocation.lng }} title={t(`${k}.jobHere`)} pinColor="#2B66F8" /> : null}
+                                            {nearby.slice(0, 5).map((n) => (
+                                                <Marker key={n.id} coordinate={{ latitude: n.latitude, longitude: n.longitude }} title={n.name} pinColor={n.id === storeId ? '#1FA971' : '#CF6B6B'} onPress={() => setStoreId(n.id)} />
+                                            ))}
+                                        </MapView>
                                     </View>
-                                </View>
-                            );
-                        })
+                                    {chosen ? renderStore(chosen, 0, [chosen]) : <Text className="font-outfit-regular text-[13px] px-4 py-3" style={{ color: OS.muted }}>{t(`${k}.pickOnMap`)}</Text>}
+                                </>
+                            )}
+                        </>
                     )}
                     <View className="p-4" style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
                         <Text className="font-outfit-bold text-[13px] mb-1" style={{ color: OS.text }}>{t(`${k}.approvalTitle`)}</Text>
