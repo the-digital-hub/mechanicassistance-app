@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     flex: 1,
     color: "#DDE8FF",
     fontFamily: FONT.semibold,
-    fontSize: 12,
+    fontSize: 13,
     letterSpacing: 1.4,
     textTransform: "uppercase",
   },

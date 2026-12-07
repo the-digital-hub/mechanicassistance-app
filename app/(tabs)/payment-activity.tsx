@@ -138,7 +138,7 @@ export default function PaymentActivityScreen() {
                                         {statusLabel(p.status)} · {methodLabel(p.method)}
                                     </Text>
                                     <Text className="text-gray-500 font-outfit-regular text-[13px]">{formatLocalDateTime(p.createdAt, i18n.language)}</Text>
-                                    {info.payments[p.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 12, lineHeight: 16 }} numberOfLines={1} selectable>{info.payments[p.id].ref}</Text>}
+                                    {info.payments[p.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 13, lineHeight: 16 }} numberOfLines={1} selectable>{info.payments[p.id].ref}</Text>}
                                 </View>
                                 <Text className="font-outfit-bold text-sm text-gray-900">{formatMoney(paymentHeadline(p))}</Text>
                             </View>
@@ -183,7 +183,7 @@ export default function PaymentActivityScreen() {
                                     <Text className="text-gray-600 font-outfit-regular text-[13px]" numberOfLines={1}>{info.movements[m.id].title}</Text>
                                 ) : null}
                                 <Text className="text-gray-500 font-outfit-regular text-[13px]">{formatLocalDateTime(m.createdAt, i18n.language)}</Text>
-                                {info.movements[m.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 12, lineHeight: 16 }} numberOfLines={1} selectable>{info.movements[m.id].ref}</Text>}
+                                {info.movements[m.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 13, lineHeight: 16 }} numberOfLines={1} selectable>{info.movements[m.id].ref}</Text>}
                             </View>
                             <Text className="font-outfit-bold text-sm" style={{ color: credit ? '#15803D' : '#111827' }}>
                                 {credit ? '+' : '−'}

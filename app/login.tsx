@@ -67,7 +67,7 @@ function PrimaryButton({ label, onPress, loading, disabled }: { label: string; o
         colors={["#2B66F8", "#081E72"]}
         start={{ x: 0, y: 1 }}
         end={{ x: 1, y: 0 }}
-        style={{ height: 56, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}
+        style={{ height: 56, borderRadius: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}
       >
         {loading ? <ActivityIndicator color="#FFFFFF" /> : null}
         <Text className="font-outfit-bold" style={{ ...TYPE.button, color: "#FFFFFF" }}>{label}</Text>
@@ -85,7 +85,7 @@ function SocialButton({ label, onPress, icon, disabled }: { label: string; onPre
       activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={{ height: 56, borderRadius: 16, borderWidth: 1.5, borderColor: "#E4EAF5", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, opacity: disabled ? 0.6 : 1 }}
+      style={{ height: 56, borderRadius: 14, borderWidth: 1.5, borderColor: "#E4EAF5", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, opacity: disabled ? 0.6 : 1 }}
     >
       {icon}
       <Text className="font-outfit-bold" style={{ ...TYPE.body, color: "#0B1530" }}>{label}</Text>

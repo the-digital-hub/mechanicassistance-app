@@ -117,7 +117,7 @@ export function VinCard({ value, onChange, onDecode, decoding, decoded, error, l
                 />
                 {/* A small blue tag (green when complete): its own color and size, so it never reads as part of the VIN. */}
                 <View pointerEvents="none" style={{ position: 'absolute', right: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: value.length === VIN_LENGTH ? '#D1FAE5' : AV.blueSoft }}>
-                    <Text className="font-outfit-bold" style={{ fontSize: 12, color: value.length === VIN_LENGTH ? '#047857' : AV.blue, fontVariant: ['tabular-nums'] }}>
+                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: value.length === VIN_LENGTH ? '#047857' : AV.blue, fontVariant: ['tabular-nums'] }}>
                         {value.length}/{VIN_LENGTH}
                     </Text>
                 </View>

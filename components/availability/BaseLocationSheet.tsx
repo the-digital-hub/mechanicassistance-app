@@ -98,7 +98,7 @@ export function BaseLocationSheet({ visible, onClose, onPicked }: { visible: boo
                     activeOpacity={0.85}
                     accessibilityRole="button"
                     className="flex-row items-center justify-center"
-                    style={{ gap: 8, minHeight: 52, borderRadius: 16, backgroundColor: '#E6EAF2', marginTop: 12 }}
+                    style={{ gap: 8, minHeight: 52, borderRadius: 14, backgroundColor: '#E6EAF2', marginTop: 12 }}
                     testID="base-add-address"
                 >
                     <Ionicons name="add" size={22} color="#4A5470" />

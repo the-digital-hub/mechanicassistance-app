@@ -159,7 +159,7 @@ export function QuoteWaitingCard({ request, onOpen, onDecline }: { request: Assi
 
             {/* The reference on the left, the quiet red "Cancel quote" on the right, in one line. */}
             <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
-                <Text className="font-outfit-regular" style={{ fontSize: 12, lineHeight: 16, color: INK.faint }} selectable>{refLabel(request.refCode, request.id)}</Text>
+                <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 16, color: INK.faint }} selectable>{refLabel(request.refCode, request.id)}</Text>
                 {onDecline ? (
                     <TouchableOpacity
                         onPress={() => onDecline(request.id)}

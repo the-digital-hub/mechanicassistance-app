@@ -247,7 +247,7 @@ export function TranscriptCard({ appointmentId, role, info, variant = 'card' }: 
                             }
                             renderItem={({ item }) => (
                                 <View style={{ alignSelf: item.speaker === 'me' ? 'flex-end' : 'flex-start', maxWidth: '85%' }}>
-                                    <Text className="font-outfit-semibold" style={{ fontSize: 12, color: AO.mutedLight, marginBottom: 2, textAlign: item.speaker === 'me' ? 'right' : 'left' }}>
+                                    <Text className="font-outfit-semibold" style={{ fontSize: 13, color: AO.mutedLight, marginBottom: 2, textAlign: item.speaker === 'me' ? 'right' : 'left' }}>
                                         {item.speaker === 'me' ? t(`${K}.you`) : item.name || t(`${K}.other`)}{item.at ? ` · ${clock(item.at)}` : ''}
                                     </Text>
                                     <View style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 16, backgroundColor: item.speaker === 'me' ? AO.blue : AO.page }}>

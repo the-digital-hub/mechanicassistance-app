@@ -105,7 +105,7 @@ function ObdPage({ appointment, width, onVisit, onSkipped, onHeight }: { appoint
                         <VehicleIdsRow plate={ids.plate} vin={ids.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} />
                     </IdRow>
                 ) : null}
-                <Text className="font-outfit-regular" style={{ fontSize: 12, lineHeight: 16, color: '#9CA3AF' }} selectable>{refLabel(appointment.refCode, appointment.id)}</Text>
+                <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 16, color: '#9CA3AF' }} selectable>{refLabel(appointment.refCode, appointment.id)}</Text>
             </View>
             {/* The panel carries its own 16 px side margins (it was made for a full-width screen): the page already has its own, so they are taken back. */}
             <View style={{ marginHorizontal: -16, marginTop: 12 }}>

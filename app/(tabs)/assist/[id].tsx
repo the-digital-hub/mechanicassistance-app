@@ -664,7 +664,7 @@ export default function RequestDetailScreen() {
                         disabled={declining || submitting}
                         activeOpacity={0.8}
                         className="items-center justify-center"
-                        style={{ alignSelf: 'stretch', height: 52, borderRadius: 12, backgroundColor: '#E6EAF2', opacity: declining ? 0.6 : 1 }}
+                        style={{ alignSelf: 'stretch', height: 52, borderRadius: 14, backgroundColor: '#E6EAF2', opacity: declining ? 0.6 : 1 }}
                     >
                         <Text className="font-outfit-bold text-base" style={{ color: '#4A5470' }}>{t('requestDetail.decline')}</Text>
                     </TouchableOpacity>

@@ -271,7 +271,7 @@ function VinScannerBody({ onClose, onVin }: { onClose: () => void; onVin: (vin: 
             activeOpacity={0.85}
             accessibilityRole="button"
             className="items-center justify-center flex-row"
-            style={{ height: 52, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.92)', gap: 8, opacity: reading ? 0.75 : 1 }}
+            style={{ height: 52, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.92)', gap: 8, opacity: reading ? 0.75 : 1 }}
             testID="vin-read-text"
         >
             {reading ? <ActivityIndicator color="#1E56E3" /> : <MaterialCommunityIcons name="text-recognition" size={22} color="#1E56E3" />}
@@ -288,7 +288,7 @@ function VinScannerBody({ onClose, onVin }: { onClose: () => void; onVin: (vin: 
             activeOpacity={0.85}
             accessibilityRole="button"
             className="items-center justify-center flex-row"
-            style={{ height: 52, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.45)', gap: 8 }}
+            style={{ height: 52, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.45)', gap: 8 }}
         >
             <Ionicons name="create-outline" size={20} color="#FFFFFF" />
             <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t('appointments.onSite.vin.typeInstead')}</Text>
@@ -504,7 +504,7 @@ export function ScreenDiagnosticsVin({ initial, requestVin, onNext }: {
                             />
                             {/* The count is a small tag in the field, in its own colour (green once complete), apart from the characters. */}
                             <View pointerEvents="none" style={{ position: 'absolute', right: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: clean.length === 17 ? '#D1FAE5' : AV.blueSoft, opacity: noVin ? 0.5 : 1 }}>
-                                <Text className="font-outfit-bold" style={{ fontSize: 12, color: clean.length === 17 ? '#047857' : AV.blue, fontVariant: ['tabular-nums'] }}>{clean.length}/17</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: clean.length === 17 ? '#047857' : AV.blue, fontVariant: ['tabular-nums'] }}>{clean.length}/17</Text>
                             </View>
                             </View>
                             {/* The scan button of "Add vehicle", the same: outlined on the card, the barcode and what it does, under the field. */}

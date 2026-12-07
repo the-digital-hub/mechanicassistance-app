@@ -184,7 +184,7 @@ export function WalletSection({ cards, cardsContent }: { cards: PaymentCard[]; c
                                             <Text className="text-gray-600 font-outfit-regular text-[13px]" numberOfLines={1}>{info.movements[m.id].title}</Text>
                                         ) : null}
                                         <Text className="text-gray-500 font-outfit-regular text-[13px]">{formatLocalDateTime(m.createdAt, i18n.language)}</Text>
-                                        {info.movements[m.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 12, lineHeight: 16 }} numberOfLines={1} selectable>{info.movements[m.id].ref}</Text>}
+                                        {info.movements[m.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 13, lineHeight: 16 }} numberOfLines={1} selectable>{info.movements[m.id].ref}</Text>}
                                     </View>
                                     <Text className="font-outfit-bold text-sm" style={{ color: credit ? '#15803D' : '#111827' }}>
                                         {credit ? '+' : '−'}
@@ -223,7 +223,7 @@ export function WalletSection({ cards, cardsContent }: { cards: PaymentCard[]; c
                                         {t(`${K}.activity.status.${p.status}`, { defaultValue: t(`${K}.activity.status.other`) })} · {t(`${K}.activity.method.${p.method}`, { defaultValue: t(`${K}.activity.method.other`) })}
                                     </Text>
                                     <Text className="text-gray-500 font-outfit-regular text-[13px]">{formatLocalDateTime(p.createdAt, i18n.language)}</Text>
-                                    {info.payments[p.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 12, lineHeight: 16 }} numberOfLines={1} selectable>{info.payments[p.id].ref}</Text>}
+                                    {info.payments[p.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 13, lineHeight: 16 }} numberOfLines={1} selectable>{info.payments[p.id].ref}</Text>}
                                 </View>
                                 <Text className="font-outfit-bold text-sm text-gray-900">{formatMoney(paymentHeadline(p))}</Text>
                             </View>
