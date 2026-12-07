@@ -319,12 +319,19 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 <Card>
                     {parts.map((p, i) => (
                         <View key={p.id} style={{ marginHorizontal: 12, marginTop: 12, borderRadius: 14, backgroundColor: '#EDF0F6', borderWidth: 1, borderColor: OS.border }}>
-                            <View className="flex-row items-center gap-3 px-4 py-3">
-                                <TouchableOpacity onPress={() => toggle(p.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: p.checked }}>
-                                    <Checkbox checked={p.checked} size={20} />
-                                </TouchableOpacity>
-                                <TouchableOpacity className="flex-1" onPress={() => toggle(p.id)} activeOpacity={0.7}>
-                                    <Text className="font-outfit-medium text-[13px]" style={{ color: OS.text }}>{p.label}</Text>
+                            <View className="px-4 py-3" style={{ gap: 10 }}>
+                                <View className="flex-row items-center" style={{ gap: 12 }}>
+                                    <TouchableOpacity onPress={() => toggle(p.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: p.checked }}>
+                                        <Checkbox checked={p.checked} size={20} />
+                                    </TouchableOpacity>
+                                    <TouchableOpacity className="flex-1" onPress={() => toggle(p.id)} activeOpacity={0.7}>
+                                        <Text className="font-outfit-bold text-[15px]" style={{ color: OS.text }}>{p.label}</Text>
+                                    </TouchableOpacity>
+                                    <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`} className="items-center justify-center" style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: '#fff' }}>
+                                        <Ionicons name="close" size={15} color="#4A5470" />
+                                    </TouchableOpacity>
+                                </View>
+                                <View className="flex-row" style={{ gap: 10 }}>
                                     <TextInput
                                         value={p.sku ?? ''}
                                         onChangeText={(v) => setParts((ps) => ps.map((x) => (x.id === p.id ? { ...x, sku: v } : x)))}
@@ -333,26 +340,23 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                         autoCapitalize="characters"
                                         autoCorrect={false}
                                         accessibilityLabel={t(`${k}.skuLabel`, { part: p.label })}
-                                        className="font-outfit-medium text-[13px] mt-0.5 py-1"
-                                        style={{ color: OS.muted }}
+                                        className="flex-1 font-outfit-medium text-[13px] px-3"
+                                        style={{ minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: OS.border, backgroundColor: '#fff', color: OS.text }}
                                     />
-                                </TouchableOpacity>
-                                <View className="flex-row items-center px-3" style={{ minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: OS.border, backgroundColor: '#fff' }}>
-                                    <Text className="font-outfit-bold text-base" style={{ color: OS.mutedLight }}>$</Text>
-                                    <TextInput
-                                        value={p.price != null ? String(p.price) : ''}
-                                        onChangeText={(v) => setPrice(p.id, v)}
-                                        placeholder="0"
-                                        placeholderTextColor={OS.mutedLight}
-                                        keyboardType="decimal-pad"
-                                        accessibilityLabel={t(`${k}.priceLabel`, { part: p.label })}
-                                        className="font-outfit-bold text-base py-2 text-right"
-                                        style={{ width: 84, color: OS.blueDark }}
-                                    />
+                                    <View className="flex-row items-center px-3" style={{ minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: OS.border, backgroundColor: '#fff' }}>
+                                        <Text className="font-outfit-bold text-base" style={{ color: OS.mutedLight }}>$</Text>
+                                        <TextInput
+                                            value={p.price != null ? String(p.price) : ''}
+                                            onChangeText={(v) => setPrice(p.id, v)}
+                                            placeholder="0"
+                                            placeholderTextColor={OS.mutedLight}
+                                            keyboardType="decimal-pad"
+                                            accessibilityLabel={t(`${k}.priceLabel`, { part: p.label })}
+                                            className="font-outfit-bold text-base py-2 text-right"
+                                            style={{ width: 84, color: OS.blueDark }}
+                                        />
+                                    </View>
                                 </View>
-                                <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`} className="items-center justify-center" style={{ alignSelf: 'flex-start', width: 24, height: 24, borderRadius: 12, backgroundColor: '#E6EAF2' }}>
-                                    <Ionicons name="close" size={14} color="#4A5470" />
-                                </TouchableOpacity>
                             </View>
                         </View>
                     ))}
