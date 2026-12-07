@@ -316,83 +316,81 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
 
 
                 <Section title={t(`${k}.listTitle`)} sub={localObd ? t(`${k}.matched`) : t(`${k}.searchHint`)} />
-                <Card>
-                    <View className="flex-row gap-2 px-4 py-3">
-                        <TextInput
-                            value={search}
-                            onChangeText={setSearch}
-                            onSubmitEditing={addSearched}
-                            placeholder={t(`${k}.searchPh`)}
-                            placeholderTextColor={OS.mutedLight}
-                            returnKeyType="done"
-                            className="flex-1 font-outfit-medium text-[15px] px-4"
-                            style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: OS.border, backgroundColor: OS.page, color: OS.text }}
-                        />
-                        <TouchableOpacity onPress={addSearched} className="justify-center px-5" style={{ minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }}>
-                            <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t(`${k}.add`)}</Text>
-                        </TouchableOpacity>
-                    </View>
-                    {search.trim() ? (
-                        <View style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
-                            {suggestions.map((sg) => (
-                                <TouchableOpacity key={sg.id} onPress={() => addPart(sg.label)} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
-                                    <Ionicons name="add-circle-outline" size={20} color={OS.blue} />
-                                    <View className="flex-1">
-                                        <Text className="font-outfit-semibold text-[13px]" style={{ color: OS.text }}>{sg.label}</Text>
-                                        {vehicleText ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{[vehicleText, specs].filter(Boolean).join(' · ')}</Text> : null}
-                                    </View>
-                                </TouchableOpacity>
-                            ))}
-                            <TouchableOpacity onPress={addSearched} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10 }}>
-                                <Ionicons name="create-outline" size={20} color={OS.muted} />
-                                <Text className="flex-1 font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.addCustom`, { text: search.trim() })}</Text>
-                            </TouchableOpacity>
-                        </View>
-                    ) : null}
-                    {parts.map((p, i) => (
-                        <View key={p.id} style={{ marginHorizontal: 12, marginTop: 12, marginBottom: i === parts.length - 1 ? 12 : 0, borderRadius: 14, backgroundColor: '#EDF0F6', borderWidth: 1, borderColor: OS.border }}>
-                            <View className="px-4 py-3" style={{ gap: 10 }}>
-                                <View className="flex-row items-center" style={{ gap: 12 }}>
-                                    {/* Unticking a part takes it off the list. */}
-                                    <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: true }} accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`}>
-                                        <Checkbox checked size={20} />
-                                    </TouchableOpacity>
-                                    <Text className="flex-1 font-outfit-bold text-[15px]" style={{ color: OS.text }}>{p.label}</Text>
+                <View className="flex-row mx-4 mt-3.5" style={{ gap: 8 }}>
+                    <TextInput
+                        value={search}
+                        onChangeText={setSearch}
+                        onSubmitEditing={addSearched}
+                        placeholder={t(`${k}.searchPh`)}
+                        placeholderTextColor={OS.mutedLight}
+                        returnKeyType="done"
+                        className="flex-1 font-outfit-medium text-[15px] px-4"
+                        style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: OS.border, backgroundColor: '#fff', color: OS.text }}
+                    />
+                    <TouchableOpacity onPress={addSearched} className="justify-center px-5" style={{ minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }}>
+                        <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t(`${k}.add`)}</Text>
+                    </TouchableOpacity>
+                </View>
+                {search.trim() ? (
+                    <Card>
+                        {suggestions.map((sg) => (
+                            <TouchableOpacity key={sg.id} onPress={() => addPart(sg.label)} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                <Ionicons name="add-circle-outline" size={20} color={OS.blue} />
+                                <View className="flex-1">
+                                    <Text className="font-outfit-semibold text-[13px]" style={{ color: OS.text }}>{sg.label}</Text>
+                                    {vehicleText ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{[vehicleText, specs].filter(Boolean).join(' · ')}</Text> : null}
                                 </View>
-                                <View className="flex-row" style={{ gap: 10 }}>
+                            </TouchableOpacity>
+                        ))}
+                        <TouchableOpacity onPress={addSearched} accessibilityRole="button" className="flex-row items-center px-4 py-3" style={{ gap: 10 }}>
+                            <Ionicons name="create-outline" size={20} color={OS.muted} />
+                            <Text className="flex-1 font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.addCustom`, { text: search.trim() })}</Text>
+                        </TouchableOpacity>
+                    </Card>
+                ) : null}
+                {parts.map((p) => (
+                    <Card key={p.id}>
+                        <View className="px-4 py-3" style={{ gap: 10 }}>
+                            <View className="flex-row items-center" style={{ gap: 12 }}>
+                                {/* Unticking a part takes it off the list. */}
+                                <TouchableOpacity onPress={() => removePart(p.id)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: true }} accessibilityLabel={t(`${k}.removePart`, { part: p.label })} testID={`remove-part-${p.id}`}>
+                                    <Checkbox checked size={20} />
+                                </TouchableOpacity>
+                                <Text className="flex-1 font-outfit-bold text-[15px]" style={{ color: OS.text }}>{p.label}</Text>
+                            </View>
+                            <View className="flex-row" style={{ gap: 10 }}>
+                                <TextInput
+                                    value={p.sku ?? ''}
+                                    onChangeText={(v) => setParts((ps) => ps.map((x) => (x.id === p.id ? { ...x, sku: v } : x)))}
+                                    placeholder={t(`${k}.skuPh`)}
+                                    placeholderTextColor={OS.mutedLight}
+                                    autoCapitalize="characters"
+                                    autoCorrect={false}
+                                    accessibilityLabel={t(`${k}.skuLabel`, { part: p.label })}
+                                    className="flex-1 font-outfit-medium text-[13px] px-3"
+                                    style={{ minHeight: 48, borderRadius: 12, backgroundColor: OS.page, color: OS.text }}
+                                />
+                                <View className="flex-row items-center px-3" style={{ minHeight: 48, borderRadius: 12, backgroundColor: OS.page }}>
+                                    <Text className="font-outfit-bold text-base" style={{ color: OS.mutedLight }}>$</Text>
                                     <TextInput
-                                        value={p.sku ?? ''}
-                                        onChangeText={(v) => setParts((ps) => ps.map((x) => (x.id === p.id ? { ...x, sku: v } : x)))}
-                                        placeholder={t(`${k}.skuPh`)}
+                                        value={p.price != null ? String(p.price) : ''}
+                                        onChangeText={(v) => setPrice(p.id, v)}
+                                        placeholder="0"
                                         placeholderTextColor={OS.mutedLight}
-                                        autoCapitalize="characters"
-                                        autoCorrect={false}
-                                        accessibilityLabel={t(`${k}.skuLabel`, { part: p.label })}
-                                        className="flex-1 font-outfit-medium text-[13px] px-3"
-                                        style={{ minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: OS.border, backgroundColor: '#fff', color: OS.text }}
+                                        keyboardType="decimal-pad"
+                                        accessibilityLabel={t(`${k}.priceLabel`, { part: p.label })}
+                                        className="font-outfit-bold text-base py-2 text-right"
+                                        style={{ width: 84, color: OS.blueDark }}
                                     />
-                                    <View className="flex-row items-center px-3" style={{ minHeight: 48, borderRadius: 12, borderWidth: 1.5, borderColor: OS.border, backgroundColor: '#fff' }}>
-                                        <Text className="font-outfit-bold text-base" style={{ color: OS.mutedLight }}>$</Text>
-                                        <TextInput
-                                            value={p.price != null ? String(p.price) : ''}
-                                            onChangeText={(v) => setPrice(p.id, v)}
-                                            placeholder="0"
-                                            placeholderTextColor={OS.mutedLight}
-                                            keyboardType="decimal-pad"
-                                            accessibilityLabel={t(`${k}.priceLabel`, { part: p.label })}
-                                            className="font-outfit-bold text-base py-2 text-right"
-                                            style={{ width: 84, color: OS.blueDark }}
-                                        />
-                                    </View>
                                 </View>
                             </View>
                         </View>
-                    ))}
-                    <View className="flex-row justify-between px-4 py-3" style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
-                        <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
-                        <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>${partsTotal}</Text>
-                    </View>
-                </Card>
+                    </Card>
+                ))}
+                <View className="flex-row justify-between items-center mx-5 mt-4 px-0">
+                    <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
+                    <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>${partsTotal}</Text>
+                </View>
 
                 <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} />
                 {nearby === null ? (
