@@ -1,3 +1,4 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { HorizontalCards, MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, RequestFilterChips, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
@@ -347,8 +348,8 @@ export default function DashboardScreen() {
 
     if (isUserLoading) {
         return (
-            <View className="flex-1 bg-white justify-center items-center">
-                <ActivityIndicator size="large" color="#0047AB" />
+            <View className="flex-1 bg-white" style={{ padding: 20 }}>
+                <SkeletonCards count={3} />
             </View>
         );
     }
@@ -1065,8 +1066,8 @@ export default function DashboardScreen() {
 
     if (isLoadingAppointments && !loadedAppointmentsOnce.current && activeRequests.length === 0) {
         return (
-            <View className="flex-1 bg-white justify-center items-center">
-                <ActivityIndicator size="large" color="#0047AB" />
+            <View className="flex-1 bg-white" style={{ padding: 20 }}>
+                <SkeletonCards count={3} />
             </View>
         );
     }

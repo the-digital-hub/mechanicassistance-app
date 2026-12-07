@@ -1,3 +1,4 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { useAppointments, type Appointment } from '@/context/AppointmentsContext';
 import { useUser } from '@/context/UserContext';
@@ -11,7 +12,7 @@ import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
 import { Calendar, Clock, Navigation, HelpCircle, Zap, Car, Wrench, Lock, ArrowUpRight, DollarSign, Video, Timer, ShieldCheck } from 'lucide-react-native';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { FixedLocationMap } from '@/components/ui/FixedLocationMap';
 import { VideoCallZoneNote } from '@/components/video/VideoCallZoneNote';
@@ -340,8 +341,8 @@ export default function RequestDetailScreen() {
 
     if (loadingRequest) {
         return (
-            <View className="flex-1 justify-center items-center" style={{ backgroundColor: '#F4F6FC' }}>
-                <ActivityIndicator size="large" color="#0047AB" />
+            <View className="flex-1" style={{ backgroundColor: '#F4F6FC', padding: 20 }}>
+                <SkeletonCards count={3} />
             </View>
         );
     }

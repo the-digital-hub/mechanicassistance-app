@@ -1,3 +1,4 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { FONT } from '@/lib/ui/fonts';
 import { SwitchRoleSheet } from '@/components/profile/SwitchRoleSheet';
@@ -231,8 +232,8 @@ export default function ProfileScreen() {
   return (
     <View className="flex-1 px-6 pt-4" style={{ backgroundColor: '#F6F8FC' }}>
       {isLoading || !user ? (
-        <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#0047AB" />
+        <View className="flex-1">
+          <SkeletonCards count={3} />
         </View>
       ) : (
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabInset }}>

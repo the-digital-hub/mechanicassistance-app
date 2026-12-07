@@ -1,8 +1,9 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { CreditCard, ShieldCheck } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { QuoteDetails } from '@/components/scheduled/QuoteDetails';
 import { CARD_STYLE, Footer, Note, SC, StepHead, WizardHeader } from '@/components/scheduled/ui';
@@ -92,7 +93,7 @@ export default function ScheduledFinalQuoteScreen() {
         return (
             <View className="flex-1" style={{ backgroundColor: SC.page }}>
                 {header}
-                <View className="flex-1 items-center justify-center"><ActivityIndicator color={SC.blue} /></View>
+                <View className="flex-1" style={{ padding: 20 }}><SkeletonCards count={3} /></View>
             </View>
         );
     }

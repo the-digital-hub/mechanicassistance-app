@@ -1,8 +1,9 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { Ionicons } from '@expo/vector-icons';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { ActionBar, Body, FlowHeader, OS, PrimaryButton, cardShadow } from '@/components/on-site/ui';
 import { RatingFields } from '@/components/reviews/RatingFields';
 import { OWNER_REVIEW_TAGS } from '@/lib/reviews/tags';
@@ -78,7 +79,7 @@ export default function OwnerReviewScreen() {
         <View className="flex-1" style={{ backgroundColor: OS.page }}>
             <FlowHeader title={t(`${k}.title`)} onBack={close} closeIcon />
             {loading ? (
-                <View className="flex-1 items-center justify-center"><ActivityIndicator color={OS.blue} /></View>
+                <View className="flex-1" style={{ padding: 20 }}><SkeletonCards count={3} /></View>
             ) : finished ? (
                 <>
                     <View className="flex-1 items-center justify-center px-8">

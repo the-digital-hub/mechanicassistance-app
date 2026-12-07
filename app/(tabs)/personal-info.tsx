@@ -1,3 +1,4 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -194,8 +195,8 @@ export default function PersonalInfoScreen() {
 
     if (isLoading || !user) {
         return (
-            <View className="flex-1 bg-white justify-center items-center">
-                <ActivityIndicator size="large" color="#0047AB" />
+            <View className="flex-1 bg-white" style={{ padding: 20 }}>
+                <SkeletonCards count={3} />
             </View>
         );
     }

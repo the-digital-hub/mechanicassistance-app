@@ -1,3 +1,4 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { AttentionTimer } from '@/components/dashboard/AttentionExtras';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
@@ -6,7 +7,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ban, Calendar, Car, Check, Clock, DollarSign, Hourglass, Lock, MessageSquare, Send, ShieldCheck, Wrench, X, type LucideIcon } from 'lucide-react-native';
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 import { CARD_STYLE, Note, SC, StepHead, TextField, VehicleIdsRow, WizardHeader } from '@/components/scheduled/ui';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
@@ -183,7 +184,7 @@ function ScheduledRequestScreen() {
         return (
             <View className="flex-1" style={{ backgroundColor: SC.page }}>
                 {header}
-                <View className="flex-1 items-center justify-center"><ActivityIndicator color={SC.blue} /></View>
+                <View className="flex-1" style={{ padding: 20 }}><SkeletonCards count={3} /></View>
             </View>
         );
     }

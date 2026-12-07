@@ -1,8 +1,9 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
 import { Info } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Body, Card, FlowHeader, OS } from '@/components/on-site/ui';
 import { getTypeBar } from '@/components/ui/appointmentCardTheme';
 import { Stars } from '@/components/offer/OfferSections';
@@ -79,7 +80,7 @@ function OwnerReceipt({ id }: { id: string }) {
         <View className="flex-1" style={{ backgroundColor: OS.page }}>
             <FlowHeader title={t(`${k}.title`)} onBack={back} />
             {loading ? (
-                <View className="flex-1 items-center justify-center"><ActivityIndicator color={OS.blue} /></View>
+                <View className="flex-1" style={{ padding: 20 }}><SkeletonCards count={3} /></View>
             ) : (
                 <Body>
                     {payment ? (
@@ -243,7 +244,7 @@ function MechanicReceipt({ id }: { id: string }) {
         <View className="flex-1" style={{ backgroundColor: OS.page }}>
             <FlowHeader title={t(`${k}.title`)} onBack={back} />
             {loading ? (
-                <View className="flex-1 items-center justify-center"><ActivityIndicator color={OS.blue} /></View>
+                <View className="flex-1" style={{ padding: 20 }}><SkeletonCards count={3} /></View>
             ) : (
                 <Body>
                     {breakdown || earning || total > 0 ? (
