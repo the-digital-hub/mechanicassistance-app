@@ -30,7 +30,7 @@ export default function LanguageScreen() {
                             accessibilityRole="button"
                             accessibilityState={{ selected: on }}
                             testID={`settings-lang-${code}`}
-                            className="flex-row items-center px-6 py-5"
+                            className="flex-row items-center px-[20px] py-5"
                             style={{ borderBottomWidth: i === 0 ? 1 : 0, borderBottomColor: '#F3F4F6' }}
                         >
                             <Text className="flex-1 font-outfit-semibold text-lg" style={{ color: on ? '#1E56E3' : '#111827' }}>

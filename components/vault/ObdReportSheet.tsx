@@ -10,7 +10,7 @@ import type { VaultItem } from '@/lib/dao/VehicleVaultDAO';
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 
 const SEVERITY: Record<string, { color: string; bg: string }> = {
-    High: { color: '#B4231E', bg: '#FDECEC' },
+    High: { color: '#B4231E', bg: '#FBEDED' },
     Medium: { color: '#9A5B00', bg: '#FFF1D6' },
     Low: { color: '#4A5470', bg: '#E6EAF2' },
 };

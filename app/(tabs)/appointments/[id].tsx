@@ -111,7 +111,7 @@ const MECH = {
     mutedLight: '#8C96AE',
     border: '#E4EAF5',
     page: '#F6F8FC',
-    red: '#E53E3E',
+    red: '#CF6B6B',
     green: '#10B981',
     greenSoft: '#E6F7EF',
 };

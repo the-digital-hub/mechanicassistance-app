@@ -19,7 +19,7 @@ const OBD_CODE = /^[PBCU][0-3][0-9A-F]{3}$/;
 const VIN = /^[A-HJ-NPR-Z0-9]{17}$/;
 
 const SEVERITY_STYLE: Record<string, { color: string; bg: string }> = {
-    High: { color: '#B4231E', bg: '#FDECEC' },
+    High: { color: '#B4231E', bg: '#FBEDED' },
     Medium: { color: OS.orangeText, bg: OS.orangeSoft },
     Low: { color: OS.muted, bg: OS.page },
 };

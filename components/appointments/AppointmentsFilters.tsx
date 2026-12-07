@@ -94,7 +94,7 @@ export function AppointmentsFilterBar({ filters, onChange, scope, resultCount }:
                 >
                     <SlidersHorizontal size={20} color={count > 0 ? '#FFFFFF' : C.blue} />
                     {count > 0 ? (
-                        <View className="items-center justify-center" style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#E53E3E', borderWidth: 2, borderColor: C.page }}>
+                        <View className="items-center justify-center" style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#CF6B6B', borderWidth: 2, borderColor: C.page }}>
                             <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 15, color: '#FFFFFF' }}>{count}</Text>
                         </View>
                     ) : null}

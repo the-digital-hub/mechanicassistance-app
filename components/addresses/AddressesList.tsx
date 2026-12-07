@@ -86,7 +86,7 @@ export function AddressesList({ picking = false }: { picking?: boolean }) {
                             {visibleAddresses.map((address, position) => (
                                 <TouchableOpacity
                                     key={address.index}
-                                    className="flex-row items-center px-6 py-4"
+                                    className="flex-row items-center px-[20px] py-4"
                                     style={{ borderBottomWidth: position < visibleAddresses.length - 1 ? 1 : 0, borderBottomColor: '#F3F4F6' }}
                                     disabled={picking && (!address.id || savingId !== null)}
                                     onPress={() => {

@@ -571,7 +571,7 @@ export default function VideoCallWhenScreen() {
             />
             {/* Header — same as the other wizard steps */}
             <View
-                className="px-6 pt-20 pb-2 flex-row items-center justify-between"
+                className="px-[20px] pt-20 pb-2 flex-row items-center justify-between"
                 style={[ROUNDED_HEADER, { paddingTop: 63 }]}
             >
                 <TouchableOpacity onPress={() => (showReview ? leaveReview() : router.back())} testID="when-back">

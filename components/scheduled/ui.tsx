@@ -27,7 +27,7 @@ export const SC = {
     greenText: '#0E8A5F',
     amberSoft: '#FFF4E0',
     amberText: '#8A5200',
-    red: '#E53E3E',
+    red: '#CF6B6B',
 };
 
 export const CARD_STYLE = {
@@ -46,7 +46,7 @@ export const CARD_STYLE = {
 export function WizardHeader({ title, onBack, right }: { title: string; onBack?: () => void; right?: string }) {
     return (
         <View
-            className="px-6 pt-20 pb-2 flex-row items-center justify-between"
+            className="px-[20px] pt-20 pb-2 flex-row items-center justify-between"
             style={[ROUNDED_HEADER, { paddingTop: 63 }]}
         >
             {onBack ? <HeaderBackButton onPress={onBack} marginLeft={0} /> : <View style={{ width: 40 }} />}

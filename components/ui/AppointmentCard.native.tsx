@@ -48,7 +48,7 @@ const C = {
     mutedLight: '#8C96AE',
     borderSoft: '#EEF2FA',
     page: '#F6F8FC',
-    red: '#E53E3E',
+    red: '#CF6B6B',
     pastTile: '#EEF1F6',
 };
 

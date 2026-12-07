@@ -39,7 +39,7 @@ const STATUS_STYLES: Record<
     key: 'setup.legalDocs.statusApproved',
   },
   declined: {
-    bg: '#FEE2E2',
+    bg: '#FBEDED',
     color: '#CF6B6B',
     key: 'setup.legalDocs.statusDeclined',
   },

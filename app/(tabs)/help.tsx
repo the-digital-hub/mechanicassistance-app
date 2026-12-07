@@ -192,7 +192,7 @@ export default function HelpScreen() {
                 className="flex-row items-center gap-3 bg-white rounded-2xl px-4 py-4 mb-4"
                 style={CARD_SHADOW}
             >
-                <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: '#FEE2E2' }}>
+                <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: '#FBEDED' }}>
                     <Flag size={20} color="#CF6B6B" />
                 </View>
                 <View className="flex-1">

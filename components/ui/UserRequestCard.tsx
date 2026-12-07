@@ -124,7 +124,7 @@ export function UserRequestCard({
                 return {
                     label: t('dashboard.user.requestStatus.disputed'),
                     detail: t('dashboard.user.requestStatusDetail.disputed'),
-                    bg: '#FDECEC', color: '#C53030', dot: '#E53E3E',
+                    bg: '#FBEDED', color: '#C53030', dot: '#CF6B6B',
                 };
             default:
                 // A scheduled request whose window to receive offers is over is waiting for the owner, not searching.

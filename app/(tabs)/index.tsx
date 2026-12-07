@@ -497,7 +497,7 @@ export default function ProfileScreen() {
             return (
               <TouchableOpacity
                 key={item.key}
-                className="flex-row items-center px-6 py-4"
+                className="flex-row items-center px-[20px] py-4"
                 style={{
                   borderBottomWidth: opts.last && !(isGroup && open) ? 0 : 1,
                   borderBottomColor: '#F3F4F6',
@@ -510,7 +510,7 @@ export default function ProfileScreen() {
                   }}
                 accessibilityState={isGroup ? { expanded: open } : undefined}
               >
-                <View className={`w-12 h-12 rounded-full ${item.color ? 'bg-red-50' : 'bg-blue-50'} justify-center items-center mr-4`}>
+                <View className={`w-12 h-12 rounded-full ${item.color ? 'bg-[#FBEDED]' : 'bg-blue-50'} justify-center items-center mr-4`}>
                   <item.icon size={24} color={item.color || '#0047AB'} />
                 </View>
                 <Text className={`flex-1 font-outfit-semibold text-lg ${item.color ? 'text-[#CF6B6B]' : 'text-gray-900'}`}>

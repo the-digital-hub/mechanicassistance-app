@@ -8,7 +8,7 @@ import type { MaintenanceState, MaintenanceStep } from '@/lib/vault/maintenance'
 
 const INK = { text: '#0B1530', muted: '#6B7490', mutedLight: '#8C96AE', blue: '#1E56E3', border: '#EEF2FA', line: '#D5DEF0' };
 const TONES: Record<MaintenanceState, { dot: string; bg: string; fg: string }> = {
-    overdue: { dot: '#E53E3E', bg: '#FDECEC', fg: '#B42318' },
+    overdue: { dot: '#CF6B6B', bg: '#FBEDED', fg: '#B42318' },
     soon: { dot: '#F59E0B', bg: '#FFF4E0', fg: '#8A5200' },
     later: { dot: INK.blue, bg: '#EAF1FF', fg: INK.blue },
 };

@@ -620,7 +620,7 @@ export default function DashboardScreen() {
                         {(() => {
                             const cards = visibleRequests.map((request) => {
                                 const iconType = request.type === 'videocall' ? 'video' : request.type === 'scheduled' ? 'scheduled' : 'urgent';
-                                const iconBgColor = iconType === 'urgent' ? '#FEE2E2' : iconType === 'scheduled' ? '#EDE9FE' : '#DBEAFE';
+                                const iconBgColor = iconType === 'urgent' ? '#FBEDED' : iconType === 'scheduled' ? '#EDE9FE' : '#DBEAFE';
                                 const iconColor = iconType === 'urgent' ? '#CF6B6B' : iconType === 'scheduled' ? '#7C3AED' : '#0047AB';
                                 const serviceTypeLabel = request.type === 'videocall' ? t('requestAssistance.header.videoCall') : request.type === 'scheduled' ? t('requestAssistance.header.scheduled') : t('requestAssistance.header.immediate');
                                 const badge = request.type === 'immediate' ? t('dashboard.mechanic.urgent') : null;
@@ -671,7 +671,7 @@ export default function DashboardScreen() {
                                                             <Text className="text-gray-500 font-outfit-regular text-sm">{formatTimeAgo(request.date || request.updatedAt)}</Text>
                                                         </View>
                                                         {badge && (
-                                                            <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FEE2E2' }}>
+                                                            <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FBEDED' }}>
                                                                 <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#CF6B6B' }}>
                                                                     {badge}
                                                                 </Text>

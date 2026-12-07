@@ -72,7 +72,7 @@ export const BANNER_COLORS: Record<CardState, { bg: string; label: string; title
     inProgress: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
     scheduled: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
     awaitingConfirmation: { bg: '#FFF4E8', label: '#F59E0B', title: '#EA580C', hint: '#FB923C' },
-    disputed: { bg: '#FDECEC', label: '#E58A8A', title: '#C53030', hint: '#E53E3E' },
+    disputed: { bg: '#FBEDED', label: '#E58A8A', title: '#C53030', hint: '#CF6B6B' },
     completed: { bg: '#E7F6EE', label: '#6BAF8A', title: '#15803D', hint: '#22A35A' },
     notCharged: { bg: '#EEF0F4', label: '#9CA3AF', title: '#4B5563', hint: '#9CA3AF' },
     canceled: { bg: '#FBEAEA', label: '#E2A0A0', title: '#C25B5B', hint: '#D98585' },

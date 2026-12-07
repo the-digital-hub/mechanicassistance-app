@@ -27,7 +27,7 @@ const C = {
     greenText: '#0E8A5F',
     amberSoft: '#FFF4E0',
     amberText: '#8A5200',
-    red: '#E53E3E',
+    red: '#CF6B6B',
 };
 
 const CARD = {

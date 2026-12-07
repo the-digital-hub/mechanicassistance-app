@@ -43,7 +43,7 @@ export function CountdownBlocks({ deadline, tone = 'white', urgentUnderMinutes }
     const minutesLeft = Math.ceil(left / 60_000);
     const units = timeBlocks(left, t);
     const urgent = urgentUnderMinutes !== undefined && minutesLeft < urgentUnderMinutes;
-    const bg = tone === 'white' ? '#FFFFFF' : urgent ? '#FDECEC' : INK.soft;
+    const bg = tone === 'white' ? '#FFFFFF' : urgent ? '#FBEDED' : INK.soft;
     const ink = urgent ? '#B4231E' : INK.orangeText;
     return (
         <View className="flex-row" style={{ gap: 6 }} accessibilityLabel={units.map((u) => `${u.value} ${u.label}`).join(' ')} testID="countdown-blocks">

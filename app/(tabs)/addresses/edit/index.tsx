@@ -266,7 +266,7 @@ export default function EditAddressScreen() {
                     activeOpacity={0.8}
                     disabled={isLoading || isDeleting}
                     className="py-4 rounded-[14px] border items-center"
-                    style={{ borderColor: '#FCA5A5', backgroundColor: '#FEF2F2' }}
+                    style={{ borderColor: '#FCA5A5', backgroundColor: '#FBEDED' }}
                 >
                     {isDeleting ? (
                         <ActivityIndicator color="#CF6B6B" />

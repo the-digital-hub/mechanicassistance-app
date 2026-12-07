@@ -26,7 +26,7 @@ export const OS = {
     border: '#E4EAF5',
     borderSoft: '#EEF2FA',
     page: '#F6F8FC',
-    red: '#E53E3E',
+    red: '#CF6B6B',
     redSoft: '#FEF0F0',
     orange: '#F08A1C',
     orangeSoft: '#FEF4E2',

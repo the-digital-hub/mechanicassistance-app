@@ -43,7 +43,7 @@ export function CancelRequestLink({ appointmentId, align = 'flex-end', scheduled
             <Modal supportedOrientations={MODAL_ORIENTATIONS} transparent visible={visible} animationType="fade" onRequestClose={() => setVisible(false)}>
                 <View className="flex-1 justify-center items-center bg-black/40 px-6">
                     <View className="bg-white rounded-2xl w-full p-6 items-center shadow-lg">
-                        <View className="w-16 h-16 rounded-full border-2 border-red-500 items-center justify-center mb-4">
+                        <View className="w-16 h-16 rounded-full border-2 border-[#CF6B6B] items-center justify-center mb-4">
                             <X size={32} color="#CF6B6B" />
                         </View>
                         <Text className="text-xl font-outfit-medium text-blue-900 mb-2">{t('appointments.list.cancelModalTitle')}</Text>

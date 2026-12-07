@@ -98,7 +98,7 @@ export default function DateTimeScreen() {
     return (
         <View className="flex-1" style={{ backgroundColor: '#F4F6FC' }}>
             <View
-                className="px-6 pt-20 pb-2 flex-row items-center justify-between"
+                className="px-[20px] pt-20 pb-2 flex-row items-center justify-between"
                 style={[ROUNDED_HEADER, { paddingTop: 63 }]}
             >
                 <TouchableOpacity onPress={() => router.back()}>

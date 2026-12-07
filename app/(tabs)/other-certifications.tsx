@@ -91,7 +91,7 @@ export default function OtherCertificationsScreen() {
                     items.map((c) => {
                         const expired = isExpired(c.expiresAt);
                         const status = c.status === 'verified' ? chip(t(`${K}.status.verified`), AO.greenSoft, AO.greenText)
-                            : c.status === 'declined' ? chip(t(`${K}.status.declined`), '#FDECEC', '#B42318')
+                            : c.status === 'declined' ? chip(t(`${K}.status.declined`), '#FBEDED', '#B42318')
                             : chip(t(`${K}.status.pending`), '#FFF4E5', '#B25E09');
                         return (
                             <TouchableOpacity
@@ -116,7 +116,7 @@ export default function OtherCertificationsScreen() {
                                             {status}
                                             {c.expiresAt
                                                 ? expired
-                                                    ? chip(t(`${K}.expired`, { date: formatExpiry(c.expiresAt) }), '#FDECEC', '#B42318')
+                                                    ? chip(t(`${K}.expired`, { date: formatExpiry(c.expiresAt) }), '#FBEDED', '#B42318')
                                                     : chip(t(`${K}.validUntil`, { date: formatExpiry(c.expiresAt) }), AO.blueSoft, AO.blue)
                                                 : null}
                                         </View>

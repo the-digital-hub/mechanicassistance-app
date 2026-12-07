@@ -31,7 +31,7 @@ const TONES: Record<
     verified: { bg: '#D1FAE5', fg: '#047857', icon: 'checkmark-circle' },
     pending: { bg: '#FEF3C7', fg: '#B45309', icon: 'hourglass-outline' },
     unverified: { bg: '#F3F4F6', fg: '#4B5563', icon: 'shield-outline' },
-    declined: { bg: '#FEE2E2', fg: '#CF6B6B', icon: 'alert-circle-outline' },
+    declined: { bg: '#FBEDED', fg: '#CF6B6B', icon: 'alert-circle-outline' },
 };
 
 /**

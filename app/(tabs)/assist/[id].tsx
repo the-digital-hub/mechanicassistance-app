@@ -372,7 +372,7 @@ export default function RequestDetailScreen() {
                     </Text>
                 </View>
 
-                <View className="px-6">
+                <View className="px-[20px]">
                     {/* Header Card: service, urgency, budget */}
                     <View
                         className="bg-white rounded-2xl p-5 mb-4 flex-row items-center"
@@ -380,7 +380,7 @@ export default function RequestDetailScreen() {
                     >
                         <View
                             className="w-14 h-14 rounded-2xl justify-center items-center mr-4"
-                            style={{ backgroundColor: isUrgent ? '#FEE2E2' : '#E9F1FF' }}
+                            style={{ backgroundColor: isUrgent ? '#FBEDED' : '#E9F1FF' }}
                         >
                             {isVideo ? (
                                 <Video size={26} color="#0047AB" />
@@ -392,7 +392,7 @@ export default function RequestDetailScreen() {
                             <View className="flex-row items-center gap-2">
                                 <Text className="font-outfit-bold text-lg text-gray-900" numberOfLines={1}>{serviceLabel}</Text>
                                 {isUrgent && (
-                                    <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FEE2E2' }}>
+                                    <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FBEDED' }}>
                                         <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#CF6B6B' }}>{t('requestDetail.urgent')}</Text>
                                     </View>
                                 )}

@@ -174,7 +174,7 @@ export default function PhoneNumberScreen() {
         >
           <View className="flex-1 bg-black/40 justify-center items-center px-6">
             <View className="bg-white rounded-3xl w-full p-8 items-center shadow-xl">
-              <View className="w-16 h-16 bg-red-50 rounded-full justify-center items-center mb-6">
+              <View className="w-16 h-16 bg-[#FBEDED] rounded-full justify-center items-center mb-6">
                 <Ionicons name="alert-circle" size={32} color="#CF6B6B" />
               </View>
 

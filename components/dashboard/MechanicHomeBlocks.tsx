@@ -511,7 +511,7 @@ export function RequestTypeTabs<T extends string>({
                     >
                         {/* The word shrinks a little before it ever touches the count or the edge (long labels, large text sizes). */}
                         <Text className="font-outfit-bold" style={{ flexShrink: 1, fontSize: 15, color: on ? '#FFFFFF' : C.muted }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>{tab.label}</Text>
-                        <View className="items-center justify-center rounded-full" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, backgroundColor: on ? 'rgba(255,255,255,0.24)' : tab.alert ? '#E53E3E' : C.blueSoft }}>
+                        <View className="items-center justify-center rounded-full" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, backgroundColor: on ? 'rgba(255,255,255,0.24)' : tab.alert ? '#CF6B6B' : C.blueSoft }}>
                             <Text className="font-outfit-bold" style={{ fontSize: 13, color: on || tab.alert ? '#FFFFFF' : C.blue }}>{tab.count}</Text>
                         </View>
                     </TouchableOpacity>

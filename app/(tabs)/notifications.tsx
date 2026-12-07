@@ -42,7 +42,7 @@ const TONES = {
     green: { fg: '#0E8A5F', bg: '#E6F7EF' },
     violet: { fg: '#6D4AE0', bg: '#F0EBFF' },
     orange: { fg: '#C26A0A', bg: '#FFF4E5' },
-    red: { fg: '#D93636', bg: '#FDECEC' },
+    red: { fg: '#CF6B6B', bg: '#FBEDED' },
 } as const;
 
 type KindIcon = { Icon: LucideIcon; tone: keyof typeof TONES };
@@ -98,7 +98,7 @@ function DeleteAction({ onPress }: { onPress: () => void }) {
             activeOpacity={0.85}
             accessibilityRole="button"
             accessibilityLabel={t('notifications.delete')}
-            style={{ width: 96, backgroundColor: '#E5484D', alignItems: 'center', justifyContent: 'center', gap: 4 }}
+            style={{ width: 96, backgroundColor: '#CF6B6B', alignItems: 'center', justifyContent: 'center', gap: 4 }}
             testID="notification-delete"
         >
             <Trash2 size={22} color="#FFFFFF" />
@@ -293,7 +293,7 @@ export default function NotificationsScreen() {
     return (
         <GestureHandlerRootView className="flex-1" style={{ flex: 1, backgroundColor: '#F6F8FC' }}>
             <ScrollView className="flex-1" showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={200} contentContainerStyle={{ paddingBottom: tabInset }}>
-                <View className="px-6 pt-4 pb-4">
+                <View className="px-[20px] pt-4 pb-4">
                     {/* Section Badge */}
                     <View style={{ marginTop: 18 }}>
                       <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -314,7 +314,7 @@ export default function NotificationsScreen() {
                 </View>
 
                 {/* Tabs */}
-                <View className="px-6 flex-row items-center justify-between mb-3">
+                <View className="px-[20px] flex-row items-center justify-between mb-3">
                     <View className="flex-row" style={{ gap: 8 }}>
                         {([['all', t('notifications.all'), totals.all], ['unread', t('notifications.unread'), totals.unread]] as const).map(([id, label, count]) => {
                             const on = activeTab === id;
@@ -345,14 +345,14 @@ export default function NotificationsScreen() {
                     </TouchableOpacity>
                 </View>
 
-                <View className="px-6 mb-3">
+                <View className="px-[20px] mb-3">
                     <NotificationsToolbar query={query} onQuery={setQuery} groups={groups} onGroups={setGroups} />
                 </View>
 
                 {/* List */}
                 <View className="mb-10">
                     {filteredNotifications.length === 0 ? (
-                        <View className="px-6 py-16 items-center">
+                        <View className="px-[20px] py-16 items-center">
                             <View className="mb-4">
                                 <Bell size={40} color="#8C96AE" strokeWidth={1.5} />
                             </View>
@@ -374,7 +374,7 @@ export default function NotificationsScreen() {
                                 onSwipeableCloseStartDrag={() => blockPresses()}
                                 renderRightActions={() => <DeleteAction onPress={() => { blockPresses(); void deleteAndReport([notif.id]); }} />}
                                 onSwipeableOpen={() => blockPresses()}
-                                containerStyle={{ backgroundColor: '#E5484D' }}
+                                containerStyle={{ backgroundColor: '#CF6B6B' }}
                             >
                             <TouchableOpacity
                                 className={`px-6 py-5 border-b border-gray-50 ${notif.unread ? 'bg-blue-50/30' : ''}`}

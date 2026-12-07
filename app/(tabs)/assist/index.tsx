@@ -408,7 +408,7 @@ export default function AssistanceRequestsScreen() {
           <View className="gap-4">
             {filteredRequests.map((request) => {
               const iconType = request.type === 'videocall' ? 'video' : request.type === 'scheduled' ? 'scheduled' : 'urgent';
-              const iconBgColor = iconType === 'urgent' ? '#FEE2E2' : iconType === 'scheduled' ? '#EDE9FE' : '#DBEAFE';
+              const iconBgColor = iconType === 'urgent' ? '#FBEDED' : iconType === 'scheduled' ? '#EDE9FE' : '#DBEAFE';
               const iconColor = iconType === 'urgent' ? '#CF6B6B' : iconType === 'scheduled' ? '#7C3AED' : '#0047AB';
               const serviceTypeLabel = request.type === 'videocall'
                 ? t('requestAssistance.header.videoCall')
@@ -459,7 +459,7 @@ export default function AssistanceRequestsScreen() {
                             {serviceTypeLabel}
                           </Text>
                           {badge && (
-                            <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FEE2E2' }}>
+                            <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FBEDED' }}>
                               <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#CF6B6B' }}>
                                 {badge}
                               </Text>
@@ -677,7 +677,7 @@ function SearchRow({ value, onChange, placeholder, active, onOpen, label, testID
       >
         <SlidersHorizontal size={22} color={active > 0 ? '#FFFFFF' : '#1E56E3'} />
         {active > 0 ? (
-          <View className="items-center justify-center" style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#E53E3E', borderWidth: 2, borderColor: '#F6F8FC' }}>
+          <View className="items-center justify-center" style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#CF6B6B', borderWidth: 2, borderColor: '#F6F8FC' }}>
             <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 15, color: '#FFFFFF' }}>{active}</Text>
           </View>
         ) : null}

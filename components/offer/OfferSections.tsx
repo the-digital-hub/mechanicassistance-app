@@ -17,7 +17,7 @@ export const AO = {
     borderSoft: '#EEF2FA',
     border: '#E4EAF5',
     page: '#F6F8FC',
-    red: '#E53E3E',
+    red: '#CF6B6B',
     orange: '#C26A0A',
     orangeSoft: '#FFF4E5',
     green: '#10B981',

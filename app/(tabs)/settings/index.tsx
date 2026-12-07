@@ -58,7 +58,7 @@ export default function SettingsScreen() {
                 {menuItems.map((item, index) => (
                     <TouchableOpacity
                         key={index}
-                        className="flex-row items-center px-6 py-4"
+                        className="flex-row items-center px-[20px] py-4"
                         style={{ borderBottomWidth: index < menuItems.length - 1 ? 1 : 0, borderBottomColor: '#F3F4F6' }}
                         onPress={() => router.push(item.route)}
                     >

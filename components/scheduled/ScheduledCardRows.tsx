@@ -14,7 +14,7 @@ type WhenParts = { days: string; window: string; startTime: string } | null;
 const CONDITION_TONE: Record<string, { bg: string; fg: string }> = {
     drivable: { bg: '#E7F8F1', fg: '#0E8A5F' },
     unsafe_to_drive: { bg: '#FFF4E0', fg: '#8A5200' },
-    pushable_only: { bg: '#FDECEC', fg: '#B42318' },
+    pushable_only: { bg: '#FBEDED', fg: '#B42318' },
 };
 
 /** A value as a coloured pill, with an optional icon in front. */
