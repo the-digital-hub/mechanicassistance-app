@@ -1915,7 +1915,7 @@
         "nearbyTitle": "Parts stores near you",
         "nearbySub": "Around the job address. Pick the one where you will buy the parts",
         "nearbyLoading": "Looking for stores near you…",
-        "nearbyEmpty": "No parts stores found nearby. Search for the part above and call ahead.",
+        "nearbyEmpty": "No auto-parts stores found near the job address.",
         "openUntil": "Open until {{time}}",
         "openNow": "Open now",
         "closed": "Closed now",

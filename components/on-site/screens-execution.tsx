@@ -75,7 +75,6 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
     const [showObdUpload, setShowObdUpload] = React.useState(false);
     const [parts, setParts] = React.useState<Part[]>(() => (obdFilled ? suggested() : []));
     const [search, setSearch] = React.useState('');
-    const [shopOpen, setShopOpen] = React.useState(false);
     const [approval, setApproval] = React.useState<'idle' | 'sent' | 'approved'>('idle');
     const [fallbackStore] = React.useState(() => STORES[Math.floor(Math.random() * STORES.length)]);
     // The stores around the technician (Google Places) and the one chosen.
@@ -90,16 +89,15 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
         const lng = jobLocation?.lng ?? pos?.coords.longitude;
         const found = lat != null && lng != null ? await searchNearbyPartsStores(lat, lng) : [];
         // The ones open right now first: that is the one that can sell the part today.
-        setNearby([...found].sort((x, y) => Number(y.openNow === true) - Number(x.openNow === true)));
+        const sorted = [...found].sort((x, y) => Number(y.openNow === true) - Number(x.openNow === true));
+        setNearby(sorted);
+        setStoreId(sorted[0]?.id ?? null); // the first one is pre-picked; tapping another changes it
         setSearching(false);
     };
     const chosen = nearby?.find((n) => n.id === storeId) ?? null;
     const store: Store = chosen
         ? { name: chosen.name, address: chosen.address, latitude: chosen.latitude, longitude: chosen.longitude, distanceMiles: chosen.distanceMiles, etaMinutes: Math.max(3, Math.round((chosen.distanceMiles / 25) * 60)) }
         : fallbackStore;
-    // Picking an open store is the confirmation; the manual check only stands in when Google found none.
-    const noStores = nearby !== null && nearby.length === 0;
-    const shopConfirmed = chosen ? chosen.openNow !== false : noStores && shopOpen;
     const closeTime = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
     const vehicleText = vehicleSearchText(vehicle);
     // What the VIN adds to the name: trim, engine, drive. Without it the counter can't tell which brake pads fit.
@@ -281,16 +279,12 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                             </TouchableOpacity>
                         </View>
                     ) : nearby.length === 0 ? (
-                        <>
-                            <Text className="font-outfit-regular text-[13px] px-4 py-4" style={{ color: OS.muted }}>{t(`${k}.nearbyEmpty`)}</Text>
-                            <TouchableOpacity onPress={() => setShopOpen((v) => !v)} accessibilityRole="checkbox" accessibilityState={{ checked: shopOpen }} className="flex-row items-start gap-3 px-4 pb-4">
-                                <View style={{ marginTop: 1 }}><Checkbox checked={shopOpen} size={20} /></View>
-                                <View className="flex-1">
-                                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{t(`${k}.shopOpen`)}</Text>
-                                    <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }}>{t(`${k}.shopOpenSub`)}</Text>
-                                </View>
+                        <View className="px-4 py-4">
+                            <Text className="font-outfit-regular text-[13px] mb-3" style={{ color: OS.muted }}>{t(`${k}.nearbyEmpty`)}</Text>
+                            <TouchableOpacity onPress={() => { setNearby(null); void findStores(); }} accessibilityRole="button" className="items-center py-3" style={{ borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }}>
+                                <Text className="font-outfit-bold text-sm" style={{ color: '#4A5470' }}>{t(`${k}.findStores`)}</Text>
                             </TouchableOpacity>
-                        </>
+                        </View>
                     ) : (
                         nearby.slice(0, 5).map((n, i, list) => {
                             const selected = n.id === storeId;
@@ -336,9 +330,8 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                         {approval === 'idle' ? (
                             <TouchableOpacity
                                 onPress={() => setApproval('sent')}
-                                disabled={!shopConfirmed}
-                                className="items-center py-3.5"
-                                style={{ borderRadius: 13, backgroundColor: shopConfirmed ? OS.blue : OS.blueIce }}
+                                                                className="items-center py-3.5"
+                                style={{ borderRadius: 13, backgroundColor: OS.blue }}
                             >
                                 <Text className="text-white font-outfit-bold text-sm">{t(`${k}.sendApproval`)}</Text>
                             </TouchableOpacity>
@@ -363,7 +356,7 @@ export function ScreenBuyParts({ obdFilled, vehicle, vin, jobLocation, onDone }:
                 <PrimaryButton
                     label={t(`${k}.confirm`)}
                     onPress={() => onDone({ partsTotal, parts: parts.filter((p) => p.checked), store, receiptCode })}
-                    disabled={!(shopConfirmed && approval === 'approved')}
+                    disabled={approval !== 'approved'}
                 />
             </ActionBar>
         </>
