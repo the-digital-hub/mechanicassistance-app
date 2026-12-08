@@ -70,7 +70,7 @@ export function Section({ title, sub, action, iconAction }: { title: string; sub
     return (
         <View className="px-5 mt-6">
             <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
-                <Text className="flex-1 font-outfit-bold text-base" style={{ color: OS.text }}>{title}</Text>
+                <Text className="flex-1 font-outfit-bold" style={{ ...TYPE.section, color: OS.text }}>{title}</Text>
                 {action ? (
                     <TouchableOpacity onPress={action.onPress} accessibilityRole="button" activeOpacity={0.85} testID={action.testID} className="flex-row items-center rounded-full" style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: OS.blueSoft }}>
                         <Ionicons name="swap-horizontal" size={15} color={OS.blue} />
