@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { useSocket } from '@/context/SocketContext';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
@@ -98,7 +99,18 @@ export default function OnSiteFlowScreen() {
         };
     }, [id]);
     const [doneVariant, setDoneVariant] = React.useState<DoneVariant>('completed');
-    const [partsOrder, setPartsOrder] = React.useState<PartsOrder | null>(null);
+    // The parts bought are only known here (the visit has no field for them yet): kept on the device so a reload or reopening the job does not lose them.
+    const partsKey = `partsOrder:${id}`;
+    const [partsOrder, setPartsOrderState] = React.useState<PartsOrder | null>(null);
+    const setPartsOrder = React.useCallback((order: PartsOrder | null) => {
+        setPartsOrderState(order);
+        void (order ? AsyncStorage.setItem(partsKey, JSON.stringify(order)) : AsyncStorage.removeItem(partsKey)).catch(() => undefined);
+    }, [partsKey]);
+    React.useEffect(() => {
+        let alive = true;
+        AsyncStorage.getItem(partsKey).then((raw) => { if (alive && raw) setPartsOrderState((cur) => cur ?? (JSON.parse(raw) as PartsOrder)); }).catch(() => undefined);
+        return () => { alive = false; };
+    }, [partsKey]);
     const [redirectReason, setRedirectReason] = React.useState<RedirectReason | null>(null);
     const [vinCapture, setVinCapture] = React.useState<VinCapture | null>(null);
 
