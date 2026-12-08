@@ -84,12 +84,19 @@ export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open', shop = f
             )}
             <View style={{ flex: 1, minWidth: 0 }}>
                 <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: AO.muted }}>{t(shop ? `${K}.assignedShop` : `${K}.assignedTechnician`)}</Text>
+                {/* At a shop: the business name is the title, and the person who will attend goes under it. */}
                 <View className="flex-row items-center" style={{ gap: 6, marginTop: 1 }}>
                     <Text className="font-outfit-bold" numberOfLines={1} style={{ fontSize: 15, color: AO.text, letterSpacing: -0.2, flexShrink: 1 }}>
                         {(shop && shopInfo?.name) || (mechanic?.displayName ?? t('requestAssistance.mechanicFound.technicianFallback'))}
                     </Text>
-                    {mechanic?.avgRating != null && <Stars rating={mechanic.avgRating} />}
+                    {!(shop && shopInfo?.name) && mechanic?.avgRating != null && <Stars rating={mechanic.avgRating} />}
                 </View>
+                {shop && shopInfo?.name && mechanic?.displayName ? (
+                    <View className="flex-row items-center" style={{ gap: 6, marginTop: 1 }}>
+                        <Text className="font-outfit-semibold" numberOfLines={1} style={{ fontSize: 13, color: AO.muted, flexShrink: 1 }} testID="owner-shop-person">{mechanic.displayName}</Text>
+                        {mechanic.avgRating != null && <Stars rating={mechanic.avgRating} />}
+                    </View>
+                ) : null}
                 {shop && shopInfo?.address ? (
                     <Text className="font-outfit-regular" numberOfLines={2} style={{ fontSize: 13, lineHeight: 18, color: AO.muted, marginTop: 2 }} testID="owner-shop-address">{shopInfo.address}</Text>
                 ) : null}
