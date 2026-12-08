@@ -1993,7 +1993,7 @@
         "goEyebrow": "Parts approved",
         "partsToBuy": "Parts to buy",
         "confirm": "Head out for the parts",
-        "run": { "title": "Out getting the parts", "subtitle": "Buy them and come back to the job. The assistance continues when you're back.", "back": "I'm back at the job" },
+        "run": { "title": "Out getting the parts", "subtitle": "Buy them and come back to the job. When you're back, start the repair.", "back": "Start the repair" },
         "parts": {
           "p1": "Battery (Group 35, AGM)",
           "p2": "Serpentine belt",

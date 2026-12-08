@@ -1994,7 +1994,7 @@
         "goEyebrow": "Repuestos aprobados",
         "partsToBuy": "Repuestos a comprar",
         "confirm": "Salir a buscar los repuestos",
-        "run": { "title": "Saliste a buscar los repuestos", "subtitle": "Comprá y volvé al trabajo. La asistencia sigue cuando regreses.", "back": "Ya volví al trabajo" },
+        "run": { "title": "Saliste a buscar los repuestos", "subtitle": "Comprá y volvé al trabajo. Cuando regreses, empezá la reparación.", "back": "Empezar la reparación" },
         "parts": {
           "p1": "Batería (Grupo 35, AGM)",
           "p2": "Correa de accesorios",
