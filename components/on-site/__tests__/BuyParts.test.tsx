@@ -20,6 +20,7 @@ jest.mock('@/lib/parts', () => {
         ...actual,
         searchNearbyPartsStores: (...args: unknown[]) => { searched.push(args); return Promise.resolve([
             { id: 's1', name: 'AutoZone', address: '1 Main St', latitude: 25.77, longitude: -80.19, distanceMiles: 1.2, openNow: true, closesAt: '2026-12-07T23:00:00Z', phone: '(305) 555-0100' },
+            ...((args[2] as string[]).includes('tires') ? [{ id: 't1', name: 'Tire Kingdom', kind: 'tires', address: '9 Wheel Rd', latitude: 25.78, longitude: -80.2, distanceMiles: 2.5, openNow: true }] : []),
         ]); },
     };
 });
@@ -69,6 +70,24 @@ describe('ScreenBuyParts', () => {
         expect(tree.queryByTestId('stores-filter')).toBeNull();
         fireEvent.press(tree.getByTestId('change-store'));
         expect(tree.getByTestId('stores-filter')).toBeTruthy(); // the list / map switch is the icon button next to the title
+    });
+
+    it('lets the technician pick one store per kind of shop (tire shop and parts store) and keeps both in the order', async () => {
+        const onDone = jest.fn();
+        const tree = render(<ScreenBuyParts obdFilled={false} vehicle="Ford Mustang (2024)" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={onDone} />);
+        for (const label of ['Front brake pads', 'Tires']) {
+            fireEvent.changeText(tree.getByPlaceholderText('appointments.onSite.buyParts.searchPh'), label === 'Tires' ? 'tire' : 'brake');
+            fireEvent.press(tree.getByText(label === 'Tires' ? /Tire/ : label));
+        }
+        fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
+        await act(async () => {});
+        const radios = tree.getAllByRole('radio');
+        expect(radios).toHaveLength(2);
+        fireEvent.press(radios[0]);
+        expect(tree.queryByTestId('change-store')).toBeNull(); // the tire shop is still to pick: the list stays open
+        fireEvent.press(tree.getAllByRole('radio')[1]);
+        expect(tree.getByTestId('change-store')).toBeTruthy();
+        expect(tree.getAllByRole('radio')).toHaveLength(2); // both chosen stores shown
     });
 
     it('has no shop-is-open check: the owner approval is the only gate', async () => {

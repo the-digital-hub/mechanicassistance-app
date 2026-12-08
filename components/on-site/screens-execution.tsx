@@ -53,6 +53,8 @@ export interface PartsOrder {
     partsTotal: number;
     parts: Part[];
     store: Store;
+    /** Every store chosen (one per kind of shop: the tires at a tire shop, the rest at the parts store); `store` is the first. */
+    stores?: Store[];
 }
 
 export interface RedirectReason {
@@ -169,7 +171,10 @@ export function PartsSummary({ order, onChangeStore }: { order: PartsOrder; /** 
                     </View>
                 </Card>
             ) : (
-                <PartsStoreCard store={store} />
+                <>
+                    <PartsStoreCard store={store} />
+                    {(order.stores ?? []).slice(1).map((s2) => <View key={`${s2.name}-${s2.address}`} className="mt-3"><PartsStoreCard store={s2} /></View>)}
+                </>
             )}
         </>
     );
@@ -191,21 +196,38 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
     const [fallbackStore] = React.useState(() => STORES[Math.floor(Math.random() * STORES.length)]);
     // The stores around the technician (Google Places) and the one chosen.
     const [nearby, setNearby] = React.useState<NearbyStore[] | null>(null);
-    const [storeId, setStoreId] = React.useState<string | null>(null);
+    // One store per kind of shop (a tire shop for the tires, the parts store for the rest): the technician can pick more than one.
+    const [storeIds, setStoreIds] = React.useState<string[]>([]);
+    const storeId = storeIds[0] ?? null;
     // Once the technician picks a store the list folds into that store (with "Change store"); the pre-picked first one keeps the list open.
     const [picking, setPicking] = React.useState(true);
-    const pickStore = (id: string | null) => { setStoreId(id); setPicking(id === null); };
+    const pickStore = (id: string) => {
+        const target = nearby?.find((n) => n.id === id);
+        if (!target) return;
+        const kindOf = (n: NearbyStore) => n.kind ?? 'parts';
+        const next = storeIds.includes(id)
+            ? storeIds.filter((x) => x !== id)
+            // Picking another store of the same kind swaps it in.
+            : [...storeIds.filter((x) => { const o = nearby?.find((n) => n.id === x); return !o || kindOf(o) !== kindOf(target); }), id];
+        setStoreIds(next);
+        // The list folds once every kind of shop the list needs has its store; until then it stays open for the next pick.
+        const picked = new Set(next.map((x) => { const o = nearby?.find((n) => n.id === x); return o ? kindOf(o) : 'parts'; }));
+        setPicking(next.length === 0 || !neededKinds.every((kd) => picked.has(kd)));
+    };
     // How the stores are shown (list or map, closest or open first, hide the closed): the sheet behind the filter button. Starts on the list.
     const [storesFilter, setStoresFilter] = React.useState<StoresFilter>(DEFAULT_STORES_FILTER);
     const [filterOpen, setFilterOpen] = React.useState(false);
     const viewMode = storesFilter.view;
     const shown = React.useMemo(() => {
         const list = (nearby ?? []).filter((n) => !storesFilter.onlyOpen || n.openNow !== false);
-        return sortStores(list, storesFilter.sort).slice(0, 5);
+        // Up to 5 of each kind of shop, so the tire shops are not crowded out by the parts stores (or the other way round).
+        const counts: Record<string, number> = {};
+        return sortStores(list, storesFilter.sort).filter((n) => { const kd = n.kind ?? 'parts'; counts[kd] = (counts[kd] ?? 0) + 1; return counts[kd] <= 5; });
     }, [nearby, storesFilter]);
     const [searching, setSearching] = React.useState(false);
     // The kinds of shop the parts on the list need (a tire shop for the tires), and the ones the last search was made for.
     const kindsKey = storeKindsFor(parts.filter((p) => p.checked).map((p) => p.label)).slice().sort().join(',');
+    const neededKinds = storeKindsFor(parts.filter((p) => p.checked).map((p) => p.label));
     const [searchedKey, setSearchedKey] = React.useState<string | null>(null);
     const findStores = async () => {
         setSearching(true);
@@ -219,14 +241,15 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         // The ones open right now first (that is the one that can sell the part today), then A to Z.
         const sorted = sortStores(found, DEFAULT_STORES_FILTER.sort);
         setNearby(sorted);
-        setStoreId(null); // none is picked for the technician: it is their choice
+        setStoreIds([]); // none is picked for the technician: it is their choice
         setPicking(true);
         setSearching(false);
     };
-    const chosen = nearby?.find((n) => n.id === storeId) ?? null;
-    const store: Store = chosen
-        ? { name: chosen.name, address: chosen.address, latitude: chosen.latitude, longitude: chosen.longitude, distanceMiles: chosen.distanceMiles, phone: chosen.phone, etaMinutes: Math.max(3, Math.round((chosen.distanceMiles / 25) * 60)) }
-        : fallbackStore;
+    const chosenAll = storeIds.map((x) => nearby?.find((n) => n.id === x)).filter((n): n is NearbyStore => !!n);
+    const chosen = chosenAll[0] ?? null;
+    const toStore = (c: NearbyStore): Store => ({ name: c.name, address: c.address, latitude: c.latitude, longitude: c.longitude, distanceMiles: c.distanceMiles, phone: c.phone, etaMinutes: Math.max(3, Math.round((c.distanceMiles / 25) * 60)) });
+    const store: Store = chosen ? toStore(chosen) : fallbackStore;
+    const otherStores = chosenAll.slice(1).map(toStore);
     // The drive from the job to the chosen store, drawn on the approved screen with its time (the estimate on the store stands in while it loads).
     const [route, setRoute] = React.useState<DrivingRoute | null>(null);
     const routeMapRef = React.useRef<MapView | null>(null);
@@ -328,10 +351,10 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
     const partsTotal = parts.filter((p) => p.checked).reduce((s, p) => s + (p.price ?? 0), 0);
 
     const renderStore = (n: NearbyStore, i: number, list: NearbyStore[]) => {
-                            const selected = n.id === storeId;
+                            const selected = storeIds.includes(n.id);
                             return (
                                 <View key={n.id} className="px-4 py-3" style={i < list.length - 1 ? { borderBottomWidth: 1, borderBottomColor: OS.borderSoft } : undefined}>
-                                    <TouchableOpacity onPress={() => pickStore(selected ? null : n.id)} activeOpacity={0.7} accessibilityRole="radio" accessibilityState={{ selected }} className="flex-row items-start gap-3">
+                                    <TouchableOpacity onPress={() => pickStore(n.id)} activeOpacity={0.7} accessibilityRole="radio" accessibilityState={{ selected }} className="flex-row items-start gap-3">
                                         <View style={{ marginTop: 1 }}><Checkbox checked={selected} size={20} /></View>
                                         <View className="flex-1">
                                             <Text className="font-outfit-bold text-[15px]" style={{ color: OS.text }}>{n.name}</Text>
@@ -434,6 +457,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         </View>
                     </View>
                     <View className="mt-3"><PartsStoreCard store={store} /></View>
+                    {otherStores.map((o) => <View key={`${o.name}-${o.address}`} className="mt-3"><PartsStoreCard store={o} /></View>)}
                     <Section title={t(`${k}.partsToBuy`)} />
                     <Card>
                         {chosen.map((p) => (
@@ -452,7 +476,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                     </Card>
                 </Body>
                 <ActionBar>
-                    <PrimaryButton label={t(`${k}.confirm`)} onPress={() => onDone({ partsTotal, parts: chosen, store })} />
+                    <PrimaryButton label={t(`${k}.confirm`)} onPress={() => onDone({ partsTotal, parts: chosen, store, stores: [store, ...otherStores] })} />
                 </ActionBar>
             </>
         );
@@ -584,7 +608,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 ) : (
                     <Card>
                         {chosen && !picking ? (
-                            renderStore(chosen, 0, [chosen])
+                            chosenAll.map((c, i, list) => renderStore(c, i, list))
                         ) : (
                         <>
                             {shown.length === 0 ? (
@@ -606,11 +630,11 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                         >
                                             {jobLocation ? <Marker coordinate={{ latitude: jobLocation.lat, longitude: jobLocation.lng }} title={t(`${k}.jobHere`)} pinColor="#2B66F8" /> : null}
                                             {shown.map((n) => (
-                                                <Marker key={n.id} coordinate={{ latitude: n.latitude, longitude: n.longitude }} title={n.name} pinColor={n.id === storeId ? '#1FA971' : '#CF6B6B'} onPress={() => pickStore(n.id)} />
+                                                <Marker key={n.id} coordinate={{ latitude: n.latitude, longitude: n.longitude }} title={n.name} pinColor={storeIds.includes(n.id) ? '#1FA971' : '#CF6B6B'} onPress={() => pickStore(n.id)} />
                                             ))}
                                         </MapView>
                                     </View>
-                                    {chosen ? renderStore(chosen, 0, [chosen]) : <Text className="font-outfit-regular text-[13px] px-4 py-3" style={{ color: OS.muted }}>{t(`${k}.pickOnMap`)}</Text>}
+                                    {chosenAll.length > 0 ? chosenAll.map((c, i, list) => renderStore(c, i, list)) : <Text className="font-outfit-regular text-[13px] px-4 py-3" style={{ color: OS.muted }}>{t(`${k}.pickOnMap`)}</Text>}
                                 </>
                             )}
                         </>
