@@ -111,6 +111,8 @@ function OwnerReceipt({ id }: { id: string }) {
                                     title: t(`${k}.owner.payment`),
                                     rows: [
                                         ...(method ? [{ key: 'method', label: t(`${k}.owner.paidWith`), value: method }] : []),
+                                        // A short, traceable reference of the payment (support can find it by these characters).
+                                        ...(charges.length > 0 ? [{ key: 'pid', label: t(`${k}.owner.paymentId`), value: charges.map((c) => `#${c.id.replace(/-/g, '').slice(0, 8).toUpperCase()}`).join(', ') }] : []),
                                         ...(charges.length > 1 ? charges.map((c) => ({ key: c.id, label: purposeLabel(c.purpose), value: money(c.amountCharged) })) : []),
                                         ...(refunded ? [{ key: 'refund', label: t(`${k}.owner.refunded`), value: `-${money(String(refundedTotal))}`, danger: true }] : []),
                                     ],

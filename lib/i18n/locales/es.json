@@ -2444,6 +2444,7 @@
         "paidTitle": "Pagaste",
         "payment": "Pago",
         "paidWith": "Pagado con",
+        "paymentId": "ID de pago",
         "charged": "Cobrado",
         "totalCharged": "Total cobrado",
         "refunded": "Reembolsado",

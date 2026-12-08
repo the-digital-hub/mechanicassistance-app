@@ -2443,6 +2443,7 @@
         "paidTitle": "You paid",
         "payment": "Payment",
         "paidWith": "Paid with",
+        "paymentId": "Payment ID",
         "charged": "Charged",
         "totalCharged": "Total charged",
         "refunded": "Refunded",
