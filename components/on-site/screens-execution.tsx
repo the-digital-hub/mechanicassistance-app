@@ -15,7 +15,7 @@ import { partsRequestDAO, PartsRequest } from '@/lib/dao/PartsRequestDAO';
 import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
-import { ExtraCaptures, useExistingCaptures } from './MediaSlot';
+import { ProofCapture } from './MediaSlot';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
     ActionBar, Body, Card, Checkbox, Eyebrow, InfoRow, Intro, MaintenanceChecklist, NoteInput, OS,
@@ -741,7 +741,17 @@ function WorkNotesList({ value, onChange }: { value: string; onChange: (next: st
                 </View>
             ) : null}
 
-            <View style={{ marginTop: 12, gap: 8 }}>
+            {/* Quick titles for the usual jobs: one tap fills the title, then only the story is left to write. */}
+            <View className="flex-row flex-wrap" style={{ gap: 8, marginTop: 14 }}>
+                {(['chipBrakes', 'chipOil', 'chipBattery', 'chipAC', 'chipTires', 'chipDiagnosis'] as const).map((c) => (
+                    <TouchableOpacity key={c} onPress={() => { setTitle(t(`${k}.${c}`)); bodyRef.current?.focus(); }} activeOpacity={0.8} accessibilityRole="button" style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: title === t(`${k}.${c}`) ? OS.blue : '#EAF1FF' }}>
+                        <Text className="font-outfit-semibold" style={{ fontSize: 14, color: title === t(`${k}.${c}`) ? '#FFFFFF' : '#1E56E3' }}>{t(`${k}.${c}`)}</Text>
+                    </TouchableOpacity>
+                ))}
+            </View>
+
+            {/* One card: the title on top, the story under it, the way to dictate at the bottom. */}
+            <View style={{ marginTop: 12, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: OS.border, overflow: 'hidden' }}>
                 <TextInput
                     value={title}
                     onChangeText={setTitle}
@@ -751,8 +761,8 @@ function WorkNotesList({ value, onChange }: { value: string; onChange: (next: st
                     autoCapitalize="sentences"
                     placeholder={t(`${k}.notesTitlePh`)}
                     placeholderTextColor={OS.mutedLight}
-                    className="font-outfit-semibold"
-                    style={{ ...field, height: 50, paddingHorizontal: 14 }}
+                    className="font-outfit-bold"
+                    style={{ height: 54, paddingHorizontal: 16, fontSize: 18, color: OS.text, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}
                     testID="work-note-title"
                 />
                 <TextInput
@@ -766,26 +776,26 @@ function WorkNotesList({ value, onChange }: { value: string; onChange: (next: st
                     placeholder={t(`${k}.notesBodyPh`)}
                     placeholderTextColor={OS.mutedLight}
                     className="font-outfit-regular"
-                    style={{ ...field, minHeight: 120, paddingHorizontal: 14, paddingTop: 13, paddingBottom: 13, lineHeight: 22 }}
+                    style={{ minHeight: 110, paddingHorizontal: 16, paddingTop: 13, paddingBottom: 8, fontSize: 16, lineHeight: 23, color: OS.text }}
                     testID="work-note-input"
                 />
-                <View className="flex-row items-center" style={{ gap: 6, paddingHorizontal: 2 }}>
+                <View className="flex-row items-center" style={{ gap: 6, paddingHorizontal: 16, paddingBottom: 12 }}>
                     <Ionicons name="mic-outline" size={16} color={OS.mutedLight} />
                     <Text className="flex-1 font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: OS.mutedLight }}>{t(`${k}.notesDictate`)}</Text>
                 </View>
-                <TouchableOpacity
-                    onPress={add}
-                    disabled={!canAdd}
-                    activeOpacity={0.85}
-                    accessibilityRole="button"
-                    className="flex-row items-center justify-center"
-                    style={{ minHeight: 52, borderRadius: 14, gap: 6, backgroundColor: canAdd ? OS.blue : OS.blueIce }}
-                    testID="work-note-add"
-                >
-                    <Ionicons name="add" size={20} color="#FFFFFF" />
-                    <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t(`${k}.notesAdd`)}</Text>
-                </TouchableOpacity>
             </View>
+            <TouchableOpacity
+                onPress={add}
+                disabled={!canAdd}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                className="flex-row items-center justify-center"
+                style={{ minHeight: 52, borderRadius: 14, gap: 6, marginTop: 10, backgroundColor: canAdd ? '#E6EAF2' : '#F0F2F7', opacity: canAdd ? 1 : 0.7 }}
+                testID="work-note-add"
+            >
+                <Ionicons name="add" size={20} color="#4A5470" />
+                <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#4A5470' }}>{t(`${k}.notesAdd`)}</Text>
+            </TouchableOpacity>
         </View>
     );
 }
@@ -818,7 +828,6 @@ export function ScreenResolveIncident({
     const startedAt = React.useMemo(() => (workStartedAt ? new Date(workStartedAt).getTime() : Date.now()), [workStartedAt]);
     const [seconds, setSeconds] = React.useState(() => Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
     const [notes, setNotes] = React.useState(workNotes);
-    const walkaroundOut = useExistingCaptures('walkaround_out');
     React.useEffect(() => {
         const id = setInterval(() => setSeconds(Math.max(0, Math.floor((Date.now() - startedAt) / 1000))), 1000);
         return () => clearInterval(id);
@@ -885,7 +894,7 @@ export function ScreenResolveIncident({
                     <>
                         <Intro eyebrow={t(`${k}.proofEyebrow`)} title={t(`${k}.stepProofTitle`)} subtitle={t(`${k}.stepProofSub`)} />
                         <View style={{ marginTop: 18 }}>
-                            <ExtraCaptures videoKind="walkaround_out" photoKind="proof" existingVideo={walkaroundOut[0]} videoPlaceholder={t('appointments.onSite.photos.videoPh')} photoPlaceholder={t(`${k}.proofPh`)} />
+                            <ProofCapture photoKind="proof" videoKind="walkaround_out" />
                         </View>
                         <View className="mx-4" style={{ marginTop: 26 }}>
                             <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 23, color: OS.text }}>
