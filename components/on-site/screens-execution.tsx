@@ -467,7 +467,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: OS.border, backgroundColor: '#fff', color: OS.text }}
                     />
                     <TouchableOpacity onPress={addSearched} className="justify-center px-5" style={{ minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }}>
-                        <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t(`${k}.add`)}</Text>
+                        <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>{t(`${k}.add`)}</Text>
                     </TouchableOpacity>
                 </View>
                 {search.trim() ? (
