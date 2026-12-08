@@ -18,6 +18,7 @@ import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ProofCapture } from './MediaSlot';
 import { PartNumberFinder } from './PartNumberFinder';
+import { DEFAULT_STORES_FILTER, StoresFilter, StoresFilterSheet, storesFilterCount } from './StoresFilterSheet';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
     ActionBar, Body, Card, Checkbox, Eyebrow, InfoRow, Intro, MaintenanceChecklist, NoteInput, OS,
@@ -65,7 +66,7 @@ const STORES: Store[] = [
 ];
 
 /** A heading above its card: what the block is, in a line, and what to do in it. */
-export function Section({ title, sub, action, iconAction }: { title: string; sub?: string; /** A small pill at the right of the title (same look as "See all vehicles"). */ action?: { label: string; onPress: () => void; testID?: string }; /** A square icon button at the far right, like the filter button of the lists (e.g. switch between list and map). */ iconAction?: { label: string; onPress: () => void; testID?: string } }) {
+export function Section({ title, sub, action, iconAction }: { title: string; sub?: string; /** A small pill at the right of the title (same look as "See all vehicles"). */ action?: { label: string; onPress: () => void; testID?: string }; /** A square icon button at the far right, like the filter button of the lists (e.g. switch between list and map). */ iconAction?: { label: string; onPress: () => void; testID?: string; /** How many options are set: the button turns solid blue with the number. */ count?: number } }) {
     return (
         <View className="px-5 mt-6">
             <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
@@ -77,8 +78,13 @@ export function Section({ title, sub, action, iconAction }: { title: string; sub
                     </TouchableOpacity>
                 ) : null}
                 {iconAction ? (
-                    <TouchableOpacity onPress={iconAction.onPress} accessibilityRole="button" accessibilityLabel={iconAction.label} activeOpacity={0.85} testID={iconAction.testID} className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: OS.blueSoft }}>
-                        <SlidersHorizontal size={20} color={OS.blue} />
+                    <TouchableOpacity onPress={iconAction.onPress} accessibilityRole="button" accessibilityLabel={iconAction.label} activeOpacity={0.85} testID={iconAction.testID} className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: (iconAction.count ?? 0) > 0 ? OS.blue : OS.blueSoft }}>
+                        <SlidersHorizontal size={20} color={(iconAction.count ?? 0) > 0 ? '#FFFFFF' : OS.blue} />
+                        {(iconAction.count ?? 0) > 0 ? (
+                            <View className="items-center justify-center" style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#CF6B6B', borderWidth: 2, borderColor: '#F4F6FC' }}>
+                                <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 15, color: '#FFFFFF' }}>{iconAction.count}</Text>
+                            </View>
+                        ) : null}
                     </TouchableOpacity>
                 ) : null}
             </View>
@@ -185,7 +191,15 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
     // Once the technician picks a store the list folds into that store (with "Change store"); the pre-picked first one keeps the list open.
     const [picking, setPicking] = React.useState(true);
     const pickStore = (id: string | null) => { setStoreId(id); setPicking(id === null); };
-    const [viewMode, setViewMode] = React.useState<'list' | 'map'>('list');
+    // How the stores are shown (list or map, closest or open first, hide the closed): the sheet behind the filter button. Starts on the list.
+    const [storesFilter, setStoresFilter] = React.useState<StoresFilter>(DEFAULT_STORES_FILTER);
+    const [filterOpen, setFilterOpen] = React.useState(false);
+    const viewMode = storesFilter.view;
+    const shown = React.useMemo(() => {
+        const list = (nearby ?? []).filter((n) => !storesFilter.onlyOpen || n.openNow !== false);
+        const rank = (n: NearbyStore) => (storesFilter.sort === 'openFirst' && n.openNow === false ? 1 : 0);
+        return [...list].sort((a, b) => rank(a) - rank(b) || a.distanceMiles - b.distanceMiles).slice(0, 5);
+    }, [nearby, storesFilter]);
     const [searching, setSearching] = React.useState(false);
     const findStores = async () => {
         setSearching(true);
@@ -412,6 +426,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
 
     return (
         <>
+            <StoresFilterSheet visible={filterOpen} onClose={() => setFilterOpen(false)} value={storesFilter} onApply={(f) => { setStoresFilter(f); setFilterOpen(false); }} />
             {/* roomBelow: the part suggestions drop down under the search field, and must not end up behind the button and the keyboard. */}
             <Body roomBelow={300}>
                 <Intro eyebrow={t(`${k}.eyebrow`)} title={t(`${k}.title`)} subtitle={t(`${k}.subtitle`)} />
@@ -519,7 +534,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 ) : null}
 
                 <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} action={chosen && !picking ? { label: t(`${k}.changeStore`), onPress: () => setPicking(true), testID: 'change-store' } : undefined}
-                    iconAction={nearby && nearby.length > 0 && !(chosen && !picking) ? { label: t(`${k}.view.${viewMode === 'list' ? 'map' : 'list'}`), onPress: () => setViewMode(viewMode === 'list' ? 'map' : 'list'), testID: 'toggle-view' } : undefined} />
+                    iconAction={nearby && nearby.length > 0 && !(chosen && !picking) ? { label: t(`${k}.filter.title`), onPress: () => setFilterOpen(true), testID: 'stores-filter', count: storesFilterCount(storesFilter) } : undefined} />
                 {nearby === null ? (
                     <View className="mx-4 mt-3.5">
                         <StackedBarContext.Provider value>
@@ -537,8 +552,10 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                             renderStore(chosen, 0, [chosen])
                         ) : (
                         <>
-                            {viewMode === 'list' ? (
-                                nearby.slice(0, 5).map((n, i, list) => renderStore(n, i, list))
+                            {shown.length === 0 ? (
+                                <Text className="font-outfit-regular text-[13px] px-4 py-3" style={{ color: OS.muted }} testID="stores-none">{t(`${k}.filter.noneOpen`)}</Text>
+                            ) : viewMode === 'list' ? (
+                                shown.map((n, i, list) => renderStore(n, i, list))
                             ) : (
                                 <>
                                     <View className="overflow-hidden mx-4 mt-3" style={{ height: 200, borderRadius: 14 }}>
@@ -546,14 +563,14 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                             provider={MAP_PROVIDER}
                                             style={{ width: '100%', height: '100%' }}
                                             initialRegion={{
-                                                latitude: jobLocation?.lat ?? nearby[0].latitude,
-                                                longitude: jobLocation?.lng ?? nearby[0].longitude,
-                                                latitudeDelta: Math.max(0.04, ...nearby.slice(0, 5).map((n) => Math.abs(n.latitude - (jobLocation?.lat ?? nearby[0].latitude)) * 2.4)),
-                                                longitudeDelta: Math.max(0.04, ...nearby.slice(0, 5).map((n) => Math.abs(n.longitude - (jobLocation?.lng ?? nearby[0].longitude)) * 2.4)),
+                                                latitude: jobLocation?.lat ?? shown[0].latitude,
+                                                longitude: jobLocation?.lng ?? shown[0].longitude,
+                                                latitudeDelta: Math.max(0.04, ...shown.map((n) => Math.abs(n.latitude - (jobLocation?.lat ?? shown[0].latitude)) * 2.4)),
+                                                longitudeDelta: Math.max(0.04, ...shown.map((n) => Math.abs(n.longitude - (jobLocation?.lng ?? shown[0].longitude)) * 2.4)),
                                             }}
                                         >
                                             {jobLocation ? <Marker coordinate={{ latitude: jobLocation.lat, longitude: jobLocation.lng }} title={t(`${k}.jobHere`)} pinColor="#2B66F8" /> : null}
-                                            {nearby.slice(0, 5).map((n) => (
+                                            {shown.map((n) => (
                                                 <Marker key={n.id} coordinate={{ latitude: n.latitude, longitude: n.longitude }} title={n.name} pinColor={n.id === storeId ? '#1FA971' : '#CF6B6B'} onPress={() => pickStore(n.id)} />
                                             ))}
                                         </MapView>
