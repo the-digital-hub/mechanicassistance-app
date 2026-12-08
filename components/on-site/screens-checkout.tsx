@@ -119,7 +119,7 @@ export function ScreenCloseService({ variant, partsCost, partsList, redirectReas
                                         <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
                                         <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{p.sku?.trim() ? `${t(`${k}.partLine`)} · #${p.sku.trim()}` : t(`${k}.partLine`)}</Text>
                                     </View>
-                                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price}` : '—'}</Text>
+                                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price.toFixed(2)}` : '—'}</Text>
                                 </View>
                             ))}
                             <View className="flex-row items-center justify-between px-4 py-3.5">

@@ -150,12 +150,12 @@ export function PartsSummary({ order, onChangeStore }: { order: PartsOrder; /** 
                             <Text className="font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
                             {p.sku ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{`#${p.sku}`}</Text> : null}
                         </View>
-                        <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price}` : '—'}</Text>
+                        <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price.toFixed(2)}` : '—'}</Text>
                     </View>
                 ))}
                 <View className="flex-row justify-between px-4 py-3">
                     <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
-                    <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{`$${order.partsTotal}`}</Text>
+                    <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{`$${order.partsTotal.toFixed(2)}`}</Text>
                 </View>
             </Card>
             <Section title={t(`${k}.summaryStore`)} action={onChangeStore && !editing ? { label: t(`${k}.changeStore`), onPress: () => { setName(store.name); setAddress(store.address); setEditing(true); }, testID: 'change-bought-store' } : undefined} />
@@ -406,12 +406,12 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                     <Text className="font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
                                     {p.sku ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{`#${p.sku}`}</Text> : null}
                                 </View>
-                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price}` : '—'}</Text>
+                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price.toFixed(2)}` : '—'}</Text>
                             </View>
                         ))}
                         <View className="flex-row justify-between px-4 py-3">
                             <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
-                            <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{`$${partsTotal}`}</Text>
+                            <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{`$${partsTotal.toFixed(2)}`}</Text>
                         </View>
                     </Card>
                 </Body>
@@ -515,7 +515,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 ))}
                 <View className="flex-row justify-between items-center px-4 py-3.5">
                     <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
-                    <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>${partsTotal}</Text>
+                    <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>${partsTotal.toFixed(2)}</Text>
                 </View>
                 </Card>
                 ) : null}
@@ -857,7 +857,7 @@ export function ScreenResolveIncident({
                         <Card>
                             <InfoRow icon="construct-outline" label={t(`${k}.issueLabel`)} value={issue} last={!bought} />
                             {bought ? (
-                                <InfoRow icon="cart-outline" label={t(`${k}.boughtLabel`)} value={`${bought.parts.map((p) => p.label).join(', ')} · $${bought.partsTotal}`} last />
+                                <InfoRow icon="cart-outline" label={t(`${k}.boughtLabel`)} value={`${bought.parts.map((p) => p.label).join(', ')} · $${bought.partsTotal.toFixed(2)}`} last />
                             ) : null}
                         </Card>
                         <LinearGradient

@@ -63,4 +63,22 @@ describe('PartNumberFinder', () => {
         fireEvent.changeText(tree.getByLabelText(/skuLabel/), 'OTHER-1');
         expect(tree.getByTestId('find-sku').props.accessibilityState?.disabled).toBeFalsy();
     });
+
+    it('shows the price with cents once the field is left', () => {
+        const Controlled = () => {
+            const [price, setPrice] = React.useState<number | null>(null);
+            return <PartNumberRow vin={null} part="Battery" sku="" price={price} onSkuChange={jest.fn()} onPriceChange={(v) => setPrice(v === '' ? null : Number(v))} onUse={jest.fn()} />;
+        };
+        const tree = render(<Controlled />);
+        const input = tree.getByLabelText(/priceLabel/);
+        fireEvent(input, 'focus');
+        fireEvent.changeText(input, '89.5');
+        expect(tree.getByDisplayValue('89.5')).toBeTruthy(); // while typing it is left alone
+        fireEvent(input, 'blur');
+        expect(tree.getByDisplayValue('89.50')).toBeTruthy();
+        fireEvent(input, 'focus');
+        fireEvent.changeText(input, '120');
+        fireEvent(input, 'blur');
+        expect(tree.getByDisplayValue('120.00')).toBeTruthy();
+    });
 });

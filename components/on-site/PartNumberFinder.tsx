@@ -34,6 +34,13 @@ export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChang
     const [picked, setPicked] = React.useState<string | null>(null);
     const done = picked !== null && sku === picked;
     const canFind = !!vin && partsLookupAvailable;
+    // The price as typed, so it can show "89.50" once the field is left (the number itself has no trailing zeros).
+    const fixed = (n: number | null) => (n != null ? n.toFixed(2) : '');
+    const [priceText, setPriceText] = React.useState(() => fixed(price));
+    const [priceFocused, setPriceFocused] = React.useState(false);
+    React.useEffect(() => {
+        if (!priceFocused) setPriceText(fixed(price));
+    }, [price, priceFocused]);
 
     const find = async () => {
         if (!vin || state === 'loading') return;
@@ -71,8 +78,10 @@ export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChang
                 <View className="flex-row items-center px-3" style={{ minHeight: 48, borderRadius: 12, backgroundColor: OS.page }}>
                     <Text className="font-outfit-bold text-base" style={{ color: OS.mutedLight }}>$</Text>
                     <TextInput
-                        value={price != null ? String(price) : ''}
-                        onChangeText={onPriceChange}
+                        value={priceText}
+                        onChangeText={(v) => { setPriceText(v); onPriceChange(v); }}
+                        onFocus={() => setPriceFocused(true)}
+                        onBlur={() => setPriceFocused(false)}
                         placeholder="0"
                         placeholderTextColor={OS.mutedLight}
                         keyboardType="decimal-pad"
@@ -92,7 +101,7 @@ export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChang
                             <View key={`${c.partNumber ?? 'x'}-${i}`} className="flex-row items-center" style={{ gap: 10, padding: 10, borderRadius: 12, backgroundColor: OS.page }} testID={`sku-candidate-${i}`}>
                                 <View className="flex-1" style={{ gap: 2 }}>
                                     <Text className="font-outfit-bold" style={{ fontSize: 14, color: OS.text }}>{[c.brand, c.partNumber ? `#${c.partNumber}` : t(`${f}.noNumber`)].filter(Boolean).join(' · ')}</Text>
-                                    <Text className="font-outfit-regular" style={{ fontSize: 13, color: OS.muted }} numberOfLines={2}>{[c.title, c.price != null ? `$${c.price}` : null, c.seller].filter(Boolean).join(' · ')}</Text>
+                                    <Text className="font-outfit-regular" style={{ fontSize: 13, color: OS.muted }} numberOfLines={2}>{[c.title, c.price != null ? `$${c.price.toFixed(2)}` : null, c.seller].filter(Boolean).join(' · ')}</Text>
                                     <View className="flex-row items-center self-start" style={{ gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 100, backgroundColor: fit.bg }}>
                                         <Ionicons name={fit.icon} size={13} color={fit.color} />
                                         <Text className="font-outfit-semibold" style={{ fontSize: 12, color: fit.color }}>{t(`${f}.fit_${c.fitment}`)}</Text>

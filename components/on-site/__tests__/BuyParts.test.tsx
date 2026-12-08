@@ -106,8 +106,8 @@ describe('PartsSummary', () => {
         );
         expect(tree.getByText('Front brake pads')).toBeTruthy();
         expect(tree.getByText('#BP-1')).toBeTruthy();
-        expect(tree.getByText('$89.5')).toBeTruthy();
-        expect(tree.getByText('$209.5')).toBeTruthy();
+        expect(tree.getByText('$89.50')).toBeTruthy();
+        expect(tree.getByText('$209.50')).toBeTruthy();
         expect(tree.getByText('Advance Auto Parts')).toBeTruthy();
         expect(tree.getByText('appointments.onSite.buyParts.call')).toBeTruthy();
         expect(tree.getByText('appointments.onSite.buyParts.directions')).toBeTruthy();

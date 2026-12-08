@@ -26,7 +26,7 @@ describe('ScreenCloseService', () => {
         expect(tree.getAllByText('$349.00').length).toBeGreaterThanOrEqual(2);
         expect(tree.getByText('$149.00')).toBeTruthy(); // the service line
         expect(tree.getByText('Battery cable / terminal')).toBeTruthy();
-        expect(tree.getByText('$200')).toBeTruthy();
+        expect(tree.getByText('$200.00')).toBeTruthy();
         // Nothing claims the customer already paid.
         expect(tree.queryByText(/paid/i)).toBeNull();
     });
