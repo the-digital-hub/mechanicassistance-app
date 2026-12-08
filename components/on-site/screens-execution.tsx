@@ -20,7 +20,7 @@ import { PartNumberFinder } from './PartNumberFinder';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
     ActionBar, Body, Card, Checkbox, Eyebrow, InfoRow, Intro, MaintenanceChecklist, NoteInput, OS,
-    OnSiteDialog, PrimaryButton, GhostButton, Segmented, StackedBarContext, Tip, useMaintenanceItems,
+    OnSiteDialog, PrimaryButton, GhostButton, StackedBarContext, Tip, useMaintenanceItems,
 } from './ui';
 
 // Parts purchase, "can't resolve" options and the repair itself. All data here is
@@ -64,7 +64,7 @@ const STORES: Store[] = [
 ];
 
 /** A heading above its card: what the block is, in a line, and what to do in it. */
-export function Section({ title, sub, action }: { title: string; sub?: string; /** A small pill at the right of the title (same look as "See all vehicles"). */ action?: { label: string; onPress: () => void; testID?: string } }) {
+export function Section({ title, sub, action, iconAction }: { title: string; sub?: string; /** A small pill at the right of the title (same look as "See all vehicles"). */ action?: { label: string; onPress: () => void; testID?: string }; /** A square icon button at the far right, like the filter button of the lists (e.g. switch between list and map). */ iconAction?: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void; testID?: string } }) {
     return (
         <View className="px-5 mt-6">
             <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
@@ -73,6 +73,11 @@ export function Section({ title, sub, action }: { title: string; sub?: string; /
                     <TouchableOpacity onPress={action.onPress} accessibilityRole="button" activeOpacity={0.85} testID={action.testID} className="flex-row items-center rounded-full" style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: OS.blueSoft }}>
                         <Ionicons name="swap-horizontal" size={15} color={OS.blue} />
                         <Text className="font-outfit-bold" style={{ fontSize: 14, color: OS.blue }}>{action.label}</Text>
+                    </TouchableOpacity>
+                ) : null}
+                {iconAction ? (
+                    <TouchableOpacity onPress={iconAction.onPress} accessibilityRole="button" accessibilityLabel={iconAction.label} activeOpacity={0.85} testID={iconAction.testID} className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                        <Ionicons name={iconAction.icon} size={20} color={OS.blue} />
                     </TouchableOpacity>
                 ) : null}
             </View>
@@ -512,7 +517,8 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 </Card>
                 ) : null}
 
-                <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} action={chosen && !picking ? { label: t(`${k}.changeStore`), onPress: () => setPicking(true), testID: 'change-store' } : undefined} />
+                <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} action={chosen && !picking ? { label: t(`${k}.changeStore`), onPress: () => setPicking(true), testID: 'change-store' } : undefined}
+                    iconAction={nearby && nearby.length > 0 && !(chosen && !picking) ? { icon: viewMode === 'list' ? 'map-outline' : 'list', label: t(`${k}.view.${viewMode === 'list' ? 'map' : 'list'}`), onPress: () => setViewMode(viewMode === 'list' ? 'map' : 'list'), testID: 'toggle-view' } : undefined} />
                 {nearby === null ? (
                     <View className="mx-4 mt-3.5">
                         <StackedBarContext.Provider value>
@@ -530,17 +536,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                             renderStore(chosen, 0, [chosen])
                         ) : (
                         <>
-                            <View className="mt-3">
-                                <Segmented
-                                    compact
-                                    value={viewMode}
-                                    onChange={setViewMode}
-                                    options={[
-                                        { key: 'list', label: t(`${k}.view.list`), icon: 'list' },
-                                        { key: 'map', label: t(`${k}.view.map`), icon: 'map-outline' },
-                                    ]}
-                                />
-                            </View>
                             {viewMode === 'list' ? (
                                 nearby.slice(0, 5).map((n, i, list) => renderStore(n, i, list))
                             ) : (

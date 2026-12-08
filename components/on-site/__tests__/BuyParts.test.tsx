@@ -66,9 +66,9 @@ describe('ScreenBuyParts', () => {
         fireEvent.press(tree.getByRole('radio')); // untick it ...
         fireEvent.press(tree.getByRole('radio')); // ... and pick it: now it is a choice
         expect(tree.getByTestId('change-store')).toBeTruthy();
-        expect(tree.queryByText('appointments.onSite.buyParts.view.list')).toBeNull();
+        expect(tree.queryByTestId('toggle-view')).toBeNull();
         fireEvent.press(tree.getByTestId('change-store'));
-        expect(tree.getByText('appointments.onSite.buyParts.view.list')).toBeTruthy();
+        expect(tree.getByTestId('toggle-view')).toBeTruthy(); // the list / map switch is the icon button next to the title
     });
 
     it('has no shop-is-open check: the owner approval is the only gate', async () => {
