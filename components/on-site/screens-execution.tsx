@@ -194,10 +194,10 @@ export function PartsSummary({ order, onChangeStore }: { order: PartsOrder; /** 
 
 // ─────────── Out buying the parts: the technician left the job and the assistance waits for them ───────────
 /**
- * The usual halo circle with one big car in a white disc: it floats very gently and a soft ring breathes out, slowly. Nothing else moves.
+ * The usual halo circle with one big store icon in a white disc: it floats very gently and a soft ring breathes out, slowly. Nothing else moves.
  * Transform and opacity only.
  */
-function DrivingCar() {
+function PartsRunIcon() {
     const ring = React.useRef(new Animated.Value(0)).current;
     const float = React.useRef(new Animated.Value(0)).current;
     React.useEffect(() => {
@@ -219,7 +219,7 @@ function DrivingCar() {
             />
             <View className="items-center justify-center" style={{ width: 100, height: 100, borderRadius: 50, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 }}>
                 <Animated.View style={{ transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [2, -2] }) }] }}>
-                    <Ionicons name="car-sport" size={56} color={OS.blue} />
+                    <Ionicons name="storefront" size={52} color={OS.blue} />
                 </Animated.View>
             </View>
         </View>
@@ -274,7 +274,7 @@ export function ScreenPartsRun({ order, onChangeStore, onBack }: { order: PartsO
         <>
             <Body>
                 <View className="items-center" style={{ paddingTop: 32, gap: 18 }} testID="parts-run">
-                    <DrivingCar />
+                    <PartsRunIcon />
                     <Text className="font-outfit-bold text-center" style={{ fontSize: 26, lineHeight: 32, color: OS.text }}>{t(`${k}.title`)}</Text>
                     <Text className="font-outfit-regular text-center" style={{ fontSize: 16, lineHeight: 24, color: OS.muted, maxWidth: 320 }}>{t(`${k}.subtitle`)}</Text>
                 </View>
