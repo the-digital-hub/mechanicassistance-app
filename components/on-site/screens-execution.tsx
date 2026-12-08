@@ -243,7 +243,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [route, store.latitude, store.longitude, jobLocation?.lat, jobLocation?.lng]);
     React.useEffect(() => { if (approval === 'approved') fitRoute(); }, [approval, fitRoute]);
-    const closeTime = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
     const vehicleText = vehicleSearchText(vehicle);
     // What the VIN adds to the name: trim, engine, drive. Without it the counter can't tell which brake pads fit.
     const [decoded, setDecoded] = React.useState<VinDecodeResult | null>(null);
@@ -351,7 +350,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                             <View className="flex-row items-center px-3 py-2" style={{ gap: 6, minHeight: 36, borderRadius: 12, backgroundColor: n.openNow ? OS.greenSoft : OS.blueSoft }}>
                                                 <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: n.openNow ? OS.green : OS.mutedLight }} />
                                                 <Text className="font-outfit-bold text-[13px]" style={{ color: n.openNow ? OS.greenDark : OS.muted }}>
-                                                    {n.openNow ? (n.closesAt ? t(`${k}.openUntil`, { time: closeTime(n.closesAt) }) : t(`${k}.openNow`)) : t(`${k}.closed`)}
+                                                    {n.openNow ? t(`${k}.openNow`) : t(`${k}.closed`)}
                                                 </Text>
                                             </View>
                                         ) : null}
