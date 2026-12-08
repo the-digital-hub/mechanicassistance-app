@@ -1901,8 +1901,8 @@
       },
       "buyParts": {
         "eyebrow": "PARTS NEEDED",
-        "title": "Buy the parts and continue",
-        "subtitle": "Confirm the parts below. The owner will be asked to pay for them on the platform before you go pick them up.",
+        "title": "Choose the parts and get approval",
+        "subtitle": "Pick the parts and where to buy them, then send them to the vehicle owner. They approve and pay on the platform before you go buy anything.",
         "noObd": "No OBD scan on file.",
         "uploadObd": "Upload OBD scan",
         "vehicleEyebrow": "Vehicle",

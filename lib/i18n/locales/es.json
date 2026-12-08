@@ -1902,8 +1902,8 @@
       },
       "buyParts": {
         "eyebrow": "REPUESTOS NECESARIOS",
-        "title": "Comprá los repuestos y seguí",
-        "subtitle": "Confirmá los repuestos. Al dueño se le va a pedir que los pague en la plataforma antes de que los vayas a buscar.",
+        "title": "Elegí los repuestos y pedí aprobación",
+        "subtitle": "Elegí los repuestos y dónde comprarlos, y envialos al dueño del vehículo. Él los aprueba y paga en la plataforma antes de que compres nada.",
         "noObd": "No hay escaneo OBD cargado.",
         "uploadObd": "Subir escaneo OBD",
         "vehicleEyebrow": "Vehículo",
