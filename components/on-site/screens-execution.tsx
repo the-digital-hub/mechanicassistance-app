@@ -16,6 +16,7 @@ import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, vehicleSearc
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ProofCapture } from './MediaSlot';
+import { PartNumberFinder } from './PartNumberFinder';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
     ActionBar, Body, Card, Checkbox, Eyebrow, InfoRow, Intro, MaintenanceChecklist, NoteInput, OS,
@@ -500,6 +501,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                     />
                                 </View>
                             </View>
+                            <PartNumberFinder vin={vin} part={p.label} onUse={(c) => { withdrawIfPending(); setParts((ps) => ps.map((x) => (x.id === p.id ? { ...x, sku: c.partNumber ?? x.sku, price: x.price ?? c.price } : x))); }} />
                         </View>
                     </View>
                 ))}

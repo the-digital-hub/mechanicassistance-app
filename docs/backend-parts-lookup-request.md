@@ -60,6 +60,17 @@ Standard envelope `{ success, message, data }` (what `apiClient` unwraps), with 
 
 Alternatives with real catalogue fitment (ACES/PIES) and distributor inventory: PartsTech, Nexpart, WHI. They need a commercial agreement. The response above is shaped so the source can be swapped without an app release.
 
+## Update (2026-12-07): the app side is written, and the order of sources
+
+**App:** each part in the list now has a **"Find part #"** button (`components/on-site/PartNumberFinder.tsx`, `lib/dao/PartsSearchDAO.ts`). It calls `POST /api/parts/search` with `{ vin, part }`, lists up to 5 candidates (brand, part number, price, seller, fitment badge) and the technician taps **Use** to fill the part number (and the price if it is empty). Nothing is filled in on its own, and the screen reminds the technician to check the number at the counter. It stays off (flag `PARTS_LOOKUP_LIVE` in `lib/parts.ts`; development builds show a simulated answer) until this endpoint is deployed, so the backend can ship first.
+
+**Order of sources (please implement in this order, the response shape is the same for all):**
+1. **A parts catalogue with real fitment** (PartsTech or Nexpart; ACES/PIES is the data standard they use, not a vendor). Best answer: `fitment: "confirmed"`.
+2. **eBay Motors (Browse API with the compatibility filter)**, as the quick first version. Note: eBay lists the Buy APIs as needing an *additional license* on top of the free developer keyset. Please check that the keyset (application pending approval, ~1 day) can call the Browse search before building on it.
+3. **AI as a last resort only**: the model with web search and the decoded VIN, returning candidates with the URL each number came from, always `fitment: "unknown"` or `"likely"`, never `"confirmed"`. A model alone must not be the source of a part number: it can invent plausible ones. Cache by `(vin, part)` so it is not asked twice.
+
+The app labels `confirmed` / `likely` / `unknown` differently, so the technician always knows how sure the source is.
+
 ## Behaviour and limits
 
 - **Auth:** the technician's normal bearer token. Role `mechanic` only.
