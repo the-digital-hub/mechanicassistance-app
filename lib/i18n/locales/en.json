@@ -1955,7 +1955,7 @@
         "approvedPayment":"The payment for the parts is released. You pay for them at the store and get it back in the final payment.",
         "goEyebrow": "Parts approved",
         "partsToBuy": "Parts to buy",
-        "confirm": "I have the parts — continue to the job",
+        "confirm": "I have the parts",
         "parts": {
           "p1": "Battery (Group 35, AGM)",
           "p2": "Serpentine belt",
