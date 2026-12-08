@@ -194,42 +194,34 @@ export function PartsSummary({ order, onChangeStore }: { order: PartsOrder; /** 
 
 // ─────────── Out buying the parts: the technician left the job and the assistance waits for them ───────────
 /**
- * A calm little scene in the usual halo circle: a store pin, and the car gliding slowly towards it. It rests a moment and appears and fades out smoothly, so nothing jumps. Transform and opacity only.
+ * The usual halo circle with one big car in a white disc: it floats very gently and a soft ring breathes out, slowly. Nothing else moves.
+ * Transform and opacity only.
  */
 function DrivingCar() {
-    const glide = React.useRef(new Animated.Value(0)).current;
+    const ring = React.useRef(new Animated.Value(0)).current;
+    const float = React.useRef(new Animated.Value(0)).current;
     React.useEffect(() => {
-        const g = Animated.loop(Animated.sequence([
-            Animated.timing(glide, { toValue: 1, duration: 4200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-            Animated.delay(900),
-            Animated.timing(glide, { toValue: 0, duration: 0, useNativeDriver: true }),
+        const r = Animated.loop(Animated.timing(ring, { toValue: 1, duration: 2800, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+        const f = Animated.loop(Animated.sequence([
+            Animated.timing(float, { toValue: 1, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+            Animated.timing(float, { toValue: 0, duration: 2200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
         ]));
-        g.start();
-        return () => g.stop();
-    }, [glide]);
-    // The car starts at the lower left and the store pin is at the upper right of the 120 px halo.
-    const A = { x: 30, y: 86 };
-    const B = { x: 90, y: 34 };
+        r.start();
+        f.start();
+        return () => { r.stop(); f.stop(); };
+    }, [ring, float]);
     return (
-        <View style={{ width: 120, height: 120 }} testID="parts-run-car">
-            <View style={{ position: 'absolute', width: 120, height: 120, borderRadius: 60, backgroundColor: '#EAF1FF' }} />
-            <View style={{ position: 'absolute', left: B.x - 14, top: B.y - 28, width: 28, height: 32, alignItems: 'center' }}>
-                <Ionicons name="location" size={32} color={OS.blue} />
-            </View>
-            {/* The car, a white chip that glides from the job to the store. */}
+        <View className="items-center justify-center" style={{ width: 132, height: 132 }} testID="parts-run-car">
+            <View style={{ position: 'absolute', width: 132, height: 132, borderRadius: 66, backgroundColor: '#EAF1FF' }} />
             <Animated.View
-                style={{
-                    position: 'absolute', left: A.x - 14, top: A.y - 14, width: 28, height: 28, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center',
-                    shadowColor: '#0E2F8A', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3,
-                    opacity: glide.interpolate({ inputRange: [0, 0.14, 0.86, 1], outputRange: [0, 1, 1, 0] }),
-                    transform: [
-                        { translateX: glide.interpolate({ inputRange: [0, 1], outputRange: [0, B.x - A.x] }) },
-                        { translateY: glide.interpolate({ inputRange: [0, 1], outputRange: [0, B.y - A.y] }) },
-                    ],
-                }}
-            >
-                <Ionicons name="car-sport" size={16} color={OS.blue} />
-            </Animated.View>
+                pointerEvents="none"
+                style={{ position: 'absolute', width: 132, height: 132, borderRadius: 66, borderWidth: 2, borderColor: '#BFD3FA', opacity: ring.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.7, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.4] }) }] }}
+            />
+            <View className="items-center justify-center" style={{ width: 100, height: 100, borderRadius: 50, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOpacity: 0.12, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 3 }}>
+                <Animated.View style={{ transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [2, -2] }) }] }}>
+                    <Ionicons name="car-sport" size={56} color={OS.blue} />
+                </Animated.View>
+            </View>
         </View>
     );
 }
