@@ -151,7 +151,7 @@ export default function DashboardScreen() {
         let cancelled = false;
         customerIdsToRate.filter((id) => !(id in customerNames)).forEach((id) => {
             userDAO.getPublicProfile(id)
-                .then((p) => { if (!cancelled) setCustomerNames((cur) => ({ ...cur, [id]: [p?.name, p?.surname].filter(Boolean).join(' ') })); })
+                .then((p) => { if (!cancelled) setCustomerNames((cur) => ({ ...cur, [id]: [p?.name, p?.surname ? `${String(p.surname).trim().charAt(0).toUpperCase()}.` : ''].filter(Boolean).join(' ') })); })
                 .catch(() => undefined);
         });
         return () => { cancelled = true; };
