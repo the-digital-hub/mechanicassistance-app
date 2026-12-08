@@ -78,6 +78,8 @@ describe('ScreenBuyParts', () => {
         expect(tree.getByText('appointments.onSite.buyParts.sendApproval')).toBeDisabled();
         fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
         await act(async () => {});
+        expect(tree.getByText('appointments.onSite.buyParts.sendApproval')).toBeDisabled(); // finding stores does not pick one
+        fireEvent.press(tree.getByRole('radio')); // the technician chooses
         jest.useFakeTimers();
         fireEvent.press(tree.getByText('appointments.onSite.buyParts.sendApproval'));
         expect(tree.getByText('appointments.onSite.buyParts.waiting')).toBeTruthy();
