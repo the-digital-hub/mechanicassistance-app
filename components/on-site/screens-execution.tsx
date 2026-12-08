@@ -725,6 +725,20 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         <Text className="font-outfit-regular text-[13px] mb-3" style={{ color: OS.muted }}>{t(`${k}.nearbyEmpty`)}</Text>
                         <GhostButton label={t(`${k}.findStores`)} onPress={() => { setNearby(null); void findStores(); }} />
                     </View>
+                ) : picking && viewMode === 'list' && pickedKinds.size > 0 && shown.length > 0 ? (
+                    <>
+                        {/* What was chosen sits in its own card, apart from the stores still to pick from. */}
+                        <Card>{chosenAll.map((c, i, list) => renderStore(c, i, list))}</Card>
+                        {neededKinds.some((kd) => !pickedKinds.has(kd)) ? (
+                            <View className="flex-row items-center mx-4 mt-3.5" style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: OS.blueSoft }} testID="stores-next-kind">
+                                <Ionicons name="checkmark-circle" size={20} color={OS.blue} />
+                                <Text className="flex-1 font-outfit-medium" style={{ ...TYPE.helper, color: OS.blueDark }}>
+                                    {t(`${k}.pickNext`, { done: t(`${k}.kind_${[...pickedKinds][0]}`), next: t(`${k}.kind_${neededKinds.find((kd) => !pickedKinds.has(kd))}`) })}
+                                </Text>
+                            </View>
+                        ) : null}
+                        {listShown.some((n) => !storeIds.includes(n.id)) ? <Card>{listShown.filter((n) => !storeIds.includes(n.id)).map((n, i, list) => renderStore(n, i, list))}</Card> : null}
+                    </>
                 ) : (
                     <Card>
                         {chosen && !picking ? (
@@ -735,14 +749,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                 <Text className="font-outfit-regular text-[13px] px-4 py-3" style={{ color: OS.muted }} testID="stores-none">{t(`${k}.filter.noneOpen`)}</Text>
                             ) : viewMode === 'list' ? (
                                 <>
-                                    {pickedKinds.size > 0 && neededKinds.some((kd) => !pickedKinds.has(kd)) ? (
-                                        <View className="flex-row items-center mx-4 mt-3" style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: OS.blueSoft }} testID="stores-next-kind">
-                                            <Ionicons name="checkmark-circle" size={20} color={OS.blue} />
-                                            <Text className="flex-1 font-outfit-medium" style={{ ...TYPE.helper, color: OS.blueDark }}>
-                                                {t(`${k}.pickNext`, { done: t(`${k}.kind_${[...pickedKinds][0]}`), next: t(`${k}.kind_${neededKinds.find((kd) => !pickedKinds.has(kd))}`) })}
-                                            </Text>
-                                        </View>
-                                    ) : null}
                                     {listShown.map((n, i, list) => renderStore(n, i, list))}
                                 </>
                             ) : (
