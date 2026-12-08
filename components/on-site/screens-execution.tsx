@@ -430,20 +430,27 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 <Intro eyebrow={t(`${k}.eyebrow`)} title={t(`${k}.title`)} subtitle={t(`${k}.subtitle`)} />
 
                 {vehicleText ? (
-                    <Card>
-                        <View className="flex-row items-center px-4 py-3" style={{ gap: 10 }}>
+                    // The vehicle in a soft blue card (the blue twin of the green "approved" card), so it reads as the one thing this whole step is about.
+                    <LinearGradient
+                        colors={['#F3F7FF', '#E4EDFF']}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 0.9, y: 1 }}
+                        style={{ marginHorizontal: 16, marginTop: 14, borderRadius: 22, borderWidth: 1, borderColor: '#CFDDFB', overflow: 'hidden' }}
+                        testID="vehicle-card"
+                    >
+                        <View className="flex-row items-center px-4 pt-3.5 pb-3" style={{ gap: 10 }}>
                             <View className="flex-1">
-                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.vehicleEyebrow`)}</Text>
-                                <Text className="font-outfit-bold text-xl" style={{ color: OS.text }}>{vehicleText}</Text>
+                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.vehicleEyebrow`)}</Text>
+                                <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{vehicleText}</Text>
                             </View>
                         </View>
                         {[...specRows.map((r) => ({ label: t(`${k}.spec.${r.key}`), value: r.value })), ...(vin ? [{ label: 'VIN', value: vin }] : [])].map((row) => (
-                            <View key={row.label} className="flex-row justify-between px-4 py-2.5" style={{ gap: 12, borderTopWidth: 1, borderTopColor: OS.borderSoft }}>
-                                <Text className="font-outfit-medium text-[15px]" style={{ color: OS.muted }}>{row.label}</Text>
+                            <View key={row.label} className="flex-row justify-between px-4 py-2.5" style={{ gap: 12, borderTopWidth: 1, borderTopColor: '#D3E0FA' }}>
+                                <Text className="font-outfit-medium text-[15px]" style={{ color: '#5B6C99' }}>{row.label}</Text>
                                 <Text className="font-outfit-semibold text-[15px] flex-1 text-right" style={{ color: OS.text }} selectable>{row.value}</Text>
                             </View>
                         ))}
-                    </Card>
+                    </LinearGradient>
                 ) : null}
 
 
