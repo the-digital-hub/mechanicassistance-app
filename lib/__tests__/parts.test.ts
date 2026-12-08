@@ -1,4 +1,4 @@
-import { distanceMiles, parseNearbyStores, sortStores, todayHours, vehicleSearchText, vehicleSpecs } from '../parts';
+import { distanceMiles, parseNearbyStores, sortStores, todayHours, vehicleDisplayText, vehicleSearchText, vehicleSpecs } from '../parts';
 
 describe('vehicle text', () => {
     it('puts the year first', () => {
@@ -91,5 +91,13 @@ describe('store order', () => {
     });
     it('can list the closest first', () => {
         expect(sortStores(stores, 'closest').map((x) => x.name)).toEqual(['Beta', 'Zeta', 'Gamma', 'Alpha', 'Acme']);
+    });
+});
+
+describe('vehicle display text', () => {
+    it('writes make model (year), turning a leading year around', () => {
+        expect(vehicleDisplayText('Ford Mustang (2024)')).toBe('Ford Mustang (2024)');
+        expect(vehicleDisplayText('2008 HUMMER H2')).toBe('HUMMER H2 (2008)');
+        expect(vehicleDisplayText(null)).toBe('');
     });
 });

@@ -13,7 +13,7 @@ import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 import { openDirections } from '@/lib/maps/directions';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { partsRequestDAO, PartsRequest } from '@/lib/dao/PartsRequestDAO';
-import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, sortStores, todayHours, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
+import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, sortStores, todayHours, vehicleDisplayText, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ProofCapture } from './MediaSlot';
@@ -441,7 +441,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         <View className="flex-row items-center px-4 pt-3.5 pb-3" style={{ gap: 10 }}>
                             <View className="flex-1">
                                 <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.vehicleEyebrow`)}</Text>
-                                <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{vehicleText}</Text>
+                                <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{vehicleDisplayText(vehicle)}</Text>
                             </View>
                         </View>
                         {[...specRows.map((r) => ({ label: t(`${k}.spec.${r.key}`), value: r.value })), ...(vin ? [{ label: 'VIN', value: vin }] : [])].map((row) => (

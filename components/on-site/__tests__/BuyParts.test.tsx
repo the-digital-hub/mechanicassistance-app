@@ -29,7 +29,7 @@ const searched: unknown[][] = [];
 describe('ScreenBuyParts', () => {
     it('names the vehicle, suggests parts as you type, takes a price and part number, and lists the stores nearby', async () => {
         const tree = render(<ScreenBuyParts obdFilled={false} vehicle="Ford Mustang (2024)" vin="1FA6P8CF5H5100001" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={jest.fn()} />);
-        expect(tree.getByText('2024 Ford Mustang')).toBeTruthy();
+        expect(tree.getByText('Ford Mustang (2024)')).toBeTruthy(); // model and (year), as everywhere in the app
         expect(tree.getByText('1FA6P8CF5H5100001')).toBeTruthy();
         expect(await tree.findByText('5L 8-cyl 460 hp')).toBeTruthy(); // one labelled row each, not one run-on line
         expect(tree.getByText('appointments.onSite.buyParts.spec.drive')).toBeTruthy();
