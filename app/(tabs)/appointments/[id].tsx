@@ -1343,14 +1343,7 @@ export default function AppointmentDetailScreen() {
                                 </View>
                             ) : null}
 
-                            {/* Closed: the final report, then the review */}
-                            {!isVideoCall && appointment.status === 'completed' ? (
-                                <View className="mx-4 mt-3.5">
-                                    <ServiceReportCard appointment={appointment} role="mechanic" />
-                                </View>
-                            ) : null}
-
-                            {/* Completed and the customer not rated yet: the review is right under the card */}
+                            {/* Completed and the customer not rated yet: the review is right at the top */}
                             {!isVideoCall && appointment.status === 'completed' && !isReviewSubmitted && (onSiteVisit ? onSiteVisit.clientRating == null : true) ? (
                                 <View className="mx-4 mt-3.5">
                                     <ClientReviewCard
@@ -1365,6 +1358,13 @@ export default function AppointmentDetailScreen() {
                                 appointment={appointment}
                                 onSent={markReviewSent}
                                     />
+                                </View>
+                            ) : null}
+
+                            {/* Closed: the review of the customer first, then the final report */}
+                            {!isVideoCall && appointment.status === 'completed' ? (
+                                <View className="mx-4 mt-3.5">
+                                    <ServiceReportCard appointment={appointment} role="mechanic" />
                                 </View>
                             ) : null}
 
