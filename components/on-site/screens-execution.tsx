@@ -4,7 +4,7 @@ import { SlidersHorizontal } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { MAP_PROVIDER } from '@/lib/maps/provider';
 import { TYPE } from '@/lib/ui/type';
@@ -188,6 +188,45 @@ export function PartsSummary({ order, onChangeStore }: { order: PartsOrder; /** 
                     {(order.stores ?? []).slice(1).map((s2) => <View key={`${s2.name}-${s2.address}`} className="mt-3"><PartsStoreCard store={s2} /></View>)}
                 </>
             )}
+        </>
+    );
+}
+
+// ─────────── Out buying the parts: the technician left the job and the assistance waits for them ───────────
+/** A car that drives across a little road, over and over: the technician is out and the job is waiting. Transform and opacity only. */
+function DrivingCar() {
+    const drive = React.useRef(new Animated.Value(0)).current;
+    React.useEffect(() => {
+        const loop = Animated.loop(Animated.timing(drive, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }));
+        loop.start();
+        return () => loop.stop();
+    }, [drive]);
+    return (
+        <View className="items-center justify-center overflow-hidden" style={{ width: 240, height: 96, borderRadius: 48, backgroundColor: '#EAF1FF' }} testID="parts-run-car">
+            <View style={{ position: 'absolute', bottom: 26, left: 24, right: 24, height: 0, borderTopWidth: 3, borderStyle: 'dashed', borderColor: '#BFD3FA' }} />
+            <Animated.View style={{ transform: [{ translateX: drive.interpolate({ inputRange: [0, 1], outputRange: [-86, 86] }) }], opacity: drive.interpolate({ inputRange: [0, 0.12, 0.88, 1], outputRange: [0, 1, 1, 0] }) }}>
+                <Ionicons name="car-sport" size={46} color={OS.blue} />
+            </Animated.View>
+        </View>
+    );
+}
+
+export function ScreenPartsRun({ order, onChangeStore, onBack }: { order: PartsOrder; onChangeStore: (store: Store) => void; onBack: () => void }) {
+    const { t } = useTranslation();
+    const k = 'appointments.onSite.buyParts.run';
+    return (
+        <>
+            <Body>
+                <View className="items-center" style={{ paddingTop: 32, gap: 18 }} testID="parts-run">
+                    <DrivingCar />
+                    <Text className="font-outfit-bold text-center" style={{ fontSize: 26, lineHeight: 32, color: OS.text }}>{t(`${k}.title`)}</Text>
+                    <Text className="font-outfit-regular text-center" style={{ fontSize: 16, lineHeight: 24, color: OS.muted, maxWidth: 320 }}>{t(`${k}.subtitle`)}</Text>
+                </View>
+                <PartsSummary order={order} onChangeStore={onChangeStore} />
+            </Body>
+            <ActionBar>
+                <PrimaryButton label={t(`${k}.back`)} onPress={onBack} testID="parts-run-back" />
+            </ActionBar>
         </>
     );
 }

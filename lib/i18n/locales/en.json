@@ -1992,7 +1992,8 @@
         "approvedPayment":"The vehicle owner approved them and the payment is released. You pay at the store and get it back in the final payment.",
         "goEyebrow": "Parts approved",
         "partsToBuy": "Parts to buy",
-        "confirm": "Continue to the job",
+        "confirm": "Head out for the parts",
+        "run": { "title": "Out getting the parts", "subtitle": "Buy them and come back to the job. The assistance continues when you're back.", "back": "I'm back at the job" },
         "parts": {
           "p1": "Battery (Group 35, AGM)",
           "p2": "Serpentine belt",

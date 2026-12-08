@@ -1993,7 +1993,8 @@
         "approvedPayment":"El dueño del vehículo los aprobó y el pago está liberado. Los pagás en la tienda y lo recuperás en el pago final.",
         "goEyebrow": "Repuestos aprobados",
         "partsToBuy": "Repuestos a comprar",
-        "confirm": "Seguir con el trabajo",
+        "confirm": "Salir a buscar los repuestos",
+        "run": { "title": "Saliste a buscar los repuestos", "subtitle": "Comprá y volvé al trabajo. La asistencia sigue cuando regreses.", "back": "Ya volví al trabajo" },
         "parts": {
           "p1": "Batería (Grupo 35, AGM)",
           "p2": "Correa de accesorios",

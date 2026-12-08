@@ -1,7 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import { PartsSummary, ScreenBuyParts } from '../screens-execution';
+import { PartsSummary, ScreenBuyParts, ScreenPartsRun } from '../screens-execution';
 
 jest.mock('@/lib/ui/fonts', () => ({ FONT: { bold: 'x', medium: 'x', regular: 'x', semibold: 'x' } }));
 jest.mock('react-native-maps', () => ({ __esModule: true, default: 'MapView', Marker: 'Marker' }));
@@ -130,5 +130,17 @@ describe('PartsSummary', () => {
         expect(tree.getByText('Advance Auto Parts')).toBeTruthy();
         expect(tree.getByText('appointments.onSite.buyParts.call')).toBeTruthy();
         expect(tree.getByText('appointments.onSite.buyParts.directions')).toBeTruthy();
+    });
+});
+
+describe('ScreenPartsRun', () => {
+    it('says the technician is out for the parts, shows what to buy and where, and has one button to come back', () => {
+        const onBack = jest.fn();
+        const order = { partsTotal: 40, parts: [{ id: 'p1', label: 'Brake pads', price: 40, checked: true }], store: { name: 'AutoZone', address: '1 Main St', latitude: 25.7, longitude: -80.2, etaMinutes: 5, distanceMiles: 1 } };
+        const tree = render(<ScreenPartsRun order={order} onChangeStore={jest.fn()} onBack={onBack} />);
+        expect(tree.getByText('appointments.onSite.buyParts.run.title')).toBeTruthy();
+        expect(tree.getByText('AutoZone')).toBeTruthy();
+        fireEvent.press(tree.getByTestId('parts-run-back'));
+        expect(onBack).toHaveBeenCalled();
     });
 });
