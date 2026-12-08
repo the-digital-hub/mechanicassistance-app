@@ -4397,6 +4397,10 @@
     "payouts": {
       "title": "Payout history",
       "empty": "No payouts received yet.",
+      "setupTitle": "Set up your payout account to get paid",
+      "setupStep1": "Tap the button below to connect your payout account on Stripe.",
+      "setupStep2": "Enter your bank details there: they are never typed in this app.",
+      "setupStep3": "Once it is verified, your earnings go out automatically 2 days after each service is charged, and they show up here.",
       "services": "{{count}} service",
       "services_one": "1 service",
       "services_other": "{{count}} services"

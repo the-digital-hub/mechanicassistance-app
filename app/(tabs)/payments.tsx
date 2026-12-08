@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react-native';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import * as WebBrowser from 'expo-web-browser';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { EarningItemCard } from '@/components/earnings/EarningItemCard';
@@ -14,6 +15,7 @@ import { MembershipActivityRow, MembershipEarningsCard } from '@/components/earn
 import { PayoutAccountCard } from '@/components/earnings/PayoutAccountCard';
 import { PayoutHistory } from '@/components/earnings/PayoutHistory';
 import { useUser } from '@/context/UserContext';
+import { connectDAO } from '@/lib/dao/ConnectDAO';
 import { earningsDAO } from '@/lib/dao/EarningsDAO';
 import { markPaymentsSeen } from '@/lib/payments/newPayments';
 import type { EarningsFilters } from '@/lib/dao/interfaces';
@@ -119,7 +121,11 @@ export default function PaymentsScreen() {
                 <>
                     {connect.status?.canReceiveTransfers ? <PayoutAccountCard status={connect.status} error={connect.error} onReturn={connect.reload} /> : null}
             <Text className="text-gray-500 font-outfit-regular mb-7 mt-1" style={TYPE.helper}>{t(`${K}.howItWorks`)}</Text>
-            <PayoutHistory payouts={payouts} />
+            <PayoutHistory
+                payouts={payouts}
+                account={connect.status ? { ready: !!connect.status.canReceiveTransfers, started: !!connect.status.connected } : null}
+                onSetup={() => { void connectDAO.onboardingLink().then(({ url }) => WebBrowser.openBrowserAsync(url)).then(() => connect.reload()).catch(() => undefined); }}
+            />
                 </>
             ) : null}
 

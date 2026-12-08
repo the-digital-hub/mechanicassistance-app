@@ -4398,6 +4398,10 @@
     "payouts": {
       "title": "Historial de pagos",
       "empty": "Todavía no recibiste pagos.",
+      "setupTitle": "Configurá tu cuenta de cobro para recibir los pagos",
+      "setupStep1": "Tocá el botón de abajo para conectar tu cuenta de cobro en Stripe.",
+      "setupStep2": "Ahí cargás tus datos bancarios: nunca se escriben en esta app.",
+      "setupStep3": "Cuando Stripe la verifica, tus ganancias salen solas 2 días después de que se cobra cada servicio, y aparecen acá.",
       "services": "{{count}} servicio",
       "services_one": "1 servicio",
       "services_other": "{{count}} servicios"
