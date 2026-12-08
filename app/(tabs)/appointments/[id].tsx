@@ -988,10 +988,10 @@ export default function AppointmentDetailScreen() {
             case 'info':
                 return (
                     <View style={{ gap: 12 }}>
-                        {/* The closed job's report lives with the details. */}
-                        {appointment.status === 'completed' ? <ServiceReportCard appointment={appointment} role="mechanic" /> : null}
                         <MechanicAssistanceInfoTab appointment={appointment} section="vehicle" />
                         <AttachmentCard photos={appointment.photos} title={t('appointments.ownerAccepted.mediaTitle', { count: parseAttachments(appointment.photos).length })} />
+                        {/* The closed job's report lives with the details, under them. */}
+                        {appointment.status === 'completed' ? <ServiceReportCard appointment={appointment} role="mechanic" /> : null}
                     </View>
                 );
             case 'budget':
