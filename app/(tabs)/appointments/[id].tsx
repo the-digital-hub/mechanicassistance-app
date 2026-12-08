@@ -11,6 +11,7 @@ import { RequestAgainButton } from '@/components/scheduled/RequestAgainButton';
 import { FinalQuoteBanner } from '@/components/scheduled/FinalQuoteBanner';
 import { PartsApprovalCard } from '@/components/appointments/PartsApprovalCard';
 import { PartsRunCard } from '@/components/appointments/PartsRunCard';
+import { usePartsStage } from '@/components/appointments/usePartsStage';
 import { CancellationDisputeBanner } from '@/components/appointments/CancellationDisputeBanner';
 import { canCancelBeforeStart } from '@/components/appointments/CancelRequestLink';
 import { CancellationModal } from '@/components/appointments/CancellationModal';
@@ -217,6 +218,8 @@ export default function AppointmentDetailScreen() {
         isUserRole && !isVideoCall && (appointment?.status === 'in_progress' || appointment?.status === 'started'),
         `${appointment?.status ?? ''}-${appointment?.updatedAt ?? ''}`,
     );
+
+    const partsStage = usePartsStage(appointment?.id, isUserRole && !isVideoCall, appointment?.status);
 
     const headOut = () => {
         if (appointment) departNow(appointment.id);
@@ -810,6 +813,7 @@ export default function AppointmentDetailScreen() {
                                 minutesAway={minutesAway}
                                 arrivedAt={ownerVisit?.checkedInAt ?? appointment.startedAt ?? null}
                                 shop={isShop}
+                                parts={partsStage}
                             />
                         )}
                         {appointment.status === 'completed' && <BackToDashboardButton onPress={backToDashboard} />}

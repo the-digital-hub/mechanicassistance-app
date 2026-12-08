@@ -2619,7 +2619,12 @@
         "closingWaiting": "Waiting for your confirmation",
         "closingDisputed": "In review",
         "closingDone": "Done and confirmed",
-        "closingLater": "The last step"
+        "closingLater": "The last step",
+        "parts": "Getting the parts",
+        "partsWaiting": "Waiting for your approval",
+        "partsApproved": "Approved, your technician is heading out",
+        "partsOut": "Your technician is at the store",
+        "partsDone": "Parts bought"
       }
     },
     "videoCall": {

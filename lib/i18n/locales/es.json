@@ -2620,7 +2620,12 @@
         "closingWaiting": "Esperando tu confirmación",
         "closingDisputed": "En revisión",
         "closingDone": "Listo y confirmado",
-        "closingLater": "El último paso"
+        "closingLater": "El último paso",
+        "parts": "Buscando los repuestos",
+        "partsWaiting": "Esperando tu aprobación",
+        "partsApproved": "Aprobado, tu mecánico sale a buscarlos",
+        "partsOut": "Tu mecánico está en la tienda",
+        "partsDone": "Repuestos comprados"
       }
     },
     "videoCall": {

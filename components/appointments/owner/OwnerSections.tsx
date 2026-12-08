@@ -330,7 +330,9 @@ type TimelineState = 'done' | 'current' | 'pending';
  * the vehicle being checked, the fix, the close-out. Says what is happening now and what comes next.
  * The server announces head-out, check-in and close; the steps between check-in and close are read from the visit.
  */
-export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arrivedAt, shop = false }: {
+export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arrivedAt, shop = false, parts = null }: {
+    /** The technician's parts purchase: adds the "Getting the parts" step between the check and the fix. */
+    parts?: 'waiting' | 'approved' | 'out' | 'bought' | null;
     /** In-shop work: the owner goes to the shop, so the "on the way" step is about bringing the vehicle. */
     shop?: boolean;
     status: string;
@@ -381,6 +383,13 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
             sub: completed ? t(`${P}.closingDone`) : status === 'disputed' ? t(`${P}.closingDisputed`) : closing ? t(`${P}.closingWaiting`) : current === 5 ? t(`${P}.closingNow`) : t(`${P}.closingLater`),
         },
     ];
+    // The parts step sits between the check and the fix; while the purchase is not done it is the one in progress.
+    const withParts = !shop && parts !== null;
+    const partsOpen = parts === 'waiting' || parts === 'approved' || parts === 'out';
+    const cur = !withParts
+        ? current
+        : onSite && current >= 3 && current <= 4 && !(stage === 'wrapping') ? (partsOpen ? 4 : 5) : current >= 4 ? current + 1 : current;
+    const partsStep = { key: 'parts', title: t(`${P}.parts`), sub: parts === 'bought' || cur > 4 ? t(`${P}.partsDone`) : parts === 'out' ? t(`${P}.partsOut`) : parts === 'approved' ? t(`${P}.partsApproved`) : t(`${P}.partsWaiting`) };
     const steps = shop
         ? [
             allSteps[0],
@@ -388,7 +397,8 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
             { ...allSteps[4], sub: current === 2 ? t(`${P}.fixingNow`) : current > 2 ? t(`${P}.fixingDone`) : t(`${S}.fixingLater`) },
             { ...allSteps[5], sub: completed ? t(`${P}.closingDone`) : status === 'disputed' ? t(`${P}.closingDisputed`) : closing ? t(`${P}.closingWaiting`) : current === 3 ? t(`${P}.closingNow`) : t(`${P}.closingLater`) },
         ]
-        : allSteps;
+        : withParts ? [...allSteps.slice(0, 4), partsStep, ...allSteps.slice(4)] : allSteps;
+    const at = withParts ? cur : current;
 
     return (
         <View style={[card, { padding: 18 }]} testID="owner-visit-timeline">
@@ -407,7 +417,7 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
             </TouchableOpacity>
             {open ? steps.map((step, i) => {
                 const last = i === steps.length - 1;
-                const state: TimelineState = i < current ? 'done' : i === current ? 'current' : 'pending';
+                const state: TimelineState = i < at ? 'done' : i === at ? 'current' : 'pending';
                 const done = state === 'done';
                 const now = state === 'current';
                 return (
