@@ -1994,7 +1994,7 @@
         "goEyebrow": "Repuestos aprobados",
         "partsToBuy": "Repuestos a comprar",
         "confirm": "Salir a buscar los repuestos",
-        "run": { "title": "Saliste a buscar los repuestos", "subtitle": "Comprá y volvé al trabajo.", "back": "Ya volví al trabajo", "readyTitle": "Listo para empezar la reparación", "readySubtitle": "El cronómetro arranca cuando tocás Empezar y corre hasta que terminás la reparación.", "start": "Empezar" },
+        "run": { "title": "Saliste a buscar los repuestos", "subtitle": "Comprá y volvé al trabajo.", "back": "Volver a la asistencia", "readyTitle": "Listo para empezar la reparación", "readySubtitle": "El cronómetro arranca cuando tocás Empezar y corre hasta que terminás la reparación.", "readyBadge": "Listo para empezar", "start": "Empezar" },
         "parts": {
           "p1": "Batería (Grupo 35, AGM)",
           "p2": "Correa de accesorios",

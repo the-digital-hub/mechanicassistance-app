@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Easing, ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -93,7 +94,8 @@ export function TipCard() {
         if (width > 0) setIndex(Math.max(0, Math.min(TIPS.length - 1, Math.round(e.nativeEvent.contentOffset.x / width))));
     };
     return (
-        <View style={{ alignSelf: 'stretch', paddingVertical: 14, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: OS.borderSoft }} testID="working-tip">
+        // The soft sky blue of the vehicle card in Buy parts.
+        <LinearGradient colors={['#F3F7FF', '#E4EDFF']} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ alignSelf: 'stretch', paddingVertical: 14, borderRadius: 16, borderWidth: 1, borderColor: '#CFDDFB' }} testID="working-tip">
             <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
                 <ScrollView
                     ref={scroller}
@@ -106,7 +108,7 @@ export function TipCard() {
                 >
                     {TIPS.map((tip) => (
                         <View key={tip.key} className="flex-row items-center" style={{ width: width || undefined, paddingHorizontal: 14, gap: 12 }}>
-                            <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                            <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#FFFFFF' }}>
                                 <Ionicons name={tip.icon} size={22} color={OS.blue} />
                             </View>
                             <View className="flex-1" style={{ minWidth: 0 }}>
@@ -120,10 +122,10 @@ export function TipCard() {
             <View className="flex-row self-center" style={{ gap: 5, marginTop: 12 }}>
                 {TIPS.map((x, i) => (
                     <TouchableOpacity key={x.key} onPress={() => { setIndex(i); goTo(i); }} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${i + 1} / ${TIPS.length}`}>
-                        <View style={{ width: i === index ? 16 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? OS.blue : '#D5DCEB' }} />
+                        <View style={{ width: i === index ? 16 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? OS.blue : '#BFD0F2' }} />
                     </TouchableOpacity>
                 ))}
             </View>
-        </View>
+        </LinearGradient>
     );
 }

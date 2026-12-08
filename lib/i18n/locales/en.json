@@ -1993,7 +1993,7 @@
         "goEyebrow": "Parts approved",
         "partsToBuy": "Parts to buy",
         "confirm": "Head out for the parts",
-        "run": { "title": "Out getting the parts", "subtitle": "Buy them and come back to the job.", "back": "I'm back at the job", "readyTitle": "Ready to start the repair", "readySubtitle": "The timer starts when you tap Start and runs until you finish the repair.", "start": "Start" },
+        "run": { "title": "Out getting the parts", "subtitle": "Buy them and come back to the job.", "back": "Back to the assistance", "readyTitle": "Ready to start the repair", "readySubtitle": "The timer starts when you tap Start and runs until you finish the repair.", "readyBadge": "Ready to start", "start": "Start" },
         "parts": {
           "p1": "Battery (Group 35, AGM)",
           "p2": "Serpentine belt",

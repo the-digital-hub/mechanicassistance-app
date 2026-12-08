@@ -194,22 +194,25 @@ export function PartsSummary({ order, onChangeStore }: { order: PartsOrder; /** 
 
 // ─────────── Out buying the parts: the technician left the job and the assistance waits for them ───────────
 /**
- * The circle-in-a-circle used on every waiting screen (halo, white disc, a ring that breathes out), with the car in it rolling a little
- * to each side: the technician is out and the job is waiting. Transform and opacity only.
+ * The circle-in-a-circle used on every waiting screen (halo, white disc, a ring that breathes out), with the car driving through the disc
+ * along a little road and the speed lines behind it: the technician is out and the job is waiting. Transform and opacity only.
  */
 function DrivingCar() {
     const ring = React.useRef(new Animated.Value(0)).current;
-    const roll = React.useRef(new Animated.Value(0)).current;
+    const drive = React.useRef(new Animated.Value(0)).current;
     React.useEffect(() => {
         const r = Animated.loop(Animated.timing(ring, { toValue: 1, duration: 1800, easing: Easing.out(Easing.quad), useNativeDriver: true }));
         const c = Animated.loop(Animated.sequence([
-            Animated.timing(roll, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-            Animated.timing(roll, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+            Animated.timing(drive, { toValue: 1, duration: 1700, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
+            Animated.delay(250),
+            Animated.timing(drive, { toValue: 0, duration: 0, useNativeDriver: true }),
         ]));
         r.start();
         c.start();
         return () => { r.stop(); c.stop(); };
-    }, [ring, roll]);
+    }, [ring, drive]);
+    const x = drive.interpolate({ inputRange: [0, 1], outputRange: [-64, 64] });
+    const fade = drive.interpolate({ inputRange: [0, 0.18, 0.82, 1], outputRange: [0, 1, 1, 0] });
     return (
         <View className="items-center justify-center" style={{ width: 112, height: 112 }} testID="parts-run-car">
             <View style={{ position: 'absolute', width: 112, height: 112, borderRadius: 56, backgroundColor: '#EAF1FF' }} />
@@ -217,9 +220,14 @@ function DrivingCar() {
                 pointerEvents="none"
                 style={{ position: 'absolute', width: 112, height: 112, borderRadius: 56, borderWidth: 2, borderColor: '#BFD3FA', opacity: ring.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.8, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.45] }) }] }}
             />
-            <View className="items-center justify-center" style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}>
-                <Animated.View style={{ transform: [{ translateX: roll.interpolate({ inputRange: [0, 1], outputRange: [-5, 5] }) }] }}>
-                    <Ionicons name="car-sport" size={38} color={OS.blue} />
+            <View className="items-center justify-center overflow-hidden" style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}>
+                <View style={{ position: 'absolute', bottom: 24, width: 60, height: 3, borderRadius: 2, backgroundColor: '#DCE6FB' }} />
+                <Animated.View className="flex-row items-center" style={{ opacity: fade, transform: [{ translateX: x }] }}>
+                    <View style={{ gap: 4, marginRight: 4 }}>
+                        <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: '#BFD3FA' }} />
+                        <View style={{ width: 9, height: 3, borderRadius: 2, backgroundColor: '#D5E2FB', alignSelf: 'flex-end' }} />
+                    </View>
+                    <Ionicons name="car-sport" size={34} color={OS.blue} />
                 </Animated.View>
             </View>
         </View>
@@ -232,16 +240,36 @@ export function ScreenPartsRun({ order, onChangeStore, onBack }: { order: PartsO
     // First "I'm back at the job"; only then the screen that explains the timer, with the one tap that starts it.
     const [back, setBack] = React.useState(false);
     if (back) {
+        const kr = 'appointments.onSite.resolve';
         return (
             <>
                 <Body>
-                    <View className="items-center" style={{ paddingTop: 40, gap: 18 }} testID="parts-run-ready">
-                        <View className="items-center justify-center" style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: '#EAF1FF' }}>
-                            <Ionicons name="timer-outline" size={52} color={OS.blue} />
+                    <Intro eyebrow={t(`${kr}.eyebrow`)} title={t(`${k}.readyTitle`)} subtitle={t(`${k}.readySubtitle`)} />
+                    {/* The same blue card as the job in progress, with the timer waiting at zero until Start. */}
+                    <LinearGradient
+                        colors={['#2F6BFF', '#1E56E3', '#0B2A8E']}
+                        locations={[0, 0.5, 1]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 0.9, y: 1 }}
+                        style={{ marginHorizontal: 16, marginTop: 14, borderRadius: 20, padding: 16 }}
+                        testID="parts-run-ready"
+                    >
+                        <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
+                            <View style={{ gap: 10, flexShrink: 1 }}>
+                                <View className="flex-row items-center self-start" style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 100, backgroundColor: 'rgba(255,255,255,0.18)' }}>
+                                    <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#FBBF24' }} />
+                                    <Text className="font-outfit-bold" style={{ ...TYPE.caption, color: '#FFFFFF' }}>{t(`${k}.readyBadge`)}</Text>
+                                </View>
+                                <View>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 48, lineHeight: 54, letterSpacing: -1, color: '#FFFFFF', fontVariant: ['tabular-nums'] }}>00:00</Text>
+                                    <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>{t(`${kr}.timerLabel`)}</Text>
+                                </View>
+                            </View>
+                            <WorkingAnimation label={t(`${k}.readyBadge`)} size={112} />
                         </View>
-                        <Text className="font-outfit-bold text-center" style={{ fontSize: 26, lineHeight: 32, color: OS.text }}>{t(`${k}.readyTitle`)}</Text>
-                        <Text className="font-outfit-bold" style={{ fontSize: 44, lineHeight: 50, letterSpacing: -1, color: OS.blueDark }}>00:00</Text>
-                        <Text className="font-outfit-regular text-center" style={{ fontSize: 16, lineHeight: 24, color: OS.muted, maxWidth: 320 }}>{t(`${k}.readySubtitle`)}</Text>
+                    </LinearGradient>
+                    <View style={{ marginHorizontal: 16, marginTop: 14 }}>
+                        <TipCard />
                     </View>
                 </Body>
                 <ActionBar>
