@@ -89,7 +89,7 @@ export function PartsStoreCard({ store }: { store: Store }) {
             <View className="px-4 py-3">
                 <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{store.name}</Text>
                 {store.address ? <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }}>{store.address}</Text> : null}
-                <Text className="font-outfit-semibold text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: store.distanceMiles })}</Text>
+                {store.distanceMiles > 0 ? <Text className="font-outfit-semibold text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: store.distanceMiles })}</Text> : null}
                 <View className="flex-row mt-2.5" style={{ gap: 8 }}>
                     <TouchableOpacity
                         onPress={() => void Linking.openURL(store.phone ? `tel:${store.phone.replace(/[^0-9+]/g, '')}` : `https://www.google.com/search?q=${encodeURIComponent(`${store.name} ${store.address} phone`)}`).catch(() => undefined)}
@@ -111,10 +111,19 @@ export function PartsStoreCard({ store }: { store: Store }) {
 }
 
 // ─────────── What was bought: the parts, the store and the total ───────────
-export function PartsSummary({ order }: { order: PartsOrder }) {
+export function PartsSummary({ order, onChangeStore }: { order: PartsOrder; /** When given, "Change store" lets the technician fix where the parts were really bought. */ onChangeStore?: (store: Store) => void }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.buyParts';
     const { store } = order;
+    const [editing, setEditing] = React.useState(false);
+    const [name, setName] = React.useState(store.name);
+    const [address, setAddress] = React.useState(store.address);
+    const save = () => {
+        if (!name.trim()) return;
+        onChangeStore?.({ name: name.trim(), address: address.trim(), latitude: 0, longitude: 0, etaMinutes: 0, distanceMiles: 0 });
+        setEditing(false);
+    };
+    const input = { minHeight: 48, borderRadius: 14, borderWidth: 1.5, borderColor: OS.border, backgroundColor: '#fff', color: OS.text } as const;
     return (
         <>
             <Section title={t(`${k}.summaryParts`)} />
@@ -133,8 +142,18 @@ export function PartsSummary({ order }: { order: PartsOrder }) {
                     <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{`$${order.partsTotal}`}</Text>
                 </View>
             </Card>
-            <Section title={t(`${k}.summaryStore`)} />
-            <PartsStoreCard store={store} />
+            <Section title={t(`${k}.summaryStore`)} action={onChangeStore && !editing ? { label: t(`${k}.changeStore`), onPress: () => { setName(store.name); setAddress(store.address); setEditing(true); }, testID: 'change-bought-store' } : undefined} />
+            {editing ? (
+                <Card>
+                    <View className="px-4 py-3" style={{ gap: 10 }}>
+                        <TextInput value={name} onChangeText={setName} placeholder={t(`${k}.storeNamePh`)} placeholderTextColor={OS.mutedLight} className="font-outfit-medium text-[15px] px-4" style={input} testID="bought-store-name" />
+                        <TextInput value={address} onChangeText={setAddress} placeholder={t(`${k}.storeAddressPh`)} placeholderTextColor={OS.mutedLight} className="font-outfit-medium text-[15px] px-4" style={input} testID="bought-store-address" />
+                        <PrimaryButton label={t(`${k}.saveStore`)} onPress={save} disabled={!name.trim()} testID="save-bought-store" />
+                    </View>
+                </Card>
+            ) : (
+                <PartsStoreCard store={store} />
+            )}
         </>
     );
 }
