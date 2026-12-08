@@ -6,6 +6,7 @@ import { AseCta, AttentionList, AvailabilityCard, EarnNudgeStrip, SectionTitle, 
 import { attentionKey, visibleAttention } from '@/lib/dashboard/attention';
 import { groupRequests, type RequestGroup } from '@/lib/dashboard/requestGroups';
 import { pendingRatings } from '@/lib/dashboard/pendingRatings';
+import { userDAO } from '@/lib/dao/UserDAO';
 import { useConfirmDeadlines } from '@/lib/dashboard/useConfirmDeadlines';
 import { onSiteDAO } from '@/lib/dao/OnSiteDAO';
 import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
@@ -142,6 +143,20 @@ export default function DashboardScreen() {
         const giveUp = setTimeout(() => setRateAfterConfirm(false), 10_000);
         return () => clearTimeout(giveUp);
     }, [rateAfterConfirm, appointments]);
+    // The names of the customers still to rate, for the "Customers to rate" card (looked up once each).
+    const [customerNames, setCustomerNames] = useState<Record<string, string>>({});
+    const customerIdsToRate = user?.role === 'mechanic' ? pendingRatings(appointments, 'mechanic').map((a) => a.userId).filter((x): x is string => !!x) : [];
+    const customerIdsKey = customerIdsToRate.join(',');
+    useEffect(() => {
+        let cancelled = false;
+        customerIdsToRate.filter((id) => !(id in customerNames)).forEach((id) => {
+            userDAO.getPublicProfile(id)
+                .then((p) => { if (!cancelled) setCustomerNames((cur) => ({ ...cur, [id]: [p?.name, p?.surname].filter(Boolean).join(' ') })); })
+                .catch(() => undefined);
+        });
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [customerIdsKey]);
     // The full-page spinner is only for the first load: a later refresh (e.g. after sending a rating) must not blank the dashboard
     // and take the open sheet with it.
     const loadedAppointmentsOnce = useRef(false);
@@ -450,11 +465,13 @@ export default function DashboardScreen() {
                 id: 'rate', signature: `rate:${toRate.map((a) => a.id).join(',')}`, tone: 'blue', icon: Star,
                 title: t('dashboard.mechanic.attention.rate.title'),
                 count: toRate.length,
-                // One page per finished job: the kind of assistance it was (immediate, scheduled, video call) in bold, and under it what is asked.
+                // One page per finished job: the customer's name in bold and the kind of assistance it was under it (the header already says
+                // "Customers to rate").
                 slides: toRate.map((a) => {
                     const kind = String(a.assistanceType ?? a.type ?? '').toLowerCase();
                     const kindLabel = ['immediate', 'scheduled', 'videocall', 'accident'].includes(kind) ? t(`appointments.detail.types.${kind}`) : '';
-                    return { ...jobSlide(a), ...(kindLabel ? { title: kindLabel } : null), sub: t('dashboard.mechanic.attention.rate.sub') };
+                    const name = a.userId ? customerNames[a.userId] : '';
+                    return { ...jobSlide(a), title: name || kindLabel || jobSlide(a).title, sub: name ? kindLabel || jobSlide(a).sub : t('dashboard.mechanic.attention.rate.sub') };
                 }),
                 cta: t('dashboard.mechanic.attention.rate.cta'),
                 // They open right here: a card per customer, side by side.
