@@ -44,16 +44,23 @@ function OwnerReceipt({ id }: { id: string }) {
 
     React.useEffect(() => {
         let cancelled = false;
-        walletDAO.history(1, 100)
-            .then((h) => {
+        // The job's payment may be past the first page for someone with many services: keep paging until it turns up.
+        const same = (a: string | null | undefined) => !!a && a.trim().toLowerCase() === id.trim().toLowerCase();
+        const find = async (page: number): Promise<PaymentHistoryItem[]> => {
+            const h = await walletDAO.history(page, 100);
+            const rows = h.payments.items.filter((p) => same(p.assistanceRequestId));
+            if (rows.length > 0 || page * 100 >= h.payments.total || page >= 10) return rows;
+            return find(page + 1);
+        };
+        find(1)
+            .then((rows) => {
                 if (cancelled) return;
-                const rows = h.payments.items.filter((p) => p.assistanceRequestId === id);
                 const charged = rows
                     .filter((p) => Number(p.amountCharged) > 0)
                     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
                 setCharges(charged.length > 0 ? charged : rows.slice(0, 1));
             })
-            .catch(() => undefined)
+            .catch((e) => console.warn('[receipt] payment history failed', e))
             .finally(() => !cancelled && setLoading(false));
         return () => { cancelled = true; };
     }, [id]);
