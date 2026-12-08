@@ -466,6 +466,8 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
     // Names for this vehicle that match what is typed, as an address field lists places (those already on the list are left out).
     const suggestions = suggestParts(search, i18n.language).filter((sg) => !parts.some((p) => p.label.toLowerCase() === sg.label.toLowerCase()));
     const partsTotal = parts.filter((p) => p.checked).reduce((s, p) => s + (p.price ?? 0), 0);
+    // The owner is asked to pay for what is on the list: every part ticked needs its price before it can be sent.
+    const missingPrice = parts.some((p) => p.checked && !((p.price ?? 0) > 0));
 
     const renderStore = (n: NearbyStore, i: number, list: NearbyStore[]) => {
                             const selected = storeIds.includes(n.id);
@@ -801,13 +803,14 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         </View>
                     </Card>
                 ) : null}
+                {missingPrice && parts.some((p) => p.checked) && approval !== 'sent' ? <Text className="font-outfit-medium mx-5 mt-3" style={{ ...TYPE.helper, color: OS.red }} testID="price-required">{t(`${k}.priceRequired`)}</Text> : null}
                 {sendError ? <Text className="font-outfit-medium text-[13px] mx-5 mt-3" style={{ color: OS.red }}>{t(`${k}.sendFailed`)}</Text> : null}
             </Body>
             <ActionBar>
                 <PrimaryButton
                     label={approval === 'sent' ? t(`${k}.waiting`) : t(`${k}.sendApproval`)}
                     onPress={() => void sendApproval()}
-                    disabled={approval === 'sent' || !parts.some((p) => p.checked) || !chosen}
+                    disabled={approval === 'sent' || !parts.some((p) => p.checked) || !chosen || missingPrice}
                 />
 
             </ActionBar>

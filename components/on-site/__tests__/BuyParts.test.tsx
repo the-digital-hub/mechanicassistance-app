@@ -122,6 +122,22 @@ describe('ScreenBuyParts', () => {
     });
 });
 
+describe('ScreenBuyParts price', () => {
+    it('does not let the approval go out while a ticked part has no price', async () => {
+        const tree = render(<ScreenBuyParts obdFilled={false} vehicle="Ford Mustang (2024)" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={jest.fn()} />);
+        fireEvent.changeText(tree.getByPlaceholderText('appointments.onSite.buyParts.searchPh'), 'brake');
+        fireEvent.press(tree.getByText('Front brake pads'));
+        fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
+        await act(async () => {});
+        fireEvent.press(tree.getByRole('radio'));
+        expect(tree.getByTestId('price-required')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.buyParts.sendApproval')).toBeDisabled();
+        fireEvent.changeText(tree.getByLabelText(/priceLabel/), '89.50');
+        expect(tree.queryByTestId('price-required')).toBeNull();
+        expect(tree.getByText('appointments.onSite.buyParts.sendApproval')).not.toBeDisabled();
+    });
+});
+
 describe('PartsSummary', () => {
     it('lists the parts with their price, the total and the store with Call and Directions', () => {
         const tree = render(

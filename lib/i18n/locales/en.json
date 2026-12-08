@@ -1990,6 +1990,7 @@
         "kind_parts": "Auto parts store",
         "pickNext": "{{done}} chosen. Now choose the {{next}}.",
         "kind_battery": "Batteries",
+        "priceRequired": "Add the price of every part before sending the approval.",
         "listChanged": "Your list changed. Search again to see the stores that sell it.",
         "searchAgain": "Search again",
         "approvedPayment":"The vehicle owner approved them and the payment is released. You pay at the store and get it back in the final payment.",
