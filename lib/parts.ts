@@ -94,6 +94,15 @@ interface GooglePlace {
     nationalPhoneNumber?: string;
 }
 
+/**
+ * The order stores are listed in. "openFirst" (the default): the ones open now first, then those whose hours are unknown, then the closed
+ * ones, each group A to Z. "closest": by distance.
+ */
+export function sortStores(stores: NearbyStore[], sort: 'openFirst' | 'closest'): NearbyStore[] {
+    const rank = (n: NearbyStore) => (n.openNow === true ? 0 : n.openNow === undefined ? 1 : 2);
+    return [...stores].sort((a, b) => (sort === 'closest' ? a.distanceMiles - b.distanceMiles : rank(a) - rank(b) || a.name.localeCompare(b.name) || a.distanceMiles - b.distanceMiles));
+}
+
 /** Today's hours out of the week's list ("8:00 AM – 9:00 PM", "Closed"), or null when the store has none. The list starts on Monday. */
 export function todayHours(hours: string[] | undefined, now: Date = new Date()): string | null {
     const line = hours?.[(now.getDay() + 6) % 7];

@@ -1936,7 +1936,7 @@
             "map": "Map",
             "sortTitle": "Order",
             "closest": "Closest first",
-            "openFirst": "Open first",
+            "openFirst": "Open first, then A–Z",
             "showTitle": "Show",
             "all": "All stores",
             "onlyOpen": "Only open now",

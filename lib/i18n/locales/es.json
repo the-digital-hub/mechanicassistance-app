@@ -1937,7 +1937,7 @@
             "map": "Mapa",
             "sortTitle": "Orden",
             "closest": "Más cercanas primero",
-            "openFirst": "Abiertas primero",
+            "openFirst": "Abiertas primero, luego A–Z",
             "showTitle": "Mostrar",
             "all": "Todas las tiendas",
             "onlyOpen": "Solo abiertas ahora",

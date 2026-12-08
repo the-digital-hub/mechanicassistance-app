@@ -7,20 +7,20 @@ jest.mock('@/components/ui/SlideModal', () => ({ SlideModal: ({ visible, childre
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 describe('StoresFilterSheet', () => {
-    it('starts on the list, closest first, all stores, with no filter counted', () => {
-        expect(DEFAULT_STORES_FILTER).toEqual({ view: 'list', sort: 'closest', onlyOpen: false });
+    it('starts on the list, open first then A to Z, all stores, with no filter counted', () => {
+        expect(DEFAULT_STORES_FILTER).toEqual({ view: 'list', sort: 'openFirst', onlyOpen: false });
         expect(storesFilterCount(DEFAULT_STORES_FILTER)).toBe(0);
-        expect(storesFilterCount({ view: 'map', sort: 'openFirst', onlyOpen: true })).toBe(2); // the view is not a filter
+        expect(storesFilterCount({ view: 'map', sort: 'closest', onlyOpen: true })).toBe(2); // the view is not a filter
     });
 
     it('applies what was picked together, and clear goes back to the defaults', () => {
         const onApply = jest.fn();
         const tree = render(<StoresFilterSheet visible onClose={jest.fn()} value={DEFAULT_STORES_FILTER} onApply={onApply} />);
         fireEvent.press(tree.getByTestId('stores-view-map'));
-        fireEvent.press(tree.getByTestId('stores-sort-open'));
+        fireEvent.press(tree.getByTestId('stores-sort-closest'));
         fireEvent.press(tree.getByTestId('stores-show-open'));
         fireEvent.press(tree.getByTestId('stores-filter-apply'));
-        expect(onApply).toHaveBeenCalledWith({ view: 'map', sort: 'openFirst', onlyOpen: true });
+        expect(onApply).toHaveBeenCalledWith({ view: 'map', sort: 'closest', onlyOpen: true });
 
         fireEvent.press(tree.getByTestId('stores-filter-clear'));
         fireEvent.press(tree.getByTestId('stores-filter-apply'));

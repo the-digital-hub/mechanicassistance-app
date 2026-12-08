@@ -11,9 +11,9 @@ import { TYPE } from '@/lib/ui/type';
 const C = { blue: '#1E56E3', soft: '#EAF1FF', text: '#0B1530' };
 
 export type StoresView = 'list' | 'map';
-export type StoresSort = 'closest' | 'openFirst';
+export type StoresSort = 'openFirst' | 'closest';
 export interface StoresFilter { view: StoresView; sort: StoresSort; onlyOpen: boolean }
-export const DEFAULT_STORES_FILTER: StoresFilter = { view: 'list', sort: 'closest', onlyOpen: false };
+export const DEFAULT_STORES_FILTER: StoresFilter = { view: 'list', sort: 'openFirst', onlyOpen: false };
 
 /** How many of the options differ from the defaults (the view does not count: it is not a filter). */
 export function storesFilterCount(f: StoresFilter): number {
@@ -59,8 +59,8 @@ export function StoresFilterSheet({ visible, onClose, value, onApply }: { visibl
                     </View>
                     <Text className="font-outfit-bold" style={heading}>{t(`${k}.sortTitle`)}</Text>
                     <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-                        <Pill label={t(`${k}.closest`)} on={draft.sort === 'closest'} onPress={() => setDraft({ ...draft, sort: 'closest' })} testID="stores-sort-closest" />
                         <Pill label={t(`${k}.openFirst`)} on={draft.sort === 'openFirst'} onPress={() => setDraft({ ...draft, sort: 'openFirst' })} testID="stores-sort-open" />
+                        <Pill label={t(`${k}.closest`)} on={draft.sort === 'closest'} onPress={() => setDraft({ ...draft, sort: 'closest' })} testID="stores-sort-closest" />
                     </View>
                     <Text className="font-outfit-bold" style={heading}>{t(`${k}.showTitle`)}</Text>
                     <View className="flex-row flex-wrap" style={{ gap: 8 }}>

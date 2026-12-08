@@ -13,7 +13,7 @@ import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 import { openDirections } from '@/lib/maps/directions';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { partsRequestDAO, PartsRequest } from '@/lib/dao/PartsRequestDAO';
-import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, todayHours, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
+import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, sortStores, todayHours, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ProofCapture } from './MediaSlot';
@@ -202,8 +202,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
     const viewMode = storesFilter.view;
     const shown = React.useMemo(() => {
         const list = (nearby ?? []).filter((n) => !storesFilter.onlyOpen || n.openNow !== false);
-        const rank = (n: NearbyStore) => (storesFilter.sort === 'openFirst' && n.openNow === false ? 1 : 0);
-        return [...list].sort((a, b) => rank(a) - rank(b) || a.distanceMiles - b.distanceMiles).slice(0, 5);
+        return sortStores(list, storesFilter.sort).slice(0, 5);
     }, [nearby, storesFilter]);
     const [searching, setSearching] = React.useState(false);
     const findStores = async () => {
@@ -213,8 +212,8 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         const lat = jobLocation?.lat ?? pos?.coords.latitude;
         const lng = jobLocation?.lng ?? pos?.coords.longitude;
         const found = lat != null && lng != null ? await searchNearbyPartsStores(lat, lng) : [];
-        // The ones open right now first: that is the one that can sell the part today.
-        const sorted = [...found].sort((x, y) => Number(y.openNow === true) - Number(x.openNow === true));
+        // The ones open right now first (that is the one that can sell the part today), then A to Z.
+        const sorted = sortStores(found, DEFAULT_STORES_FILTER.sort);
         setNearby(sorted);
         setStoreId(sorted[0]?.id ?? null); // the first one is pre-picked; tapping another changes it
         setPicking(true);

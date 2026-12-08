@@ -1,4 +1,4 @@
-import { distanceMiles, parseNearbyStores, todayHours, vehicleSearchText, vehicleSpecs } from '../parts';
+import { distanceMiles, parseNearbyStores, sortStores, todayHours, vehicleSearchText, vehicleSpecs } from '../parts';
 
 describe('vehicle text', () => {
     it('puts the year first', () => {
@@ -80,5 +80,16 @@ describe('opening hours', () => {
         expect(todayHours(undefined)).toBeNull();
         const [store] = parseNearbyStores([{ id: 'a', displayName: { text: 'AutoZone' }, location: { latitude: 25.77, longitude: -80.19 }, currentOpeningHours: { openNow: true, weekdayDescriptions: week } }], 25.76, -80.19);
         expect(store.hours).toEqual(week);
+    });
+});
+
+describe('store order', () => {
+    const s = (name: string, openNow: boolean | undefined, distanceMiles: number) => ({ id: name, name, address: '', latitude: 0, longitude: 0, distanceMiles, openNow });
+    const stores = [s('Zeta', true, 1), s('Beta', false, 0.5), s('Alpha', true, 3), s('Gamma', undefined, 2), s('Acme', false, 4)];
+    it('lists the open ones first, then those without hours, then the closed, each A to Z', () => {
+        expect(sortStores(stores, 'openFirst').map((x) => x.name)).toEqual(['Alpha', 'Zeta', 'Gamma', 'Acme', 'Beta']);
+    });
+    it('can list the closest first', () => {
+        expect(sortStores(stores, 'closest').map((x) => x.name)).toEqual(['Beta', 'Zeta', 'Gamma', 'Alpha', 'Acme']);
     });
 });
