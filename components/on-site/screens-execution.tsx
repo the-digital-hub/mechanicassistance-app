@@ -14,7 +14,7 @@ import { openDirections } from '@/lib/maps/directions';
 import { DrivingRoute, fetchDrivingRoute } from '@/lib/maps/route';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { partsRequestDAO, PartsRequest } from '@/lib/dao/PartsRequestDAO';
-import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, sortStores, todayHours, vehicleDisplayText, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
+import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, sortStores, storeKindsFor, todayHours, vehicleDisplayText, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ProofCapture } from './MediaSlot';
@@ -204,13 +204,18 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         return sortStores(list, storesFilter.sort).slice(0, 5);
     }, [nearby, storesFilter]);
     const [searching, setSearching] = React.useState(false);
+    // The kinds of shop the parts on the list need (a tire shop for the tires), and the ones the last search was made for.
+    const kindsKey = storeKindsFor(parts.filter((p) => p.checked).map((p) => p.label)).slice().sort().join(',');
+    const [searchedKey, setSearchedKey] = React.useState<string | null>(null);
     const findStores = async () => {
         setSearching(true);
+        const kinds = storeKindsFor(parts.filter((p) => p.checked).map((p) => p.label));
+        setSearchedKey(kindsKey);
         // Around the job address; the technician's own position only when the job has none.
         const pos = jobLocation ? null : await getCurrentPositionOrNull();
         const lat = jobLocation?.lat ?? pos?.coords.latitude;
         const lng = jobLocation?.lng ?? pos?.coords.longitude;
-        const found = lat != null && lng != null ? await searchNearbyPartsStores(lat, lng) : [];
+        const found = lat != null && lng != null ? await searchNearbyPartsStores(lat, lng, kinds) : [];
         // The ones open right now first (that is the one that can sell the part today), then A to Z.
         const sorted = sortStores(found, DEFAULT_STORES_FILTER.sort);
         setNearby(sorted);
@@ -331,6 +336,11 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                         <View style={{ marginTop: 1 }}><Checkbox checked={selected} size={20} /></View>
                                         <View className="flex-1">
                                             <Text className="font-outfit-bold text-[15px]" style={{ color: OS.text }}>{n.name}</Text>
+                                            {n.kind && n.kind !== 'parts' ? (
+                                                <View className="self-start px-2.5 py-0.5 rounded-full mt-1" style={{ backgroundColor: OS.blueSoft }} testID={`store-kind-${n.id}`}>
+                                                    <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blueDark }}>{t(`${k}.kind_${n.kind}`)}</Text>
+                                                </View>
+                                            ) : null}
                                             <Text className="font-outfit-regular text-[14px] mt-0.5" style={{ color: OS.muted }} numberOfLines={2}>{n.address}</Text>
                                             <Text className="font-outfit-semibold text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: n.distanceMiles })}</Text>
                                             {todayHours(n.hours) ? <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }} testID={`store-hours-${n.id}`}>{t(`${k}.todayHours`, { hours: todayHours(n.hours) })}</Text> : null}
@@ -551,6 +561,16 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
 
                 <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} action={chosen && !picking ? { label: t(`${k}.changeStore`), onPress: () => setPicking(true), testID: 'change-store' } : undefined}
                     iconAction={nearby && nearby.length > 0 && !(chosen && !picking) ? { label: t(`${k}.filter.title`), onPress: () => setFilterOpen(true), testID: 'stores-filter', count: storesFilterCount(storesFilter) } : undefined} />
+                {/* The list changed (a tire was added) after the stores were searched: the shops shown may not sell it. */}
+                {nearby !== null && searchedKey !== null && searchedKey !== kindsKey ? (
+                    <View className="flex-row items-center mx-4 mt-3.5" style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: OS.blueSoft }} testID="stores-outdated">
+                        <Ionicons name="information-circle-outline" size={20} color={OS.blue} />
+                        <Text className="flex-1 font-outfit-medium" style={{ ...TYPE.helper, color: OS.blueDark }}>{t(`${k}.listChanged`)}</Text>
+                        <TouchableOpacity onPress={() => { setNearby(null); void findStores(); }} accessibilityRole="button" className="items-center justify-center px-4" style={{ minHeight: 40, borderRadius: 12, backgroundColor: '#E6EAF2' }} testID="stores-search-again">
+                            <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#4A5470' }}>{t(`${k}.searchAgain`)}</Text>
+                        </TouchableOpacity>
+                    </View>
+                ) : null}
                 {nearby === null ? (
                     <View className="mx-4 mt-3.5">
                         <StackedBarContext.Provider value>

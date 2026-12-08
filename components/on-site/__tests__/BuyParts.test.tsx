@@ -55,7 +55,7 @@ describe('ScreenBuyParts', () => {
         await act(async () => {});
         expect(tree.getByText('AutoZone')).toBeTruthy();
         expect(tree.getByText('appointments.onSite.buyParts.call')).toBeTruthy();
-        expect(searched[0]).toEqual([25.8, -80.2]); // around the job address, not the technician's position
+        expect(searched[0]).toEqual([25.8, -80.2, ['parts']]); // around the job address, not the technician's position
     });
 
     it('folds the stores into the chosen one, with a way to change it', async () => {

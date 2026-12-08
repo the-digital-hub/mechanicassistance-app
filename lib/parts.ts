@@ -76,6 +76,23 @@ export function distanceMiles(aLat: number, aLng: number, bLat: number, bLng: nu
     return 2 * EARTH_MILES * Math.asin(Math.sqrt(h));
 }
 
+/** The kind of shop that sells a part: a general auto-parts store, a tire shop or a battery store. */
+export type StoreKind = 'parts' | 'tires' | 'battery';
+
+/** Which kind of shop a part is bought at, from its name in English or Spanish (a part typed by hand has no id to go by). */
+export function storeKindOf(label: string): StoreKind {
+    const l = label.toLowerCase();
+    if (/\b(tires?|tyres?|llantas?|neum[aá]ticos?|gomas?)\b/.test(l)) return 'tires';
+    if (/\b(batter(y|ies)|bater[ií]as?|acumulador)\b/.test(l) && !/cable|terminal|borne/.test(l)) return 'battery';
+    return 'parts';
+}
+
+/** The kinds of shop the selected parts need, without repeats. No parts yet: the general auto-parts store. */
+export function storeKindsFor(labels: string[]): StoreKind[] {
+    const kinds = new Set<StoreKind>(labels.map(storeKindOf));
+    return kinds.size ? Array.from(kinds) : ['parts'];
+}
+
 export interface NearbyStore {
     id: string;
     name: string;
@@ -89,6 +106,8 @@ export interface NearbyStore {
     closesAt?: string;
     /** The week's opening hours as Google words them, Monday first ("Monday: 8:00 AM – 9:00 PM"). */
     hours?: string[];
+    /** Which kind of shop it was found as (a tire shop for the tires on the list). */
+    kind?: StoreKind;
     phone?: string;
 }
 
@@ -145,14 +164,24 @@ export function parseNearbyStores(places: GooglePlace[], lat: number, lng: numbe
 }
 
 /** Auto-parts stores within ~10 miles of a point, nearest first. Empty when the key is missing or Google refuses. */
-export async function searchNearbyPartsStores(lat: number, lng: number): Promise<NearbyStore[]> {
+export async function searchNearbyPartsStores(lat: number, lng: number, kinds: StoreKind[] = ['parts']): Promise<NearbyStore[]> {
     const key = (Constants.expoConfig?.extra as { googlePlacesApiKey?: string } | undefined)?.googlePlacesApiKey;
-    if (!key) {
-        console.warn('[parts] No Google Places key in this build (GOOGLE_MAPS_IOS_API_KEY): using OpenStreetMap');
-        return searchOpenStreetMap(lat, lng);
-    }
-    const google = await searchGooglePlaces(key, lat, lng);
-    return google.length ? google : searchOpenStreetMap(lat, lng);
+    const wanted = kinds.length ? kinds : (['parts'] as StoreKind[]);
+    const byKind = await Promise.all(wanted.map(async (kind): Promise<NearbyStore[]> => {
+        if (kind !== 'parts') {
+            // Tire shops and battery stores are found by what they are called, as Google's own search does: the place type is too loose for them.
+            return key ? (await searchGoogleText(key, KIND_QUERY[kind], lat, lng)).map((x) => ({ ...x, kind })) : [];
+        }
+        if (!key) {
+            console.warn('[parts] No Google Places key in this build (GOOGLE_MAPS_IOS_API_KEY): using OpenStreetMap');
+            return searchOpenStreetMap(lat, lng);
+        }
+        const google = await searchGooglePlaces(key, lat, lng);
+        return google.length ? google : searchOpenStreetMap(lat, lng);
+    }));
+    // The same shop can answer for two kinds: it keeps the first.
+    const seen = new Set<string>();
+    return byKind.flat().filter((x) => (seen.has(x.id) ? false : (seen.add(x.id), true))).sort((a, b) => a.distanceMiles - b.distanceMiles);
 }
 
 interface PhotonFeature {
@@ -257,6 +286,40 @@ async function searchOpenStreetMap(lat: number, lng: number): Promise<NearbyStor
         return enrichOsmStores(near);
     } catch (e) {
         console.warn('[parts] OpenStreetMap search failed', e);
+        return [];
+    }
+}
+
+const KIND_QUERY: Record<Exclude<StoreKind, 'parts'>, string> = { tires: 'tire shop', battery: 'car battery store' };
+
+/** Google's headers for a key that may be restricted to this app (iOS bundle / Android package). */
+function googleHeaders(key: string, fieldMask: string): Record<string, string> {
+    return {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': key,
+        ...(Platform.OS === 'ios' && Constants.expoConfig?.ios?.bundleIdentifier ? { 'X-Ios-Bundle-Identifier': Constants.expoConfig.ios.bundleIdentifier } : {}),
+        ...(Platform.OS === 'android' && Constants.expoConfig?.android?.package ? { 'X-Android-Package': Constants.expoConfig.android.package } : {}),
+        'X-Goog-FieldMask': fieldMask,
+    };
+}
+
+const PLACE_FIELDS = 'places.id,places.displayName,places.formattedAddress,places.location,places.currentOpeningHours,places.nationalPhoneNumber';
+
+async function searchGoogleText(key: string, query: string, lat: number, lng: number): Promise<NearbyStore[]> {
+    try {
+        const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+            method: 'POST',
+            headers: googleHeaders(key, PLACE_FIELDS),
+            body: JSON.stringify({ textQuery: query, maxResultCount: 8, locationBias: { circle: { center: { latitude: lat, longitude: lng }, radius: RADIUS_METERS } } }),
+        });
+        if (!res.ok) {
+            console.warn(`[parts] Places text search failed (${res.status}): ${(await res.text().catch(() => '')).slice(0, 200)}`);
+            return [];
+        }
+        const json = (await res.json()) as { places?: GooglePlace[] };
+        return parseNearbyStores(json.places ?? [], lat, lng);
+    } catch (e) {
+        console.warn('[parts] Places text search failed', e);
         return [];
     }
 }
