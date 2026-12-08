@@ -56,7 +56,7 @@ export function PartNumberFinder({ vin, part, onUse }: { vin?: string | null; pa
                                     </View>
                                 </View>
                                 {c.partNumber ? (
-                                    <TouchableOpacity onPress={() => onUse(c)} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#E6EAF2' }} testID={`sku-use-${i}`}>
+                                    <TouchableOpacity onPress={() => { onUse(c); setCandidates([]); setState('idle'); }} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#E6EAF2' }} testID={`sku-use-${i}`}>
                                         <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#4A5470' }}>{t(`${k}.use`)}</Text>
                                     </TouchableOpacity>
                                 ) : null}

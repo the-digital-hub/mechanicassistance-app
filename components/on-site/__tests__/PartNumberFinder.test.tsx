@@ -30,6 +30,8 @@ describe('PartNumberFinder', () => {
         expect(onUse).not.toHaveBeenCalled();
         fireEvent.press(tree.getByTestId('sku-use-0'));
         expect(onUse).toHaveBeenCalledWith(candidate);
+        // The list closes once one is used.
+        expect(tree.queryByTestId('sku-candidate-0')).toBeNull();
     });
 
     it('says so when nothing is found, and when the search fails', async () => {
