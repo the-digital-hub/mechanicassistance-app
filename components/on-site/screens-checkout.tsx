@@ -100,6 +100,36 @@ export function ScreenCloseService({ variant, partsCost, partsList, redirectReas
                     <Text className="font-outfit-bold" style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1, color: OS.blueDark, marginTop: 4 }}>{totalText}</Text>
                     <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: OS.muted, marginTop: 4 }}>{t(`${k}.payoutHint`)}</Text>
                 </View>
+
+                {/* Service + the parts bought, right under the total: what it is made of. */}
+                {partsCost > 0 ? (
+                    <>
+                        <View className="px-5 pt-4"><Eyebrow>{t(`${k}.breakdownEyebrow`)}</Eyebrow></View>
+                        <View className="mx-4" style={cardShadow} testID="close-breakdown">
+                            <View className="flex-row items-center justify-between px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                <View className="flex-1">
+                                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{t(`${k}.serviceLine`)}</Text>
+                                    <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{t(`${k}.serviceLineSub`)}</Text>
+                                </View>
+                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{amount}</Text>
+                            </View>
+                            {(partsList ?? []).map((p, i) => (
+                                <View key={`${p.label}-${i}`} className="flex-row items-center justify-between px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                    <View className="flex-1">
+                                        <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
+                                        <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{p.sku?.trim() ? `${t(`${k}.partLine`)} · #${p.sku.trim()}` : t(`${k}.partLine`)}</Text>
+                                    </View>
+                                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price}` : '—'}</Text>
+                                </View>
+                            ))}
+                            <View className="flex-row items-center justify-between px-4 py-3.5">
+                                <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.breakdownTotal`)}</Text>
+                                <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{totalText}</Text>
+                            </View>
+                        </View>
+                    </>
+                ) : null}
+
                 <Card>
                     {requestCode ? <InfoRow icon="pricetag-outline" label={t(`${k}.requestId`)} value={requestCode} /> : null}
                     {completed ? (
@@ -140,33 +170,6 @@ export function ScreenCloseService({ variant, partsCost, partsList, redirectReas
                     </>
                 ) : null}
 
-                {partsCost > 0 ? (
-                    <>
-                        <View className="px-5 pt-4"><Eyebrow>{t(`${k}.breakdownEyebrow`)}</Eyebrow></View>
-                        <View className="mx-4" style={cardShadow} testID="close-breakdown">
-                            <View className="flex-row items-center justify-between px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
-                                <View className="flex-1">
-                                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{t(`${k}.serviceLine`)}</Text>
-                                    <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{t(`${k}.serviceLineSub`)}</Text>
-                                </View>
-                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{amount}</Text>
-                            </View>
-                            {(partsList ?? []).map((p, i) => (
-                                <View key={`${p.label}-${i}`} className="flex-row items-center justify-between px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
-                                    <View className="flex-1">
-                                        <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
-                                        <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{p.sku?.trim() ? `${t(`${k}.partLine`)} · #${p.sku.trim()}` : t(`${k}.partLine`)}</Text>
-                                    </View>
-                                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price}` : '—'}</Text>
-                                </View>
-                            ))}
-                            <View className="flex-row items-center justify-between px-4 py-3.5">
-                                <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.breakdownTotal`)}</Text>
-                                <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{totalText}</Text>
-                            </View>
-                        </View>
-                    </>
-                ) : null}
             </Body>
             <ActionBar>
                 <PrimaryButton label={closing ? t(`${k}.closing`) : t(`${k}.finish`)} onPress={() => void finish()} disabled={closing} tone="green" />
