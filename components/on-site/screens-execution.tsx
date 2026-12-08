@@ -532,6 +532,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         <>
                             <View className="mt-3">
                                 <Segmented
+                                    compact
                                     value={viewMode}
                                     onChange={setViewMode}
                                     options={[
@@ -544,7 +545,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                 nearby.slice(0, 5).map((n, i, list) => renderStore(n, i, list))
                             ) : (
                                 <>
-                                    <View className="overflow-hidden mx-4 mt-3" style={{ height: 260, borderRadius: 14 }}>
+                                    <View className="overflow-hidden mx-4 mt-3" style={{ height: 200, borderRadius: 14 }}>
                                         <MapView
                                             provider={MAP_PROVIDER}
                                             style={{ width: '100%', height: '100%' }}

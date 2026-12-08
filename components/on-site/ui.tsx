@@ -288,13 +288,15 @@ export function GhostButton({ label, onPress, flex }: { label: string; onPress: 
 }
 
 /** Two-option pill switch (Scan QR / Enter PIN, Record video / Add photos…). */
-export function Segmented<K extends string>({ value, onChange, options }: {
+export function Segmented<K extends string>({ value, onChange, options, compact }: {
+    /** A slimmer control for a switch inside a card (list / map). */
+    compact?: boolean;
     value: K;
     onChange: (k: K) => void;
     options: { key: K; label: string; icon?: React.ComponentProps<typeof Ionicons>['name'] }[];
 }) {
     return (
-        <View className="mx-4 flex-row gap-1.5 p-1.5" style={{ borderRadius: 18, backgroundColor: OS.borderSoft }}>
+        <View className={compact ? 'mx-4 flex-row gap-1 p-1' : 'mx-4 flex-row gap-1.5 p-1.5'} style={{ borderRadius: compact ? 14 : 18, backgroundColor: OS.borderSoft }}>
             {options.map((o) => {
                 const active = o.key === value;
                 return (
@@ -303,16 +305,16 @@ export function Segmented<K extends string>({ value, onChange, options }: {
                         onPress={() => onChange(o.key)}
                         className="flex-1 flex-row items-center justify-center gap-2"
                         style={{
-                            minHeight: 56,
-                            borderRadius: 14,
+                            minHeight: compact ? 38 : 56,
+                            borderRadius: compact ? 11 : 14,
                             backgroundColor: active ? '#FFFFFF' : 'transparent',
                             shadowColor: '#0E2F8A', shadowOpacity: active ? 0.1 : 0, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
                             elevation: active ? 2 : 0,
                         }}
                         testID={`segment-${o.key}`}
                     >
-                        {o.icon ? <Ionicons name={o.icon} size={20} color={active ? OS.blue : OS.mutedLight} /> : null}
-                        <Text className="font-outfit-bold" style={{ fontSize: 16, color: active ? OS.blue : OS.mutedLight }}>{o.label}</Text>
+                        {o.icon ? <Ionicons name={o.icon} size={compact ? 16 : 20} color={active ? OS.blue : OS.mutedLight} /> : null}
+                        <Text className="font-outfit-bold" style={{ fontSize: compact ? 14 : 16, color: active ? OS.blue : OS.mutedLight }}>{o.label}</Text>
                     </TouchableOpacity>
                 );
             })}
