@@ -450,8 +450,12 @@ export default function DashboardScreen() {
                 id: 'rate', signature: `rate:${toRate.map((a) => a.id).join(',')}`, tone: 'blue', icon: Star,
                 title: t('dashboard.mechanic.attention.rate.title'),
                 count: toRate.length,
-                // One page per finished job: what the assistance was in bold, and under it what is asked.
-                slides: toRate.map((a) => jobSlide(a, { sub: t('dashboard.mechanic.attention.rate.sub') })),
+                // One page per finished job: the kind of assistance it was (immediate, scheduled, video call) in bold, and under it what is asked.
+                slides: toRate.map((a) => {
+                    const kind = String(a.assistanceType ?? a.type ?? '').toLowerCase();
+                    const kindLabel = ['immediate', 'scheduled', 'videocall', 'accident'].includes(kind) ? t(`appointments.detail.types.${kind}`) : '';
+                    return { ...jobSlide(a), ...(kindLabel ? { title: kindLabel } : null), sub: t('dashboard.mechanic.attention.rate.sub') };
+                }),
                 cta: t('dashboard.mechanic.attention.rate.cta'),
                 // They open right here: a card per customer, side by side.
                 onPress: () => setRatingOpen(true),
