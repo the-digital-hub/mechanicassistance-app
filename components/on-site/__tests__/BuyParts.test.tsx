@@ -90,6 +90,19 @@ describe('ScreenBuyParts', () => {
         expect(tree.getAllByRole('radio')).toHaveLength(2); // both chosen stores shown
     });
 
+    it('closes the other stores of a kind once one is picked, and says what is left to choose', async () => {
+        const tree = render(<ScreenBuyParts obdFilled={false} vehicle="Ford Mustang (2024)" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={jest.fn()} />);
+        for (const q of ['brake', 'tire']) {
+            fireEvent.changeText(tree.getByPlaceholderText('appointments.onSite.buyParts.searchPh'), q);
+            fireEvent.press(tree.getByText(q === 'tire' ? /Tire/ : 'Front brake pads'));
+        }
+        fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
+        await act(async () => {});
+        expect(tree.queryByTestId('stores-next-kind')).toBeNull();
+        fireEvent.press(tree.getAllByRole('radio')[1]); // the tire shop
+        expect(tree.getByTestId('stores-next-kind')).toBeTruthy(); // the parts store is still to pick
+    });
+
     it('has no shop-is-open check: the owner approval is the only gate', async () => {
         const onDone = jest.fn();
         const tree = render(<ScreenBuyParts obdFilled vehicle="Ford Mustang (2024)" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={onDone} />);

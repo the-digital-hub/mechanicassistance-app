@@ -331,6 +331,10 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         const counts: Record<string, number> = {};
         return sortStores(list, storesFilter.sort).filter((n) => { const kd = n.kind ?? 'parts'; counts[kd] = (counts[kd] ?? 0) + 1; return counts[kd] <= 5; });
     }, [nearby, storesFilter]);
+    // Once a kind of shop has its store, the other stores of that kind close (the chosen one stays, to be unticked), so what is left to pick is the other kind.
+    const kindOfStore = (n: NearbyStore) => n.kind ?? 'parts';
+    const pickedKinds = new Set(storeIds.map((x) => nearby?.find((n) => n.id === x)).filter((n): n is NearbyStore => !!n).map(kindOfStore));
+    const listShown = shown.filter((n) => !pickedKinds.has(kindOfStore(n)) || storeIds.includes(n.id));
     const [searching, setSearching] = React.useState(false);
     // The kinds of shop the parts on the list need (a tire shop for the tires), and the ones the last search was made for.
     const kindsKey = storeKindsFor(parts.filter((p) => p.checked).map((p) => p.label)).slice().sort().join(',');
@@ -730,7 +734,17 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                             {shown.length === 0 ? (
                                 <Text className="font-outfit-regular text-[13px] px-4 py-3" style={{ color: OS.muted }} testID="stores-none">{t(`${k}.filter.noneOpen`)}</Text>
                             ) : viewMode === 'list' ? (
-                                shown.map((n, i, list) => renderStore(n, i, list))
+                                <>
+                                    {pickedKinds.size > 0 && neededKinds.some((kd) => !pickedKinds.has(kd)) ? (
+                                        <View className="flex-row items-center mx-4 mt-3" style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: OS.blueSoft }} testID="stores-next-kind">
+                                            <Ionicons name="checkmark-circle" size={20} color={OS.blue} />
+                                            <Text className="flex-1 font-outfit-medium" style={{ ...TYPE.helper, color: OS.blueDark }}>
+                                                {t(`${k}.pickNext`, { done: t(`${k}.kind_${[...pickedKinds][0]}`), next: t(`${k}.kind_${neededKinds.find((kd) => !pickedKinds.has(kd))}`) })}
+                                            </Text>
+                                        </View>
+                                    ) : null}
+                                    {listShown.map((n, i, list) => renderStore(n, i, list))}
+                                </>
                             ) : (
                                 <>
                                     <View className="overflow-hidden mx-4 mt-3" style={{ height: 200, borderRadius: 14 }}>

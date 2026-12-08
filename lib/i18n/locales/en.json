@@ -1986,6 +1986,8 @@
         "routeSub": "{{miles}} mi by car",
         "routeSubStops": "{{miles}} mi by car · {{count}} stops",
         "kind_tires": "Tire shop",
+        "kind_parts": "Auto parts store",
+        "pickNext": "{{done}} chosen. Now choose the {{next}}.",
         "kind_battery": "Batteries",
         "listChanged": "Your list changed. Search again to see the stores that sell it.",
         "searchAgain": "Search again",
