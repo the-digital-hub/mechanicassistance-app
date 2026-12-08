@@ -451,6 +451,7 @@ export default function DashboardScreen() {
                 title: t('dashboard.mechanic.attention.rate.title'),
                 count: toRate.length,
                 sub: t('dashboard.mechanic.attention.rate.sub'),
+                stars: true,
                 cta: t('dashboard.mechanic.attention.rate.cta'),
                 // They open right here: a card per customer, side by side.
                 onPress: () => setRatingOpen(true),
@@ -1244,6 +1245,7 @@ export default function DashboardScreen() {
             title: t('dashboard.user.attention.rate.title'),
             count: toRate.length,
             sub: t('dashboard.user.attention.rate.sub'),
+            stars: true,
             cta: t('dashboard.user.attention.rate.cta'),
             // They open right here: a card per service, side by side.
             onPress: () => setRatingOpen(true),

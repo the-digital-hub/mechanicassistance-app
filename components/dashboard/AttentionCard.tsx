@@ -1,4 +1,4 @@
-import { ChevronRight, X, type LucideIcon } from 'lucide-react-native';
+import { ChevronRight, Star, X, type LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { ScrollView, Text, TouchableOpacity, View, type LayoutChangeEvent } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
@@ -32,6 +32,8 @@ export type AttentionCardData = {
     sub?: string;
     cta: string;
     slides?: AttentionSlide[];
+    /** Five stars over the text (the alert asks for a rating). */
+    stars?: boolean;
     /** The time left, when the alert is not about separate jobs. */
     timer?: AttentionTimerSpec;
     quick?: AttentionQuick;
@@ -137,6 +139,14 @@ export function AttentionCard({ item, dismissLabel, onDismiss, restore }: {
             ) : (
                 <TouchableOpacity onPress={item.onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`${item.sub ?? item.title}. ${item.cta}`} className={stacked ? '' : 'flex-row items-center'} style={rowStyle}>
                     <View style={stacked ? undefined : { flex: 1, minWidth: 0 }}>
+                        {item.stars ? (
+                            // Five stars, a little tilted and growing to the middle: it reads as "rate" before any word does.
+                            <View className="flex-row items-center" style={{ gap: 4, marginBottom: 6 }} testID="attention-stars">
+                                {[0, 1, 2, 3, 4].map((i) => (
+                                    <Star key={i} size={i === 2 ? 24 : 20} color="#F5B301" fill="#FFD25A" strokeWidth={1.8} style={{ transform: [{ rotate: `${(i - 2) * 6}deg` }] }} />
+                                ))}
+                            </View>
+                        ) : null}
                         {item.sub ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: INK.text }}>{item.sub}</Text> : null}
                         {item.timer ? <AttentionTimer spec={item.timer} inline /> : null}
                     </View>
