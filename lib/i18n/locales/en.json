@@ -1954,8 +1954,6 @@
         "approvedBadge": "APPROVED",
         "approvedPayment":"The payment for the parts is released. You pay for them at the store and get it back in the final payment.",
         "goEyebrow": "Parts approved",
-        "goTitle": "You're on your way to get the parts",
-        "goSubtitle": "Buy them at the store below. When you're back, continue to the job.",
         "partsToBuy": "Parts to buy",
         "confirm": "I have the parts — continue to the job",
         "parts": {

@@ -1955,8 +1955,6 @@
         "approvedBadge": "APROBADO",
         "approvedPayment":"Se liberó el pago de los repuestos. Los pagás en la tienda y lo recuperás en el pago final.",
         "goEyebrow": "Repuestos aprobados",
-        "goTitle": "Vas a buscar los repuestos",
-        "goSubtitle": "Comprálos en la tienda de abajo. Cuando vuelvas, seguí con el trabajo.",
         "partsToBuy": "Repuestos a comprar",
         "confirm": "Ya tengo los repuestos — seguir con el trabajo",
         "parts": {

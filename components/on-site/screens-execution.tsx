@@ -311,7 +311,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         return (
             <>
                 <Body>
-                    <Intro eyebrow={t(`${k}.goEyebrow`)} title={t(`${k}.goTitle`)} subtitle={t(`${k}.goSubtitle`)} />
+                    <View className="px-5 pt-4"><Eyebrow>{t(`${k}.goEyebrow`)}</Eyebrow></View>
                     {/* Same card as "You're on the way" (soft gradient, badge, big title, grey line), in green. */}
                     <LinearGradient
                         colors={['#F0FBF6', '#E1F6EC']}
