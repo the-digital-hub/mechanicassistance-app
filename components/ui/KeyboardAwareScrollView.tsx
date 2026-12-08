@@ -19,7 +19,9 @@ export const KeyboardAwareScrollView = React.forwardRef<ScrollView, ScrollViewPr
     topGap?: number;
     /** Scroll the focused field up when the keyboard opens (default). Off for a short screen whose field is already in view: nothing should move. */
     focusScroll?: boolean;
-}>(function KeyboardAwareScrollView({ topGap = 24, focusScroll = true, contentContainerStyle, children, onLayout, ...rest }, forwardedRef) {
+    /** Room the screen wants to see under the field (a list that drops down from it): the field is brought up when less than this is left below it. */
+    roomBelow?: number;
+}>(function KeyboardAwareScrollView({ topGap = 24, focusScroll = true, roomBelow = 0, contentContainerStyle, children, onLayout, ...rest }, forwardedRef) {
     const ref = React.useRef<ScrollView>(null);
     const [keyboard, setKeyboard] = React.useState(0);
     // How much of this scroll view the keyboard really covers. A screen that already shrinks for the keyboard (a KeyboardAvoidingView
@@ -72,7 +74,7 @@ export const KeyboardAwareScrollView = React.forwardRef<ScrollView, ScrollViewPr
                 inWindow(ref.current, (sy, sh) => {
                     const visibleBottom = Math.min(sy + sh, Dimensions.get('window').height - keyboard);
                     // `fh` can be tall (a growing box): what has to be seen is its top and a bit of what is under it.
-                    const hiddenBelow = fy + Math.min(fh, 140) + 16 > visibleBottom;
+                    const hiddenBelow = fy + Math.min(fh, 140) + roomBelow + 16 > visibleBottom;
                     const hiddenAbove = fy < sy;
                     if (!hiddenBelow && !hiddenAbove) return;
                     field.measureLayout(
@@ -89,7 +91,7 @@ export const KeyboardAwareScrollView = React.forwardRef<ScrollView, ScrollViewPr
             clearTimeout(first);
             clearInterval(id);
         };
-    }, [keyboard, topGap, focusScroll]);
+    }, [keyboard, topGap, focusScroll, roomBelow]);
 
     return (
         <ScrollView

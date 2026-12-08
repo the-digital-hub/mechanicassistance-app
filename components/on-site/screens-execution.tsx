@@ -386,7 +386,8 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
 
     return (
         <>
-            <Body>
+            {/* roomBelow: the part suggestions drop down under the search field, and must not end up behind the button and the keyboard. */}
+            <Body roomBelow={300}>
                 <Intro eyebrow={t(`${k}.eyebrow`)} title={t(`${k}.title`)} subtitle={t(`${k}.subtitle`)} />
 
                 {vehicleText ? (
