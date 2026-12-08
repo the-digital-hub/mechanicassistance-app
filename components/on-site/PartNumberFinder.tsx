@@ -30,6 +30,9 @@ export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChang
     const f = `${k}.finder`;
     const [state, setState] = React.useState<'idle' | 'loading' | 'done' | 'error'>('idle');
     const [candidates, setCandidates] = React.useState<PartCandidate[]>([]);
+    // The number taken from a candidate: while the field still holds it, the search is done and the magnifier is off.
+    const [picked, setPicked] = React.useState<string | null>(null);
+    const done = picked !== null && sku === picked;
     const canFind = !!vin && partsLookupAvailable;
 
     const find = async () => {
@@ -60,8 +63,8 @@ export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChang
                         style={{ minHeight: 48, color: OS.text }}
                     />
                     {canFind ? (
-                        <TouchableOpacity onPress={() => void find()} disabled={state === 'loading'} hitSlop={6} accessibilityRole="button" accessibilityLabel={t(`${f}.find`)} className="items-center justify-center" style={{ width: 40, height: 40, marginRight: 4, borderRadius: 10, backgroundColor: OS.blueSoft }} testID="find-sku">
-                            {state === 'loading' ? <ActivityIndicator size="small" color={OS.blue} /> : <Ionicons name="search" size={18} color={OS.blue} />}
+                        <TouchableOpacity onPress={() => void find()} disabled={state === 'loading' || done} hitSlop={6} accessibilityRole="button" accessibilityLabel={t(`${f}.find`)} className="items-center justify-center" style={{ width: 40, height: 40, marginRight: 4, borderRadius: 10, backgroundColor: done ? 'transparent' : OS.blueSoft, opacity: done ? 0.45 : 1 }} testID="find-sku">
+                            {state === 'loading' ? <ActivityIndicator size="small" color={OS.blue} /> : <Ionicons name="search" size={18} color={done ? OS.mutedLight : OS.blue} />}
                         </TouchableOpacity>
                     ) : null}
                 </View>
@@ -96,7 +99,7 @@ export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChang
                                     </View>
                                 </View>
                                 {c.partNumber ? (
-                                    <TouchableOpacity onPress={() => { onUse(c); setCandidates([]); setState('idle'); }} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#E6EAF2' }} testID={`sku-use-${i}`}>
+                                    <TouchableOpacity onPress={() => { onUse(c); setPicked(c.partNumber); setCandidates([]); setState('idle'); }} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#E6EAF2' }} testID={`sku-use-${i}`}>
                                         <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#4A5470' }}>{t(`${f}.use`)}</Text>
                                     </TouchableOpacity>
                                 ) : null}
