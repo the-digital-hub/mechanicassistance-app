@@ -466,10 +466,10 @@ export default function ScheduledOffersScreen() {
                                                 <View className="items-center justify-center" style={{ width: 24, height: 24, borderRadius: 8, backgroundColor: it.quoted ? SC.blue : '#E8ECF4' }}>
                                                     {it.quoted ? <Check size={15} color="#FFFFFF" strokeWidth={3} /> : <Minus size={15} color="#5A6482" strokeWidth={3} />}
                                                 </View>
-                                                {/* One column: the service, and what it costs right under it. */}
+                                                {/* One column: the service. The provider's own price is not shown: what the owner pays is "Your total" below, fees and taxes included. */}
                                                 <View className="flex-1">
                                                     <Text className="font-outfit-semibold" style={{ fontSize: 16, lineHeight: 21, color: it.quoted ? SC.text : SC.muted }}>{it.name}</Text>
-                                                    <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: it.quoted ? SC.text : SC.muted, marginTop: 2 }}>{it.quoted && it.total !== null ? money(it.total) : t('scheduledOffers.compare.notQuoted')}</Text>
+                                                    {!it.quoted || it.total === null ? <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: SC.muted, marginTop: 2 }}>{t('scheduledOffers.compare.notQuoted')}</Text> : null}
                                                 </View>
                                             </View>
                                         ))}
@@ -478,7 +478,6 @@ export default function ScheduledOffersScreen() {
                                                 <View className="items-center justify-center" style={{ width: 24, height: 24 }}><Wrench size={18} color={SC.muted} /></View>
                                                 <View className="flex-1">
                                                     <Text className="font-outfit-semibold" style={{ fontSize: 16, lineHeight: 21, color: SC.muted }}>{t('scheduledProvider.quote.partsPrice')}</Text>
-                                                    <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: SC.text, marginTop: 2 }}>{money(partsCharge.total as number)}</Text>
                                                 </View>
                                             </View>
                                         ) : null}
