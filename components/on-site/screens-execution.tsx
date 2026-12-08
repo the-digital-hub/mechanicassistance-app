@@ -330,6 +330,10 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                                 </Text>
                                             </View>
                                         ) : null}
+                                        <TouchableOpacity onPress={() => void openDirections({ address: n.address, lat: n.latitude, lng: n.longitude }, t('appointments.detail.info.mapsFailed'))} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                                            <Ionicons name="navigate-outline" size={16} color={OS.blue} />
+                                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.directions`)}</Text>
+                                        </TouchableOpacity>
                                         <TouchableOpacity
                                             onPress={() => void Linking.openURL(n.phone ? `tel:${n.phone.replace(/[^0-9+]/g, '')}` : `https://www.google.com/search?q=${encodeURIComponent(`${n.name} ${n.address} phone`)}`).catch(() => undefined)}
                                             accessibilityRole="button"
@@ -338,10 +342,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                         >
                                             <Ionicons name="call-outline" size={16} color={OS.blue} />
                                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.call`)}</Text>
-                                        </TouchableOpacity>
-                                        <TouchableOpacity onPress={() => void openDirections({ address: n.address, lat: n.latitude, lng: n.longitude }, t('appointments.detail.info.mapsFailed'))} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
-                                            <Ionicons name="navigate-outline" size={16} color={OS.blue} />
-                                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.directions`)}</Text>
                                         </TouchableOpacity>
                                     </View>
                                 </View>
