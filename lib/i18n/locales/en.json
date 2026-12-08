@@ -2061,6 +2061,7 @@
         "chipAC": "A/C",
         "chipTires": "Tires",
         "chipDiagnosis": "Diagnosis",
+        "notesSuggested": "Suggested:",
         "workTitle": "Work notes",
         "checklistWarnTitle": "Complete the maintenance checklist",
         "checklistWarnBody": "You haven't finished the maintenance checklist. Closing this assistance without it can affect your rating and the assistance's compliance.",

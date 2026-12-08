@@ -1,7 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import { PartsSummary, ScreenBuyParts, ScreenPartsRun, ScreenResolveIncident } from '../screens-execution';
+import { PartsSummary, ScreenBuyParts, ScreenPartsRun, ScreenResolveIncident, workNoteSuggestions } from '../screens-execution';
 
 jest.mock('@/lib/ui/fonts', () => ({ FONT: { bold: 'x', medium: 'x', regular: 'x', semibold: 'x' } }));
 jest.mock('react-native-maps', () => ({ __esModule: true, default: 'MapView', Marker: 'Marker' }));
@@ -162,5 +162,13 @@ describe('ScreenResolveIncident timer', () => {
         const props = { issue: 'x', workNotes: '', onWorkNotesChange: jest.fn(), onResolved: jest.fn(), onNotResolved: jest.fn(), part: 'work' as const, onWorkDone: jest.fn(), onProofDone: jest.fn() };
         const tree = render(<ScreenResolveIncident {...props} workStartedAt={new Date(Date.now() - 125000).toISOString()} />);
         expect(tree.getByText(/02:0\d/)).toBeTruthy();
+    });
+});
+
+describe('workNoteSuggestions', () => {
+    it('suggests the kind of work the job names, plus the parts bought, and Diagnosis when nothing is recognised', () => {
+        expect(workNoteSuggestions('Squeaking brakes', ['Front brake pads']).map((s) => s.key)).toEqual(['chipBrakes', 'Front brake pads']);
+        expect(workNoteSuggestions('A/C not cooling', []).map((s) => s.key)).toEqual(['chipAC']);
+        expect(workNoteSuggestions('Strange noise', []).map((s) => s.key)).toEqual(['chipDiagnosis']);
     });
 });

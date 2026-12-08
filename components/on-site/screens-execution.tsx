@@ -4,7 +4,7 @@ import { SlidersHorizontal } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Animated, Easing, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Linking, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { MAP_PROVIDER } from '@/lib/maps/provider';
 import { TYPE } from '@/lib/ui/type';
@@ -887,7 +887,22 @@ export function ScreenEvaluateOptions({ context, onSelect, checklist: initialChe
  * by one whenever the technician remembers them; tapping an entry takes it back to the form to correct it. The keyboard's own microphone
  * dictates into either field. Stored in the visit's single `workNotes` text (see lib/onsite/workNotes.ts).
  */
-function WorkNotesList({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+/** The titles that fit the job the technician went to do: the parts bought and the kind of work the reported issue names. */
+export function workNoteSuggestions(issue: string, partLabels: string[]): { key: string; kind: 'chip' | 'part' }[] {
+    const text = `${issue} ${partLabels.join(' ')}`.toLowerCase();
+    const rules: [string, RegExp][] = [
+        ['chipBrakes', /brake|freno|pad|pastilla|rotor|disc/],
+        ['chipOil', /\boil\b|aceite/],
+        ['chipBattery', /batter|bater/],
+        ['chipAC', /a\/c|\bac\b|air.?cond|aire|cooler|refriger|compressor|compresor/],
+        ['chipTires', /tire|tyre|llanta|neum|gomas?\b|wheel|rueda/],
+    ];
+    const kinds = rules.filter(([, re]) => re.test(text)).map(([key]) => ({ key, kind: 'chip' as const }));
+    // Nothing recognisable in the job: the one that always fits.
+    return [...(kinds.length ? kinds : [{ key: 'chipDiagnosis', kind: 'chip' as const }]), ...partLabels.slice(0, 2).map((p) => ({ key: p, kind: 'part' as const }))];
+}
+
+function WorkNotesList({ value, onChange, suggestions }: { value: string; onChange: (next: string) => void; /** Titles related to the job (see workNoteSuggestions). */ suggestions: { key: string; kind: 'chip' | 'part' }[] }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.resolve';
     const entries = parseWorkNotes(value);
@@ -932,13 +947,20 @@ function WorkNotesList({ value, onChange }: { value: string; onChange: (next: st
                 </View>
             ) : null}
 
-            {/* Quick titles for the usual jobs: one tap fills the title, then only the story is left to write. */}
-            <View className="flex-row flex-wrap" style={{ gap: 8, marginTop: 14 }}>
-                {(['chipBrakes', 'chipOil', 'chipBattery', 'chipAC', 'chipTires', 'chipDiagnosis'] as const).map((c) => (
-                    <TouchableOpacity key={c} onPress={() => { setTitle(t(`${k}.${c}`)); bodyRef.current?.focus(); }} activeOpacity={0.8} accessibilityRole="button" style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: title === t(`${k}.${c}`) ? OS.blue : '#EAF1FF' }}>
-                        <Text className="font-outfit-semibold" style={{ fontSize: 14, color: title === t(`${k}.${c}`) ? '#FFFFFF' : '#1E56E3' }}>{t(`${k}.${c}`)}</Text>
-                    </TouchableOpacity>
-                ))}
+            {/* Titles related to the job, on one line (it scrolls sideways): "Suggested", so they read as references, not as something to fill in. */}
+            <View className="flex-row items-center" style={{ marginTop: 14, gap: 8 }} testID="work-note-suggestions">
+                <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.mutedLight }}>{t(`${k}.notesSuggested`)}</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: 8, paddingRight: 8 }} keyboardShouldPersistTaps="handled">
+                    {suggestions.map((sg) => {
+                        const label = sg.kind === 'chip' ? t(`${k}.${sg.key}`) : sg.key;
+                        const on = title === label;
+                        return (
+                            <TouchableOpacity key={sg.key} onPress={() => { setTitle(label); bodyRef.current?.focus(); }} activeOpacity={0.8} accessibilityRole="button" style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: on ? OS.blue : '#F1F4FA', borderWidth: 1, borderColor: on ? OS.blue : '#DCE4F5' }}>
+                                <Text className="font-outfit-medium" style={{ fontSize: 14, color: on ? '#FFFFFF' : '#4A5470' }} numberOfLines={1}>{label}</Text>
+                            </TouchableOpacity>
+                        );
+                    })}
+                </ScrollView>
             </View>
 
             {/* One card: the title on top, the story under it, the way to dictate at the bottom. */}
@@ -1096,7 +1118,7 @@ export function ScreenResolveIncident({
                                 {t(`${k}.workTitle`)}
                                 <Text className="font-outfit-medium" style={{ fontSize: 13, color: OS.mutedLight }}>  {t('appointments.onSite.common.optional')}</Text>
                             </Text>
-                            <WorkNotesList value={notes} onChange={setNotes} />
+                            <WorkNotesList value={notes} onChange={setNotes} suggestions={workNoteSuggestions(issue, (bought?.parts ?? []).map((p) => p.label))} />
                         </View>
                     </>
                 ) : null}
