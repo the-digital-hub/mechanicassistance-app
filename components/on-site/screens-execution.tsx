@@ -69,10 +69,16 @@ const STORES: Store[] = [
 export function Section({ title, sub, action, iconAction }: { title: string; sub?: string; /** A small pill at the right of the title (same look as "See all vehicles"). */ action?: { label: string; onPress: () => void; testID?: string }; /** A square icon button at the far right, like the filter button of the lists (e.g. switch between list and map). */ iconAction?: { label: string; onPress: () => void; testID?: string; /** How many options are set: the button turns solid blue with the number. */ count?: number } }) {
     return (
         <View className="px-5 mt-6">
-            <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
-                <Text className="flex-1 font-outfit-bold" style={{ ...TYPE.section, color: OS.text }}>{title}</Text>
+            {/* The line under the title stays in the title's column, so it never runs under the button on the right. */}
+            <View className="flex-row items-start justify-between" style={{ gap: 12 }}>
+                <View className="flex-1">
+                    <View className="justify-center" style={{ minHeight: iconAction ? 40 : undefined }}>
+                        <Text className="font-outfit-bold" style={{ ...TYPE.section, color: OS.text }}>{title}</Text>
+                    </View>
+                    {sub ? <Text className="font-outfit-regular mt-0.5" style={{ ...TYPE.helper, color: OS.muted }}>{sub}</Text> : null}
+                </View>
                 {action ? (
-                    <TouchableOpacity onPress={action.onPress} accessibilityRole="button" activeOpacity={0.85} testID={action.testID} className="flex-row items-center rounded-full" style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: OS.blueSoft }}>
+                    <TouchableOpacity onPress={action.onPress} accessibilityRole="button" activeOpacity={0.85} testID={action.testID} className="flex-row items-center rounded-full" style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 6, marginTop: 2, backgroundColor: OS.blueSoft }}>
                         <Ionicons name="swap-horizontal" size={15} color={OS.blue} />
                         <Text className="font-outfit-bold" style={{ fontSize: 14, color: OS.blue }}>{action.label}</Text>
                     </TouchableOpacity>
@@ -88,7 +94,6 @@ export function Section({ title, sub, action, iconAction }: { title: string; sub
                     </TouchableOpacity>
                 ) : null}
             </View>
-            {sub ? <Text className="font-outfit-regular mt-0.5" style={{ ...TYPE.helper, color: OS.muted }}>{sub}</Text> : null}
         </View>
     );
 }
