@@ -2020,6 +2020,7 @@
         "timerLabel": "Tiempo en el trabajo",
         "inProgress": "En curso",
         "issueLabel": "Problema reportado",
+        "boughtLabel": "Repuestos comprados",
         "workTitle": "Notas del trabajo",
         "checklistWarnTitle": "Completá el checklist de mantenimiento",
         "checklistWarnBody": "Todavía no terminaste el checklist de mantenimiento. Cerrar esta asistencia sin completarlo puede afectar tu calificación y el cumplimiento de la asistencia.",

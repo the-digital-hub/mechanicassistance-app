@@ -792,10 +792,12 @@ function WorkNotesList({ value, onChange }: { value: string; onChange: (next: st
 
 // ─────────── Resolve the issue ───────────
 export function ScreenResolveIncident({
-    issue, workStartedAt, workNotes, onWorkNotesChange,
+    issue, bought, workStartedAt, workNotes, onWorkNotesChange,
     onResolved, onNotResolved, part, onWorkDone, onProofDone,
 }: {
     issue: string;
+    /** The parts the technician bought for this job, shown under the reported issue. */
+    bought?: PartsOrder | null;
     /** When the repair started, per the server (ISO); the timer counts from it. */
     workStartedAt: string | null;
     workNotes: string;
@@ -841,7 +843,10 @@ export function ScreenResolveIncident({
                         <Intro eyebrow={t(`${k}.eyebrow`)} title={t(`${k}.stepWorkTitle`)} subtitle={t(`${k}.stepWorkSub`)} />
                         {/* What the customer reported, as a row of its own instead of a loose line under the title. */}
                         <Card>
-                            <InfoRow icon="construct-outline" label={t(`${k}.issueLabel`)} value={issue} last />
+                            <InfoRow icon="construct-outline" label={t(`${k}.issueLabel`)} value={issue} last={!bought} />
+                            {bought ? (
+                                <InfoRow icon="cart-outline" label={t(`${k}.boughtLabel`)} value={`${bought.parts.map((p) => p.label).join(', ')} · $${bought.partsTotal}`} last />
+                            ) : null}
                         </Card>
                         <LinearGradient
                             colors={['#2F6BFF', '#1E56E3', '#0B2A8E']}

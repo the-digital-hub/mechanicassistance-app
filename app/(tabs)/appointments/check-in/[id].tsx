@@ -333,6 +333,7 @@ export default function OnSiteFlowScreen() {
             body = (
                 <ScreenResolveIncident
                     issue={reportedIssue(appointment)}
+                    bought={partsOrder}
                     workStartedAt={visit?.workStartedAt ?? null}
                     workNotes={visit?.workNotes ?? ''}
                     onWorkNotesChange={(workNotes) => save({ workNotes })}

@@ -2019,6 +2019,7 @@
         "timerLabel": "Time on the job",
         "inProgress": "In progress",
         "issueLabel": "Reported issue",
+        "boughtLabel": "Bought auto parts",
         "workTitle": "Work notes",
         "checklistWarnTitle": "Complete the maintenance checklist",
         "checklistWarnBody": "You haven't finished the maintenance checklist. Closing this assistance without it can affect your rating and the assistance's compliance.",
