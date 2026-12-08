@@ -213,7 +213,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         // The ones open right now first (that is the one that can sell the part today), then A to Z.
         const sorted = sortStores(found, DEFAULT_STORES_FILTER.sort);
         setNearby(sorted);
-        setStoreId(sorted[0]?.id ?? null); // the first one is pre-picked; tapping another changes it
+        setStoreId(null); // none is picked for the technician: it is their choice
         setPicking(true);
         setSearching(false);
     };

@@ -62,9 +62,9 @@ describe('ScreenBuyParts', () => {
         const tree = render(<ScreenBuyParts obdFilled vehicle="Ford Mustang (2024)" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={jest.fn()} />);
         fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
         await act(async () => {});
-        expect(tree.queryByTestId('change-store')).toBeNull(); // the pre-picked one keeps the list open
-        fireEvent.press(tree.getByRole('radio')); // untick it ...
-        fireEvent.press(tree.getByRole('radio')); // ... and pick it: now it is a choice
+        expect(tree.queryByTestId('change-store')).toBeNull(); // no store starts picked: the list stays open
+        expect(tree.getByRole('radio').props.accessibilityState.selected).toBe(false);
+        fireEvent.press(tree.getByRole('radio')); // picking one is the technician's choice
         expect(tree.getByTestId('change-store')).toBeTruthy();
         expect(tree.queryByTestId('stores-filter')).toBeNull();
         fireEvent.press(tree.getByTestId('change-store'));
