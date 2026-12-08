@@ -163,6 +163,14 @@ export function parseNearbyStores(places: GooglePlace[], lat: number, lng: numbe
     return stores.sort((a, b) => a.distanceMiles - b.distanceMiles);
 }
 
+/** A store the technician names (Google's own search around the job address), nearest first. Empty when the key is missing or Google refuses. */
+export async function searchStoreByName(lat: number, lng: number, query: string): Promise<NearbyStore[]> {
+    const key = (Constants.expoConfig?.extra as { googlePlacesApiKey?: string } | undefined)?.googlePlacesApiKey;
+    const text = query.trim();
+    if (!key || !text) return [];
+    return searchGoogleText(key, text, lat, lng);
+}
+
 /** Auto-parts stores within ~10 miles of a point, nearest first. Empty when the key is missing or Google refuses. */
 export async function searchNearbyPartsStores(lat: number, lng: number, kinds: StoreKind[] = ['parts']): Promise<NearbyStore[]> {
     const key = (Constants.expoConfig?.extra as { googlePlacesApiKey?: string } | undefined)?.googlePlacesApiKey;

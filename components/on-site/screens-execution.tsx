@@ -14,7 +14,7 @@ import { openDirections } from '@/lib/maps/directions';
 import { DrivingRoute, fetchDrivingRoute } from '@/lib/maps/route';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { partsRequestDAO, PartsRequest } from '@/lib/dao/PartsRequestDAO';
-import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, sortStores, storeKindsFor, todayHours, vehicleDisplayText, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
+import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, searchStoreByName, sortStores, storeKindsFor, todayHours, vehicleDisplayText, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ProofCapture } from './MediaSlot';
@@ -327,16 +327,34 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
     const [storesFilter, setStoresFilter] = React.useState<StoresFilter>(DEFAULT_STORES_FILTER);
     const [filterOpen, setFilterOpen] = React.useState(false);
     const viewMode = storesFilter.view;
+    // Look a store up by name: filters the list as it is typed; when nothing matches it can be searched on Google (one request, on tap).
+    const [storeQuery, setStoreQuery] = React.useState('');
+    const [lookingUp, setLookingUp] = React.useState(false);
+    const matchesQuery = (n: NearbyStore) => {
+        const q = storeQuery.trim().toLowerCase();
+        return !q || storeIds.includes(n.id) || `${n.name} ${n.address}`.toLowerCase().includes(q);
+    };
     const shown = React.useMemo(() => {
-        const list = (nearby ?? []).filter((n) => !storesFilter.onlyOpen || n.openNow !== false);
+        const list = (nearby ?? []).filter((n) => (!storesFilter.onlyOpen || n.openNow !== false) && matchesQuery(n));
         // Up to 5 of each kind of shop, so the tire shops are not crowded out by the parts stores (or the other way round).
         const counts: Record<string, number> = {};
         return sortStores(list, storesFilter.sort).filter((n) => { const kd = n.kind ?? 'parts'; counts[kd] = (counts[kd] ?? 0) + 1; return counts[kd] <= 5; });
-    }, [nearby, storesFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [nearby, storesFilter, storeQuery, storeIds]);
     // Once a kind of shop has its store, the other stores of that kind close (the chosen one stays, to be unticked), so what is left to pick is the other kind.
     const kindOfStore = (n: NearbyStore) => n.kind ?? 'parts';
     const pickedKinds = new Set(storeIds.map((x) => nearby?.find((n) => n.id === x)).filter((n): n is NearbyStore => !!n).map(kindOfStore));
     const listShown = shown.filter((n) => !pickedKinds.has(kindOfStore(n)) || storeIds.includes(n.id));
+    // A store the list did not have: asked of Google by name around the job address, and added as the kind still to pick.
+    const lookUpStore = async () => {
+        const lat = jobLocation?.lat; const lng = jobLocation?.lng;
+        if (lat == null || lng == null || !storeQuery.trim()) return;
+        setLookingUp(true);
+        const kind = (neededKinds.find((kd) => !pickedKinds.has(kd)) ?? neededKinds[0] ?? 'parts') as NearbyStore['kind'];
+        const found = (await searchStoreByName(lat, lng, storeQuery)).map((x) => ({ ...x, kind }));
+        setNearby((cur) => [...(cur ?? []), ...found.filter((x) => !(cur ?? []).some((c) => c.id === x.id))]);
+        setLookingUp(false);
+    };
     const [searching, setSearching] = React.useState(false);
     // The kinds of shop the parts on the list need (a tire shop for the tires), and the ones the last search was made for.
     const kindsKey = storeKindsFor(parts.filter((p) => p.checked).map((p) => p.label)).slice().sort().join(',');
@@ -718,6 +736,27 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         </TouchableOpacity>
                     </View>
                 ) : null}
+                {nearby && nearby.length > 0 && !(chosen && !picking) ? (
+                    <View className="mx-4 mt-3.5 flex-row items-center" style={{ minHeight: 52, borderRadius: 14, borderWidth: 1.5, borderColor: OS.border, backgroundColor: '#fff', paddingHorizontal: 14, gap: 8 }}>
+                        <Ionicons name="search" size={18} color={OS.mutedLight} />
+                        <TextInput
+                            value={storeQuery}
+                            onChangeText={setStoreQuery}
+                            placeholder={t(`${k}.storeSearchPh`)}
+                            placeholderTextColor={OS.mutedLight}
+                            returnKeyType="search"
+                            autoCorrect={false}
+                            className="flex-1 font-outfit-medium text-[15px]"
+                            style={{ color: OS.text }}
+                            testID="store-search"
+                        />
+                        {storeQuery ? (
+                            <TouchableOpacity onPress={() => setStoreQuery('')} accessibilityRole="button" accessibilityLabel={t(`${k}.storeSearchClear`)} hitSlop={8}>
+                                <Ionicons name="close-circle" size={18} color={OS.mutedLight} />
+                            </TouchableOpacity>
+                        ) : null}
+                    </View>
+                ) : null}
                 {nearby === null ? (
                     <View className="mx-4 mt-3.5">
                         <StackedBarContext.Provider value>
@@ -750,7 +789,14 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         ) : (
                         <>
                             {shown.length === 0 ? (
-                                <Text className="font-outfit-regular text-[13px] px-4 py-3" style={{ color: OS.muted }} testID="stores-none">{t(`${k}.filter.noneOpen`)}</Text>
+                                storeQuery.trim() ? (
+                                    <View className="px-4 py-3" style={{ gap: 10 }} testID="stores-none">
+                                        <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{t(`${k}.storeSearchNone`, { q: storeQuery.trim() })}</Text>
+                                        <GhostButton label={lookingUp ? t(`${k}.nearbyLoading`) : t(`${k}.storeSearchGoogle`)} onPress={() => { if (!lookingUp) void lookUpStore(); }} />
+                                    </View>
+                                ) : (
+                                    <Text className="font-outfit-regular text-[13px] px-4 py-3" style={{ color: OS.muted }} testID="stores-none">{t(`${k}.filter.noneOpen`)}</Text>
+                                )
                             ) : viewMode === 'list' ? (
                                 <>
                                     {listShown.map((n, i, list) => renderStore(n, i, list))}

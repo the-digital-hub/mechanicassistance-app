@@ -138,6 +138,20 @@ describe('ScreenBuyParts price', () => {
     });
 });
 
+describe('ScreenBuyParts store search', () => {
+    it('filters the stores as a name is typed and offers a Google search when nothing matches', async () => {
+        const tree = render(<ScreenBuyParts obdFilled vehicle="Ford Mustang (2024)" jobLocation={{ lat: 25.8, lng: -80.2 }} onDone={jest.fn()} />);
+        expect(tree.queryByTestId('store-search')).toBeNull(); // nothing to search before the stores are listed
+        fireEvent.press(tree.getByText('appointments.onSite.buyParts.findStores'));
+        await act(async () => {});
+        fireEvent.changeText(tree.getByTestId('store-search'), 'auto');
+        expect(tree.getByText('AutoZone')).toBeTruthy();
+        fireEvent.changeText(tree.getByTestId('store-search'), 'zzz');
+        expect(tree.queryByText('AutoZone')).toBeNull();
+        expect(tree.getByText('appointments.onSite.buyParts.storeSearchGoogle')).toBeTruthy();
+    });
+});
+
 describe('PartsSummary', () => {
     it('lists the parts with their price, the total and the store with Call and Directions', () => {
         const tree = render(
