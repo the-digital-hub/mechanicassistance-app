@@ -1960,6 +1960,7 @@
         "nearbyLoading": "Buscando tiendas cerca tuyo…",
         "nearbyEmpty": "No encontramos autopartes cerca de la dirección del trabajo.",
         "openUntil": "Abierto hasta las {{time}}",
+        "todayHours": "Hoy: {{hours}}",
         "openNow": "Abierto ahora",
         "closed": "Cerrado ahora",
         "milesAway": "a {{miles}} mi",

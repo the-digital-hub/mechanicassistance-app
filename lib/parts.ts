@@ -80,6 +80,8 @@ export interface NearbyStore {
     openNow?: boolean;
     /** ISO time the store closes today (only while it is open). */
     closesAt?: string;
+    /** The week's opening hours as Google words them, Monday first ("Monday: 8:00 AM – 9:00 PM"). */
+    hours?: string[];
     phone?: string;
 }
 
@@ -88,8 +90,16 @@ interface GooglePlace {
     displayName?: { text?: string };
     formattedAddress?: string;
     location?: { latitude?: number; longitude?: number };
-    currentOpeningHours?: { openNow?: boolean; nextCloseTime?: string };
+    currentOpeningHours?: { openNow?: boolean; nextCloseTime?: string; weekdayDescriptions?: string[] };
     nationalPhoneNumber?: string;
+}
+
+/** Today's hours out of the week's list ("8:00 AM – 9:00 PM", "Closed"), or null when the store has none. The list starts on Monday. */
+export function todayHours(hours: string[] | undefined, now: Date = new Date()): string | null {
+    const line = hours?.[(now.getDay() + 6) % 7];
+    if (!line) return null;
+    const i = line.indexOf(':');
+    return (i >= 0 ? line.slice(i + 1) : line).trim() || null;
 }
 
 const NEARBY_URL = 'https://places.googleapis.com/v1/places:searchNearby';
@@ -111,6 +121,7 @@ export function parseNearbyStores(places: GooglePlace[], lat: number, lng: numbe
             distanceMiles: Math.round(distanceMiles(lat, lng, latitude, longitude) * 10) / 10,
             openNow: p.currentOpeningHours?.openNow,
             closesAt: p.currentOpeningHours?.openNow ? p.currentOpeningHours.nextCloseTime : undefined,
+            hours: p.currentOpeningHours?.weekdayDescriptions,
             phone: p.nationalPhoneNumber,
         });
     }

@@ -1959,6 +1959,7 @@
         "nearbyLoading": "Looking for stores near you…",
         "nearbyEmpty": "No auto-parts stores found near the job address.",
         "openUntil": "Open until {{time}}",
+        "todayHours": "Today: {{hours}}",
         "openNow": "Open now",
         "closed": "Closed now",
         "milesAway": "{{miles}} mi away",

@@ -1,4 +1,4 @@
-import { distanceMiles, parseNearbyStores, vehicleSearchText, vehicleSpecs } from '../parts';
+import { distanceMiles, parseNearbyStores, todayHours, vehicleSearchText, vehicleSpecs } from '../parts';
 
 describe('vehicle text', () => {
     it('puts the year first', () => {
@@ -66,5 +66,19 @@ describe('openNowFromOsmHours', () => {
         expect(openNowFromOsmHours('Mo-Sa 09:00-18:00; Su off', at('2026-12-13T12:00:00'))).toEqual({ openNow: false });
         expect(openNowFromOsmHours('sunrise-sunset')).toBeUndefined();
         expect(openNowFromOsmHours(undefined)).toBeUndefined();
+    });
+});
+
+describe('opening hours', () => {
+    const week = ['Monday: 8:00 AM – 9:00 PM', 'Tuesday: 8:00 AM – 9:00 PM', 'Wednesday: 8:00 AM – 9:00 PM', 'Thursday: 8:00 AM – 9:00 PM', 'Friday: 8:00 AM – 9:00 PM', 'Saturday: 8:00 AM – 8:00 PM', 'Sunday: Closed'];
+    it('picks today out of the week (the list starts on Monday)', () => {
+        expect(todayHours(week, new Date('2026-12-07T12:00:00'))).toBe('8:00 AM – 9:00 PM'); // Monday
+        expect(todayHours(week, new Date('2026-12-12T12:00:00'))).toBe('8:00 AM – 8:00 PM'); // Saturday
+        expect(todayHours(week, new Date('2026-12-13T12:00:00'))).toBe('Closed'); // Sunday
+    });
+    it('is null when the store has no hours, and Google\'s weekday lines reach the store', () => {
+        expect(todayHours(undefined)).toBeNull();
+        const [store] = parseNearbyStores([{ id: 'a', displayName: { text: 'AutoZone' }, location: { latitude: 25.77, longitude: -80.19 }, currentOpeningHours: { openNow: true, weekdayDescriptions: week } }], 25.76, -80.19);
+        expect(store.hours).toEqual(week);
     });
 });

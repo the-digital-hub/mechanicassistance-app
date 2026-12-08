@@ -13,7 +13,7 @@ import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 import { openDirections } from '@/lib/maps/directions';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { partsRequestDAO, PartsRequest } from '@/lib/dao/PartsRequestDAO';
-import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
+import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, todayHours, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ProofCapture } from './MediaSlot';
@@ -319,6 +319,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{n.name}</Text>
                                             <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }} numberOfLines={2}>{n.address}</Text>
                                             <Text className="font-outfit-semibold text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: n.distanceMiles })}</Text>
+                                            {todayHours(n.hours) ? <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }} testID={`store-hours-${n.id}`}>{t(`${k}.todayHours`, { hours: todayHours(n.hours) })}</Text> : null}
                                         </View>
                                     </TouchableOpacity>
                                     <View className="flex-row flex-wrap items-center mt-2.5" style={{ gap: 8, marginLeft: 32 }}>
