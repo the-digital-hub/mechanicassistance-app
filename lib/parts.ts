@@ -170,7 +170,11 @@ export async function searchNearbyPartsStores(lat: number, lng: number, kinds: S
     const byKind = await Promise.all(wanted.map(async (kind): Promise<NearbyStore[]> => {
         if (kind !== 'parts') {
             // Tire shops and battery stores are found by what they are called, as Google's own search does: the place type is too loose for them.
-            return key ? (await searchGoogleText(key, KIND_QUERY[kind], lat, lng)).map((x) => ({ ...x, kind })) : [];
+            if (!key) return [];
+            const named = await searchGoogleText(key, KIND_QUERY[kind], lat, lng);
+            // The auto-parts chains (O'Reilly, AutoZone, Advance) sell batteries too and are often the closest, but a search by name does not rank them.
+            const chains = kind === 'battery' ? await searchGooglePlaces(key, lat, lng).catch(() => []) : [];
+            return [...named, ...chains].map((x) => ({ ...x, kind }));
         }
         if (!key) {
             console.warn('[parts] No Google Places key in this build (GOOGLE_MAPS_IOS_API_KEY): using OpenStreetMap');
