@@ -145,7 +145,10 @@ export default function DashboardScreen() {
     }, [rateAfterConfirm, appointments]);
     // The names of the customers still to rate, for the "Customers to rate" card (looked up once each).
     const [customerNames, setCustomerNames] = useState<Record<string, string>>({});
-    const customerIdsToRate = user?.role === 'mechanic' ? pendingRatings(appointments, 'mechanic').map((a) => a.userId).filter((x): x is string => !!x) : [];
+    // (and, for the owner, of the technicians: same card, the other person.)
+    const customerIdsToRate = user?.role === 'mechanic'
+        ? pendingRatings(appointments, 'mechanic').map((a) => a.userId).filter((x): x is string => !!x)
+        : user?.role === 'user' ? pendingRatings(appointments, 'user').map((a) => a.mechanicId).filter((x): x is string => !!x) : [];
     const customerIdsKey = customerIdsToRate.join(',');
     useEffect(() => {
         let cancelled = false;
@@ -1269,7 +1272,16 @@ export default function DashboardScreen() {
             id: 'rate', signature: `rate:${toRate.map((a) => a.id).join(',')}`, tone: 'blue', icon: Star,
             title: t('dashboard.user.attention.rate.title'),
             count: toRate.length,
-            sub: t('dashboard.user.attention.rate.sub'),
+            // One page per finished job: the technician's name in bold (surname as its initial) and the kind of assistance with its day under it.
+            slides: toRate.map((a) => {
+                const kind = String(a.assistanceType ?? a.type ?? '').toLowerCase();
+                const kindLabel = ['immediate', 'scheduled', 'videocall', 'accident'].includes(kind) ? t(`appointments.detail.types.${kind}`) : '';
+                const done = new Date(a.completedAt ?? a.updatedAt ?? '');
+                const day = isNaN(done.getTime()) ? '' : done.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' });
+                const kindWithDay = kindLabel && day ? `${kindLabel} (${day})` : kindLabel;
+                const name = a.mechanicId ? customerNames[a.mechanicId] : '';
+                return { id: a.id, title: name || kindWithDay || a.title || "", sub: name ? kindWithDay || a.car || undefined : t('dashboard.user.attention.rate.sub') };
+            }),
             cta: t('dashboard.user.attention.rate.cta'),
             // They open right here: a card per service, side by side.
             onPress: () => setRatingOpen(true),
