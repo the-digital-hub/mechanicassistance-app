@@ -22,7 +22,7 @@ import { StoreDirectionsButton } from './StoreDirectionsButton';
 import { DEFAULT_STORES_FILTER, StoresFilter, StoresFilterSheet, storesFilterCount } from './StoresFilterSheet';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
-    ActionBar, Body, Card, Checkbox, Eyebrow, InfoRow, Intro, MaintenanceChecklist, NoteInput, OS,
+    ActionBar, Body, Card, cardShadow, Checkbox, Eyebrow, InfoRow, Intro, MaintenanceChecklist, NoteInput, OS,
     OnSiteDialog, PrimaryButton, GhostButton, StackedBarContext, Tip, useMaintenanceItems,
 } from './ui';
 
@@ -106,8 +106,8 @@ export function PartsStoreCard({ store }: { store: Store }) {
     return (
         <Card>
             <View className="px-4 py-3">
-                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{store.name}</Text>
-                {store.address ? <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }}>{store.address}</Text> : null}
+                <Text className="font-outfit-bold text-[15px]" style={{ color: OS.text }}>{store.name}</Text>
+                {store.address ? <Text className="font-outfit-regular text-[14px] mt-0.5" style={{ color: OS.muted }}>{store.address}</Text> : null}
                 {store.distanceMiles > 0 ? <Text className="font-outfit-semibold text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: store.distanceMiles })}</Text> : null}
                 <View className="flex-row mt-2.5" style={{ gap: 8 }}>
                     <TouchableOpacity
@@ -313,8 +313,8 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                     <TouchableOpacity onPress={() => pickStore(selected ? null : n.id)} activeOpacity={0.7} accessibilityRole="radio" accessibilityState={{ selected }} className="flex-row items-start gap-3">
                                         <View style={{ marginTop: 1 }}><Checkbox checked={selected} size={20} /></View>
                                         <View className="flex-1">
-                                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{n.name}</Text>
-                                            <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }} numberOfLines={2}>{n.address}</Text>
+                                            <Text className="font-outfit-bold text-[15px]" style={{ color: OS.text }}>{n.name}</Text>
+                                            <Text className="font-outfit-regular text-[14px] mt-0.5" style={{ color: OS.muted }} numberOfLines={2}>{n.address}</Text>
                                             <Text className="font-outfit-semibold text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: n.distanceMiles })}</Text>
                                             {todayHours(n.hours) ? <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }} testID={`store-hours-${n.id}`}>{t(`${k}.todayHours`, { hours: todayHours(n.hours) })}</Text> : null}
                                         </View>
@@ -351,11 +351,12 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 <Body>
                     <View className="px-5 pt-4"><Eyebrow>{t(`${k}.goEyebrow`)}</Eyebrow></View>
                     {/* Same card as "You're on the way" (soft gradient, badge, big title, grey line), in green. */}
+                    <View className="mx-4 mt-3.5" style={{ ...cardShadow, borderRadius: 22, borderWidth: 0, backgroundColor: '#F0FBF6' }}>
                     <LinearGradient
                         colors={['#F0FBF6', '#E1F6EC']}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 0.9, y: 1 }}
-                        style={{ marginHorizontal: 16, marginTop: 14, borderRadius: 22, padding: 18, borderWidth: 1, borderColor: '#CBEBDC' }}
+                        style={{ borderRadius: 22, padding: 18, borderWidth: 1, borderColor: '#CBEBDC' }}
                         testID="parts-approved-card"
                     >
                         <View className="flex-row items-center self-start" style={{ gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100, backgroundColor: 'rgba(16,185,129,0.14)' }}>
@@ -365,6 +366,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         <Text className="font-outfit-bold" style={{ fontSize: 26, lineHeight: 31, letterSpacing: -0.7, color: '#0B6B43', marginTop: 12 }}>{t(`${k}.approved`)}</Text>
                         <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490', marginTop: 6 }}>{t(`${k}.approvedPayment`)}</Text>
                     </LinearGradient>
+                    </View>
                     <Section title={t(`${k}.buyAt`)} />
                     <View className="overflow-hidden mx-4 mt-3.5" style={{ height: 200, borderRadius: 14 }}>
                         <MapView
@@ -431,11 +433,12 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
 
                 {vehicleText ? (
                     // The vehicle in a soft blue card (the blue twin of the green "approved" card), so it reads as the one thing this whole step is about.
+                    <View className="mx-4 mt-3.5" style={{ ...cardShadow, borderRadius: 22, borderWidth: 0, backgroundColor: '#F3F7FF' }}>
                     <LinearGradient
                         colors={['#F3F7FF', '#E4EDFF']}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 0.9, y: 1 }}
-                        style={{ marginHorizontal: 16, marginTop: 14, borderRadius: 22, borderWidth: 1, borderColor: '#CFDDFB', overflow: 'hidden' }}
+                        style={{ borderRadius: 22, borderWidth: 1, borderColor: '#CFDDFB', overflow: 'hidden' }}
                         testID="vehicle-card"
                     >
                         <View className="flex-row items-center px-4 pt-3.5 pb-3" style={{ gap: 10 }}>
@@ -451,6 +454,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                             </View>
                         ))}
                     </LinearGradient>
+                    </View>
                 ) : null}
 
 
