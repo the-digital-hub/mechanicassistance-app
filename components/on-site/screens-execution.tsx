@@ -312,13 +312,21 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
             <>
                 <Body>
                     <Intro eyebrow={t(`${k}.goEyebrow`)} title={t(`${k}.goTitle`)} subtitle={t(`${k}.goSubtitle`)} />
-                    <View className="mx-4 mt-3.5 items-center overflow-hidden" style={{ borderRadius: 20, backgroundColor: OS.green, paddingVertical: 24, paddingHorizontal: 20, shadowColor: OS.green, shadowOpacity: 0.3, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4 }}>
-                        <View className="items-center justify-center" style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.22)' }}>
-                            <Ionicons name="checkmark" size={38} color="#fff" />
+                    {/* Same card as "You're on the way" (soft gradient, badge, big title, grey line), in green. */}
+                    <LinearGradient
+                        colors={['#F0FBF6', '#E1F6EC']}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 0.9, y: 1 }}
+                        style={{ marginHorizontal: 16, marginTop: 14, borderRadius: 22, padding: 18, borderWidth: 1, borderColor: '#CBEBDC' }}
+                        testID="parts-approved-card"
+                    >
+                        <View className="flex-row items-center self-start" style={{ gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100, backgroundColor: 'rgba(16,185,129,0.14)' }}>
+                            <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: OS.green }} />
+                            <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: OS.greenDark }}>{t(`${k}.approvedBadge`)}</Text>
                         </View>
-                        <Text className="font-outfit-bold text-2xl text-center mt-3" style={{ color: '#fff' }}>{t(`${k}.approved`)}</Text>
-                        <Text className="font-outfit-medium text-base text-center mt-1.5" style={{ color: 'rgba(255,255,255,0.95)' }}>{t(`${k}.approvedPayment`)}</Text>
-                    </View>
+                        <Text className="font-outfit-bold" style={{ fontSize: 26, lineHeight: 31, letterSpacing: -0.7, color: '#0B6B43', marginTop: 12 }}>{t(`${k}.approved`)}</Text>
+                        <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490', marginTop: 6 }}>{t(`${k}.approvedPayment`)}</Text>
+                    </LinearGradient>
                     <Section title={t(`${k}.buyAt`)} />
                     <View className="overflow-hidden mx-4 mt-3.5" style={{ height: 200, borderRadius: 14 }}>
                         <MapView
