@@ -1985,6 +1985,7 @@
         "approvedBadge": "APROBADO",
         "routeMinutes": "{{minutes}} min",
         "routeSub": "{{miles}} mi en auto",
+        "routeSubStops": "{{miles}} mi en auto · {{count}} paradas",
         "kind_tires": "Gomería",
         "kind_battery": "Baterías",
         "listChanged": "Cambiaste la lista. Buscá de nuevo para ver las tiendas que la venden.",

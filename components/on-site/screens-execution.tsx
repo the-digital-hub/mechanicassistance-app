@@ -102,14 +102,26 @@ export function Section({ title, sub, action, iconAction }: { title: string; sub
     );
 }
 
+/** A green numbered dot: the stop on the map and on its store card. */
+function StopPin({ n }: { n: number }) {
+    return (
+        <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: OS.green, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' }}>
+            <Text className="font-outfit-bold" style={{ fontSize: 12, color: '#fff' }}>{n}</Text>
+        </View>
+    );
+}
+
 /** The store with Call and Directions (the technician goes there, or went there). */
-export function PartsStoreCard({ store }: { store: Store }) {
+export function PartsStoreCard({ store, stop }: { store: Store; /** The number of the stop when the parts are bought at more than one store (the same number as its pin on the map). */ stop?: number }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.buyParts';
     return (
         <Card>
             <View className="px-4 py-3">
-                <Text className="font-outfit-bold text-[15px]" style={{ color: OS.text }}>{store.name}</Text>
+                <View className="flex-row items-center" style={{ gap: 8 }}>
+                    {stop ? <StopPin n={stop} /> : null}
+                    <Text className="flex-1 font-outfit-bold text-[15px]" style={{ color: OS.text }}>{store.name}</Text>
+                </View>
                 {store.address ? <Text className="font-outfit-regular text-[14px] mt-0.5" style={{ color: OS.muted }}>{store.address}</Text> : null}
                 {store.distanceMiles > 0 ? <Text className="font-outfit-semibold text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: store.distanceMiles })}</Text> : null}
                 <View className="flex-row mt-2.5" style={{ gap: 8 }}>
@@ -245,26 +257,30 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
         setPicking(true);
         setSearching(false);
     };
-    const chosenAll = storeIds.map((x) => nearby?.find((n) => n.id === x)).filter((n): n is NearbyStore => !!n);
+    // In the order they are visited: the closest first.
+    const chosenAll = storeIds.map((x) => nearby?.find((n) => n.id === x)).filter((n): n is NearbyStore => !!n).sort((a, b) => a.distanceMiles - b.distanceMiles);
     const chosen = chosenAll[0] ?? null;
     const toStore = (c: NearbyStore): Store => ({ name: c.name, address: c.address, latitude: c.latitude, longitude: c.longitude, distanceMiles: c.distanceMiles, phone: c.phone, etaMinutes: Math.max(3, Math.round((c.distanceMiles / 25) * 60)) });
     const store: Store = chosen ? toStore(chosen) : fallbackStore;
     const otherStores = chosenAll.slice(1).map(toStore);
+    const stops = [store, ...otherStores];
     // The drive from the job to the chosen store, drawn on the approved screen with its time (the estimate on the store stands in while it loads).
     const [route, setRoute] = React.useState<DrivingRoute | null>(null);
     const routeMapRef = React.useRef<MapView | null>(null);
     React.useEffect(() => {
         if (approval !== 'approved' || !jobLocation || !chosen) return;
         let alive = true;
-        void fetchDrivingRoute({ latitude: jobLocation.lat, longitude: jobLocation.lng }, { latitude: chosen.latitude, longitude: chosen.longitude }).then((r) => { if (alive) setRoute(r); });
+        // One drive that passes through every store, the closest first.
+        const last = chosenAll[chosenAll.length - 1];
+        void fetchDrivingRoute({ latitude: jobLocation.lat, longitude: jobLocation.lng }, { latitude: last.latitude, longitude: last.longitude }, chosenAll.slice(0, -1).map((c) => ({ latitude: c.latitude, longitude: c.longitude }))).then((r) => { if (alive) setRoute(r); });
         return () => { alive = false; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [approval, jobLocation?.lat, jobLocation?.lng, chosen?.id]);
+    }, [approval, jobLocation?.lat, jobLocation?.lng, storeIds.join(',')]);
     const fitRoute = React.useCallback(() => {
-        const coords = [...(jobLocation ? [{ latitude: jobLocation.lat, longitude: jobLocation.lng }] : []), { latitude: store.latitude, longitude: store.longitude }, ...(route?.points ?? [])];
+        const coords = [...(jobLocation ? [{ latitude: jobLocation.lat, longitude: jobLocation.lng }] : []), ...stops.map((st) => ({ latitude: st.latitude, longitude: st.longitude })), ...(route?.points ?? [])];
         if (coords.length >= 2) routeMapRef.current?.fitToCoordinates(coords, { edgePadding: { top: 70, right: 40, bottom: 40, left: 40 }, animated: false });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [route, store.latitude, store.longitude, jobLocation?.lat, jobLocation?.lng]);
+    }, [route, stops.length, store.latitude, store.longitude, jobLocation?.lat, jobLocation?.lng]);
     React.useEffect(() => { if (approval === 'approved') fitRoute(); }, [approval, fitRoute]);
     const vehicleText = vehicleSearchText(vehicle);
     // What the VIN adds to the name: trim, engine, drive. Without it the counter can't tell which brake pads fit.
@@ -436,19 +452,25 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                         >
                             {route && route.points.length > 1 ? <Polyline coordinates={route.points} strokeColor={OS.blue} strokeWidth={5} /> : null}
                             {jobLocation ? <Marker coordinate={{ latitude: jobLocation.lat, longitude: jobLocation.lng }} title={t(`${k}.jobHere`)} pinColor="#2B66F8" /> : null}
-                            <Marker coordinate={{ latitude: store.latitude, longitude: store.longitude }} title={store.name} pinColor="#1FA971" />
+                            {stops.length > 1
+                                ? stops.map((st, i) => (
+                                    <Marker key={`${st.name}-${i}`} coordinate={{ latitude: st.latitude, longitude: st.longitude }} title={st.name} anchor={{ x: 0.5, y: 0.5 }}><StopPin n={i + 1} /></Marker>
+                                ))
+                                : <Marker coordinate={{ latitude: store.latitude, longitude: store.longitude }} title={store.name} pinColor="#1FA971" />}
                         </MapView>
                         {/* How long the drive is, big, over the map: the one number the technician looks for here. */}
                         <View pointerEvents="none" className="absolute" style={{ left: 10, top: 10, borderRadius: 14, backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 8, shadowColor: '#0E2F8A', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 }} testID="parts-route-eta">
                             <Text className="font-outfit-bold" style={{ fontSize: 26, lineHeight: 30, letterSpacing: -0.6, color: OS.blueDark }}>{t(`${k}.routeMinutes`, { minutes: route?.minutes ?? store.etaMinutes })}</Text>
-                            <Text className="font-outfit-semibold" style={{ ...TYPE.caption, color: OS.muted }}>{t(`${k}.routeSub`, { miles: route?.miles ?? store.distanceMiles })}</Text>
+                            <Text className="font-outfit-semibold" style={{ ...TYPE.caption, color: OS.muted }}>{t(stops.length > 1 ? `${k}.routeSubStops` : `${k}.routeSub`, { miles: route?.miles ?? store.distanceMiles, count: stops.length })}</Text>
                         </View>
                         <TouchableOpacity
                             testID="parts-store-map"
                             accessibilityRole="button"
                             accessibilityLabel={t(`${k}.openInMaps`)}
                             activeOpacity={0.85}
-                            onPress={() => void openDirections({ address: store.address, lat: store.latitude, lng: store.longitude }, t('appointments.detail.info.mapsFailed'))}
+                            onPress={() => (stops.length > 1 && jobLocation
+                                ? void Linking.openURL(`https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${jobLocation.lat},${jobLocation.lng}&destination=${stops[stops.length - 1].latitude},${stops[stops.length - 1].longitude}&waypoints=${stops.slice(0, -1).map((st) => `${st.latitude},${st.longitude}`).join('%7C')}`).catch(() => undefined)
+                                : void openDirections({ address: store.address, lat: store.latitude, lng: store.longitude }, t('appointments.detail.info.mapsFailed')))}
                             style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
                         />
                         <View pointerEvents="none" className="absolute flex-row items-center" style={{ right: 10, bottom: 10, gap: 6, borderRadius: 12, backgroundColor: '#fff', paddingHorizontal: 10, paddingVertical: 6 }}>
@@ -456,8 +478,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.openInMaps`)}</Text>
                         </View>
                     </View>
-                    <View className="mt-3"><PartsStoreCard store={store} /></View>
-                    {otherStores.map((o) => <View key={`${o.name}-${o.address}`} className="mt-3"><PartsStoreCard store={o} /></View>)}
+                    {stops.map((st, i) => <View key={`${st.name}-${i}`} className="mt-3"><PartsStoreCard store={st} stop={stops.length > 1 ? i + 1 : undefined} /></View>)}
                     <Section title={t(`${k}.partsToBuy`)} />
                     <Card>
                         {chosen.map((p) => (

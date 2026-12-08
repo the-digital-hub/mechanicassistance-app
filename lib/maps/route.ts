@@ -29,10 +29,10 @@ export function parseRoute(json: RoutesResponse | null | undefined): DrivingRout
 const ROUTES_URL = 'https://routes.googleapis.com/directions/v2:computeRoutes';
 
 /**
- * The driving route between two points (Google Routes API, same key as the stores search). Null when the build has no key or Google does
+ * The driving route between two points (through the `via` stops, in order, when there are any) (Google Routes API, same key as the stores search). Null when the build has no key or Google does
  * not answer: the screen then keeps its own estimate instead of showing nothing.
  */
-export async function fetchDrivingRoute(from: LatLng, to: LatLng): Promise<DrivingRoute | null> {
+export async function fetchDrivingRoute(from: LatLng, to: LatLng, via: LatLng[] = []): Promise<DrivingRoute | null> {
     const key = (Constants.expoConfig?.extra as { googlePlacesApiKey?: string } | undefined)?.googlePlacesApiKey;
     if (!key) return null;
     try {
@@ -49,6 +49,7 @@ export async function fetchDrivingRoute(from: LatLng, to: LatLng): Promise<Drivi
             body: JSON.stringify({
                 origin: { location: { latLng: from } },
                 destination: { location: { latLng: to } },
+                ...(via.length ? { intermediates: via.map((v) => ({ location: { latLng: v } })) } : {}),
                 travelMode: 'DRIVE',
                 routingPreference: 'TRAFFIC_AWARE',
             }),
