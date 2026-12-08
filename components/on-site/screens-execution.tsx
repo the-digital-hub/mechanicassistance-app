@@ -194,40 +194,25 @@ export function PartsSummary({ order, onChangeStore }: { order: PartsOrder; /** 
 
 // ─────────── Out buying the parts: the technician left the job and the assistance waits for them ───────────
 /**
- * A calm little scene in the usual halo circle: from the job (a dot) to the store (a pin that breathes), along a dotted road, with the car
- * gliding between them. It rests a moment at each end and appears and fades out smoothly, so nothing jumps. Transform and opacity only.
+ * A calm little scene in the usual halo circle: a store pin, and the car gliding slowly towards it. It rests a moment and appears and fades out smoothly, so nothing jumps. Transform and opacity only.
  */
 function DrivingCar() {
     const glide = React.useRef(new Animated.Value(0)).current;
-    const breathe = React.useRef(new Animated.Value(0)).current;
     React.useEffect(() => {
         const g = Animated.loop(Animated.sequence([
             Animated.timing(glide, { toValue: 1, duration: 4200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
             Animated.delay(900),
             Animated.timing(glide, { toValue: 0, duration: 0, useNativeDriver: true }),
         ]));
-        const b = Animated.loop(Animated.timing(breathe, { toValue: 1, duration: 2600, easing: Easing.out(Easing.quad), useNativeDriver: true }));
         g.start();
-        b.start();
-        return () => { g.stop(); b.stop(); };
-    }, [glide, breathe]);
-    // The two ends, in the 120 px halo: the job at the lower left, the store at the upper right.
+        return () => g.stop();
+    }, [glide]);
+    // The car starts at the lower left and the store pin is at the upper right of the 120 px halo.
     const A = { x: 30, y: 86 };
     const B = { x: 90, y: 34 };
-    const dots = [0.18, 0.32, 0.46, 0.6, 0.74, 0.88];
     return (
         <View style={{ width: 120, height: 120 }} testID="parts-run-car">
             <View style={{ position: 'absolute', width: 120, height: 120, borderRadius: 60, backgroundColor: '#EAF1FF' }} />
-            {dots.map((d) => (
-                <View key={d} style={{ position: 'absolute', left: A.x + (B.x - A.x) * d - 2.5, top: A.y + (B.y - A.y) * d - 2.5, width: 5, height: 5, borderRadius: 3, backgroundColor: '#BFD3FA' }} />
-            ))}
-            {/* The job. */}
-            <View style={{ position: 'absolute', left: A.x - 6, top: A.y - 6, width: 12, height: 12, borderRadius: 6, backgroundColor: OS.blue, borderWidth: 2.5, borderColor: '#FFFFFF' }} />
-            {/* The store: a pin with a soft ring that breathes out under it. */}
-            <Animated.View
-                pointerEvents="none"
-                style={{ position: 'absolute', left: B.x - 15, top: B.y + 4, width: 30, height: 12, borderRadius: 6, backgroundColor: OS.blue, opacity: breathe.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 0.22, 0] }), transform: [{ scaleX: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.5] }) }, { scaleY: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.5] }) }] }}
-            />
             <View style={{ position: 'absolute', left: B.x - 14, top: B.y - 28, width: 28, height: 32, alignItems: 'center' }}>
                 <Ionicons name="location" size={32} color={OS.blue} />
             </View>
