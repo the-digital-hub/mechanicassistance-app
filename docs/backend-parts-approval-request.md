@@ -89,3 +89,17 @@ The technician's flow changed after this contract was written. The app already b
 - Nothing else in the app changes: when `PARTS_APPROVAL_LIVE` is off, the simulation stays exactly as it is.
 
 **Jira:** MA-689 (Alejandro Ortiz).
+
+## Update (2026-12-08): the owner follows the parts run (status and map)
+
+When the technician heads out to buy the approved parts, the vehicle owner's appointment screen shows a card: "{name} went to buy your parts", the store (name and address) and a map with the store pin and the technician's last known position (`components/appointments/PartsRunCard.tsx`). It stays off with `PARTS_APPROVAL_LIVE` and the backend can ship first.
+
+**Needed on the `PartsRequest` (all optional for older builds):**
+- `departedAt`, `returnedAt` (ISO or null) and `mechanicLocation: { latitude, longitude, updatedAt } | null`.
+
+**Endpoints (mechanic only, idempotent, only on an `approved` request):**
+- `POST /api/appointments/:id/parts-requests/:requestId/depart` — the technician tapped "Head out for the parts" (the app calls it when the "out for the parts" screen opens). Sets `departedAt`.
+- `POST /api/appointments/:id/parts-requests/:requestId/return` — the technician tapped "I'm back at the job". Sets `returnedAt`.
+- Both return the `PartsRequest`, and send the WS event `parts_request_update { appointmentId, requestId, status }` to the owner.
+
+**Position:** while `departedAt` is set and `returnedAt` is not, `mechanicLocation` is the technician's last position (the same one the existing trip tracking uses, whatever the visit status). The owner's app asks `…/parts-requests/current` every 15 seconds while the card is showing. If there is no position the card shows the store pin only.

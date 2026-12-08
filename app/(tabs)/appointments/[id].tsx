@@ -10,6 +10,7 @@ import { RevealNotice, useRevealLeft } from '@/components/scheduled/RevealNotice
 import { RequestAgainButton } from '@/components/scheduled/RequestAgainButton';
 import { FinalQuoteBanner } from '@/components/scheduled/FinalQuoteBanner';
 import { PartsApprovalCard } from '@/components/appointments/PartsApprovalCard';
+import { PartsRunCard } from '@/components/appointments/PartsRunCard';
 import { CancellationDisputeBanner } from '@/components/appointments/CancellationDisputeBanner';
 import { canCancelBeforeStart } from '@/components/appointments/CancelRequestLink';
 import { CancellationModal } from '@/components/appointments/CancellationModal';
@@ -1080,6 +1081,7 @@ export default function AppointmentDetailScreen() {
                                 <FinalQuoteBanner requestId={appointment.id} enabled={appointment.type === 'scheduled' && !isCancelled} />
 
                                 <PartsApprovalCard appointmentId={appointment.id} enabled={!isCancelled && !isVideoCall} />
+                                <PartsRunCard appointmentId={appointment.id} enabled={!isCancelled && !isVideoCall} mechanicName={offer?.mechanic?.displayName ?? null} />
 
                                 <OwnerMechanicCard
                                     shop={isShop}

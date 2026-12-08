@@ -1225,6 +1225,7 @@
     }
   },
   "appointments": {
+    "partsRun": {"badge": "Buscando tus repuestos", "title": "{{name}} salió a comprar tus repuestos", "theTechnician": "Tu mecánico", "sub": "El trabajo está en pausa mientras está en la tienda. Vuelve pronto."},
     "partsApproval": {"later": "Más tarde","title": "Repuestos para aprobar", "sub": "Tu mecánico quiere comprar estos repuestos en {{store}}", "total": "Total", "approve": "Aprobar y pagar ${{total}}", "decline": "Rechazar", "paymentFailed": "El pago no se pudo procesar. Revisá tu tarjeta y probá de nuevo.", "failed": "Algo salió mal. Probá de nuevo."},
     "filters": {
       "searchPlaceholder": "Código, vehículo o servicio",

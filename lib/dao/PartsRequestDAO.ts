@@ -18,6 +18,11 @@ export interface PartsRequest {
     respondedAt: string | null;
     paidAt: string | null;
     expiresAt: string;
+    /** When the technician headed out to buy the parts / came back to the job (ISO). Null until then. */
+    departedAt?: string | null;
+    returnedAt?: string | null;
+    /** The technician's last known position while out for the parts (the owner's map). */
+    mechanicLocation?: { latitude: number; longitude: number; updatedAt?: string } | null;
 }
 
 export interface CreatePartsRequestInput { parts: PartsRequestPart[]; store: PartsRequestStore; total: number }
@@ -47,6 +52,16 @@ export class PartsRequestDAO {
 
     reject(appointmentId: string, requestId: string, reason?: string): Promise<PartsRequest> {
         return apiClient.post<PartsRequest>(`${this.base(appointmentId)}/${requestId}/reject`, reason ? { reason } : {});
+    }
+
+    /** Technician: headed out to buy the approved parts (the owner sees the status and the map). Idempotent. */
+    depart(appointmentId: string, requestId: string): Promise<PartsRequest> {
+        return apiClient.post<PartsRequest>(`${this.base(appointmentId)}/${requestId}/depart`, {});
+    }
+
+    /** Technician: back at the job with the parts. Idempotent. */
+    returned(appointmentId: string, requestId: string): Promise<PartsRequest> {
+        return apiClient.post<PartsRequest>(`${this.base(appointmentId)}/${requestId}/return`, {});
     }
 
     /** Technician: only while pending. */

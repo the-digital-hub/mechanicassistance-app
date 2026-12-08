@@ -226,11 +226,13 @@ function PartsRunIcon() {
     );
 }
 
-export function ScreenPartsRun({ order, onChangeStore, onBack }: { order: PartsOrder; onChangeStore: (store: Store) => void; /** Starts the repair (and its timer). */ onBack: () => void }) {
+export function ScreenPartsRun({ order, onChangeStore, onBack, onDepart, onReturned }: { order: PartsOrder; onChangeStore: (store: Store) => void; /** Starts the repair (and its timer). */ onBack: () => void; /** The technician is out for the parts (shown): the owner is told. */ onDepart?: () => void; /** "I'm back" was tapped: the owner is told. */ onReturned?: () => void }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.buyParts.run';
     // First "I'm back at the job"; only then the screen that explains the timer, with the one tap that starts it.
     const [back, setBack] = React.useState(false);
+    React.useEffect(() => { onDepart?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    React.useEffect(() => { if (back) onReturned?.(); }, [back]); // eslint-disable-line react-hooks/exhaustive-deps
     if (back) {
         const kr = 'appointments.onSite.resolve';
         return (

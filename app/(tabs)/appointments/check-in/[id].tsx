@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { useSocket } from '@/context/SocketContext';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
+import { partsRequestDAO } from '@/lib/dao/PartsRequestDAO';
+import { PARTS_APPROVAL_LIVE } from '@/lib/parts';
 import { onSiteDAO, OnSiteStep, OnSiteVisit, RedirectReasonId } from '@/lib/dao/OnSiteDAO';
 import { OnSiteCaptureProvider } from '@/components/on-site/MediaSlot';
 import { ScreenDiagnosticsVin } from '@/components/on-site/screens-vin';
@@ -100,6 +102,11 @@ export default function OnSiteFlowScreen() {
     }, [id]);
     const [doneVariant, setDoneVariant] = React.useState<DoneVariant>('completed');
     // The parts bought are only known here (the visit has no field for them yet): kept on the device so a reload or reopening the job does not lose them.
+    // The owner follows the parts run: tell the server when the technician heads out and when they are back (once the approval is live).
+    const tellOwner = (what: 'depart' | 'returned') => {
+        if (!PARTS_APPROVAL_LIVE) return;
+        void partsRequestDAO.getCurrent(id).then((r) => (r && r.status === 'approved' ? partsRequestDAO[what](id, r.id) : null)).catch(() => undefined);
+    };
     const partsKey = `partsOrder:${id}`;
     const [partsOrder, setPartsOrderState] = React.useState<PartsOrder | null>(null);
     const setPartsOrder = React.useCallback((order: PartsOrder | null) => {
@@ -312,7 +319,7 @@ export default function OnSiteFlowScreen() {
             break;
         case 'checkin-done':
             // The close of the check-in: what it covered, and the way into the assistance.
-            body = partsOrder ? <ScreenPartsRun order={partsOrder} onChangeStore={(store) => setPartsOrder({ ...partsOrder, store })} onBack={() => go('resolve')} /> : <ScreenCheckinDone visit={visit} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} onStart={() => go('resolve')} />;
+            body = partsOrder ? <ScreenPartsRun order={partsOrder} onChangeStore={(store) => setPartsOrder({ ...partsOrder, store })} onBack={() => go('resolve')} onDepart={() => tellOwner('depart')} onReturned={() => tellOwner('returned')} /> : <ScreenCheckinDone visit={visit} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} onStart={() => go('resolve')} />;
             break;
         case 'feasibility':
             body = (
