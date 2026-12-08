@@ -1,5 +1,6 @@
 import { parseWorkNotes, serializeWorkNotes } from '@/lib/onsite/workNotes';
 import { Ionicons } from '@expo/vector-icons';
+import { SlidersHorizontal } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -64,7 +65,7 @@ const STORES: Store[] = [
 ];
 
 /** A heading above its card: what the block is, in a line, and what to do in it. */
-export function Section({ title, sub, action, iconAction }: { title: string; sub?: string; /** A small pill at the right of the title (same look as "See all vehicles"). */ action?: { label: string; onPress: () => void; testID?: string }; /** A square icon button at the far right, like the filter button of the lists (e.g. switch between list and map). */ iconAction?: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void; testID?: string } }) {
+export function Section({ title, sub, action, iconAction }: { title: string; sub?: string; /** A small pill at the right of the title (same look as "See all vehicles"). */ action?: { label: string; onPress: () => void; testID?: string }; /** A square icon button at the far right, like the filter button of the lists (e.g. switch between list and map). */ iconAction?: { label: string; onPress: () => void; testID?: string } }) {
     return (
         <View className="px-5 mt-6">
             <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
@@ -77,7 +78,7 @@ export function Section({ title, sub, action, iconAction }: { title: string; sub
                 ) : null}
                 {iconAction ? (
                     <TouchableOpacity onPress={iconAction.onPress} accessibilityRole="button" accessibilityLabel={iconAction.label} activeOpacity={0.85} testID={iconAction.testID} className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: OS.blueSoft }}>
-                        <Ionicons name={iconAction.icon} size={20} color={OS.blue} />
+                        <SlidersHorizontal size={20} color={OS.blue} />
                     </TouchableOpacity>
                 ) : null}
             </View>
@@ -518,7 +519,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                 ) : null}
 
                 <Section title={t(`${k}.nearbyTitle`)} sub={t(`${k}.nearbySub`)} action={chosen && !picking ? { label: t(`${k}.changeStore`), onPress: () => setPicking(true), testID: 'change-store' } : undefined}
-                    iconAction={nearby && nearby.length > 0 && !(chosen && !picking) ? { icon: viewMode === 'list' ? 'map-outline' : 'list', label: t(`${k}.view.${viewMode === 'list' ? 'map' : 'list'}`), onPress: () => setViewMode(viewMode === 'list' ? 'map' : 'list'), testID: 'toggle-view' } : undefined} />
+                    iconAction={nearby && nearby.length > 0 && !(chosen && !picking) ? { label: t(`${k}.view.${viewMode === 'list' ? 'map' : 'list'}`), onPress: () => setViewMode(viewMode === 'list' ? 'map' : 'list'), testID: 'toggle-view' } : undefined} />
                 {nearby === null ? (
                     <View className="mx-4 mt-3.5">
                         <StackedBarContext.Provider value>
