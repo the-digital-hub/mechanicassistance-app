@@ -230,6 +230,7 @@ export function LocationStep({
                                     icon={MapPin}
                                     badge={addressDisplayName(a, t)}
                                     title={line}
+                                    compact
                                 />
                             );
                         })}

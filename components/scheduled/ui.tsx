@@ -168,6 +168,7 @@ export function ChoiceCard({
     sub,
     badge,
     detail,
+    compact,
 }: {
     on: boolean;
     onPress: () => void;
@@ -177,6 +178,8 @@ export function ChoiceCard({
     badge?: string;
     /** Extra content under the sub line (e.g. a VIN row). */
     detail?: ReactNode;
+    /** Title in the body size, medium weight: for a long text such as an address, which should not outweigh the options around it. */
+    compact?: boolean;
 }) {
     return (
         <TouchableOpacity
@@ -199,7 +202,7 @@ export function ChoiceCard({
                         <Text className="font-outfit-bold" style={{ ...TYPE.caption, color: SC.blue }}>{badge}</Text>
                     </View>
                 ) : null}
-                <Text className="font-outfit-bold" style={{ ...TYPE.group, color: SC.text }} numberOfLines={3}>{title}</Text>
+                <Text className={compact ? 'font-outfit-medium' : 'font-outfit-bold'} style={{ ...(compact ? TYPE.body : TYPE.group), color: SC.text }} numberOfLines={3}>{title}</Text>
                 {sub ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 2 }}>{sub}</Text> : null}
                 {detail}
             </View>

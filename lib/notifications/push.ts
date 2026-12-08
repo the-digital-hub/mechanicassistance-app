@@ -154,6 +154,8 @@ export interface PushData {
     assistanceType?: string;
     appointmentId?: string;
     status?: string;
+    /** job_opening: the opening to open. */
+    jobId?: string;
     /** chat_message_created: the chat to open (its appointment id). */
     conversationId?: string;
 }
@@ -171,6 +173,7 @@ export interface PushViewer {
  */
 const ROLE_OF_KIND: Partial<Record<string, PushViewer['role']>> = {
     new_request: 'mechanic',
+    job_opening: 'mechanic',
     offer_accepted: 'mechanic',
     offer_not_selected: 'mechanic',
     final_quote_approved: 'mechanic',
@@ -223,6 +226,11 @@ export function routeForPush(data: PushData | undefined, viewer: PushViewer): Hr
             return data.requestId
                 ? { pathname: '/assist/[id]', params: { id: data.requestId } }
                 : '/assist';
+        case 'job_opening':
+            // A shop near the technician posted work: the job board (the opening itself when the push says which).
+            return data.jobId
+                ? { pathname: '/job-detail' as never, params: { id: data.jobId } }
+                : ('/jobs' as never);
         case 'mechanic_found':
             return data.requestId
                 ? { pathname: '/request-assistance/mechanic-found', params: { requestId: data.requestId } }

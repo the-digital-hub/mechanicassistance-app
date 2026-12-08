@@ -56,7 +56,7 @@ export interface ScheduledDraft {
 export type ServiceMode = 'onsite' | 'workshop';
 
 /** Default and limits of the repair-shop search radius. */
-export const DEFAULT_RADIUS_MILES = 10;
+export const DEFAULT_RADIUS_MILES = 25;
 export const MIN_RADIUS_MILES = 1;
 export const MAX_RADIUS_MILES = 100;
 

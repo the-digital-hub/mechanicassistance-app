@@ -19,6 +19,9 @@ import { useAttentionState } from '@/lib/dashboard/useAttentionState';
 import { clearDraft } from '@/lib/scheduled/draft';
 import { useScheduledAttention } from '@/lib/scheduled/useScheduledAttention';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
+import { JobOpeningsCard } from '@/components/dashboard/JobOpeningsCard';
+import { JOBS_ENABLED } from '@/lib/jobs';
+import { useJobAlerts, useJobOpenings } from '@/lib/jobs/hooks';
 import { hasSentQuote, isOpenForQuotes, quotesWaiting } from '@/lib/scheduled/quotes';
 import { ScheduledCardRows } from '@/components/scheduled/ScheduledCardRows';
 import { VideoCallCardRows } from '@/components/dashboard/VideoCallCardRows';
@@ -215,6 +218,10 @@ export default function DashboardScreen() {
     );
     const { lastMessage } = useSocket();
     const marketplaceFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage);
+    // Job openings near the technician: only for those who asked for the alerts (Settings → Notifications).
+    const jobsOn = JOBS_ENABLED && user?.role === 'mechanic';
+    const jobAlerts = useJobAlerts(jobsOn);
+    const jobBoard = useJobOpenings(jobsOn && jobAlerts.on === true);
     // The tips (see hooks/useMechanicTips): what the profile lacks, then what the stage calls for (first offer, a lull); "not now" hides one a few days.
     const openRequestCount = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r) && isOpenForQuotes(r) && !dismissed.ids.has(r.id)).length;
     const mechanicTips = useMechanicTips(user, user?.role === 'mechanic', { appointments, openRequests: openRequestCount, completedCount: mechanicStats ? mechanicStats.completedCount : null });
@@ -944,6 +951,16 @@ export default function DashboardScreen() {
                                         onDismiss: () => mechanicTips.dismiss(tip.key),
                                     })),
                                 }}
+                            />
+                        </View>
+                    ) : null}
+
+                    {jobsOn && jobAlerts.on === true ? (
+                        <View className="mt-6">
+                            <JobOpeningsCard
+                                items={jobBoard.items}
+                                onOpen={(job) => router.push({ pathname: '/job-detail' as never, params: { id: job.id } })}
+                                onSeeAll={() => router.push('/jobs' as never)}
                             />
                         </View>
                     ) : null}

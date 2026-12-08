@@ -4,6 +4,8 @@ import { FONT } from '@/lib/ui/fonts';
 import { SwitchRoleSheet } from '@/components/profile/SwitchRoleSheet';
 import { AseStatusBadge } from '@/components/ui/AseStatusBadge';
 import { useNewPayment } from '@/hooks/useNewPayment';
+import { JOBS_ENABLED } from '@/lib/jobs';
+import { useJobOpenings } from '@/lib/jobs/hooks';
 import { VerificationBadge } from '@/components/ui/VerificationBadge';
 import { useUser } from '@/context/UserContext';
 import { useAppointments } from '@/context/AppointmentsContext';
@@ -27,7 +29,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useRouter } from 'expo-router';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { RotatingChevron } from '@/components/ui/RotatingChevron';
-import { ArrowLeftRight, Award, Globe, BadgeCheck, BadgePercent, Briefcase, Camera, Car, Check, ChevronLeft, ChevronRight, Circle, Clock, CreditCard, Crown, FileText, HelpCircle, Lock, LogOut, MapPin, Settings, User, Wallet, ShieldCheck } from 'lucide-react-native';
+import { ArrowLeftRight, Award, Globe, BadgeCheck, BadgePercent, Briefcase, BriefcaseBusiness, Camera, Car, Check, ChevronLeft, ChevronRight, Circle, Clock, CreditCard, Crown, FileText, HelpCircle, Lock, LogOut, MapPin, Settings, User, Wallet, ShieldCheck } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -47,6 +49,8 @@ export default function ProfileScreen() {
   const { mechanicStatus, setMechanicStatus, isUpdatingStatus } = useMechanicStatus();
   const pending = useProfilePending(user);
   const newPayment = useNewPayment(user?.id, user?.role === 'mechanic');
+  // The job board (technician only): its row says how many openings are new.
+  const jobBoard = useJobOpenings(JOBS_ENABLED && user?.role === 'mechanic');
   const { t, i18n } = useTranslation();
 
   // Technician menu groups that are currently open (Account, Professional profile).
@@ -458,6 +462,7 @@ export default function ProfileScreen() {
                 ...(pending.identity ? [{ key: 'identity', icon: ShieldCheck, label: t('profile.menu.identity'), route: '/verify-identity', badge: t('profile.pending.verify') }] : []),
               ],
             },
+            ...(JOBS_ENABLED ? [{ key: 'jobs', icon: BriefcaseBusiness, label: t('profile.menu.jobs'), route: '/jobs', badge: jobBoard.newCount > 0 ? t('profile.pending.new') : undefined }] : []),
             { key: 'wallet', icon: CreditCard, label: t('profile.menu.wallet'), route: '/payments', badge: newPayment ? t('profile.pending.new') : undefined },
             { key: 'promotions', icon: BadgePercent, label: t('profile.menu.promotions'), route: '/promotions' },
             { key: 'help', icon: HelpCircle, label: t('profile.menu.help'), route: '/help' },

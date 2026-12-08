@@ -470,6 +470,24 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="jobs"
+        options={{
+          tabBarItemStyle: { display: "none" },
+          title: t('profile.menu.jobs'),
+          headerLeft: () => <PersonalInfoHeaderLeft />,
+          headerRight: () => <PersonalInfoHeaderRight />,
+        }}
+      />
+      <Tabs.Screen
+        name="job-detail"
+        options={{
+          tabBarItemStyle: { display: "none" },
+          title: t('jobs.detailTitle'),
+          headerLeft: () => <HeaderBackButton onPress={() => goBackOr(router, "/jobs")} />,
+          headerRight: () => <PersonalInfoHeaderRight />,
+        }}
+      />
+      <Tabs.Screen
         name="report"
         options={{
           tabBarItemStyle: { display: "none" },
