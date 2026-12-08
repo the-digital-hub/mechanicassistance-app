@@ -5,12 +5,13 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Linking, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import MapView, { Marker } from 'react-native-maps';
+import MapView, { Marker, Polyline } from 'react-native-maps';
 import { MAP_PROVIDER } from '@/lib/maps/provider';
 import { TYPE } from '@/lib/ui/type';
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 import { openDirections } from '@/lib/maps/directions';
+import { DrivingRoute, fetchDrivingRoute } from '@/lib/maps/route';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { partsRequestDAO, PartsRequest } from '@/lib/dao/PartsRequestDAO';
 import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, sortStores, todayHours, vehicleDisplayText, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
@@ -221,6 +222,22 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
     const store: Store = chosen
         ? { name: chosen.name, address: chosen.address, latitude: chosen.latitude, longitude: chosen.longitude, distanceMiles: chosen.distanceMiles, phone: chosen.phone, etaMinutes: Math.max(3, Math.round((chosen.distanceMiles / 25) * 60)) }
         : fallbackStore;
+    // The drive from the job to the chosen store, drawn on the approved screen with its time (the estimate on the store stands in while it loads).
+    const [route, setRoute] = React.useState<DrivingRoute | null>(null);
+    const routeMapRef = React.useRef<MapView | null>(null);
+    React.useEffect(() => {
+        if (approval !== 'approved' || !jobLocation || !chosen) return;
+        let alive = true;
+        void fetchDrivingRoute({ latitude: jobLocation.lat, longitude: jobLocation.lng }, { latitude: chosen.latitude, longitude: chosen.longitude }).then((r) => { if (alive) setRoute(r); });
+        return () => { alive = false; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [approval, jobLocation?.lat, jobLocation?.lng, chosen?.id]);
+    const fitRoute = React.useCallback(() => {
+        const coords = [...(jobLocation ? [{ latitude: jobLocation.lat, longitude: jobLocation.lng }] : []), { latitude: store.latitude, longitude: store.longitude }, ...(route?.points ?? [])];
+        if (coords.length >= 2) routeMapRef.current?.fitToCoordinates(coords, { edgePadding: { top: 70, right: 40, bottom: 40, left: 40 }, animated: false });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [route, store.latitude, store.longitude, jobLocation?.lat, jobLocation?.lng]);
+    React.useEffect(() => { if (approval === 'approved') fitRoute(); }, [approval, fitRoute]);
     const closeTime = (iso?: string) => (iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '');
     const vehicleText = vehicleSearchText(vehicle);
     // What the VIN adds to the name: trim, engine, drive. Without it the counter can't tell which brake pads fit.
@@ -368,8 +385,10 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                     </LinearGradient>
                     </View>
                     <Section title={t(`${k}.buyAt`)} />
-                    <View className="overflow-hidden mx-4 mt-3.5" style={{ height: 200, borderRadius: 14 }}>
+                    <View className="overflow-hidden mx-4 mt-3.5" style={{ height: 240, borderRadius: 14 }}>
                         <MapView
+                            ref={routeMapRef}
+                            onMapReady={fitRoute}
                             provider={MAP_PROVIDER}
                             style={{ width: '100%', height: '100%' }}
                             scrollEnabled={false}
@@ -383,9 +402,15 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                 longitudeDelta: Math.max(0.02, jobLocation ? Math.abs(jobLocation.lng - store.longitude) * 2.4 : 0),
                             }}
                         >
+                            {route && route.points.length > 1 ? <Polyline coordinates={route.points} strokeColor={OS.blue} strokeWidth={5} /> : null}
                             {jobLocation ? <Marker coordinate={{ latitude: jobLocation.lat, longitude: jobLocation.lng }} title={t(`${k}.jobHere`)} pinColor="#2B66F8" /> : null}
                             <Marker coordinate={{ latitude: store.latitude, longitude: store.longitude }} title={store.name} pinColor="#1FA971" />
                         </MapView>
+                        {/* How long the drive is, big, over the map: the one number the technician looks for here. */}
+                        <View pointerEvents="none" className="absolute" style={{ left: 10, top: 10, borderRadius: 14, backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 8, shadowColor: '#0E2F8A', shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 3 }} testID="parts-route-eta">
+                            <Text className="font-outfit-bold" style={{ fontSize: 26, lineHeight: 30, letterSpacing: -0.6, color: OS.blueDark }}>{t(`${k}.routeMinutes`, { minutes: route?.minutes ?? store.etaMinutes })}</Text>
+                            <Text className="font-outfit-semibold" style={{ ...TYPE.caption, color: OS.muted }}>{t(`${k}.routeSub`, { miles: route?.miles ?? store.distanceMiles })}</Text>
+                        </View>
                         <TouchableOpacity
                             testID="parts-store-map"
                             accessibilityRole="button"

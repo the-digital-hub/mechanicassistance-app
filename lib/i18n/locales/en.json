@@ -1982,6 +1982,8 @@
         "approvedSub": "Go buy them. When you're back, continue to the job.",
         "openInMaps": "Open in Google Maps",
         "approvedBadge": "APPROVED",
+        "routeMinutes": "{{minutes}} min",
+        "routeSub": "{{miles}} mi by car",
         "approvedPayment":"The vehicle owner approved them and the payment is released. You pay at the store and get it back in the final payment.",
         "goEyebrow": "Parts approved",
         "partsToBuy": "Parts to buy",

@@ -1983,6 +1983,8 @@
         "approvedSub": "Andá a comprarlos. Cuando vuelvas, seguí con el trabajo.",
         "openInMaps": "Abrir en Google Maps",
         "approvedBadge": "APROBADO",
+        "routeMinutes": "{{minutes}} min",
+        "routeSub": "{{miles}} mi en auto",
         "approvedPayment":"El dueño del vehículo los aprobó y el pago está liberado. Los pagás en la tienda y lo recuperás en el pago final.",
         "goEyebrow": "Repuestos aprobados",
         "partsToBuy": "Repuestos a comprar",
