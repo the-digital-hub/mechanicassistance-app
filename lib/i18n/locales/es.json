@@ -1978,7 +1978,7 @@
         "approvalTitle": "Aprobación del dueño",
         "approvalSub": "Sumar estos repuestos a la factura necesita la aprobación del dueño antes de ir.",
         "sendApproval": "Enviar aprobación al dueño",
-        "waiting": "Esperando que el dueño del vehículo apruebe…",
+        "waiting": "Esperando aprobación…",
         "approved": "Ya podés comprar los repuestos",
         "approvedSub": "Andá a comprarlos. Cuando vuelvas, seguí con el trabajo.",
         "openInMaps": "Abrir en Google Maps",

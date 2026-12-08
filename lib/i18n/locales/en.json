@@ -1977,7 +1977,7 @@
         "approvalTitle": "Vehicle owner approval",
         "approvalSub": "Adding these parts to the invoice needs the owner's approval before you go.",
         "sendApproval": "Send approval to vehicle owner",
-        "waiting": "Waiting for the vehicle owner to approve…",
+        "waiting": "Waiting for approval…",
         "approved": "You can buy the parts now",
         "approvedSub": "Go buy them. When you're back, continue to the job.",
         "openInMaps": "Open in Google Maps",
