@@ -323,14 +323,14 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                     </TouchableOpacity>
                                     <View className="flex-row flex-wrap items-center mt-2.5" style={{ gap: 8, marginLeft: 32 }}>
                                         {n.openNow !== undefined ? (
-                                            <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: n.openNow ? OS.greenSoft : OS.blueSoft }}>
+                                            <View className="flex-row items-center px-3 py-2" style={{ gap: 6, minHeight: 36, borderRadius: 12, backgroundColor: n.openNow ? OS.greenSoft : OS.blueSoft }}>
                                                 <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: n.openNow ? OS.green : OS.mutedLight }} />
                                                 <Text className="font-outfit-bold text-[13px]" style={{ color: n.openNow ? OS.greenDark : OS.muted }}>
                                                     {n.openNow ? (n.closesAt ? t(`${k}.openUntil`, { time: closeTime(n.closesAt) }) : t(`${k}.openNow`)) : t(`${k}.closed`)}
                                                 </Text>
                                             </View>
                                         ) : null}
-                                        <TouchableOpacity onPress={() => void openDirections({ address: n.address, lat: n.latitude, lng: n.longitude }, t('appointments.detail.info.mapsFailed'))} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                                        <TouchableOpacity onPress={() => void openDirections({ address: n.address, lat: n.latitude, lng: n.longitude }, t('appointments.detail.info.mapsFailed'))} accessibilityRole="button" className="flex-row items-center px-3 py-2" style={{ gap: 6, minHeight: 36, borderRadius: 12, backgroundColor: OS.blueSoft }}>
                                             <Ionicons name="navigate-outline" size={16} color={OS.blue} />
                                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.directions`)}</Text>
                                         </TouchableOpacity>
@@ -338,7 +338,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                             onPress={() => void Linking.openURL(n.phone ? `tel:${n.phone.replace(/[^0-9+]/g, '')}` : `https://www.google.com/search?q=${encodeURIComponent(`${n.name} ${n.address} phone`)}`).catch(() => undefined)}
                                             accessibilityRole="button"
                                             className="flex-row items-center px-3 py-2"
-                                            style={{ gap: 6, borderRadius: 12, backgroundColor: OS.blueSoft }}
+                                            style={{ gap: 6, minHeight: 36, borderRadius: 12, backgroundColor: OS.blueSoft }}
                                         >
                                             <Ionicons name="call-outline" size={16} color={OS.blue} />
                                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.blue }}>{t(`${k}.call`)}</Text>
