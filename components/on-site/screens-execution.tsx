@@ -194,42 +194,57 @@ export function PartsSummary({ order, onChangeStore }: { order: PartsOrder; /** 
 
 // ─────────── Out buying the parts: the technician left the job and the assistance waits for them ───────────
 /**
- * The circle-in-a-circle used on every waiting screen (halo, white disc, a ring that breathes out), with the car driving through the disc
- * along a little road and the speed lines behind it: the technician is out and the job is waiting. Transform and opacity only.
+ * A calm little scene in the usual halo circle: from the job (a dot) to the store (a pin that breathes), along a dotted road, with the car
+ * gliding between them. It rests a moment at each end and appears and fades out smoothly, so nothing jumps. Transform and opacity only.
  */
 function DrivingCar() {
-    const ring = React.useRef(new Animated.Value(0)).current;
-    const drive = React.useRef(new Animated.Value(0)).current;
+    const glide = React.useRef(new Animated.Value(0)).current;
+    const breathe = React.useRef(new Animated.Value(0)).current;
     React.useEffect(() => {
-        const r = Animated.loop(Animated.timing(ring, { toValue: 1, duration: 1800, easing: Easing.out(Easing.quad), useNativeDriver: true }));
-        const c = Animated.loop(Animated.sequence([
-            Animated.timing(drive, { toValue: 1, duration: 1700, easing: Easing.inOut(Easing.cubic), useNativeDriver: true }),
-            Animated.delay(250),
-            Animated.timing(drive, { toValue: 0, duration: 0, useNativeDriver: true }),
+        const g = Animated.loop(Animated.sequence([
+            Animated.timing(glide, { toValue: 1, duration: 4200, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+            Animated.delay(900),
+            Animated.timing(glide, { toValue: 0, duration: 0, useNativeDriver: true }),
         ]));
-        r.start();
-        c.start();
-        return () => { r.stop(); c.stop(); };
-    }, [ring, drive]);
-    const x = drive.interpolate({ inputRange: [0, 1], outputRange: [-64, 64] });
-    const fade = drive.interpolate({ inputRange: [0, 0.18, 0.82, 1], outputRange: [0, 1, 1, 0] });
+        const b = Animated.loop(Animated.timing(breathe, { toValue: 1, duration: 2600, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+        g.start();
+        b.start();
+        return () => { g.stop(); b.stop(); };
+    }, [glide, breathe]);
+    // The two ends, in the 120 px halo: the job at the lower left, the store at the upper right.
+    const A = { x: 30, y: 86 };
+    const B = { x: 90, y: 34 };
+    const dots = [0.18, 0.32, 0.46, 0.6, 0.74, 0.88];
     return (
-        <View className="items-center justify-center" style={{ width: 112, height: 112 }} testID="parts-run-car">
-            <View style={{ position: 'absolute', width: 112, height: 112, borderRadius: 56, backgroundColor: '#EAF1FF' }} />
+        <View style={{ width: 120, height: 120 }} testID="parts-run-car">
+            <View style={{ position: 'absolute', width: 120, height: 120, borderRadius: 60, backgroundColor: '#EAF1FF' }} />
+            {dots.map((d) => (
+                <View key={d} style={{ position: 'absolute', left: A.x + (B.x - A.x) * d - 2.5, top: A.y + (B.y - A.y) * d - 2.5, width: 5, height: 5, borderRadius: 3, backgroundColor: '#BFD3FA' }} />
+            ))}
+            {/* The job. */}
+            <View style={{ position: 'absolute', left: A.x - 6, top: A.y - 6, width: 12, height: 12, borderRadius: 6, backgroundColor: OS.blue, borderWidth: 2.5, borderColor: '#FFFFFF' }} />
+            {/* The store: a pin with a soft ring that breathes out under it. */}
             <Animated.View
                 pointerEvents="none"
-                style={{ position: 'absolute', width: 112, height: 112, borderRadius: 56, borderWidth: 2, borderColor: '#BFD3FA', opacity: ring.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.8, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.45] }) }] }}
+                style={{ position: 'absolute', left: B.x - 15, top: B.y + 4, width: 30, height: 12, borderRadius: 6, backgroundColor: OS.blue, opacity: breathe.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 0.22, 0] }), transform: [{ scaleX: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.5] }) }, { scaleY: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.5] }) }] }}
             />
-            <View className="items-center justify-center overflow-hidden" style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}>
-                <View style={{ position: 'absolute', bottom: 24, width: 60, height: 3, borderRadius: 2, backgroundColor: '#DCE6FB' }} />
-                <Animated.View className="flex-row items-center" style={{ opacity: fade, transform: [{ translateX: x }] }}>
-                    <View style={{ gap: 4, marginRight: 4 }}>
-                        <View style={{ width: 14, height: 3, borderRadius: 2, backgroundColor: '#BFD3FA' }} />
-                        <View style={{ width: 9, height: 3, borderRadius: 2, backgroundColor: '#D5E2FB', alignSelf: 'flex-end' }} />
-                    </View>
-                    <Ionicons name="car-sport" size={34} color={OS.blue} />
-                </Animated.View>
+            <View style={{ position: 'absolute', left: B.x - 14, top: B.y - 28, width: 28, height: 32, alignItems: 'center' }}>
+                <Ionicons name="location" size={32} color={OS.blue} />
             </View>
+            {/* The car, a white chip that glides from the job to the store. */}
+            <Animated.View
+                style={{
+                    position: 'absolute', left: A.x - 14, top: A.y - 14, width: 28, height: 28, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center',
+                    shadowColor: '#0E2F8A', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3,
+                    opacity: glide.interpolate({ inputRange: [0, 0.14, 0.86, 1], outputRange: [0, 1, 1, 0] }),
+                    transform: [
+                        { translateX: glide.interpolate({ inputRange: [0, 1], outputRange: [0, B.x - A.x] }) },
+                        { translateY: glide.interpolate({ inputRange: [0, 1], outputRange: [0, B.y - A.y] }) },
+                    ],
+                }}
+            >
+                <Ionicons name="car-sport" size={16} color={OS.blue} />
+            </Animated.View>
         </View>
     );
 }
