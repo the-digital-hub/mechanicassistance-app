@@ -140,7 +140,10 @@ describe('ScreenPartsRun', () => {
         const tree = render(<ScreenPartsRun order={order} onChangeStore={jest.fn()} onBack={onBack} />);
         expect(tree.getByText('appointments.onSite.buyParts.run.title')).toBeTruthy();
         expect(tree.getByText('AutoZone')).toBeTruthy();
-        fireEvent.press(tree.getByTestId('parts-run-back'));
+        fireEvent.press(tree.getByTestId('parts-run-back')); // "I'm back" does not start the timer yet
+        expect(onBack).not.toHaveBeenCalled();
+        expect(tree.getByText('appointments.onSite.buyParts.run.readyTitle')).toBeTruthy();
+        fireEvent.press(tree.getByTestId('parts-run-start'));
         expect(onBack).toHaveBeenCalled();
     });
 });

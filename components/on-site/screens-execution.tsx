@@ -226,9 +226,30 @@ function DrivingCar() {
     );
 }
 
-export function ScreenPartsRun({ order, onChangeStore, onBack }: { order: PartsOrder; onChangeStore: (store: Store) => void; onBack: () => void }) {
+export function ScreenPartsRun({ order, onChangeStore, onBack }: { order: PartsOrder; onChangeStore: (store: Store) => void; /** Starts the repair (and its timer). */ onBack: () => void }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.buyParts.run';
+    // First "I'm back at the job"; only then the screen that explains the timer, with the one tap that starts it.
+    const [back, setBack] = React.useState(false);
+    if (back) {
+        return (
+            <>
+                <Body>
+                    <View className="items-center" style={{ paddingTop: 40, gap: 18 }} testID="parts-run-ready">
+                        <View className="items-center justify-center" style={{ width: 112, height: 112, borderRadius: 56, backgroundColor: '#EAF1FF' }}>
+                            <Ionicons name="timer-outline" size={52} color={OS.blue} />
+                        </View>
+                        <Text className="font-outfit-bold text-center" style={{ fontSize: 26, lineHeight: 32, color: OS.text }}>{t(`${k}.readyTitle`)}</Text>
+                        <Text className="font-outfit-bold" style={{ fontSize: 44, lineHeight: 50, letterSpacing: -1, color: OS.blueDark }}>00:00</Text>
+                        <Text className="font-outfit-regular text-center" style={{ fontSize: 16, lineHeight: 24, color: OS.muted, maxWidth: 320 }}>{t(`${k}.readySubtitle`)}</Text>
+                    </View>
+                </Body>
+                <ActionBar>
+                    <PrimaryButton label={t(`${k}.start`)} onPress={onBack} testID="parts-run-start" />
+                </ActionBar>
+            </>
+        );
+    }
     return (
         <>
             <Body>
@@ -240,7 +261,7 @@ export function ScreenPartsRun({ order, onChangeStore, onBack }: { order: PartsO
                 <PartsSummary order={order} onChangeStore={onChangeStore} />
             </Body>
             <ActionBar>
-                <PrimaryButton label={t(`${k}.back`)} onPress={onBack} testID="parts-run-back" />
+                <PrimaryButton label={t(`${k}.back`)} onPress={() => setBack(true)} testID="parts-run-back" />
             </ActionBar>
         </>
     );
