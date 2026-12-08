@@ -21,7 +21,7 @@ Leyenda: ✅ hecho según el repo de análisis (a confirmar en producción) · �
 |---|---|---|
 | **1. Videollamada: precio, duración y reserva** | AA sin impuestos · B cotización con duración · N agendar 24/7 · O zona horaria | **X** descuento de agendadas (pantalla del Hub y valor) · **T** confirmar 60 min |
 | **2. Videollamada: durante y después** | Q consentimientos · P/U transcripción · J presencia · K ganancia por extensión · M push de tiempo extra | **L** transcripción en la cuenta de Daily · **V** traducción de subtítulos |
-| **3. Solicitudes y feed del técnico** | — | **S** solicitud tomada por otro · **E** `offerExpiresAt` en el listado · **AE** `refCode` en la vista del prestador · **AF** `new_request` fuera de la bandeja · **AG** identidad del técnico solo al aceptar · **AH** chat cerrado al finalizar · **R** entrada "Other" en el catálogo |
+| **3. Solicitudes y feed del técnico** | — | **BC** repuestos del trabajo: aprobación, cobro y pago al técnico (MA-689) · **S** solicitud tomada por otro · **E** `offerExpiresAt` en el listado · **AE** `refCode` en la vista del prestador · **AF** `new_request` fuera de la bandeja · **AG** identidad del técnico solo al aceptar · **AH** chat cerrado al finalizar · **R** entrada "Other" en el catálogo |
 | **4. Perfil y reputación** | Y reseñas del perfil · Z otras certificaciones | Pantalla de revisión de certificaciones en el Hub, permisos del admin y push de vencimiento |
 | **5. Cuidado del vehículo** | — | **W** agente de recomendaciones |
 | **6. Notificaciones** | — | **AB** textos más completos |
@@ -125,6 +125,11 @@ Leyenda: ✅ hecho según el repo de análisis (a confirmar en producción) · �
 - **Problema:** la app ya tiene una tarjeta "Other" en la pantalla de problemas (inmediata y videollamada) con texto libre, pero sin un issue de catálogo la solicitud no se puede cotizar (queda `TBD`) y el texto viaja mezclado en el título.
 - **Hacer:** un issue "Other" en `vehicle-issue-catalog` (UUID, traducciones, precio por defecto definido por producto) y un campo opcional `customIssue` (≤ 200) en `POST /api/assistance`, detalle y listado.
 - **Cómo lo verificamos:** pedir una asistencia solo con "Other" y ver que tenga precio y que el técnico lea el texto en la oferta.
+
+### [ ] BC — Repuestos del trabajo: aprobación del dueño, cobro, guardado en la visita y pago al técnico (MA-689)
+- **Problema:** cuando el técnico necesita repuestos, la app muestra la aprobación del dueño **simulada** (un temporizador de 2 s): no se le pregunta al dueño, no se cobra nada y la compra (repuestos, precios, tienda) se guarda **solo en el teléfono**. Detalle del contrato (endpoints, evento `parts_request_update`, push, 402 `payment_failed`, vencimiento de 30 min) en `docs/backend-parts-approval-request.md`, con la sección «Update 2026-12-07».
+- **Hacer:** (1) crear/leer/aprobar/rechazar/cancelar el pedido de repuestos según ese documento; (2) **guardar el pedido aprobado en la visita** y devolverlo con la cita; (3) **definir qué significa «aprobado» para el dinero** (cobro o retención al dueño, reembolso si se cancela el trabajo) y mostrar los repuestos como línea propia en la factura del dueño; (4) **pagar al técnico `servicio + repuestos`** en el pago final (la pantalla de cierre ya lo muestra: «What you'll receive» = servicio + una línea por repuesto); (5) opcional: `GET /api/parts-stores?lat=&lng=` que haga de proxy de Google Places para no llevar la clave en la app.
+- **Cómo lo verificamos:** con el flag `PARTS_APPROVAL_LIVE` encendido: el técnico pide aprobación, el dueño la recibe por push y la aprueba con tarjeta, el técnico sigue; al cerrar, el total a recibir del técnico coincide con servicio + repuestos y la factura del dueño muestra los repuestos.
 
 ---
 

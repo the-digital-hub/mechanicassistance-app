@@ -72,6 +72,16 @@ POST /api/appointments/:id/parts-requests/:requestId/cancel    (mechanic)
 - The money for the parts is the platform's to reimburse the technician for what was bought (or to pay the store): how the technician is reimbursed (a line on the closing invoice, "Auto parts (owner-approved)", already exists as copy in the owner portal) is yours to define. The app only needs `approved` to mean "the owner paid, go buy it".
 - If the final price at the counter differs from the approved total, that is out of scope here (a second request can be created after cancelling).
 
+## Update 2026-12-07: what the app now does and what it needs from the backend
+
+The technician's flow changed after this contract was written. The app already behaves like this (still simulated until `PARTS_APPROVAL_LIVE`), and these points need the backend:
+
+1. **Keep the purchase on the visit.** After approval the app stores the order (parts with label / part number / price, store, total) **only on the phone** (AsyncStorage `partsOrder:<appointmentId>`), because the visit has no field for it. A reinstall or another device loses it. Please persist the approved `PartsRequest` and return it with the visit / appointment (`GET /api/appointments/:id` or `…/parts-requests/current`, which already returns the latest one with any status), so the close-out, the owner's invoice and the technician's summary read it from the server. The app can then drop the local copy.
+2. **The technician's payout includes the parts.** The close-out screen ("What you'll receive") now shows `service + parts` with the detail: service (agreed price) + one line per part + **Total to receive** (e.g. $171.35 + $230 = $401.35). The app adds them up itself. The payout and the final invoice have to match that: parts are reimbursed to the technician in the final payment.
+3. **What "approved" means for the money (decision needed).** The app tells the technician: "The payment for the parts is released. You pay for them at the store and get it back in the final payment." That implies the owner is charged (or the amount held) at approval and the technician is reimbursed at the end. Please confirm: charge vs authorization hold at approval, what happens if the job is cancelled afterwards (refund), and whether the owner's final invoice shows the parts as their own line.
+4. **Changes in the flow, no backend impact:** there is no pickup ticket or receipt code any more (the technician buys at the store on their own and comes back); the request must carry the chosen store with `latitude`, `longitude` and `phone`; the app does not let the technician send without a real chosen store.
+5. **Stores search runs on a Google key inside the app** (Places API New, `places:searchNearby`, `auto_parts_store`, 16 km, phone and opening hours). Suggest a small endpoint in the backend (`GET /api/parts-stores?lat=&lng=`) that proxies it so the key stays server-side and can be rate-limited; the app would switch to it with no UI change. Until then the key ships in the builds (restricted to the app's bundle id / package).
+
 ## What the app sends and reads (for reference)
 
 - Technician: creates, polls/reads `current`, cancels when it edits the list while `pending`.
