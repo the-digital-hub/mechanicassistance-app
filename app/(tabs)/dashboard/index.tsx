@@ -471,7 +471,11 @@ export default function DashboardScreen() {
                     const kind = String(a.assistanceType ?? a.type ?? '').toLowerCase();
                     const kindLabel = ['immediate', 'scheduled', 'videocall', 'accident'].includes(kind) ? t(`appointments.detail.types.${kind}`) : '';
                     const name = a.userId ? customerNames[a.userId] : '';
-                    return { ...jobSlide(a), title: name || kindLabel || jobSlide(a).title, sub: name ? kindLabel || jobSlide(a).sub : t('dashboard.mechanic.attention.rate.sub') };
+                    // The day it was done, in brackets next to the kind of assistance.
+                    const done = new Date(a.completedAt ?? a.updatedAt ?? '');
+                    const day = isNaN(done.getTime()) ? '' : done.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' });
+                    const kindWithDay = kindLabel && day ? `${kindLabel} (${day})` : kindLabel;
+                    return { ...jobSlide(a), title: name || kindWithDay || jobSlide(a).title, sub: name ? kindWithDay || jobSlide(a).sub : t('dashboard.mechanic.attention.rate.sub') };
                 }),
                 cta: t('dashboard.mechanic.attention.rate.cta'),
                 // They open right here: a card per customer, side by side.
