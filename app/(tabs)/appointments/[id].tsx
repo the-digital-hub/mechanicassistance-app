@@ -988,6 +988,8 @@ export default function AppointmentDetailScreen() {
             case 'info':
                 return (
                     <View style={{ gap: 12 }}>
+                        {/* The closed job's report lives with the details. */}
+                        {appointment.status === 'completed' ? <ServiceReportCard appointment={appointment} role="mechanic" /> : null}
                         <MechanicAssistanceInfoTab appointment={appointment} section="vehicle" />
                         <AttachmentCard photos={appointment.photos} title={t('appointments.ownerAccepted.mediaTitle', { count: parseAttachments(appointment.photos).length })} />
                     </View>
@@ -1358,13 +1360,6 @@ export default function AppointmentDetailScreen() {
                                 appointment={appointment}
                                 onSent={markReviewSent}
                                     />
-                                </View>
-                            ) : null}
-
-                            {/* Closed: the review of the customer first, then the final report */}
-                            {!isVideoCall && appointment.status === 'completed' ? (
-                                <View className="mx-4 mt-3.5">
-                                    <ServiceReportCard appointment={appointment} role="mechanic" />
                                 </View>
                             ) : null}
 
