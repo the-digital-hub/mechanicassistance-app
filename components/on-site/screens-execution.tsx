@@ -924,6 +924,8 @@ function WorkNotesList({ value, onChange, suggestions }: { value: string; onChan
         setTitle(entries[i].title);
         setBody(entries[i].body);
     };
+    // The suggestions not already used as the title of an entry.
+    const visibleSuggestions = suggestions.map((sg) => ({ sg, label: sg.kind === 'chip' ? t(`${k}.${sg.key}`) : sg.key })).filter(({ label }) => !entries.some((e) => e.title.trim().toLowerCase() === label.toLowerCase()));
     const field = { borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: OS.border, fontSize: 16, color: OS.text } as const;
     return (
         <View testID="work-notes">
@@ -948,11 +950,11 @@ function WorkNotesList({ value, onChange, suggestions }: { value: string; onChan
             ) : null}
 
             {/* Titles related to the job, on one line (it scrolls sideways): "Suggested", so they read as references, not as something to fill in. */}
+            {visibleSuggestions.length > 0 ? (
             <View className="flex-row items-center" style={{ marginTop: 14, gap: 8 }} testID="work-note-suggestions">
                 <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.mutedLight }}>{t(`${k}.notesSuggested`)}</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ gap: 8, paddingRight: 8 }} keyboardShouldPersistTaps="handled">
-                    {suggestions.map((sg) => {
-                        const label = sg.kind === 'chip' ? t(`${k}.${sg.key}`) : sg.key;
+                    {visibleSuggestions.map(({ sg, label }) => {
                         const on = title === label;
                         return (
                             <TouchableOpacity key={sg.key} onPress={() => { setTitle(label); bodyRef.current?.focus(); }} activeOpacity={0.8} accessibilityRole="button" style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: on ? OS.blue : '#F1F4FA', borderWidth: 1, borderColor: on ? OS.blue : '#DCE4F5' }}>
@@ -962,6 +964,7 @@ function WorkNotesList({ value, onChange, suggestions }: { value: string; onChan
                     })}
                 </ScrollView>
             </View>
+            ) : null}
 
             {/* One card: the title on top, the story under it, the way to dictate at the bottom. */}
             <View style={{ marginTop: 12, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: OS.border, overflow: 'hidden' }}>
@@ -1003,11 +1006,11 @@ function WorkNotesList({ value, onChange, suggestions }: { value: string; onChan
                 activeOpacity={0.85}
                 accessibilityRole="button"
                 className="flex-row items-center justify-center"
-                style={{ minHeight: 52, borderRadius: 14, gap: 6, marginTop: 10, backgroundColor: canAdd ? '#E6EAF2' : '#F0F2F7', opacity: canAdd ? 1 : 0.7 }}
+                style={{ minHeight: 52, borderRadius: 14, gap: 6, marginTop: 10, backgroundColor: OS.blueSoft, opacity: canAdd ? 1 : 0.6 }}
                 testID="work-note-add"
             >
-                <Ionicons name="add" size={20} color="#4A5470" />
-                <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#4A5470' }}>{t(`${k}.notesAdd`)}</Text>
+                <Ionicons name="add" size={20} color={OS.blue} />
+                <Text className="font-outfit-bold" style={{ fontSize: 16, color: OS.blue }}>{t(`${k}.notesAdd`)}</Text>
             </TouchableOpacity>
         </View>
     );
