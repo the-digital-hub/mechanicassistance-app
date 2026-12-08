@@ -318,20 +318,18 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                         <View className="flex-1">
                                             <Text className="font-outfit-bold text-[13px]" style={{ color: OS.text }}>{n.name}</Text>
                                             <Text className="font-outfit-regular text-[13px] mt-0.5" style={{ color: OS.muted }} numberOfLines={2}>{n.address}</Text>
-                                            <View className="flex-row items-center flex-wrap mt-1.5" style={{ gap: 8 }}>
-                                                {n.openNow !== undefined ? (
-                                                    <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: n.openNow ? OS.greenSoft : OS.blueSoft }}>
-                                                        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: n.openNow ? OS.green : OS.mutedLight }} />
-                                                        <Text className="font-outfit-bold text-[13px]" style={{ color: n.openNow ? OS.greenDark : OS.muted }}>
-                                                            {n.openNow ? (n.closesAt ? t(`${k}.openUntil`, { time: closeTime(n.closesAt) }) : t(`${k}.openNow`)) : t(`${k}.closed`)}
-                                                        </Text>
-                                                    </View>
-                                                ) : null}
-                                                <Text className="font-outfit-semibold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: n.distanceMiles })}</Text>
-                                            </View>
+                                            <Text className="font-outfit-semibold text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.milesAway`, { miles: n.distanceMiles })}</Text>
                                         </View>
                                     </TouchableOpacity>
-                                    <View className="flex-row mt-2.5" style={{ gap: 8, marginLeft: 32 }}>
+                                    <View className="flex-row flex-wrap items-center mt-2.5" style={{ gap: 8, marginLeft: 32 }}>
+                                        {n.openNow !== undefined ? (
+                                            <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: n.openNow ? OS.greenSoft : OS.blueSoft }}>
+                                                <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: n.openNow ? OS.green : OS.mutedLight }} />
+                                                <Text className="font-outfit-bold text-[13px]" style={{ color: n.openNow ? OS.greenDark : OS.muted }}>
+                                                    {n.openNow ? (n.closesAt ? t(`${k}.openUntil`, { time: closeTime(n.closesAt) }) : t(`${k}.openNow`)) : t(`${k}.closed`)}
+                                                </Text>
+                                            </View>
+                                        ) : null}
                                         <TouchableOpacity
                                             onPress={() => void Linking.openURL(n.phone ? `tel:${n.phone.replace(/[^0-9+]/g, '')}` : `https://www.google.com/search?q=${encodeURIComponent(`${n.name} ${n.address} phone`)}`).catch(() => undefined)}
                                             accessibilityRole="button"
