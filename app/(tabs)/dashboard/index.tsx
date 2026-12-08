@@ -1315,7 +1315,7 @@ export default function DashboardScreen() {
     const vehicleShort = (a: Appointment) => {
         const car = a.car || '';
         const year = vehicle?.year ? String(vehicle.year) : '';
-        return car && year && !car.includes(year) && vehicle?.model && car.toLowerCase().includes(vehicle.model.toLowerCase()) ? `${car} (${year})` : car;
+        return car && year && !car.includes(year) && vehicle?.model && car.toLowerCase().includes(vehicle.model.toLowerCase()) ? `${year} ${car}` : car;
     };
     const recent = appointments
         .filter((a) => a.status === 'completed')

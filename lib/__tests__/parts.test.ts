@@ -96,8 +96,8 @@ describe('store order', () => {
 
 describe('vehicle display text', () => {
     it('writes make model (year), turning a leading year around', () => {
-        expect(vehicleDisplayText('Ford Mustang (2024)')).toBe('Ford Mustang (2024)');
-        expect(vehicleDisplayText('2008 HUMMER H2')).toBe('HUMMER H2 (2008)');
+        expect(vehicleDisplayText('Ford Mustang (2024)')).toBe('2024 Ford Mustang');
+        expect(vehicleDisplayText('2008 HUMMER H2')).toBe('2008 HUMMER H2');
         expect(vehicleDisplayText(null)).toBe('');
     });
 });

@@ -9,6 +9,7 @@ import {
     saveTokens,
 } from '../auth/session';
 import { ApiError, ApiResponse } from './types';
+import { yearFirstInCars } from '../vehicleText';
 
 /**
  * Routes the registration wizard drives: the gateway's signup-token allowlist,
@@ -306,7 +307,8 @@ async function unwrapResponse<T>(response: Response, method: string, endpoint: s
         throw new ApiError(response.status, apiMessage, apiError);
     }
 
-    return body.data as T;
+    // Vehicles read "2024 Ford Mustang" everywhere, including jobs saved as "Ford Mustang (2024)".
+    return yearFirstInCars(body.data) as T;
 }
 
 /** One place that actually performs a request, so every verb behaves the same. */

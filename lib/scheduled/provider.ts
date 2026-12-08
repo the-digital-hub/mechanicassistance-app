@@ -27,12 +27,12 @@ export function feedProblem(code: string | undefined): FeedProblem {
     }
 }
 
-/** "Toyota Corolla (2021)": make, model and the year in parentheses, skipping whatever is missing. */
+/** "2021 Toyota Corolla": the year, make and model, skipping whatever is missing. */
 export function vehicleLabel(m: MarketplaceRequest): string {
     const v = m.vehicle;
     const has = (x: unknown) => x !== undefined && x !== null && x !== '';
     const name = [v?.make, v?.model].filter(has).join(' ');
-    return has(v?.year) ? (name ? `${name} (${v?.year})` : String(v?.year)) : name;
+    return has(v?.year) ? (name ? `${v?.year} ${name}` : String(v?.year)) : name;
 }
 
 /** "3.2 mi away", or empty when the distance is unknown. */

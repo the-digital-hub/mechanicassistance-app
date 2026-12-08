@@ -502,7 +502,7 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                     decoded={decoded}
                     error={errorText('vin')}
                     locked={vinLocked}
-                    identity={identityLocked ? [values.make, values.model, yearLocked ? `(${values.year})` : '', trimLocked ? `· ${values.trim}` : ''].filter(Boolean).join(' ') : undefined}
+                    identity={identityLocked ? [yearLocked ? values.year : '', values.make, values.model, trimLocked ? `· ${values.trim}` : ''].filter(Boolean).join(' ') : undefined}
                     onScan={() => void openVinScanner()}
                 />
                 <VinScanner

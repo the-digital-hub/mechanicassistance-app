@@ -193,7 +193,7 @@ async function loadOwnerMembership(userId: string | null | undefined, vehicles: 
         const vin = (v.vin as string).trim();
         return {
             vehicleId: v.id as string,
-            label: [v.make, v.model, v.year].filter(Boolean).join(' ') || vin,
+            label: [v.year, v.make, v.model].filter(Boolean).join(' ') || vin,
             vinTail: vin.slice(-6).toUpperCase(),
             listPrice,
             price: payment ? payment.amount : withCoupon(listPrice, coupon),

@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import type { VinDecodeResult } from './dao/interfaces';
+import { yearFirst } from './vehicleText';
 
 /**
  * Helpers for the technician's "buy the parts" step while there is no parts-catalogue provider:
@@ -27,11 +28,9 @@ export function vehicleSearchText(car: string | null | undefined): string {
     return match ? `${match[2]} ${match[1]}`.trim() : text;
 }
 
-/** The vehicle as the app writes it everywhere: "Ford Mustang (2024)" ("2024 Ford Mustang" is turned around). */
+/** The vehicle as the app writes it everywhere: "2024 Ford Mustang" ("Ford Mustang (2024)" is turned around). */
 export function vehicleDisplayText(car: string | null | undefined): string {
-    const text = (car ?? '').trim();
-    const lead = text.match(/^(\d{4})\s+(.+)$/);
-    return lead ? `${lead[2]} (${lead[1]})` : text;
+    return yearFirst(car);
 }
 
 /**
