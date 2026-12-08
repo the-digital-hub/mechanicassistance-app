@@ -193,20 +193,35 @@ export function PartsSummary({ order, onChangeStore }: { order: PartsOrder; /** 
 }
 
 // ─────────── Out buying the parts: the technician left the job and the assistance waits for them ───────────
-/** A car that drives across a little road, over and over: the technician is out and the job is waiting. Transform and opacity only. */
+/**
+ * The circle-in-a-circle used on every waiting screen (halo, white disc, a ring that breathes out), with the car in it rolling a little
+ * to each side: the technician is out and the job is waiting. Transform and opacity only.
+ */
 function DrivingCar() {
-    const drive = React.useRef(new Animated.Value(0)).current;
+    const ring = React.useRef(new Animated.Value(0)).current;
+    const roll = React.useRef(new Animated.Value(0)).current;
     React.useEffect(() => {
-        const loop = Animated.loop(Animated.timing(drive, { toValue: 1, duration: 2600, easing: Easing.inOut(Easing.quad), useNativeDriver: true }));
-        loop.start();
-        return () => loop.stop();
-    }, [drive]);
+        const r = Animated.loop(Animated.timing(ring, { toValue: 1, duration: 1800, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+        const c = Animated.loop(Animated.sequence([
+            Animated.timing(roll, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+            Animated.timing(roll, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        ]));
+        r.start();
+        c.start();
+        return () => { r.stop(); c.stop(); };
+    }, [ring, roll]);
     return (
-        <View className="items-center justify-center overflow-hidden" style={{ width: 240, height: 96, borderRadius: 48, backgroundColor: '#EAF1FF' }} testID="parts-run-car">
-            <View style={{ position: 'absolute', bottom: 26, left: 24, right: 24, height: 0, borderTopWidth: 3, borderStyle: 'dashed', borderColor: '#BFD3FA' }} />
-            <Animated.View style={{ transform: [{ translateX: drive.interpolate({ inputRange: [0, 1], outputRange: [-86, 86] }) }], opacity: drive.interpolate({ inputRange: [0, 0.12, 0.88, 1], outputRange: [0, 1, 1, 0] }) }}>
-                <Ionicons name="car-sport" size={46} color={OS.blue} />
-            </Animated.View>
+        <View className="items-center justify-center" style={{ width: 112, height: 112 }} testID="parts-run-car">
+            <View style={{ position: 'absolute', width: 112, height: 112, borderRadius: 56, backgroundColor: '#EAF1FF' }} />
+            <Animated.View
+                pointerEvents="none"
+                style={{ position: 'absolute', width: 112, height: 112, borderRadius: 56, borderWidth: 2, borderColor: '#BFD3FA', opacity: ring.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.8, 0] }), transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.45] }) }] }}
+            />
+            <View className="items-center justify-center" style={{ width: 80, height: 80, borderRadius: 40, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}>
+                <Animated.View style={{ transform: [{ translateX: roll.interpolate({ inputRange: [0, 1], outputRange: [-5, 5] }) }] }}>
+                    <Ionicons name="car-sport" size={38} color={OS.blue} />
+                </Animated.View>
+            </View>
         </View>
     );
 }
