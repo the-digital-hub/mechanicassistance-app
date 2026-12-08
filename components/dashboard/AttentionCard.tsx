@@ -140,10 +140,10 @@ export function AttentionCard({ item, dismissLabel, onDismiss, restore }: {
                 <TouchableOpacity onPress={item.onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={`${item.sub ?? item.title}. ${item.cta}`} className={stacked ? '' : 'flex-row items-center'} style={rowStyle}>
                     <View style={stacked ? undefined : { flex: 1, minWidth: 0 }}>
                         {item.stars ? (
-                            // Five equal, empty stars in the tone of the card: quiet, it only says "rate".
-                            <View className="flex-row items-center" style={{ gap: 3, marginBottom: 6 }} testID="attention-stars">
+                            // Five stars, a little tilted and growing to the middle: it reads as "rate" before any word does.
+                            <View className="flex-row items-center" style={{ gap: 4, marginBottom: 6 }} testID="attention-stars">
                                 {[0, 1, 2, 3, 4].map((i) => (
-                                    <Star key={i} size={18} color={tone.fg} strokeWidth={1.7} opacity={0.55} />
+                                    <Star key={i} size={i === 2 ? 24 : 20} color="#F5B301" fill="#FFD25A" strokeWidth={1.8} style={{ transform: [{ rotate: `${(i - 2) * 6}deg` }] }} />
                                 ))}
                             </View>
                         ) : null}
