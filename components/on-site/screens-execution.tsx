@@ -1016,7 +1016,11 @@ export function ScreenResolveIncident({
     const { t } = useTranslation();
     const k = 'appointments.onSite.resolve';
     const [outcome, setOutcome] = React.useState<'resolved' | 'not' | null>(null);
-    const startedAt = React.useMemo(() => (workStartedAt ? new Date(workStartedAt).getTime() : Date.now()), [workStartedAt]);
+    // When the screen opens with no start time yet, the repair starts now on this phone. The server stamps its own clock a moment later: it
+    // is not used for the running timer, or the count would jump by however much the two clocks differ. A screen reopened on a repair that
+    // is already running (the app was closed) counts from the server's time.
+    const openedFresh = React.useRef(workStartedAt ? null : Date.now());
+    const startedAt = React.useMemo(() => openedFresh.current ?? (workStartedAt ? new Date(workStartedAt).getTime() : Date.now()), [workStartedAt]);
     const [seconds, setSeconds] = React.useState(() => Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
     const [notes, setNotes] = React.useState(workNotes);
     React.useEffect(() => {

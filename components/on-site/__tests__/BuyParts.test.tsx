@@ -1,7 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
 
-import { PartsSummary, ScreenBuyParts, ScreenPartsRun } from '../screens-execution';
+import { PartsSummary, ScreenBuyParts, ScreenPartsRun, ScreenResolveIncident } from '../screens-execution';
 
 jest.mock('@/lib/ui/fonts', () => ({ FONT: { bold: 'x', medium: 'x', regular: 'x', semibold: 'x' } }));
 jest.mock('react-native-maps', () => ({ __esModule: true, default: 'MapView', Marker: 'Marker' }));
@@ -145,5 +145,22 @@ describe('ScreenPartsRun', () => {
         expect(tree.getByText('appointments.onSite.buyParts.run.readyTitle')).toBeTruthy();
         fireEvent.press(tree.getByTestId('parts-run-start'));
         expect(onBack).toHaveBeenCalled();
+    });
+});
+
+describe('ScreenResolveIncident timer', () => {
+    it('starts at zero and does not jump when the server stamps its own start time a moment later', () => {
+        const props = { issue: 'x', workNotes: '', onWorkNotesChange: jest.fn(), onResolved: jest.fn(), onNotResolved: jest.fn(), part: 'work' as const, onWorkDone: jest.fn(), onProofDone: jest.fn() };
+        const tree = render(<ScreenResolveIncident {...props} workStartedAt={null} />);
+        expect(tree.getByText(/00:0\d/)).toBeTruthy();
+        // The server's clock is ten minutes ahead of the phone's: the count stays where it was.
+        tree.rerender(<ScreenResolveIncident {...props} workStartedAt={new Date(Date.now() - 9.5 * 60000).toISOString()} />);
+        expect(tree.getByText(/00:0\d/)).toBeTruthy();
+    });
+
+    it('counts from the server time when the screen opens on a repair already running', () => {
+        const props = { issue: 'x', workNotes: '', onWorkNotesChange: jest.fn(), onResolved: jest.fn(), onNotResolved: jest.fn(), part: 'work' as const, onWorkDone: jest.fn(), onProofDone: jest.fn() };
+        const tree = render(<ScreenResolveIncident {...props} workStartedAt={new Date(Date.now() - 125000).toISOString()} />);
+        expect(tree.getByText(/02:0\d/)).toBeTruthy();
     });
 });
