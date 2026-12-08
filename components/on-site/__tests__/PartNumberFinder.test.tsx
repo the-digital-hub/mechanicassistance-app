@@ -1,7 +1,12 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
-import { PartNumberFinder } from '../PartNumberFinder';
+import type { PartCandidate } from "@/lib/dao/PartsSearchDAO";
+import { PartNumberRow } from '../PartNumberFinder';
+
+const PartNumberFinder = (props: { vin: string | null; part: string; onUse: (c: PartCandidate) => void }) => (
+    <PartNumberRow {...props} sku="" price={null} onSkuChange={jest.fn()} onPriceChange={jest.fn()} />
+);
 
 const search = jest.fn();
 jest.mock('@/lib/dao/PartsSearchDAO', () => ({

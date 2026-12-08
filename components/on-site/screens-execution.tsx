@@ -17,7 +17,7 @@ import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, vehicleSearc
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ProofCapture } from './MediaSlot';
-import { PartNumberFinder } from './PartNumberFinder';
+import { PartNumberRow } from './PartNumberFinder';
 import { DEFAULT_STORES_FILTER, StoresFilter, StoresFilterSheet, storesFilterCount } from './StoresFilterSheet';
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
@@ -499,33 +499,15 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
                                 </TouchableOpacity>
                                 <Text className="flex-1 font-outfit-bold text-[15px]" style={{ color: OS.text }}>{p.label}</Text>
                             </View>
-                            <View className="flex-row" style={{ gap: 10 }}>
-                                <TextInput
-                                    value={p.sku ?? ''}
-                                    onChangeText={(v) => setParts((ps) => ps.map((x) => (x.id === p.id ? { ...x, sku: v } : x)))}
-                                    placeholder={t(`${k}.skuPh`)}
-                                    placeholderTextColor={OS.mutedLight}
-                                    autoCapitalize="characters"
-                                    autoCorrect={false}
-                                    accessibilityLabel={t(`${k}.skuLabel`, { part: p.label })}
-                                    className="flex-1 font-outfit-medium text-[13px] px-3"
-                                    style={{ minHeight: 48, borderRadius: 12, backgroundColor: OS.page, color: OS.text }}
-                                />
-                                <View className="flex-row items-center px-3" style={{ minHeight: 48, borderRadius: 12, backgroundColor: OS.page }}>
-                                    <Text className="font-outfit-bold text-base" style={{ color: OS.mutedLight }}>$</Text>
-                                    <TextInput
-                                        value={p.price != null ? String(p.price) : ''}
-                                        onChangeText={(v) => setPrice(p.id, v)}
-                                        placeholder="0"
-                                        placeholderTextColor={OS.mutedLight}
-                                        keyboardType="decimal-pad"
-                                        accessibilityLabel={t(`${k}.priceLabel`, { part: p.label })}
-                                        className="font-outfit-bold text-base py-2 text-right"
-                                        style={{ width: 84, color: OS.blueDark }}
-                                    />
-                                </View>
-                            </View>
-                            <PartNumberFinder vin={vin} part={p.label} onUse={(c) => { withdrawIfPending(); setParts((ps) => ps.map((x) => (x.id === p.id ? { ...x, sku: c.partNumber ?? x.sku, price: x.price ?? c.price } : x))); }} />
+                            <PartNumberRow
+                                vin={vin}
+                                part={p.label}
+                                sku={p.sku ?? ''}
+                                price={p.price}
+                                onSkuChange={(v) => setParts((ps) => ps.map((x) => (x.id === p.id ? { ...x, sku: v } : x)))}
+                                onPriceChange={(v) => setPrice(p.id, v)}
+                                onUse={(c) => { withdrawIfPending(); setParts((ps) => ps.map((x) => (x.id === p.id ? { ...x, sku: c.partNumber ?? x.sku, price: x.price ?? c.price } : x))); }}
+                            />
                         </View>
                     </View>
                 ))}
