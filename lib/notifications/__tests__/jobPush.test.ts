@@ -17,3 +17,16 @@ describe('job opening push', () => {
         expect(routeForPush({ kind: 'job_opening', jobId: 'j9' }, { id: 'u1', role: 'user' })).toBeNull();
     });
 });
+
+describe('parts approval push', () => {
+    it('leads the owner (asked to approve) and the technician (answered) to the visit', () => {
+        const to = { pathname: '/appointments/[id]', params: { id: 'a1' } };
+        expect(routeForPush({ kind: 'parts_request_created', appointmentId: 'a1' }, { id: 'u1', role: 'user' })).toEqual(to);
+        expect(routeForPush({ kind: 'parts_request_approved', appointmentId: 'a1' }, { id: 'm1', role: 'mechanic' })).toEqual(to);
+        expect(routeForPush({ kind: 'parts_request_rejected', appointmentId: 'a1' }, { id: 'm1', role: 'mechanic' })).toEqual(to);
+    });
+    it('ignores them on the other side', () => {
+        expect(routeForPush({ kind: 'parts_request_created', appointmentId: 'a1' }, { id: 'm1', role: 'mechanic' })).toBeNull();
+        expect(routeForPush({ kind: 'parts_request_approved', appointmentId: 'a1' }, { id: 'u1', role: 'user' })).toBeNull();
+    });
+});

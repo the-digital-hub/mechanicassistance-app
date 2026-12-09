@@ -1544,6 +1544,7 @@
       "leftAt": "En camino · saliste a las {{time}}",
       "clientNotified": "Le avisamos al cliente que vas en camino.",
       "headOutFailed": "No pudimos iniciar el viaje. Revisa tu conexión e inténtalo de nuevo.",
+      "headOutTooEarly": "Todavía es temprano para salir. La dirección y el cliente se abren 2 horas antes de la hora de llegada.",
       "locationNeededTitle": "Se necesita tu ubicación",
       "locationNeeded": "Permite el acceso a la ubicación para que el cliente pueda seguirte en el mapa.",
       "locationAlwaysNeeded": "Para salir, configurá el acceso a la ubicación en \"Siempre\". Así el cliente te sigue en el mapa mientras manejás, aunque la app esté en segundo plano o el teléfono bloqueado.",

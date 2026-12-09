@@ -1,4 +1,4 @@
-import { distanceMiles, parseNearbyStores, sortStores, todayHours, vehicleDisplayText, vehicleSearchText, vehicleSpecs } from '../parts';
+import { distanceMiles, parseNearbyStores, savedVehicleSpecs, sortStores, todayHours, vehicleDisplayText, vehicleSearchText, vehicleSpecs } from '../parts';
 
 describe('vehicle text', () => {
     it('puts the year first', () => {
@@ -99,5 +99,16 @@ describe('vehicle display text', () => {
         expect(vehicleDisplayText('Ford Mustang (2024)')).toBe('2024 Ford Mustang');
         expect(vehicleDisplayText('2008 HUMMER H2')).toBe('2008 HUMMER H2');
         expect(vehicleDisplayText(null)).toBe('');
+    });
+});
+
+describe('savedVehicleSpecs', () => {
+    it('turns what the owner saved into the shape the specs use', () => {
+        const r = savedVehicleSpecs({ trim: 'Premium', displacementL: 3, engineCylinders: 6, engineHp: 333, driveType: 'AWD', transmissionStyle: 'Automatic' });
+        expect(vehicleSpecs(r)).toEqual(['Premium', '3L 6-cyl 333 hp', 'AWD', 'Automatic']);
+    });
+    it('is null when the car has none, so the VIN decoder is still asked', () => {
+        expect(savedVehicleSpecs({ trim: null, engineHp: null })).toBeNull();
+        expect(savedVehicleSpecs(null)).toBeNull();
     });
 });

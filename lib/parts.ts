@@ -10,9 +10,9 @@ import { yearFirst } from './vehicleText';
 
 /**
  * When on, "Send approval" creates a real parts request the owner approves and pays (docs/backend-parts-approval-request.md, MA-689).
- * Off: the approval is simulated on the phone. Turn on once the backend is deployed.
+ * Off: the approval is simulated on the phone. On since 2026-12-09: the backend is deployed and tested (MA-689).
  */
-export const PARTS_APPROVAL_LIVE = false;
+export const PARTS_APPROVAL_LIVE = true;
 
 /**
  * When on, "Find part #" asks the backend (POST /api/parts/search, docs/backend-parts-lookup-request.md). Off: the action is only
@@ -45,6 +45,16 @@ export function vehicleSpecs(r: Partial<VinDecodeResult> | null | undefined): st
         r.engineHP ? `${Math.round(Number(r.engineHP))} hp` : null,
     ].filter(Boolean).join(' ');
     return [r.trim, engine, r.driveType, r.transmissionStyle].map((x) => (x ?? '').toString().trim()).filter(Boolean);
+}
+
+/** The facts the owner saved with the vehicle (GET /api/assistance/:id), in the shape the VIN decode uses; null when it has none. */
+export function savedVehicleSpecs(v: { year?: number | string | null; trim?: string | null; bodyClass?: string | null; driveType?: string | null; transmissionStyle?: string | null; displacementL?: number | null; engineCylinders?: number | null; engineHp?: number | null } | null | undefined): Partial<VinDecodeResult> | null {
+    if (!v) return null;
+    const r: Partial<VinDecodeResult> = {
+        trim: v.trim ?? null, bodyClass: v.bodyClass ?? null, driveType: v.driveType ?? null, transmissionStyle: v.transmissionStyle ?? null,
+        displacementL: v.displacementL ?? null, engineCylinders: v.engineCylinders ?? null, engineHP: v.engineHp ?? null,
+    };
+    return vehicleSpecs(r).length > 0 ? r : null;
 }
 
 /** The same facts as vehicleSpecs, one labelled row each (trim, engine, drive, transmission), so a screen can lay them out as a list. */

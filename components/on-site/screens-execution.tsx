@@ -14,7 +14,7 @@ import { openDirections } from '@/lib/maps/directions';
 import { DrivingRoute, fetchDrivingRoute } from '@/lib/maps/route';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { partsRequestDAO, PartsRequest } from '@/lib/dao/PartsRequestDAO';
-import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, searchStoreByName, sortStores, storeKindsFor, todayHours, vehicleDisplayText, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
+import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, searchStoreByName, sortStores, storeKindsFor, todayHours, savedVehicleSpecs, vehicleDisplayText, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
 import { ProofCapture } from './MediaSlot';
@@ -290,7 +290,7 @@ export function ScreenPartsRun({ order, onChangeStore, onBack, onDepart, onRetur
 }
 
 // ─────────── Buy parts ───────────
-export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLocation, onDone }: { /** Needed for the real owner approval (PARTS_APPROVAL_LIVE). */ appointmentId?: string; obdFilled: boolean; vehicle?: string | null; vin?: string | null; /** Where the job is (the address the technician checked in at): the stores are searched around it. */ jobLocation?: { lat: number; lng: number } | null; onDone: (order: PartsOrder) => void }) {
+export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, jobLocation, onDone }: { /** Needed for the real owner approval (PARTS_APPROVAL_LIVE). */ appointmentId?: string; obdFilled: boolean; vehicle?: string | null; vin?: string | null; /** What the owner saved with the vehicle (trim, engine, drive...): used before asking the VIN decoder. */ saved?: Parameters<typeof savedVehicleSpecs>[0]; /** Where the job is (the address the technician checked in at): the stores are searched around it. */ jobLocation?: { lat: number; lng: number } | null; onDone: (order: PartsOrder) => void }) {
     const { t, i18n } = useTranslation();
     const k = 'appointments.onSite.buyParts';
     const suggested = React.useCallback((): Part[] => [
@@ -403,15 +403,17 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, jobLoca
     React.useEffect(() => { if (approval === 'approved') fitRoute(); }, [approval, fitRoute]);
     const vehicleText = vehicleSearchText(vehicle);
     // What the VIN adds to the name: trim, engine, drive. Without it the counter can't tell which brake pads fit.
+    const savedSpecs = savedVehicleSpecs(saved);
     const [decoded, setDecoded] = React.useState<VinDecodeResult | null>(null);
     React.useEffect(() => {
-        if (!vin) return;
+        if (!vin || savedSpecs) return;
         let alive = true;
         vehicleDAO.decodeVin(vin).then((r) => alive && r.found && setDecoded(r)).catch(() => undefined);
         return () => { alive = false; };
-    }, [vin]);
-    const specs = vehicleSpecs(decoded).join(' · ');
-    const specRows = vehicleSpecRows(decoded);;
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [vin, !!savedSpecs]);
+    const specs = vehicleSpecs(savedSpecs ?? decoded).join(' · ');
+    const specRows = vehicleSpecRows(savedSpecs ?? decoded);
     const setPrice = (id: string, text: string) => {
         withdrawIfPending();
         const cleaned = text.replace(/[^0-9.]/g, '');

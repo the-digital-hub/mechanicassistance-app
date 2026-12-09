@@ -176,8 +176,15 @@ export interface AssistanceRequest {
     providerBreakdown?: ProviderBreakdown | null;
     /** While `offered`: when the offer stops being held (ISO). Then the request goes back to `pending`. */
     offerExpiresAt?: string | null;
-    /** The saved vehicle, included by GET /api/assistance/:id. */
-    vehicle?: { make?: string | null; model?: string | null; vin?: string | null; plate?: string | null } | null;
+    /**
+     * The saved vehicle, included by GET /api/assistance/:id. The owner's saved facts (year, trim, engine...) go to the assigned
+     * technician, the owner and staff; `null` when the car has none (MA-691).
+     */
+    vehicle?: {
+        make?: string | null; model?: string | null; vin?: string | null; plate?: string | null;
+        year?: number | string | null; trim?: string | null; bodyClass?: string | null; driveType?: string | null; transmissionStyle?: string | null;
+        displacementL?: number | null; engineCylinders?: number | null; engineHp?: number | null;
+    } | null;
     /** ISO date string of when the request was made; the searching timer counts from it */
     createdAt?: string;
     /** ISO date string of the last update (used e.g. as cancellation date) */

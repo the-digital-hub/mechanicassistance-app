@@ -95,6 +95,7 @@ export function offerErrorAction(code: string | undefined): OfferErrorAction {
         case 'offer_unavailable':
         case 'offer_expired':
         case 'offer_slot_passed':
+        case 'quote_slot_passed':
         case 'provider_unavailable':
             return 'list';
         case 'marketplace_accept_disabled':

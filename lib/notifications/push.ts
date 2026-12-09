@@ -179,11 +179,14 @@ const ROLE_OF_KIND: Partial<Record<string, PushViewer['role']>> = {
     final_quote_approved: 'mechanic',
     final_quote_rejected: 'mechanic',
     obd_reminder: 'mechanic',
+    parts_request_approved: 'mechanic',
+    parts_request_rejected: 'mechanic',
     video_call_confirmed: 'mechanic',
     video_call_disputed: 'mechanic',
     service_confirmed: 'mechanic',
     service_disputed: 'mechanic',
     mechanic_found: 'user',
+    parts_request_created: 'user',
     request_reopened: 'user',
     final_quote_proposed: 'user',
     request_status: 'user',
@@ -268,6 +271,14 @@ export function routeForPush(data: PushData | undefined, viewer: PushViewer): Hr
         case 'service_dispute_resolved':
             // On-site close-out: the owner confirms or disputes the visit there;
             // the mechanic sees whether it was confirmed, disputed or settled.
+            return appointmentId
+                ? { pathname: '/appointments/[id]', params: { id: appointmentId } }
+                : '/appointments';
+        case 'parts_request_created':
+        case 'parts_request_approved':
+        case 'parts_request_rejected':
+            // The technician asks the owner to approve the parts (owner), and the answer comes back (technician):
+            // the visit's detail shows the approval card.
             return appointmentId
                 ? { pathname: '/appointments/[id]', params: { id: appointmentId } }
                 : '/appointments';

@@ -14,6 +14,7 @@ import { ScreenCloseout } from '@/components/on-site/screens-closeout';
 import { PartsOrder, PartsSummary, RedirectReason, ScreenBuyParts, ScreenPartsRun, ScreenEvaluateOptions, ScreenFinalCheck, ScreenResolveIncident } from '@/components/on-site/screens-execution';
 import { FlowHeader, OS, Phase, PhaseContext, Spinner } from '@/components/on-site/ui';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
+import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { goBackOr } from '@/lib/navigation/goBackOr';
 import { refLabel } from '@/lib/refCode';
 import React from 'react';
@@ -82,6 +83,8 @@ export default function OnSiteFlowScreen() {
     const [screen, setScreen] = React.useState<Screen>('checkin');
     // The VIN of the vehicle the owner asked help for, to check the one the mechanic captures against it.
     const [requestVin, setRequestVin] = React.useState<string | null>(null);
+    // What the owner saved with the vehicle (trim, engine...): the parts step uses it instead of decoding the VIN again.
+    const [requestVehicle, setRequestVehicle] = React.useState<NonNullable<AssistanceRequest['vehicle']> | null>(null);
     // The job's address as coordinates: the parts stores are looked up around it.
     const jobLat = Number(appointment?.locationLat);
     const jobLng = Number(appointment?.locationLng);
@@ -94,7 +97,7 @@ export default function OnSiteFlowScreen() {
         let cancelled = false;
         assistanceDAO
             .getById(id)
-            .then((req) => !cancelled && setRequestVin(req?.vehicle?.vin ?? null))
+            .then((req) => { if (cancelled) return; setRequestVin(req?.vehicle?.vin ?? null); setRequestVehicle(req?.vehicle ?? null); })
             .catch(() => undefined); // no VIN to compare with: the step works as before
         return () => {
             cancelled = true;
@@ -332,7 +335,7 @@ export default function OnSiteFlowScreen() {
                 />
             );
             break;
-        case 'buy-parts': body = <ScreenBuyParts appointmentId={id} obdFilled={obdFilled} vehicle={appointment.car ?? null} vin={requestVin} jobLocation={jobLocation} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} />; break;
+        case 'buy-parts': body = <ScreenBuyParts appointmentId={id} obdFilled={obdFilled} vehicle={appointment.car ?? null} vin={requestVin} saved={requestVehicle} jobLocation={jobLocation} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} />; break;
         case 'options-checkin':
             body = <ScreenEvaluateOptions context="checkin" onSelect={redirect} checklist={checklist} onChecklistChange={saveChecklist} step={optionsStep} onStepChange={setOptionsStep} />;
             break;

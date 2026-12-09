@@ -1543,6 +1543,7 @@
       "leftAt": "On your way · left at {{time}}",
       "clientNotified": "The client was notified you're on the way.",
       "headOutFailed": "Couldn't start the trip. Check your connection and try again.",
+      "headOutTooEarly": "It is too early to head out. The address and the customer open 2 hours before the arrival time.",
       "locationNeededTitle": "Location needed",
       "locationNeeded": "Allow location access so the client can follow you on the map.",
       "locationAlwaysNeeded": "To head out, set location access to \"Always\". The client keeps following you on the map while you drive, even with the app in the background or the phone locked.",
