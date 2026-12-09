@@ -447,6 +447,14 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
         const id = setInterval(read, 5000);
         return () => { alive = false; clearInterval(id); };
     }, [live, appointmentId, approval, applyRequest]);
+    // A clock for the "expires in N min" line while the owner has not answered.
+    const [nowMs, setNowMs] = React.useState(() => Date.now());
+    React.useEffect(() => {
+        if (approval !== 'sent') return;
+        setNowMs(Date.now());
+        const id = setInterval(() => setNowMs(Date.now()), 15000);
+        return () => clearInterval(id);
+    }, [approval]);
     const sendApproval = async () => {
         if (!live || !appointmentId) { setApproval('sent'); return; }
         setSendError(false);
@@ -532,6 +540,44 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
     };
 
     // Approved: the list and the search are done with. One screen says "go get them" with the store (Call / Directions) and what to buy.
+    // The owner has not answered yet: a screen of its own (a greyed-out button at the foot of the form read as a frozen app).
+    if (approval === 'sent') {
+        const minutesLeft = live && request?.expiresAt ? Math.max(0, Math.ceil((Date.parse(request.expiresAt) - nowMs) / 60000)) : null;
+        const sentParts = parts.filter((p) => p.checked);
+        return (
+            <>
+                <Body>
+                    <Intro eyebrow={t(`${k}.waitingEyebrow`)} title={t(`${k}.waitingTitle`)} subtitle={t(`${k}.waitingSub`)} />
+                    <View className="mx-4 mt-4 items-center px-5 py-7" style={{ ...cardShadow, borderRadius: 22, backgroundColor: '#F3F7FF' }} testID="parts-waiting">
+                        <ActivityIndicator size="large" color={OS.blue} />
+                        <Text className="font-outfit-bold text-center mt-4" style={{ ...TYPE.cardTitle, color: OS.text }}>{t(`${k}.waitingCardTitle`)}</Text>
+                        <Text className="font-outfit-regular text-center mt-1.5" style={{ ...TYPE.helper, color: OS.muted }}>{t(`${k}.waitingCardSub`)}</Text>
+                        {minutesLeft !== null ? (
+                            <Text className="font-outfit-semibold text-center mt-3" style={{ ...TYPE.helper, color: OS.blueDark }} testID="parts-waiting-left">{t(`${k}.waitingLeft`, { count: minutesLeft })}</Text>
+                        ) : null}
+                    </View>
+                    <Section title={t(`${k}.waitingSent`)} />
+                    <Card>
+                        {sentParts.map((p) => (
+                            <View key={p.id} className="flex-row items-center px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                <Text className="flex-1 font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
+                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price.toFixed(2)}` : '—'}</Text>
+                            </View>
+                        ))}
+                        <View className="flex-row justify-between px-4 py-3">
+                            <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
+                            <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{`$${partsTotal.toFixed(2)}`}</Text>
+                        </View>
+                    </Card>
+                    <Tip>{t(`${k}.waitingTip`)}</Tip>
+                </Body>
+                <ActionBar>
+                    <GhostButton label={t(`${k}.waitingEdit`)} onPress={() => { if (live && request?.status === 'pending') withdrawIfPending(); else setApproval('idle'); }} />
+                </ActionBar>
+            </>
+        );
+    }
+
     if (approval === 'approved') {
         const chosen = parts.filter((p) => p.checked);
         return (
@@ -831,14 +877,6 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
                 )}
 
                 {approval !== 'idle' ? <Section title={t(`${k}.approvalTitle`)} /> : null}
-                {approval === 'sent' ? (
-                    <Card>
-                        <View className="flex-row items-center gap-2.5 px-4 py-3.5">
-                            <ActivityIndicator size="small" color={OS.blue} />
-                            <Text className="flex-1 font-outfit-bold text-[14px]" style={{ color: OS.text }}>{t(`${k}.approvalSub`)}</Text>
-                        </View>
-                    </Card>
-                ) : null}
                 {request?.status === 'rejected' || request?.status === 'expired' ? (
                     <Card>
                         <View className="flex-row items-center gap-2.5 px-4 py-3.5">
@@ -851,14 +889,14 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
                         </View>
                     </Card>
                 ) : null}
-                {missingPrice && parts.some((p) => p.checked) && approval !== 'sent' ? <Text className="font-outfit-medium mx-5 mt-3" style={{ ...TYPE.helper, color: OS.red }} testID="price-required">{t(`${k}.priceRequired`)}</Text> : null}
+                {missingPrice && parts.some((p) => p.checked) ? <Text className="font-outfit-medium mx-5 mt-3" style={{ ...TYPE.helper, color: OS.red }} testID="price-required">{t(`${k}.priceRequired`)}</Text> : null}
                 {sendError ? <Text className="font-outfit-medium text-[13px] mx-5 mt-3" style={{ color: OS.red }}>{t(`${k}.sendFailed`)}</Text> : null}
             </Body>
             <ActionBar>
                 <PrimaryButton
-                    label={approval === 'sent' ? t(`${k}.waiting`) : t(`${k}.sendApproval`)}
+                    label={t(`${k}.sendApproval`)}
                     onPress={() => void sendApproval()}
-                    disabled={approval === 'sent' || !parts.some((p) => p.checked) || !chosen || missingPrice}
+                    disabled={!parts.some((p) => p.checked) || !chosen || missingPrice}
                 />
 
             </ActionBar>

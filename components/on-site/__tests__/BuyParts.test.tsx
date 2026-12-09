@@ -114,7 +114,13 @@ describe('ScreenBuyParts', () => {
         fireEvent.press(tree.getByRole('radio')); // the technician chooses
         jest.useFakeTimers();
         fireEvent.press(tree.getByText('appointments.onSite.buyParts.sendApproval'));
-        expect(tree.getByText('appointments.onSite.buyParts.waiting')).toBeTruthy();
+        expect(tree.getByTestId('parts-waiting')).toBeTruthy(); // a screen of its own, not a greyed-out button
+        expect(tree.getByText('appointments.onSite.buyParts.waitingTitle')).toBeTruthy();
+        // Editing the list takes the request back to the form.
+        fireEvent.press(tree.getByText('appointments.onSite.buyParts.waitingEdit'));
+        expect(tree.queryByTestId('parts-waiting')).toBeNull();
+        expect(tree.getByText('appointments.onSite.buyParts.sendApproval')).toBeTruthy();
+        fireEvent.press(tree.getByText('appointments.onSite.buyParts.sendApproval'));
         await act(async () => { jest.advanceTimersByTime(2100); });
         jest.useRealTimers();
         fireEvent.press(tree.getByText('appointments.onSite.buyParts.confirm'));

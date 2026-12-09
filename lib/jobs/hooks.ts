@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { jobOpeningDAO } from '../dao/JobOpeningDAO';
+import { apiErrorCode } from '../payments/cardRequired';
 import { sortByDistance, type JobOpening } from './index';
 
 const SEEN_KEY = 'jobs:seenIds';
@@ -28,6 +29,8 @@ export interface JobOpenings {
     items: JobOpening[];
     loading: boolean;
     failed: boolean;
+    /** The backend finds openings around the technician's base address, and they have none yet (409 `job_board_base_location_missing`). */
+    noBaseLocation: boolean;
     newCount: number;
     reload: () => void;
     /** The openings on screen count as seen. */
@@ -40,6 +43,7 @@ export function useJobOpenings(enabled: boolean): JobOpenings {
     const [seen, setSeen] = useState<string[]>([]);
     const [loading, setLoading] = useState(enabled);
     const [failed, setFailed] = useState(false);
+    const [noBaseLocation, setNoBaseLocation] = useState(false);
 
     const load = useCallback(async () => {
         if (!enabled) { setLoading(false); return; }
@@ -48,8 +52,11 @@ export function useJobOpenings(enabled: boolean): JobOpenings {
             setItems(sortByDistance(list));
             setSeen(s);
             setFailed(false);
-        } catch {
-            setFailed(true);
+            setNoBaseLocation(false);
+        } catch (e) {
+            const noBase = apiErrorCode(e) === 'job_board_base_location_missing';
+            setNoBaseLocation(noBase);
+            setFailed(!noBase);
         } finally {
             setLoading(false);
         }
@@ -63,7 +70,7 @@ export function useJobOpenings(enabled: boolean): JobOpenings {
         AsyncStorage.setItem(SEEN_KEY, JSON.stringify(ids)).catch(() => undefined);
     }, [items]);
 
-    return { items, loading, failed, newCount: countNew(items, seen), reload: () => { void load(); }, markSeen };
+    return { items, loading, failed, noBaseLocation, newCount: countNew(items, seen), reload: () => { void load(); }, markSeen };
 }
 
 /** The alerts switch: server side (the backend sends the push), with the change shown at once and undone if it fails. */

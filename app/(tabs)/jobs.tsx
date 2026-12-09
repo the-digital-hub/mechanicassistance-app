@@ -19,7 +19,7 @@ export default function JobsScreen() {
     const { t } = useTranslation();
     const router = useRouter();
     const tabInset = useTabBarInset();
-    const { items, loading, failed, reload, markSeen } = useJobOpenings(JOBS_ENABLED);
+    const { items, loading, failed, noBaseLocation, reload, markSeen } = useJobOpenings(JOBS_ENABLED);
     const alerts = useJobAlerts(JOBS_ENABLED);
     const [asked, setAsked] = useState(true);
     // What the person just answered: "on" says so for a moment (and is where the switch in Settings can be found).
@@ -79,6 +79,8 @@ export default function JobsScreen() {
 
                 {loading ? (
                     <ActivityIndicator style={{ marginTop: 24 }} color={JC.blue} />
+                ) : noBaseLocation ? (
+                    <Text testID="jobs-no-base" className="font-outfit-regular" style={{ ...TYPE.body, color: JC.muted, textAlign: 'center', marginTop: 24 }}>{t('jobs.noBaseLocation')}</Text>
                 ) : failed ? (
                     <View style={{ alignItems: 'center', gap: 12, marginTop: 16 }}>
                         <Text className="font-outfit-regular" style={{ ...TYPE.body, color: JC.muted, textAlign: 'center' }}>{t('jobs.failed')}</Text>

@@ -15,7 +15,7 @@ All need the technician's token. Responses use the usual `{ success, message, da
 
 | | |
 |---|---|
-| `GET /api/job-openings` | Open, approved, not expired openings near the technician (use their last known position, `updateLastLocation`). Array of `JobOpening`, with `distanceMiles`. Include `applied: true` where this technician already applied. |
+| `GET /api/job-openings` | Open, approved, not expired openings within reach of the technician: their **base address** and service radius (25 mi by default), nearest first. As built by Alejandro (MA-692): 409 `job_board_base_location_missing` when the technician has no base address (the app asks them to add it); `distanceMiles` may be null. Array of `JobOpening`, with `distanceMiles`. Include `applied: true` where this technician already applied. |
 | `GET /api/job-openings/:id` | One `JobOpening`. 404 when it is gone (expired, closed, rejected). |
 | `POST /api/job-openings/:id/applications` | Body `{ message?: string (max 300), consent: true }`. Creates the application and **stores a snapshot of what was shared** (below). 409 when already applied. Notifies the shop (email with the snapshot). |
 | `GET /api/job-alerts/me` | `{ enabled: boolean }`. Default `false`. |
