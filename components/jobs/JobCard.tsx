@@ -49,7 +49,10 @@ export function JobCard({ job, onPress }: { job: JobOpening; onPress: () => void
             style={{ backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: JC.border, padding: 16, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 2 }}
         >
             <View className="flex-row items-center justify-between" style={{ minHeight: 24 }}>
-                <Text className="font-outfit-bold" style={{ ...TYPE.eyebrow, color: JC.muted }}>{t(`jobs.type.${job.employerType}`).toUpperCase()}</Text>
+                <View testID="job-card-type" className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF' }}>
+                    <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
+                    <Text className="text-blue-600 font-outfit-semibold text-xs tracking-widest">{t(`jobs.type.${job.employerType}`).toUpperCase()}</Text>
+                </View>
                 {job.applied ? (
                     <View testID="job-card-applied" className="flex-row items-center" style={{ gap: 4, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 100, backgroundColor: JC.greenSoft }}>
                         <Check size={13} color={JC.green} strokeWidth={3} />

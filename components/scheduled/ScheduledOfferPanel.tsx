@@ -18,7 +18,7 @@ function Tile({ label, value, tone, testID, wrap }: { label: string; value: stri
         <View style={{ flex: 1, minWidth: 0, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: c.bg }} testID={testID}>
             <Text className="font-outfit-semibold text-xs tracking-widest" style={{ color: c.label }} numberOfLines={1}>{label.toUpperCase()}</Text>
             {wrap ? (
-                <Text className="font-outfit-bold" style={{ fontSize: 15, lineHeight: 20, color: c.value }} numberOfLines={2}>{value}</Text>
+                <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: c.value }} numberOfLines={3}>{value}</Text>
             ) : (
                 <Text className="font-outfit-bold text-lg" style={{ color: c.value }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{value}</Text>
             )}
