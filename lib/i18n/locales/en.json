@@ -5133,6 +5133,8 @@
     "reopened": "Your provider cancelled and your request is receiving offers again.",
     "cancelledTitle": "Request cancelled",
     "cancelledSub": "This request is cancelled. You can start a new one with the same details.",
+    "lapsedTitle": "Request expired",
+    "lapsedSub": "The date you asked for went by without choosing an offer. You can start a new request with the same details.",
     "noOffersTitle": "No offers yet",
     "noOffersSub": "The offer window closed without offers. Give providers more time or start a new request with other dates.",
     "extendLong": "Keep it open {{hours}} more hours",

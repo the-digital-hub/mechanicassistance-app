@@ -5134,6 +5134,8 @@
     "reopened": "Tu proveedor canceló y tu solicitud vuelve a recibir ofertas.",
     "cancelledTitle": "Solicitud cancelada",
     "cancelledSub": "Esta solicitud está cancelada. Puedes crear una nueva con los mismos datos.",
+    "lapsedTitle": "Pedido vencido",
+    "lapsedSub": "Pasó la fecha que pediste sin elegir una oferta. Podés iniciar un pedido nuevo con los mismos datos.",
     "noOffersTitle": "Aún sin ofertas",
     "noOffersSub": "La ventana de ofertas cerró sin ofertas. Dale más tiempo a los proveedores o crea una nueva solicitud con otras fechas.",
     "extendLong": "Mantener abierta {{hours}} horas más",

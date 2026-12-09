@@ -50,6 +50,8 @@ export default function ScheduledOffersScreen() {
     const { requestId } = useLocalSearchParams<{ requestId: string }>();
 
     const [request, setRequest] = useState<AssistanceRequest | null>(null);
+    // The request closed itself because the date the owner asked for went by (live `reason: scheduled_expired`).
+    const [lapsed, setLapsed] = useState(false);
     const [offers, setOffers] = useState<MarketplaceOffer[]>([]);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
@@ -129,6 +131,7 @@ export default function ScheduledOffersScreen() {
         const payload = lastMessage.payload;
         if (payload?.id !== requestId && payload?.requestId !== requestId) return;
         load();
+        if (payload?.reason === 'scheduled_expired') setLapsed(true);
         if (payload?.reason === 'request_reopened') {
             setView('list');
             setNotice(t('scheduledOffers.reopened'));
@@ -560,7 +563,7 @@ export default function ScheduledOffersScreen() {
                     eyebrow={t('scheduledOffers.eyebrow')}
                     title={
                         phase === 'cancelled'
-                            ? t('scheduledOffers.cancelledTitle')
+                            ? t(lapsed ? 'scheduledOffers.lapsedTitle' : 'scheduledOffers.cancelledTitle')
                             : selectable.length
                                 ? t('scheduledOffers.listTitle', { count: selectable.length })
                                 : phase === 'closedEmpty'
@@ -583,7 +586,7 @@ export default function ScheduledOffersScreen() {
                 {notice ? <Note tone="amber">{notice}</Note> : null}
                 {phase === 'cancelled' ? (
                     <>
-                        <Note tone="amber">{t('scheduledOffers.cancelledSub')}</Note>
+                        <Note tone="amber">{t(lapsed ? 'scheduledOffers.lapsedSub' : 'scheduledOffers.cancelledSub')}</Note>
                         <RequestAgainButton requestId={requestId as string} />
                     </>
                 ) : phase === 'closedEmpty' ? (
