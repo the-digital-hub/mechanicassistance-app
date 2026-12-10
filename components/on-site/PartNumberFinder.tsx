@@ -101,17 +101,20 @@ export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChang
                             <View key={`${c.partNumber ?? 'x'}-${i}`} className="flex-row items-center" style={{ gap: 10, padding: 10, borderRadius: 12, backgroundColor: OS.page }} testID={`sku-candidate-${i}`}>
                                 <View className="flex-1" style={{ gap: 2 }}>
                                     <Text className="font-outfit-bold" style={{ fontSize: 14, color: OS.text }}>{[c.brand, c.partNumber ? `#${c.partNumber}` : t(`${f}.noNumber`)].filter(Boolean).join(' · ')}</Text>
-                                    <Text className="font-outfit-regular" style={{ fontSize: 13, color: OS.muted }} numberOfLines={2}>{[c.title, c.price != null ? `$${c.price.toFixed(2)}` : null, c.seller].filter(Boolean).join(' · ')}</Text>
+                                    <Text className="font-outfit-regular" style={{ fontSize: 13, color: OS.muted }} numberOfLines={2}>{[c.title, c.seller].filter(Boolean).join(' · ')}</Text>
                                     <View className="flex-row items-center self-start" style={{ gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 100, backgroundColor: fit.bg }}>
                                         <Ionicons name={fit.icon} size={13} color={fit.color} />
                                         <Text className="font-outfit-semibold" style={{ fontSize: 12, color: fit.color }}>{t(`${f}.fit_${c.fitment}`)}</Text>
                                     </View>
                                 </View>
-                                {c.partNumber ? (
-                                    <TouchableOpacity onPress={() => { onUse(c); setPicked(c.partNumber); setCandidates([]); setState('idle'); }} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#E6EAF2' }} testID={`sku-use-${i}`}>
-                                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#4A5470' }}>{t(`${f}.use`)}</Text>
-                                    </TouchableOpacity>
-                                ) : null}
+                                <View className="items-end" style={{ gap: 6 }}>
+                                    {c.price != null ? <Text className="font-outfit-bold" style={{ fontSize: 18, color: OS.blueDark }} testID={`sku-price-${i}`}>{`$${c.price.toFixed(2)}`}</Text> : null}
+                                    {c.partNumber ? (
+                                        <TouchableOpacity onPress={() => { onUse(c); setPicked(c.partNumber); setCandidates([]); setState('idle'); }} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#E6EAF2' }} testID={`sku-use-${i}`}>
+                                            <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#4A5470' }}>{t(`${f}.use`)}</Text>
+                                        </TouchableOpacity>
+                                    ) : null}
+                                </View>
                             </View>
                         );
                     })}

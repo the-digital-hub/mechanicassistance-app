@@ -17,6 +17,7 @@ import { partsRequestDAO, PartsRequest } from '@/lib/dao/PartsRequestDAO';
 import { NearbyStore, PARTS_APPROVAL_LIVE, searchNearbyPartsStores, searchStoreByName, sortStores, storeKindsFor, todayHours, savedVehicleSpecs, vehicleDisplayText, vehicleSearchText, vehicleSpecRows, vehicleSpecs } from '@/lib/parts';
 import type { VinDecodeResult } from '@/lib/dao/interfaces';
 import { suggestParts } from '@/lib/partsCatalog';
+import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
 import { ProofCapture } from './MediaSlot';
 import { PartNumberRow } from './PartNumberFinder';
 import { StoreDirectionsButton } from './StoreDirectionsButton';
@@ -292,6 +293,8 @@ export function ScreenPartsRun({ order, onChangeStore, onBack, onDepart, onRetur
 // ─────────── Buy parts ───────────
 export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, jobLocation, onDone }: { /** Needed for the real owner approval (PARTS_APPROVAL_LIVE). */ appointmentId?: string; obdFilled: boolean; vehicle?: string | null; vin?: string | null; /** What the owner saved with the vehicle (trim, engine, drive...): used before asking the VIN decoder. */ saved?: Parameters<typeof savedVehicleSpecs>[0]; /** Where the job is (the address the technician checked in at): the stores are searched around it. */ jobLocation?: { lat: number; lng: number } | null; onDone: (order: PartsOrder) => void }) {
     const { t, i18n } = useTranslation();
+    // While typing the bar is hidden: with the keyboard up it would cover the list the technician is searching.
+    const keyboardOpen = useKeyboardOpen();
     const k = 'appointments.onSite.buyParts';
     const suggested = React.useCallback((): Part[] => [
         { id: 'p1', label: t(`${k}.parts.p1`), price: 145, checked: true },
@@ -892,14 +895,15 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
                 {missingPrice && parts.some((p) => p.checked) ? <Text className="font-outfit-medium mx-5 mt-3" style={{ ...TYPE.helper, color: OS.red }} testID="price-required">{t(`${k}.priceRequired`)}</Text> : null}
                 {sendError ? <Text className="font-outfit-medium text-[13px] mx-5 mt-3" style={{ color: OS.red }}>{t(`${k}.sendFailed`)}</Text> : null}
             </Body>
-            <ActionBar>
-                <PrimaryButton
-                    label={t(`${k}.sendApproval`)}
-                    onPress={() => void sendApproval()}
-                    disabled={!parts.some((p) => p.checked) || !chosen || missingPrice}
-                />
-
-            </ActionBar>
+            {keyboardOpen ? null : (
+                <ActionBar>
+                    <PrimaryButton
+                        label={t(`${k}.sendApproval`)}
+                        onPress={() => void sendApproval()}
+                        disabled={!parts.some((p) => p.checked) || !chosen || missingPrice}
+                    />
+                </ActionBar>
+            )}
         </>
     );
 }
