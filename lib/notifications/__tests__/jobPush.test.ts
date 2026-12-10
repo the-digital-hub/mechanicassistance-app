@@ -12,6 +12,10 @@ describe('job opening push', () => {
     it('leads the technician to the opening, or to the board when it does not say which', () => {
         expect(routeForPush({ kind: 'job_opening', jobId: 'j9' }, tech)).toEqual({ pathname: '/job-detail', params: { id: 'j9' } });
         expect(routeForPush({ kind: 'job_opening' }, tech)).toBe('/jobs');
+        // The shop answered the application: the same opening.
+        expect(routeForPush({ kind: 'job_application_update', jobId: 'j9' }, tech)).toEqual({ pathname: '/job-detail', params: { id: 'j9' } });
+        expect(routeForPush({ kind: 'job_application_update' }, tech)).toBe('/jobs');
+        expect(routeForPush({ kind: 'job_application_update', jobId: 'j9' }, { id: 'u1', role: 'user' })).toBeNull();
     });
     it('leads a vehicle owner nowhere', () => {
         expect(routeForPush({ kind: 'job_opening', jobId: 'j9' }, { id: 'u1', role: 'user' })).toBeNull();

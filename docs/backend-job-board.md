@@ -84,7 +84,7 @@ radius contains it. Data: `{ kind: 'job_opening', jobId, recipientId }` (the app
 
 After applying, the app tells the technician: "If the business is interested, they will call you, or you will get a notification here in
 the app." So when the business answers (marks the application as contacted / interested), send the technician a push
-(`{ kind: 'job_application_update', jobId, recipientId }`; the app does not route it yet, tell us the kind and we add it).
+(`{ kind: 'job_application_update', jobId, recipientId }`; the backend sends it with `contacted` / `interested` (MA-693) and the app routes it to that opening, or to the board without `jobId`).
 
 ## Business side (not in the app)
 

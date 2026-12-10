@@ -154,7 +154,7 @@ export interface PushData {
     assistanceType?: string;
     appointmentId?: string;
     status?: string;
-    /** job_opening: the opening to open. */
+    /** job_opening / job_application_update: the opening to open. */
     jobId?: string;
     /** chat_message_created: the chat to open (its appointment id). */
     conversationId?: string;
@@ -174,6 +174,7 @@ export interface PushViewer {
 const ROLE_OF_KIND: Partial<Record<string, PushViewer['role']>> = {
     new_request: 'mechanic',
     job_opening: 'mechanic',
+    job_application_update: 'mechanic',
     offer_accepted: 'mechanic',
     offer_not_selected: 'mechanic',
     final_quote_approved: 'mechanic',
@@ -230,6 +231,7 @@ export function routeForPush(data: PushData | undefined, viewer: PushViewer): Hr
                 ? { pathname: '/assist/[id]', params: { id: data.requestId } }
                 : '/assist';
         case 'job_opening':
+        case 'job_application_update': // the shop answered the application (contacted / interested): the same opening, now with its name
             // A shop near the technician posted work: the job board (the opening itself when the push says which).
             return data.jobId
                 ? { pathname: '/job-detail' as never, params: { id: data.jobId } }
