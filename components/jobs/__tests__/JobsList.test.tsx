@@ -7,6 +7,8 @@ import JobsScreen from '@/app/(tabs)/jobs';
 import { jobOpeningDAO } from '@/lib/dao/JobOpeningDAO';
 
 const mockPush = jest.fn();
+// These tests exercise the screens with the sample openings: the board itself is live (JOBS_LIVE), so the sample mode is pinned here.
+jest.mock('@/lib/jobs', () => ({ ...jest.requireActual('@/lib/jobs'), JOBS_LIVE: false, JOBS_ENABLED: true }));
 jest.mock('expo-router', () => ({
     useFocusEffect: (cb: () => void | (() => void)) => { const React = require('react'); React.useEffect(cb, [cb]); },
     useRouter: () => ({ push: mockPush }),

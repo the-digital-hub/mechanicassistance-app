@@ -5,9 +5,10 @@ import { formatMoney } from '../payments/paymentSource';
  * Contract for the backend: docs/backend-job-board.md.
  *
  * Off: the board is only offered in development builds, with sample openings kept in memory. On: the profile row, the
- * Settings switch, the dashboard card and the push all go live (the app asks the backend).
+ * Settings switch, the dashboard card and the push all go live (the app asks the backend). On since 2026-12-10: both sides of the
+ * backend are deployed (MA-692, MA-693).
  */
-export const JOBS_LIVE = false;
+export const JOBS_LIVE = true;
 
 /** Whether this build shows the job board at all. */
 export const JOBS_ENABLED = JOBS_LIVE || __DEV__;

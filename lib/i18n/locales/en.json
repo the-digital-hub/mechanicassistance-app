@@ -5594,6 +5594,14 @@
     "anonymous": { "dealership": "A dealership in {{city}}", "repair_shop": "A repair shop in {{city}}", "body_shop": "A body shop in {{city}}", "other": "A business in {{city}}" },
     "about": "About this job",
     "empty": "No openings near you right now.",
+    "emptyHint": "New openings show up here as soon as shops and dealerships post them.",
+    "noBaseTitle": "Add your base address",
+    "emptyListening": "Watching for new openings",
+    "emptyPerks": {
+      "pay": "Pay by the hour or by the day",
+      "near": "Shops and dealerships near you",
+      "apply": "Apply, and the shop gets in touch"
+    },
     "failed": "We could not load the openings.",
     "noBaseLocation": "Add your base address in your profile to see the openings near you.",
     "retry": "Try again",

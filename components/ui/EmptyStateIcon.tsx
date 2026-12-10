@@ -7,12 +7,15 @@ import { Animated, Easing, View } from 'react-native';
  * The circle-in-a-circle that tops every empty state ("Nothing coming up", "No requests right now"): the same size everywhere.
  * Every time the screen is reached it plays a short entrance: the halo opens, the white disc pops in with a little bounce, the icon
  * turns in on it, and a soft ring breathes out once so the eye lands there.
+ * With `loop` it keeps going after the entrance: the ring breathes out again and again and the white disc swells and settles, so the
+ * screen reads as alive (for a board that is waiting for something to arrive).
  */
-export function EmptyStateIcon({ icon: Icon }: { icon: LucideIcon }) {
+export function EmptyStateIcon({ icon: Icon, loop = false }: { icon: LucideIcon; loop?: boolean }) {
     const halo = useRef(new Animated.Value(0)).current;
     const disc = useRef(new Animated.Value(0)).current;
     const glyph = useRef(new Animated.Value(0)).current;
     const ring = useRef(new Animated.Value(0)).current;
+    const idle = useRef(new Animated.Value(0)).current;
 
     useFocusEffect(
         useCallback(() => {
@@ -20,15 +23,24 @@ export function EmptyStateIcon({ icon: Icon }: { icon: LucideIcon }) {
             disc.setValue(0);
             glyph.setValue(0);
             ring.setValue(0);
+            idle.setValue(0);
+            const ringOut = Animated.timing(ring, { toValue: 1, duration: loop ? 2200 : 1100, easing: Easing.out(Easing.quad), useNativeDriver: true });
             const run = Animated.parallel([
                 Animated.timing(halo, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
                 Animated.sequence([Animated.delay(140), Animated.spring(disc, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true })]),
                 Animated.sequence([Animated.delay(320), Animated.spring(glyph, { toValue: 1, friction: 6, tension: 140, useNativeDriver: true })]),
-                Animated.sequence([Animated.delay(520), Animated.timing(ring, { toValue: 1, duration: 1100, easing: Easing.out(Easing.quad), useNativeDriver: true })]),
+                Animated.sequence([Animated.delay(520), loop ? Animated.loop(ringOut) : ringOut]),
+                ...(loop ? [Animated.sequence([
+                    Animated.delay(900),
+                    Animated.loop(Animated.sequence([
+                        Animated.timing(idle, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+                        Animated.timing(idle, { toValue: 0, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+                    ])),
+                ])] : []),
             ]);
             run.start();
             return () => run.stop();
-        }, [halo, disc, glyph, ring]),
+        }, [halo, disc, glyph, ring, idle, loop]),
     );
 
     return (
@@ -71,7 +83,10 @@ export function EmptyStateIcon({ icon: Icon }: { icon: LucideIcon }) {
                     shadowRadius: 12,
                     elevation: 4,
                     opacity: disc,
-                    transform: [{ scale: disc.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }],
+                    transform: [
+                        { scale: disc.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) },
+                        { scale: idle.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
+                    ],
                 }}
             >
                 <Animated.View

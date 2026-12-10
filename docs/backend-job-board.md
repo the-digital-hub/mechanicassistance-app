@@ -1,7 +1,7 @@
 # Job board (technician) — backend contract
 
-The app side is built and dormant: `JOBS_LIVE = false` in `lib/jobs/index.ts`. Development builds show sample openings kept in
-memory; release builds show nothing. Flip the flag when these endpoints exist.
+The app side is **live since 2026-12-10**: `JOBS_LIVE = true` in `lib/jobs/index.ts` (the endpoints below are deployed, MA-692 and MA-693).
+With the flag off, development builds would show sample openings kept in memory and release builds nothing.
 
 ## What it is
 

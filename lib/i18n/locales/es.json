@@ -5594,6 +5594,14 @@
     "anonymous": { "dealership": "Un dealer en {{city}}", "repair_shop": "Un taller en {{city}}", "body_shop": "Un taller de carrocería en {{city}}", "other": "Un negocio en {{city}}" },
     "about": "Sobre este trabajo",
     "empty": "No hay ofertas cerca tuyo por ahora.",
+    "emptyHint": "Las nuevas ofertas aparecen acá apenas los talleres y concesionarios las publican.",
+    "noBaseTitle": "Agregá tu dirección base",
+    "emptyListening": "Atentos a nuevas ofertas",
+    "emptyPerks": {
+      "pay": "Pago por hora o por día",
+      "near": "Talleres y concesionarios cerca tuyo",
+      "apply": "Postulate y el taller te contacta"
+    },
     "failed": "No pudimos cargar las ofertas.",
     "noBaseLocation": "Agregá tu dirección base en el perfil para ver las ofertas cerca tuyo.",
     "retry": "Reintentar",
