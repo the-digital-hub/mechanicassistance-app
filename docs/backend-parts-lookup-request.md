@@ -62,7 +62,7 @@ Alternatives with real catalogue fitment (ACES/PIES) and distributor inventory: 
 
 ## Update (2026-12-07): the app side is written, and the order of sources
 
-**App:** each part in the list now has a **"Find part #"** button (`components/on-site/PartNumberFinder.tsx`, `lib/dao/PartsSearchDAO.ts`). It calls `POST /api/parts/search` with `{ vin, part }`, lists up to 5 candidates (brand, part number, price, seller, fitment badge) and the technician taps **Use** to fill the part number (and the price if it is empty). Nothing is filled in on its own, and the screen reminds the technician to check the number at the counter. It stays off (flag `PARTS_LOOKUP_LIVE` in `lib/parts.ts`; development builds show a simulated answer) until this endpoint is deployed, so the backend can ship first.
+**App:** each part in the list now has a **"Find part #"** button (`components/on-site/PartNumberFinder.tsx`, `lib/dao/PartsSearchDAO.ts`). It calls `POST /api/parts/search` with `{ vin, part }`, lists up to 5 candidates (brand, part number, price, seller, fitment badge) and the technician taps **Use** to fill the part number (and the price if it is empty). Nothing is filled in on its own, and the screen reminds the technician to check the number at the counter. The flag `PARTS_LOOKUP_LIVE` in `lib/parts.ts` is **on since 2026-12-10**: the endpoint is deployed with the eBay source live in production (MA-688, MA-690). If the source fails the backend answers 503 and the screen falls back to manual entry.
 
 **Order of sources (please implement in this order, the response shape is the same for all):**
 1. **A parts catalogue with real fitment** (PartsTech or Nexpart; ACES/PIES is the data standard they use, not a vendor). Best answer: `fitment: "confirmed"`.

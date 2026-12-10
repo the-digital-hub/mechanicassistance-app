@@ -16,9 +16,9 @@ export const PARTS_APPROVAL_LIVE = true;
 
 /**
  * When on, "Find part #" asks the backend (POST /api/parts/search, docs/backend-parts-lookup-request.md). Off: the action is only
- * offered in development builds, with a simulated answer.
+ * offered in development builds, with a simulated answer. On since 2026-12-10: the eBay source is live in production (MA-690).
  */
-export const PARTS_LOOKUP_LIVE = false;
+export const PARTS_LOOKUP_LIVE = true;
 
 /** "Ford Mustang (2024)" → "2024 Ford Mustang": the order a parts site expects (year, make, model). */
 export function vehicleSearchText(car: string | null | undefined): string {
