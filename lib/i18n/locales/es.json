@@ -2284,7 +2284,12 @@
         "professional": "Profesional",
         "fair_price": "Precio justo",
         "clear_explanation": "Explicó claro",
-        "friendly": "Amable"
+        "friendly": "Amable",
+        "clear_diagnosis": "Diagnóstico claro",
+        "problem_solved": "Problema resuelto",
+        "clean_work": "Trabajo prolijo",
+        "expert_knowledge": "Conocimiento técnico",
+        "certified_mechanic": "Técnico certificado"
       },
       "commentPh": "Contanos más (opcional)…",
       "submit": "Enviar reseña",
