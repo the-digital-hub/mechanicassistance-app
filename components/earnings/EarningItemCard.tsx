@@ -44,7 +44,7 @@ export function EarningItemCard({ row }: { row: EarningRow }) {
                             {job ? t(`${K}.activity.location`, { address: localizedAddress(job.address, t) }) : t(`${K}.activity.unavailable`)}
                         </Text>
                     )}
-                    <Text className="text-gray-400 font-outfit-regular mt-1" style={{ fontSize: 12, lineHeight: 16 }} numberOfLines={1} selectable>
+                    <Text className="text-[#6B7490] font-outfit-regular mt-1" style={{ fontSize: 13, lineHeight: 16 }} numberOfLines={1} selectable>
                         {refLabel(job?.refCode, row.assistanceRequestId)}
                     </Text>
                 </View>

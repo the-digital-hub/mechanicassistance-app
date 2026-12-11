@@ -93,14 +93,14 @@ export default function VehicleInformationScreen() {
         // The same look as the issue step: a tinted page, white cards, a fixed bottom action.
         <View className="flex-1" style={{ backgroundColor: SC.page }}>
             {/* Custom Header */}
-            <View className="px-6 pt-20 pb-2 flex-row items-center justify-between" style={[ROUNDED_HEADER, { paddingTop: 63 }]}>
+            <View className="px-[20px] pt-20 pb-2 flex-row items-center justify-between" style={[ROUNDED_HEADER, { paddingTop: 63 }]}>
                 <HeaderBackButton marginLeft={0} onPress={() => router.back()} />
                 <Text style={{ fontFamily: FONT.medium, fontSize: 18, color: '#1A1A1A', flex: 1, textAlign: 'center' }}>
                     {getTitle()}
                 </Text>
                 <HeaderBell />
             </View>
-            <KeyboardAwareScrollView className="flex-1 px-6 pt-4" contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+            <KeyboardAwareScrollView className="flex-1 px-[20px] pt-4" contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
                     <RequestSteps type={params.type} step="condition" flush />
                 <View className="flex-row items-center justify-between" style={{ marginBottom: 16 }}>
                     <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
-import { AvailabilityStep, itemName, windowText, LocationStep, ReviewStep, SentStep, ServicesStep, VehicleStep } from '@/components/scheduled/Steps';
+import { AvailabilityStep, itemName, LocationStep, ReviewStep, SentStep, ServicesStep, VehicleStep } from '@/components/scheduled/Steps';
 import { Footer, Note, SC, WizardHeader } from '@/components/scheduled/ui';
 import { Timeline } from '@/components/ui/RequestSteps';
 import { useAppointments } from '@/context/AppointmentsContext';
@@ -37,6 +37,8 @@ import {
     saveDraft,
     SCHEDULED_STEPS,
     stepIsValid,
+    vehicleText,
+    windowText,
     type ScheduledDraft,
     type ScheduledLocation,
 } from '@/lib/scheduled/draft';
@@ -55,7 +57,8 @@ const addressLine = (a: Address) =>
  */
 export default function ScheduledRequestScreen() {
     const router = useRouter();
-    const { entry } = useLocalSearchParams<{ entry?: string }>();
+    // `vehicleId`: the flow was opened from a vehicle's own screen (its vault): that vehicle is already chosen.
+    const { entry, vehicleId: wantedVehicleId } = useLocalSearchParams<{ entry?: string; vehicleId?: string }>();
     const { t, i18n } = useTranslation();
     const { user } = useUser();
     const { refresh: refreshAppointments } = useAppointments();
@@ -66,6 +69,8 @@ export default function ScheduledRequestScreen() {
 
     const [draft, setDraft] = useState<ScheduledDraft>(emptyDraft);
     const [draftReady, setDraftReady] = useState(false);
+    // The attempt (`entry`) whose saved draft has been read: a vehicle preselected before that would be overwritten by it.
+    const [loadedFor, setLoadedFor] = useState<{ entry?: string } | null>(null);
     const [restored, setRestored] = useState(false);
     const [evidence, setEvidence] = useState<PendingAttachment[]>([]);
 
@@ -109,6 +114,8 @@ export default function ScheduledRequestScreen() {
     useEffect(() => {
         if (!scope) return;
         let alive = true;
+        // A new attempt waits for its draft before anything (the saving, the preselected vehicle) touches it.
+        setDraftReady(false);
         loadDraft(scope).then((saved) => {
             if (!alive) return;
             if (saved && hasProgress(saved)) {
@@ -116,11 +123,22 @@ export default function ScheduledRequestScreen() {
                 setRestored(true);
             }
             setDraftReady(true);
+            setLoadedFor({ entry });
         });
         return () => {
             alive = false;
         };
     }, [scope, entry]);
+
+    // ── Opened for a given vehicle: choose it (once per attempt), over whatever the saved draft had ──
+    const appliedFor = useRef<string | undefined>(undefined);
+    useEffect(() => {
+        if (!wantedVehicleId || !loadedFor || loadedFor.entry !== entry || vehicles.length === 0 || appliedFor.current === entry) return;
+        const v = vehicles.find((x) => x.id === wantedVehicleId);
+        if (!v) return;
+        appliedFor.current = entry;
+        patch({ vehicleId: v.id ?? null, vehicleName: vehicleLine(v), mileage: v.mileage != null ? String(v.mileage) : '' });
+    }, [wantedVehicleId, entry, loadedFor, vehicles, patch]);
 
     // ── Save every change (until the request is sent) ──
     useEffect(() => {
@@ -284,15 +302,34 @@ export default function ScheduledRequestScreen() {
     };
 
     // ── Step 4: evidence ──
-    const addEvidence = async () => {
+    const addEvidence = async (source: 'photo' | 'video' | 'library') => {
         const room = MAX_EVIDENCE - evidence.length;
         if (room <= 0) return;
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ['images', 'videos'],
-            allowsMultipleSelection: true,
-            selectionLimit: room,
-            quality: 0.6,
-        });
+        let result: ImagePicker.ImagePickerResult;
+        try {
+            if (source === 'library') {
+                result = await ImagePicker.launchImageLibraryAsync({
+                    mediaTypes: ['images', 'videos'],
+                    allowsMultipleSelection: true,
+                    selectionLimit: room,
+                    quality: 0.6,
+                });
+            } else {
+                // The camera needs an explicit grant; asked for here, when the person taps for it.
+                const permission = await ImagePicker.requestCameraPermissionsAsync();
+                if (!permission.granted) {
+                    appAlert(t('requestAssistance.vehicleDocumentation.cameraPermissionTitle'), t('requestAssistance.vehicleDocumentation.cameraPermissionMessage'));
+                    return;
+                }
+                result = await ImagePicker.launchCameraAsync(
+                    source === 'photo' ? { mediaTypes: ['images'], quality: 0.6 } : { mediaTypes: ['videos'], videoMaxDuration: 60, quality: 0.5 },
+                );
+            }
+        } catch (error) {
+            console.warn('[scheduled] picker failed', error);
+            appAlert(t('requestAssistance.vehicleDocumentation.pickerErrorTitle'), t('requestAssistance.vehicleDocumentation.pickerErrorMessage'));
+            return;
+        }
         if (result.canceled) return;
         let skipped = false;
         const added: PendingAttachment[] = [];
@@ -382,7 +419,7 @@ export default function ScheduledRequestScreen() {
                 <WizardHeader title={t('scheduled.title')} />
                 <SentStep
                     refCode={sent.refCode}
-                    vehicle={draft.mileage ? `${draft.vehicleName} · ${draft.mileage} mi` : draft.vehicleName}
+                    vehicle={vehicleText(draft.vehicleName, draft.mileage)}
                     when={windowText(draft, now, t('scheduled.review.today'))}
                     onView={() => router.replace({ pathname: '/request-assistance/scheduled-offers', params: { requestId: sent.id } })}
                 />
@@ -416,15 +453,13 @@ export default function ScheduledRequestScreen() {
                     ref={scrollRef}
                     className="flex-1"
                     keyboardShouldPersistTaps="handled"
-                    contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 14, paddingBottom: 28, gap: 20 }}
+                    contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28, gap: 20 }}
                 >
                         <Timeline steps={STEP_KEYS.map((key) => ({ key, label: t(`scheduled.steps.${key}`) }))} current={step - 1} gap={20} flush />
                     {restored ? (
-                        <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
-                            <View style={{ flex: 1 }}>
-                                <Note tone="blue">{t('scheduled.draftRestored')}</Note>
-                            </View>
-                            <TouchableOpacity onPress={startOver} accessibilityRole="button" hitSlop={8}>
+                        <View style={{ gap: 10 }}>
+                            <Note tone="blue">{t('scheduled.draftRestored')}</Note>
+                            <TouchableOpacity onPress={startOver} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-end' }}>
                                 <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.blue }}>{t('scheduled.startOver')}</Text>
                             </TouchableOpacity>
                         </View>

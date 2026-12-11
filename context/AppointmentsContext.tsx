@@ -1,4 +1,5 @@
 import { useUser } from '@/context/UserContext';
+import { replyDeadline } from '@/lib/scheduled/quotes';
 import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import { pricingDAO } from '@/lib/dao/PricingDAO';
@@ -34,7 +35,10 @@ export const IN_FLIGHT_STATUSES: AppointmentStatus[] = ['scheduled', 'accepted',
 
 /** "$70.00" for a priced video call; null for anything else or while it has no price. */
 function videoCallBudget(req: AssistanceRequest, forMechanic: boolean): string | null {
-    if (req.type !== 'videocall' && req.assistanceType !== 'videocall') return null;
+    const isVideo = req.type === 'videocall' || req.assistanceType === 'videocall';
+    // A scheduled job: the technician always sees what they quoted (the provider's total), never the customer's price with the fee.
+    const isScheduled = req.type === 'scheduled' || req.assistanceType === 'scheduled';
+    if (!isVideo && !(isScheduled && forMechanic && req.providerBreakdown?.total)) return null;
     const amount = Number((forMechanic ? req.providerBreakdown?.total : null) ?? req.price);
     return Number.isFinite(amount) && amount > 0 ? `$${amount.toFixed(2)}` : null;
 }
@@ -235,7 +239,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
                     updatedAt: (req as any).updatedAt,
                     createdAt: req.createdAt,
                     offerExpiresAt: req.status === 'offered' ? req.offerExpiresAt ?? null : null,
-                    offersCloseAt: req.offersCloseAt ?? null,
+                    offersCloseAt: req.type === 'scheduled' ? replyDeadline(req.offersCloseAt, req.date) : req.offersCloseAt ?? null,
                     // `photos` holds `{url,type,note}` objects now, and plain URL
                     // strings on older rows. `parseAttachments` is the one reader
                     // that handles both; hand-rolling it here crashed with

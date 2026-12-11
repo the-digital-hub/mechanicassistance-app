@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     // Outer view carries the shadow, inner one clips the video to the radius.
     pip: {
         position: 'absolute', borderRadius: 16, zIndex: 3,
-        shadowColor: '#000000', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 10 },
+        shadowColor: '#0E2F8A', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 10 },
         elevation: 10,
     },
     inner: {

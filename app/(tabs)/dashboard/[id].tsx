@@ -12,6 +12,7 @@ import { Calendar, Clock, Navigation, HelpCircle, ScanLine } from 'lucide-react-
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RequestIssueText } from '@/components/ui/RequestIssueText';
+import { useRequestIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { FixedLocationMap } from '@/components/ui/FixedLocationMap';
 import { approximateArea, coarseAddress } from '@/lib/maps/approximateLocation';
@@ -40,6 +41,9 @@ function formatEta(minutes: number): string {
 export default function AssistDetailScreen() {
     const { id, type, assistanceType, title, notes, car, address, zip, budget, userId, locationLat, locationLng, date } = useLocalSearchParams();
     const router = useRouter();
+    // The service named in the "send this offer?" card: the issues the owner reported, else the title (a blank title is no title).
+    const issueLabel = useRequestIssueLabel(id ? String(Array.isArray(id) ? id[0] : id) : undefined);
+    const jobName = issueLabel || String(title ?? '').trim() || String(notes ?? '').trim();
     const navigation = useNavigation();
     const { t, i18n } = useTranslation();
     const { user } = useUser();
@@ -308,7 +312,7 @@ export default function AssistDetailScreen() {
                         <Text className="text-white font-outfit-bold text-lg">{t('requestDetail.acceptRequest')}</Text>
                     </TouchableOpacity>
 
-                    <Text className="text-center text-[13px] text-gray-400 mt-4">
+                    <Text className="text-center text-[13px] text-[#6B7490] mt-4">
                         {t('dashboardDetail.posted', { date: '07/07/2026 - 03:15 AM' })}{'\n'}{t('dashboardDetail.idLabel', { id: '34532-2384-33327' })}
                     </Text>
                 </View>
@@ -323,14 +327,18 @@ export default function AssistDetailScreen() {
                 confirmTone="success"
                 title={t('requestDetail.confirmOfferTitle')}
                 message={t('requestDetail.confirmOfferPending')}
-                highlight={isVideo
-                    ? { label: t('requestDetail.offerHighlight.video'), value: String(title ?? ''), icon: 'videocam-outline' }
-                    : isImmediate
-                    ? { label: t('requestDetail.offerHighlight.immediate'), value: String(title ?? ''), icon: 'flash-outline' }
+                highlight={isVideo || isImmediate
+                    ? { label: t(isVideo ? 'requestDetail.offerHighlight.video' : 'requestDetail.offerHighlight.immediate'), value: jobName, icon: isVideo ? 'videocam-outline' : 'flash-outline', rows: [
+                        { label: t('requestDetail.offerHighlight.rowService'), value: jobName },
+                        { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(car ?? '').trim() },
+                        { label: t('requestDetail.offerHighlight.rowCost'), value: String(budget ?? '').trim() },
+                        { label: t('requestDetail.offerHighlight.rowEta'), value: !isVideo && etaText ? etaText : '' },
+                    ].filter((row) => row.value) }
                     : { label: t('requestDetail.offerHighlight.scheduled'), value: selectedDate ?? '', sub: selectedTime ?? undefined, icon: 'calendar-outline' }
                 }
                 confirmText={submitting ? t('requestDetail.sendingOffer') : t('requestDetail.confirmOfferYes')}
                 cancelText={t('requestDetail.cancel')}
+                hideCancel
             />
         </View>
     );

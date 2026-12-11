@@ -1,14 +1,16 @@
 import { AttentionCards, type AttentionCardData } from '@/components/dashboard/AttentionCard';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Calendar, Check, ChevronDown, ChevronRight, Clock, FileText, Pencil, Star, Wrench, X, type LucideIcon } from 'lucide-react-native';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Calendar, Check, ChevronDown, ChevronRight, Clock, FileText, Gauge, Pencil, Star, Wrench, X, type LucideIcon } from 'lucide-react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Animated, Easing, Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { TYPE } from '@/lib/ui/type';
 import { KeyboardSheetScroll } from '@/components/ui/KeyboardSheetScroll';
 import { useKeyboardHeight } from '@/hooks/useKeyboardHeight';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
+import { useTranslation } from 'react-i18next';
+import { vehicleName } from '@/lib/vehicle';
 
 /** Building blocks of the vehicle owner home, following the Vehicle Owner Dashboard V2 design. */
 const C = {
@@ -25,7 +27,7 @@ const C = {
     greenText: '#0E8A5F',
     amberSoft: '#FFF4E0',
     amberText: '#8A5200',
-    red: '#E53E3E',
+    red: '#CF6B6B',
 };
 
 const CARD = {
@@ -43,6 +45,7 @@ const CARD = {
 export function OwnerSectionTitle({
     title,
     badge,
+    badgeTone = 'alert',
     actionLabel,
     onAction,
     collapsed,
@@ -50,6 +53,8 @@ export function OwnerSectionTitle({
 }: {
     title: string;
     badge?: number;
+    /** `alert`: red, something asks for a decision; `neutral`: a plain count. */
+    badgeTone?: 'alert' | 'neutral';
     actionLabel?: string;
     onAction?: () => void;
     /** With `onToggle`, the whole title row collapses/expands the section. */
@@ -60,8 +65,8 @@ export function OwnerSectionTitle({
         <View className="flex-row items-center" style={{ gap: 8 }}>
             <Text className="font-outfit-bold" style={{ ...TYPE.section, color: C.text }}>{title}</Text>
             {badge != null && badge > 0 && (
-                <View className="items-center justify-center rounded-full" style={{ minWidth: 22, height: 22, paddingHorizontal: 7, backgroundColor: '#D96B6B' }}>
-                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: '#FFFFFF' }}>{badge}</Text>
+                <View className="items-center justify-center rounded-full" style={{ minWidth: 22, height: 22, paddingHorizontal: 7, backgroundColor: badgeTone === 'neutral' ? C.blueSoft : '#D96B6B' }}>
+                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: badgeTone === 'neutral' ? C.blue : '#FFFFFF' }}>{badge}</Text>
                 </View>
             )}
             {onToggle ? (collapsed ? <ChevronRight size={18} color={C.mutedLight} /> : <ChevronDown size={18} color={C.mutedLight} />) : null}
@@ -100,59 +105,47 @@ export function RequestAssistanceCta({ title, subtitle, onPress }: { title: stri
             accessibilityRole="button"
             style={{ borderRadius: 24, backgroundColor: C.blue, shadowColor: C.blue, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.32, shadowRadius: 14, elevation: 6 }}
         >
-            <LinearGradient colors={['#2F6BFF', '#1E56E3', '#0B2A8E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, minHeight: 112, paddingHorizontal: 20, paddingVertical: 26, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-                <View className="items-center justify-center" style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.18)' }}>
-                    <Wrench size={28} color="#FFFFFF" />
+            <LinearGradient colors={['#2F6BFF', '#1E56E3', '#0B2A8E']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, minHeight: 128, paddingHorizontal: 20, paddingVertical: 30, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <View className="items-center justify-center" style={{ width: 60, height: 60, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.18)' }}>
+                    <Wrench size={30} color="#FFFFFF" />
                 </View>
                 <View className="flex-1">
-                    <Text className="font-outfit-bold" style={{ fontSize: 20, letterSpacing: -0.4, color: '#FFFFFF' }}>{title}</Text>
-                    <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 17, color: 'rgba(255,255,255,0.88)', marginTop: 2 }}>{subtitle}</Text>
+                    <Text className="font-outfit-bold" style={{ fontSize: 22, letterSpacing: -0.5, color: '#FFFFFF' }} numberOfLines={1} adjustsFontSizeToFit>{title}</Text>
+                    <Text className="font-outfit-regular" style={{ fontSize: 15, lineHeight: 19, color: 'rgba(255,255,255,0.88)', marginTop: 3 }}>{subtitle}</Text>
                 </View>
-                <View className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 11, backgroundColor: '#FFFFFF' }}>
-                    <ChevronRight size={18} color={C.blueDark} />
+                <View className="items-center justify-center" style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: '#FFFFFF' }}>
+                    <ChevronRight size={19} color={C.blueDark} />
                 </View>
             </LinearGradient>
         </TouchableOpacity>
     );
 }
 
-export type EmergencyItem = { id: string; label: string; icon: LucideIcon; onPress?: () => void };
-
-/**
- * The catalog's other services, three to a row. Any number of types fits: they wrap into
- * more rows, and every tile keeps the same width (the last row never stretches).
- */
-export function EmergencyRow({ label, items, horizontalInset = 40 }: { label: string; items: EmergencyItem[]; horizontalInset?: number }) {
-    const { width } = useWindowDimensions();
-    const GAP = 10;
-    const COLUMNS = 3;
-    const tileWidth = Math.floor((width - horizontalInset - GAP * (COLUMNS - 1)) / COLUMNS);
-    if (items.length === 0) return null;
+/** Filter chips for the owner's open requests: "All" plus one per group that has something, each with its count. */
+export function RequestFilterChips<T extends string>({ chips, selected, onSelect }: { chips: { id: T; label: string; count: number }[]; selected: T; onSelect: (id: T) => void }) {
     return (
-        <View>
-            <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: C.muted, marginTop: 16, marginBottom: 8 }}>{label}</Text>
-            <View className="flex-row flex-wrap" style={{ gap: GAP }}>
-                {items.map((e) => {
-                    const Icon = e.icon;
-                    return (
-                        <TouchableOpacity
-                            key={e.id}
-                            onPress={e.onPress}
-                            disabled={!e.onPress}
-                            activeOpacity={0.8}
-                            accessibilityRole="button"
-                            className="items-center"
-                            style={{ ...CARD, borderRadius: 16, width: tileWidth, paddingVertical: 12, paddingHorizontal: 6, gap: 8, opacity: e.onPress ? 1 : 0.5 }}
-                        >
-                            <View className="items-center justify-center" style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: C.blueSoft }}>
-                                <Icon size={20} color={C.blue} />
-                            </View>
-                            <Text className="font-outfit-bold text-center" style={{ fontSize: 14, lineHeight: 17, color: C.text }} numberOfLines={2}>{e.label}</Text>
-                        </TouchableOpacity>
-                    );
-                })}
-            </View>
-        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12, marginHorizontal: -4 }} contentContainerStyle={{ paddingHorizontal: 4, gap: 8 }} accessibilityRole="tablist">
+            {chips.map((chip) => {
+                const on = chip.id === selected;
+                return (
+                    <TouchableOpacity
+                        key={chip.id}
+                        onPress={() => onSelect(chip.id)}
+                        activeOpacity={0.8}
+                        accessibilityRole="tab"
+                        accessibilityState={{ selected: on }}
+                        className="flex-row items-center"
+                        style={{ minHeight: 40, paddingHorizontal: 14, borderRadius: 100, gap: 8, backgroundColor: on ? C.blue : '#E6EAF2' }}
+                        testID={`request-filter-${chip.id}`}
+                    >
+                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: on ? '#FFFFFF' : '#4A5470' }}>{chip.label}</Text>
+                        <View className="items-center justify-center rounded-full" style={{ minWidth: 22, height: 22, paddingHorizontal: 6, backgroundColor: on ? 'rgba(255,255,255,0.24)' : '#FFFFFF' }}>
+                            <Text className="font-outfit-bold" style={{ fontSize: 13, color: on ? '#FFFFFF' : '#4A5470' }}>{chip.count}</Text>
+                        </View>
+                    </TouchableOpacity>
+                );
+            })}
+        </ScrollView>
     );
 }
 
@@ -164,6 +157,49 @@ export type OwnerAttentionItem = AttentionCardData & {
 /** What needs the owner's action: one card per alert, each one can be hidden. */
 export function OwnerAttentionList({ items, hideLabel, onDismiss, restore }: { items: OwnerAttentionItem[]; hideLabel?: string; onDismiss?: (item: OwnerAttentionItem) => void; restore?: boolean }) {
     return <AttentionCards items={items} hideLabel={hideLabel} onDismiss={onDismiss ? (a) => onDismiss(a as OwnerAttentionItem) : undefined} restore={restore} />;
+}
+
+/** Several cards in a row: each is exactly as wide as the room (the next never peeks in), and dots say how many there are. */
+export function HorizontalCards({ children }: { children: ReactNode[] }) {
+    const [width, setWidth] = useState(0);
+    const [page, setPage] = useState(0);
+    // Each card's own height: the row is as tall as the card on screen, not as the tallest one, so the dots sit right under it.
+    const [heights, setHeights] = useState<Record<number, number>>({});
+    const items = Array.isArray(children) ? children : [children];
+    const many = items.length > 1;
+    const GAP = 12;
+    const current = Math.min(page, items.length - 1);
+    const rowHeight = many ? heights[current] : undefined;
+    return (
+        <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
+            {width > 0 ? (
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    scrollEnabled={many}
+                    snapToInterval={many ? width + GAP : undefined}
+                    snapToAlignment="start"
+                    disableIntervalMomentum
+                    decelerationRate="fast"
+                    nestedScrollEnabled
+                    onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / (width + GAP)))}
+                    style={rowHeight ? { height: rowHeight, flexGrow: 0 } : undefined}
+                    contentContainerStyle={{ gap: GAP, alignItems: 'flex-start' }}
+                >
+                    {items.map((c, i) => (
+                        <View key={i} style={{ width }} onLayout={(e) => { const h = Math.ceil(e.nativeEvent.layout.height); setHeights((prev) => (prev[i] === h ? prev : { ...prev, [i]: h })); }}>{c}</View>
+                    ))}
+                </ScrollView>
+            ) : null}
+            {many ? (
+                <View className="flex-row items-center justify-center" style={{ gap: 6, marginTop: 6 }} testID="request-dots">
+                    {items.slice(0, 12).map((_, i) => (
+                        <View key={i} style={{ width: i === current ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === current ? C.blue : '#D5DCEB' }} />
+                    ))}
+                </View>
+            ) : null}
+        </View>
+    );
 }
 
 export function UpcomingCard({ title, sub, statusLabel, onPress }: { title: string; sub: string; statusLabel: string; onPress: () => void }) {
@@ -192,7 +228,15 @@ export function VehicleCareCard({
     mileageText,
     mileageCta,
     onMileage,
+    vaultLabel,
+    vaultSub,
+    onVault,
 }: {
+    /** The way into the vehicle's full history. */
+    vaultLabel?: string;
+    /** A short line under the label. */
+    vaultSub?: string;
+    onVault?: () => void;
     name: ReactNode;
     /** Plate + VIN badges under the name. */
     ids?: ReactNode;
@@ -203,35 +247,54 @@ export function VehicleCareCard({
     onMileage: () => void;
 }) {
     return (
-        <View style={{ ...CARD, borderWidth: 1.5, borderColor: '#CFDDFB', overflow: 'hidden' }}>
-            <TouchableOpacity onPress={onSwitch} disabled={!canSwitch} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingVertical: 14, paddingHorizontal: 20, gap: 12 }}>
-                <View className="flex-1">
-                    <Text className="font-outfit-bold" style={{ fontSize: 16, letterSpacing: -0.3, color: C.text }} numberOfLines={1}>{name}</Text>
+        <View style={{ ...CARD, padding: 14, gap: 12 }}>
+            {/* The vehicle: name and ids on white, the switcher as a quiet round button. */}
+            <TouchableOpacity onPress={onSwitch} disabled={!canSwitch} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ paddingHorizontal: 6, paddingTop: 4, gap: 12 }}>
+                <View className="flex-1" style={{ gap: 8 }}>
+                    <Text className="font-outfit-bold" style={{ fontSize: 19, letterSpacing: -0.3, color: C.text }} numberOfLines={1}>{name}</Text>
                     {ids}
                 </View>
                 {canSwitch && (
-                    <View className="items-center justify-center" style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: C.blueSoft }}>
-                        <ChevronDown size={16} color={C.blue} />
+                    <View className="items-center justify-center" style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: C.blueSoft }}>
+                        <ChevronDown size={18} color={C.blue} />
                     </View>
                 )}
             </TouchableOpacity>
-            <View className="flex-row items-center" style={{ paddingHorizontal: 20, paddingVertical: 8, gap: 10, backgroundColor: '#F7FAFF', borderTopWidth: 1, borderTopColor: C.borderSoft }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.green }} />
-                <Text className="font-outfit-semibold flex-1" style={{ fontSize: 13, color: C.muted }} numberOfLines={1}>{mileageText}</Text>
-                {/* Update / Add as a badge, like the other quick actions. */}
-                <TouchableOpacity onPress={onMileage} hitSlop={6} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ gap: 6, minHeight: 32, paddingHorizontal: 12, borderRadius: 100, backgroundColor: C.blueSoft }} testID="mileage-badge">
-                    <Pencil size={14} color={C.blue} />
-                    <Text className="font-outfit-bold" style={{ fontSize: 14, color: C.blue }}>{mileageCta}</Text>
+            {/* Mileage: one tinted tile, the action at its end. */}
+            <View className="flex-row items-center" style={{ padding: 12, gap: 12, borderRadius: 16, backgroundColor: C.blueSofter, borderWidth: 1, borderColor: '#DCE8FF' }}>
+                <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: '#FFFFFF' }}>
+                    <Gauge size={21} color={C.blue} />
+                </View>
+                <Text className="font-outfit-bold flex-1" style={{ fontSize: 16, color: C.blueDark }} numberOfLines={1}>{mileageText}</Text>
+                <TouchableOpacity onPress={onMileage} hitSlop={6} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: 100, backgroundColor: C.blue }} testID="mileage-badge">
+                    <Pencil size={14} color="#FFFFFF" />
+                    <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#FFFFFF' }}>{mileageCta}</Text>
                 </TouchableOpacity>
             </View>
+            {onVault && vaultLabel ? (
+                <TouchableOpacity onPress={onVault} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ padding: 12, gap: 12, borderRadius: 16, backgroundColor: C.blueSofter, borderWidth: 1, borderColor: '#DCE8FF' }} testID="vehicle-vault-link">
+                    <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: '#FFFFFF' }}>
+                        <FileText size={21} color={C.blue} />
+                    </View>
+                    <View className="flex-1">
+                        <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 21, color: C.blueDark }}>{vaultLabel}</Text>
+                        {vaultSub ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: C.muted }}>{vaultSub}</Text> : null}
+                    </View>
+                    <ChevronRight size={20} color={C.blue} />
+                </TouchableOpacity>
+            ) : null}
         </View>
     );
 }
 
 export type ActivityItem = {
     id: string; title: string; sub: string; amount?: string; onPress?: () => void;
+    /** The day of the job, on a line of its own under the vehicle (joined to it, a long vehicle name cut it off). */
+    date?: string;
     /** The small label above the title: what kind of job it was. */
     kicker?: string;
+    /** The kind of job as an icon (video, scheduled, immediate); a document when none. */
+    icon?: LucideIcon;
     /** A third line with one fact about it (e.g. how it was rated), green when done and amber when it still asks something of the person. */
     meta?: { text: string; tone: 'done' | 'todo'; /** With `done`: the stars given, drawn in yellow after the text. */ stars?: number };
 };
@@ -239,22 +302,31 @@ export type ActivityItem = {
 export function RecentActivityList({ items }: { items: ActivityItem[] }) {
     return (
         <View style={{ ...CARD, overflow: 'hidden' }}>
-            {items.map((h, i) => (
+            {items.map((h, i) => {
+                const KindIcon = h.icon ?? FileText;
+                return (
                 <TouchableOpacity
                     key={h.id}
                     onPress={h.onPress}
                     disabled={!h.onPress}
                     activeOpacity={0.7}
-                    className="flex-row items-center"
+                    className="flex-row items-start"
                     style={{ paddingHorizontal: 14, paddingVertical: 13, gap: 12, borderBottomWidth: i < items.length - 1 ? 1 : 0, borderBottomColor: C.borderSoft }}
                 >
+                    {/* The icon sits at the top, next to the kicker and the title, not centred against the whole entry. */}
                     <View className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: C.blueSoft }}>
-                        <FileText size={17} color={C.blue} />
+                        <KindIcon size={17} color={C.blue} />
                     </View>
                     <View className="flex-1">
                         {h.kicker ? <Text className="font-outfit-semibold uppercase" style={{ fontSize: 11, lineHeight: 14, letterSpacing: 0.8, color: C.blue }} numberOfLines={1}>{h.kicker}</Text> : null}
-                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: C.text, marginTop: h.kicker ? 1 : 0 }} numberOfLines={1}>{h.title}</Text>
-                        <Text className="font-outfit-regular" style={{ fontSize: 13, color: C.muted, marginTop: 1 }} numberOfLines={1}>{h.sub}</Text>
+                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: C.text, marginTop: h.kicker ? 1 : 0 }} numberOfLines={2}>{h.title}</Text>
+                        {h.sub ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: C.muted, marginTop: 1 }} numberOfLines={1}>{vehicleName(h.sub)}</Text> : null}
+                        {h.date ? (
+                            <View className="flex-row items-center" style={{ gap: 5, marginTop: 1 }} testID={`recent-date-${h.id}`}>
+                                <Calendar size={12} color={C.muted} />
+                                <Text className="font-outfit-regular" style={{ fontSize: 13, color: C.muted }} numberOfLines={1}>{h.date}</Text>
+                            </View>
+                        ) : null}
                         {h.meta ? (
                             <View className="flex-row items-center" style={{ gap: 6, marginTop: 3 }}>
                                 {h.meta.tone === 'todo' ? <Clock size={13} color="#8A5A12" /> : null}
@@ -269,15 +341,17 @@ export function RecentActivityList({ items }: { items: ActivityItem[] }) {
                             </View>
                         ) : null}
                     </View>
-                    {h.amount ? <Text className="font-outfit-bold" style={{ fontSize: 17, letterSpacing: -0.2, color: C.text }}>{h.amount}</Text> : null}
+                    {h.amount ? <Text className="font-outfit-bold" style={{ fontSize: 17, letterSpacing: -0.2, color: C.text, alignSelf: 'center' }}>{h.amount}</Text> : null}
                 </TouchableOpacity>
-            ))}
+                );
+            })}
         </View>
     );
 }
 
 /** Bottom sheet used by the service picker, the vehicle switcher and the mileage editor. */
 export function OwnerSheet({ visible, title, subtitle, onClose, children, scrollBody, maxHeightFraction, fixedHeight, fixed }: { visible: boolean; title: string; subtitle?: string; onClose: () => void; children: ReactNode; /** A sheet with a text field or a long list: it fits above the keyboard and its body scrolls. */ scrollBody?: boolean; /** With `scrollBody`: the sheet is never taller than this share of the screen (0.5 = half), instead of nearly all of it. */ maxHeightFraction?: number; /** With `maxHeightFraction`: the sheet is exactly that tall from the first frame, instead of growing as its content arrives (a list that loads would otherwise slide up twice). */ fixedHeight?: boolean; /** With `scrollBody`: what stays pinned under the title while the rest scrolls (e.g. the average and the number of ratings). */ fixed?: ReactNode }) {
+    const { t } = useTranslation();
     const { height: windowHeight } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const keyboard = useKeyboardHeight();
@@ -288,6 +362,10 @@ export function OwnerSheet({ visible, title, subtitle, onClose, children, scroll
     // backdrop rides up with the sheet, which looks abrupt.
     const [mounted, setMounted] = useState(visible);
     const progress = useRef(new Animated.Value(0)).current;
+    // Built once, not on every render: the keyboard of a field that takes the focus as the sheet opens re-renders it mid-slide, and animated styles
+    // recreated at that moment left the sheet invisible (only its backdrop showed) on the phone.
+    const sheetOpacity = useMemo(() => progress.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }), [progress]);
+    const sheetShift = useMemo(() => progress.interpolate({ inputRange: [0, 1], outputRange: [scrollBody ? windowHeight : 360, 0] }), [progress, scrollBody, windowHeight]);
     useEffect(() => {
         if (visible) {
             setMounted(true);
@@ -301,7 +379,9 @@ export function OwnerSheet({ visible, title, subtitle, onClose, children, scroll
 
     return (
         <Modal supportedOrientations={MODAL_ORIENTATIONS} visible={mounted} transparent animationType="none" onRequestClose={onClose}>
-            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1 justify-end">
+            {/* Lifted by the keyboard height this component already measures: a KeyboardAvoidingView inside a Modal misses the keyboard that opens
+                while the sheet is still sliding in (a field with autoFocus), and the sheet stayed under it. */}
+            <View className="flex-1 justify-end" style={{ paddingBottom: Platform.OS === 'ios' ? keyboard : 0 }}>
                 <Animated.View pointerEvents="box-none" style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0, backgroundColor: 'rgba(11,21,48,0.32)', opacity: progress }}>
                     <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={title} />
                 </Animated.View>
@@ -312,17 +392,18 @@ export function OwnerSheet({ visible, title, subtitle, onClose, children, scroll
                         borderTopRightRadius: 28,
                         paddingHorizontal: 20,
                         paddingTop: 10,
-                        // Android draws the Modal under its navigation buttons: the sheet adds their height (iOS's 34 is the home indicator).
-                        paddingBottom: Platform.OS === 'android' ? 18 + insets.bottom : 34,
+                        // Android draws the Modal under its navigation buttons: the sheet adds their height. On iOS the home indicator's room
+                        // (34) is not needed with the keyboard right under the sheet.
+                        paddingBottom: Platform.OS === 'android' ? 18 + insets.bottom : keyboard > 0 ? 14 : 34,
                         ...(fixedHeight && maxHeight ? { height: maxHeight } : { maxHeight }),
-                        opacity: progress.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }),
-                        transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [scrollBody ? windowHeight : 360, 0] }) }],
+                        opacity: sheetOpacity,
+                        transform: [{ translateY: sheetShift }],
                     }}
                 >
                     <View className="self-center" style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: '#DCE3F0', marginBottom: 14 }} />
                     <View className="flex-row items-start justify-between" style={{ marginBottom: subtitle ? 4 : 16 }}>
                         <Text className="font-outfit-bold" style={{ fontSize: 22, letterSpacing: -0.4, color: C.text }}>{title}</Text>
-                        <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" className="items-center justify-center rounded-full" style={{ width: 28, height: 28, backgroundColor: '#EEF1F6' }}>
+                        <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} className="items-center justify-center rounded-full" style={{ width: 28, height: 28, backgroundColor: '#EEF1F6' }}>
                             <X size={15} color="#4B5563" />
                         </TouchableOpacity>
                     </View>
@@ -330,7 +411,7 @@ export function OwnerSheet({ visible, title, subtitle, onClose, children, scroll
                     {scrollBody ? fixed : null}
                     {scrollBody ? <KeyboardSheetScroll style={{ flexShrink: 1 }} resetKey={visible}>{children}</KeyboardSheetScroll> : children}
                 </Animated.View>
-            </KeyboardAvoidingView>
+            </View>
         </Modal>
     );
 }
@@ -399,15 +480,21 @@ export function MileageField({
     error?: string | null;
     onSave: () => void;
 }) {
+    // The keyboard opens once the sheet has finished sliding in: with autoFocus it rose mid-slide and the sheet was left out of sight under it.
+    const input = useRef<TextInput>(null);
+    useEffect(() => {
+        const id = setTimeout(() => input.current?.focus(), 380);
+        return () => clearTimeout(id);
+    }, []);
     return (
         <View style={{ gap: 12 }}>
             <TextInput
+                ref={input}
                 value={value}
                 onChangeText={(v) => onChange(v.replace(/[^0-9]/g, ''))}
                 keyboardType="number-pad"
                 placeholder={placeholder}
                 placeholderTextColor="#9CA3AF"
-                autoFocus
                 maxLength={7}
                 className="font-outfit-medium"
                 style={{ height: 52, fontSize: 17, color: C.text, paddingHorizontal: 16, borderRadius: 14, borderWidth: 1.5, borderColor: '#CFDDFB', backgroundColor: C.blueSofter }}

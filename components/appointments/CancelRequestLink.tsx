@@ -37,14 +37,14 @@ export function CancelRequestLink({ appointmentId, align = 'flex-end', scheduled
                 accessibilityRole="button"
                 testID="cancel-request-link"
             >
-                <Text className="font-outfit-bold text-[13px]" style={{ color: '#E53E3E' }}>{t('appointments.list.card.cancelRequest')}</Text>
+                <Text className="font-outfit-bold text-[13px]" style={{ color: '#CF6B6B' }}>{t('appointments.list.card.cancelRequest')}</Text>
             </TouchableOpacity>}
 
             <Modal supportedOrientations={MODAL_ORIENTATIONS} transparent visible={visible} animationType="fade" onRequestClose={() => setVisible(false)}>
                 <View className="flex-1 justify-center items-center bg-black/40 px-6">
                     <View className="bg-white rounded-2xl w-full p-6 items-center shadow-lg">
-                        <View className="w-16 h-16 rounded-full border-2 border-red-500 items-center justify-center mb-4">
-                            <X size={32} color="#EF4444" />
+                        <View className="w-16 h-16 rounded-full border-2 border-[#CF6B6B] items-center justify-center mb-4">
+                            <X size={32} color="#CF6B6B" />
                         </View>
                         <Text className="text-xl font-outfit-medium text-blue-900 mb-2">{t('appointments.list.cancelModalTitle')}</Text>
                         <Text className="text-gray-500 text-center font-outfit-regular mb-6">{t('appointments.list.cancelModalMessage')}</Text>

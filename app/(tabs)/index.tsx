@@ -1,7 +1,11 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { FONT } from '@/lib/ui/fonts';
 import { SwitchRoleSheet } from '@/components/profile/SwitchRoleSheet';
 import { AseStatusBadge } from '@/components/ui/AseStatusBadge';
+import { useNewPayment } from '@/hooks/useNewPayment';
+import { JOBS_ENABLED } from '@/lib/jobs';
+import { useJobOpenings } from '@/lib/jobs/hooks';
 import { VerificationBadge } from '@/components/ui/VerificationBadge';
 import { useUser } from '@/context/UserContext';
 import { useAppointments } from '@/context/AppointmentsContext';
@@ -25,7 +29,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useRouter } from 'expo-router';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { RotatingChevron } from '@/components/ui/RotatingChevron';
-import { ArrowLeftRight, Award, Globe, BadgeCheck, BadgePercent, Briefcase, Camera, Car, Check, ChevronLeft, ChevronRight, Circle, Clock, CreditCard, Crown, FileText, HelpCircle, Lock, LogOut, MapPin, Settings, User, Wallet, ShieldCheck } from 'lucide-react-native';
+import { ArrowLeftRight, Award, Globe, BadgeCheck, BadgePercent, Briefcase, BriefcaseBusiness, Camera, Car, Check, ChevronLeft, ChevronRight, Circle, Clock, CreditCard, Crown, FileText, HelpCircle, Lock, LogOut, MapPin, Settings, User, Wallet, ShieldCheck } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -33,6 +37,7 @@ import { appAlert } from '@/lib/ui/appAlert';
 import { alertOpenWork, alertRoleSwitchBlocked } from '@/lib/roles/roleSwitchMessages';
 import { MechanicStatusSheet } from '@/components/profile/MechanicStatusSheet';
 import { TYPE } from '@/lib/ui/type';
+import { mechanicStatusColor } from '@/lib/mechanicStatusUi';
 
 /** The dropdowns' motion, the same as the issue pickers: soft and short. */
 const MENU_GLIDE = LinearTransition.duration(220);
@@ -43,6 +48,9 @@ export default function ProfileScreen() {
   const { user, isLoading, updateUser, logout, switchRole } = useUser();
   const { mechanicStatus, setMechanicStatus, isUpdatingStatus } = useMechanicStatus();
   const pending = useProfilePending(user);
+  const newPayment = useNewPayment(user?.id, user?.role === 'mechanic');
+  // The job board (technician only): its row says how many openings are new.
+  const jobBoard = useJobOpenings(JOBS_ENABLED && user?.role === 'mechanic');
   const { t, i18n } = useTranslation();
 
   // Technician menu groups that are currently open (Account, Professional profile).
@@ -135,7 +143,7 @@ export default function ProfileScreen() {
     try {
       await setMechanicStatus(status);
     } catch {
-      appAlert('Update Failed', 'Could not change your availability. Please try again.');
+      appAlert(t('profile.availabilityFailedTitle'), t('profile.availabilityFailedMessage'));
     }
   };
 
@@ -202,11 +210,7 @@ export default function ProfileScreen() {
     }
   };
 
-  const getStatusColor = (status: 'available' | 'busy' | 'offline') => {
-    if (status === 'available') return '#10B981';
-    if (status === 'busy') return '#F97316';
-    return '#9CA3AF';
-  };
+  const getStatusColor = mechanicStatusColor;
 
   const statusOptions: Array<{ id: 'available' | 'busy' | 'offline', label: string, description: string }> = [
     {
@@ -227,10 +231,10 @@ export default function ProfileScreen() {
   ];
 
   return (
-    <View className="flex-1 px-6 pt-4" style={{ backgroundColor: '#F6F8FC' }}>
+    <View className="flex-1 px-[20px] pt-4" style={{ backgroundColor: '#F6F8FC' }}>
       {isLoading || !user ? (
-        <View className="flex-1 justify-center items-center">
-          <ActivityIndicator size="large" color="#0047AB" />
+        <View className="flex-1">
+          <SkeletonCards count={3} />
         </View>
       ) : (
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: tabInset }}>
@@ -245,7 +249,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* Title */}
-        <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>{t('profile.title')}</Text>
+        <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{t('profile.title')}</Text>
 
         {/* Subtitle */}
         <Text className="text-gray-500 font-outfit-regular text-base mb-8">
@@ -253,7 +257,7 @@ export default function ProfileScreen() {
         </Text>
 
         {/* User Info Card: avatar on the left, name, rating and badges on the right */}
-        <View className="bg-white rounded-3xl mb-8 flex-row items-center" style={{ padding: 16, gap: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.10, shadowRadius: 10, elevation: 5 }}>
+        <View className="bg-white rounded-3xl mb-8 flex-row items-center" style={{ padding: 16, gap: 16, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }}>
           {/* Avatar Circle with Initials or Image */}
           <View className="rounded-full justify-center items-center overflow-hidden" style={{ width: 80, height: 80, backgroundColor: '#0047AB', shadowColor: '#0047AB', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.3, shadowRadius: 10, elevation: 6 }}>
             {localProfileUri ? (
@@ -297,7 +301,7 @@ export default function ProfileScreen() {
                 ) : (
                   <Text className="font-outfit-medium" style={{ fontSize: 14, color: '#6B7490' }}>{t('appointments.list.card.noRatings')}</Text>
                 )}
-                {profileRating.ratingCount > 0 ? <ChevronRight size={16} color="#6B7490" /> : null}
+                {profileRating.ratingCount > 0 ? <ChevronRight size={18} color="#0047AB" /> : null}
               </TouchableOpacity>
             )}
 
@@ -315,7 +319,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* Language: one slim row, with both languages written out in full and the one in use filled. */}
-        <View className="bg-white rounded-2xl mb-6 flex-row items-center justify-between" style={{ paddingVertical: 10, paddingLeft: 14, paddingRight: 10, gap: 10, shadowColor: '#000', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 }} testID="profile-language-card">
+        <View className="bg-white rounded-2xl mb-6 flex-row items-center justify-between" style={{ paddingVertical: 10, paddingLeft: 14, paddingRight: 10, gap: 10, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }} testID="profile-language-card">
           <View className="flex-row items-center" style={{ gap: 10 }}>
             <Globe size={20} color="#1E56E3" />
             <Text className="font-outfit-bold" style={{ ...TYPE.body, color: '#0B1530' }}>{t('settingsMenu.language')}</Text>
@@ -344,7 +348,7 @@ export default function ProfileScreen() {
         {/* Status Block - Only for Mechanics */}
         {user?.role === 'mechanic' && (
           <View className="bg-white rounded-3xl p-6 mb-8" style={{
-            shadowColor: '#000',
+            shadowColor: '#0E2F8A',
             shadowOffset: { width: 0, height: 2 },
             shadowOpacity: 0.08,
             shadowRadius: 4,
@@ -429,11 +433,10 @@ export default function ProfileScreen() {
             key: 'switchRole',
             icon: ArrowLeftRight,
             label: t('profile.switchRole.menu'),
-            value: roleName(currentRole),
             action: () => setShowRoleSheet(true),
             busy: isSwitchingRole,
           };
-          const logout: MenuItem = { key: 'logout', icon: LogOut, label: t('profile.menu.logout'), action: askLogout, color: '#EF4444' };
+          const logout: MenuItem = { key: 'logout', icon: LogOut, label: t('profile.menu.logout'), action: askLogout, color: '#CF6B6B' };
           const technicianMenu: MenuItem[] = [
             {
               key: 'account',
@@ -459,7 +462,8 @@ export default function ProfileScreen() {
                 ...(pending.identity ? [{ key: 'identity', icon: ShieldCheck, label: t('profile.menu.identity'), route: '/verify-identity', badge: t('profile.pending.verify') }] : []),
               ],
             },
-            { key: 'wallet', icon: CreditCard, label: t('profile.menu.wallet'), route: '/payments' },
+            ...(JOBS_ENABLED ? [{ key: 'jobs', icon: BriefcaseBusiness, label: t('profile.menu.jobs'), route: '/jobs', badge: jobBoard.newCount > 0 ? t('profile.pending.new') : undefined }] : []),
+            { key: 'wallet', icon: CreditCard, label: t('profile.menu.wallet'), route: '/payments', badge: newPayment ? t('profile.pending.new') : undefined },
             { key: 'promotions', icon: BadgePercent, label: t('profile.menu.promotions'), route: '/promotions' },
             { key: 'help', icon: HelpCircle, label: t('profile.menu.help'), route: '/help' },
             { key: 'settings', icon: Settings, label: t('profile.menu.settings'), route: '/settings' },
@@ -498,7 +502,7 @@ export default function ProfileScreen() {
             return (
               <TouchableOpacity
                 key={item.key}
-                className="flex-row items-center px-6 py-4"
+                className="flex-row items-center px-[20px] py-4"
                 style={{
                   borderBottomWidth: opts.last && !(isGroup && open) ? 0 : 1,
                   borderBottomColor: '#F3F4F6',
@@ -511,10 +515,10 @@ export default function ProfileScreen() {
                   }}
                 accessibilityState={isGroup ? { expanded: open } : undefined}
               >
-                <View className={`w-12 h-12 rounded-full ${item.color ? 'bg-red-50' : 'bg-blue-50'} justify-center items-center mr-4`}>
+                <View className={`w-12 h-12 rounded-full ${item.color ? 'bg-[#FBEDED]' : 'bg-blue-50'} justify-center items-center mr-4`}>
                   <item.icon size={24} color={item.color || '#0047AB'} />
                 </View>
-                <Text className={`flex-1 font-outfit-semibold text-lg ${item.color ? 'text-red-500' : 'text-gray-900'}`}>
+                <Text className={`flex-1 font-outfit-semibold text-lg ${item.color ? 'text-[#CF6B6B]' : 'text-gray-900'}`}>
                   {item.label}
                 </Text>
                 {pendingLabel ? (
@@ -524,22 +528,23 @@ export default function ProfileScreen() {
                   </View>
                 ) : null}
                 {item.value ? (
-                  <View className="px-2.5 py-1 rounded-full mr-2" style={{ backgroundColor: '#EAF1FF' }}>
-                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: '#1E56E3' }} numberOfLines={1}>{item.value}</Text>
-                  </View>
+                  <Text className="font-outfit-bold mr-2" style={{ fontSize: 13, color: '#1E56E3' }} numberOfLines={1}>{item.value}</Text>
                 ) : null}
                 {item.busy ? (
                   <ActivityIndicator color="#0047AB" />
                 ) : isGroup ? (
-                  // Groups point right (closed) and turn down while open; direct links show no arrow.
+                  // Groups point right (closed) and turn down while open, in blue; links to a screen show the same arrow, pale.
                   <RotatingChevron open={open} />
+                ) : item.route && !item.color ? (
+                  // A link that opens a screen: the same arrow, quieter than a dropdown's blue one.
+                  <ChevronRight size={24} color="#B4BFD8" />
                 ) : null}
               </TouchableOpacity>
             );
           };
 
           return (
-        <Animated.View layout={MENU_GLIDE} className="mb-6" style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.10, shadowRadius: 10, elevation: 5 }}>
+        <Animated.View layout={MENU_GLIDE} className="mb-6" style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }}>
           <Animated.View layout={MENU_GLIDE} className="bg-white rounded-3xl overflow-hidden">
             {menuItems.map((item, index) => {
               const last = index === menuItems.length - 1;
@@ -564,7 +569,7 @@ export default function ProfileScreen() {
         })()}
 
         {/* Installed version, small, at the very bottom */}
-        <Animated.Text layout={MENU_GLIDE} className="font-outfit-regular" style={{ fontSize: 12, color: '#B4BBC9', marginTop: -12, marginBottom: 12, textAlign: 'center', letterSpacing: 0.3 }} testID="profile-app-version">
+        <Animated.Text layout={MENU_GLIDE} className="font-outfit-regular" style={{ fontSize: 13, color: '#B4BBC9', marginTop: -12, marginBottom: 12, textAlign: 'center', letterSpacing: 0.3 }} testID="profile-app-version">
           {installedVersionLabel()}
         </Animated.Text>
 

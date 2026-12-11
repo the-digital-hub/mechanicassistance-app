@@ -1,8 +1,10 @@
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import * as Sharing from 'expo-sharing';
 import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import * as WebBrowser from 'expo-web-browser';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { EarningItemCard } from '@/components/earnings/EarningItemCard';
@@ -12,7 +14,10 @@ import { EarningsSummaryCards } from '@/components/earnings/EarningsSummaryCards
 import { MembershipActivityRow, MembershipEarningsCard } from '@/components/earnings/MembershipEarnings';
 import { PayoutAccountCard } from '@/components/earnings/PayoutAccountCard';
 import { PayoutHistory } from '@/components/earnings/PayoutHistory';
+import { useUser } from '@/context/UserContext';
+import { connectDAO } from '@/lib/dao/ConnectDAO';
 import { earningsDAO } from '@/lib/dao/EarningsDAO';
+import { markPaymentsSeen } from '@/lib/payments/newPayments';
 import type { EarningsFilters } from '@/lib/dao/interfaces';
 import { useConnectStatus, useEarnings, usePayouts } from '@/lib/payments/useEarnings';
 import { TYPE } from '@/lib/ui/type';
@@ -53,6 +58,9 @@ export default function PaymentsScreen() {
 
     const connect = useConnectStatus();
     const earnings = useEarnings(query);
+    // Opening the Wallet: the payments in it are seen, so the badge in the profile menu goes away.
+    const { user } = useUser();
+    useFocusEffect(useCallback(() => { if (user?.id) void markPaymentsSeen(user.id); }, [user?.id]));
     const { payouts, reload: reloadPayouts } = usePayouts();
 
     const refresh = async () => {
@@ -83,7 +91,7 @@ export default function PaymentsScreen() {
     return (
         <ScrollView
             style={{ backgroundColor: '#F4F6FC' }}
-            contentContainerStyle={{ padding: 24, paddingBottom: 40 + tabInset }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 + tabInset }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#0047AB" />}
             testID="earnings-screen"
         >
@@ -113,7 +121,11 @@ export default function PaymentsScreen() {
                 <>
                     {connect.status?.canReceiveTransfers ? <PayoutAccountCard status={connect.status} error={connect.error} onReturn={connect.reload} /> : null}
             <Text className="text-gray-500 font-outfit-regular mb-7 mt-1" style={TYPE.helper}>{t(`${K}.howItWorks`)}</Text>
-            <PayoutHistory payouts={payouts} />
+            <PayoutHistory
+                payouts={payouts}
+                account={connect.status ? { ready: !!connect.status.canReceiveTransfers, started: !!connect.status.connected } : null}
+                onSetup={() => { void connectDAO.onboardingLink().then(({ url }) => WebBrowser.openBrowserAsync(url)).then(() => connect.reload()).catch(() => undefined); }}
+            />
                 </>
             ) : null}
 

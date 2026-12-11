@@ -410,7 +410,7 @@ export function ScreenArrived({ appointment, onStart }: { appointment: OnSiteApp
 }
 
 // ─────────── Check-in done: the scanner report is in, the assistance begins ───────────
-export function ScreenCheckinDone({ visit, vin, feasibility, onStart }: { visit: OnSiteVisit | null; /** The VIN given on the VIN step; empty or null when that step was skipped. */ vin?: string | null; /** What the technician answered to "can you resolve it on site?". */ feasibility?: 'yes' | 'parts' | 'no' | null; onStart: () => void }) {
+export function ScreenCheckinDone({ visit, vin, feasibility, extra, onStart }: { visit: OnSiteVisit | null; /** Shown under the checklist (the parts bought, when there were any). */ extra?: React.ReactNode; /** The VIN given on the VIN step; empty or null when that step was skipped. */ vin?: string | null; /** What the technician answered to "can you resolve it on site?". */ feasibility?: 'yes' | 'parts' | 'no' | null; onStart: () => void }) {
     const { t } = useTranslation();
     const k = 'appointments.checkIn.done';
     const media = visit?.media ?? [];
@@ -446,7 +446,7 @@ export function ScreenCheckinDone({ visit, vin, feasibility, onStart }: { visit:
             icon={ClipboardCheck}
             title={t(`${k}.title`)}
             subtitle={t(`${k}.subtitle`)}
-            action={t(`${k}.start`)}
+            action={t(`${k}.${extra ? 'startContinue' : 'start'}`)}
             onAction={onStart}
             testID="check-in-done"
         >
@@ -464,12 +464,13 @@ export function ScreenCheckinDone({ visit, vin, feasibility, onStart }: { visit:
                     </View>
                 ))}
             </Card>
+            {extra}
         </Milestone>
     );
 }
 
 // ─────────── Check-out start: the work is done, the last part of the visit begins ───────────
-export function ScreenCheckoutStart({ issue, workStartedAt, checklist, onStart }: { issue: string; workStartedAt: string | null; checklist?: Record<string, boolean>; onStart: () => void }) {
+export function ScreenCheckoutStart({ issue, workStartedAt, checklist, parts, onStart }: { issue: string; workStartedAt: string | null; checklist?: Record<string, boolean>; /** The parts bought and replaced during the job, when there were any. */ parts?: { count: number; total: number } | null; onStart: () => void }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.checkoutStart';
     const minutes = workStartedAt ? Math.max(1, Math.round((Date.now() - new Date(workStartedAt).getTime()) / 60000)) : null;
@@ -478,6 +479,7 @@ export function ScreenCheckoutStart({ issue, workStartedAt, checklist, onStart }
     // What the assistance covered, as done items; the final check shows how many points were ticked (grey when some were left).
     const done: { key: string; label: string; sub: string; ok: boolean }[] = [
         { key: 'fixed', label: t(`${k}.items.fixed`), sub: issue, ok: true },
+        ...(parts && parts.count > 0 ? [{ key: 'parts', label: t(`${k}.items.parts`), sub: t(`${k}.items.partsSub`, { count: parts.count, total: parts.total }), ok: true }] : []),
         ...(minutes !== null ? [{ key: 'time', label: t(`${k}.items.time`), sub: t(`${k}.minutes`, { count: minutes }), ok: true }] : []),
         { key: 'check', label: t(`${k}.items.check`), sub: t(`${k}.items.checkCount`, { done: checked, total: MAINTENANCE_ITEMS.length }), ok: allChecked },
     ];

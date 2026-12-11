@@ -132,7 +132,7 @@ export function AddressAutocomplete({
             )}
 
             {error && (
-                <Text className="font-outfit-regular text-red-500 text-[13px] mt-2">{error}</Text>
+                <Text className="font-outfit-regular text-[#CF6B6B] text-[13px] mt-2">{error}</Text>
             )}
 
             {suggestions.length > 0 && (

@@ -153,13 +153,32 @@ export default function IssueSelectionScreen() {
         });
     };
 
+    /** What was just picked folds its category away: the list is clean again and the pick stays above, as a badge. */
+    const closeAfterPick = () => {
+        cancelTimers();
+        setExpandedCategories(new Set<string>());
+        setExpandedIssues(new Set<string>());
+        setOutlineKey(null);
+    };
+
+    /** Opens a category (and, for a symptom, its issue) already showing what is ticked in it. */
+    const openCategory = (categoryKey: string, issueId?: string) => {
+        cancelTimers();
+        setSearchQuery('');
+        setExpandedCategories(new Set<string>([categoryKey]));
+        setOutlineKey(categoryKey);
+        setExpandedIssues(issueId ? new Set<string>([issueId]) : new Set<string>());
+    };
+
     const toggleDirectIssue = (id: string) => {
+        if (!directSelectedIssues.includes(id)) closeAfterPick();
         setDirectSelectedIssues(prev =>
             prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
         );
     };
 
     const toggleSymptom = (symptomId: string) => {
+        if (!selectedSymptomIds.includes(symptomId)) closeAfterPick();
         setSelectedSymptomIds(prev =>
             prev.includes(symptomId) ? prev.filter(item => item !== symptomId) : [...prev, symptomId]
         );
@@ -202,14 +221,14 @@ export default function IssueSelectionScreen() {
     ]));
 
     // The picks as badges: a direct issue by its name, a symptom as "issue · symptom".
-    const pickedChips: { key: string; label: string; onRemove: () => void }[] = catalog.flatMap(category => category.issues).flatMap((issue) => {
+    const pickedChips: { key: string; label: string; onRemove: () => void; onOpen?: () => void; parent?: string }[] = catalog.flatMap((category, categoryIndex) => category.issues.map(issue => ({ issue, categoryKey: category.id ?? `uncategorised-${categoryIndex}`, categoryName: category.id ? translatedName(category, languageId) : '' }))).flatMap(({ issue, categoryKey, categoryName }) => {
         const issueName = translatedName(issue, languageId);
         const direct = directSelectedIssues.includes(issue.id)
-            ? [{ key: `i-${issue.id}`, label: issueName, onRemove: () => toggleDirectIssue(issue.id) }]
+            ? [{ key: `i-${issue.id}`, label: issueName, parent: categoryName || undefined, onRemove: () => toggleDirectIssue(issue.id), onOpen: () => openCategory(categoryKey) }]
             : [];
         const symptoms = (issue.symptoms ?? [])
             .filter(sy => selectedSymptomIds.includes(sy.id))
-            .map(sy => ({ key: `s-${sy.id}`, label: `${issueName} · ${translatedName(sy, languageId)}`, onRemove: () => toggleSymptom(sy.id) }));
+            .map(sy => ({ key: `s-${sy.id}`, label: translatedName(sy, languageId), parent: [categoryName, issueName].filter(Boolean).join(' › '), onRemove: () => toggleSymptom(sy.id), onOpen: () => openCategory(categoryKey, issue.id) }));
         return [...direct, ...symptoms];
     });
     if (otherClean) pickedChips.push({ key: 'other', label: `${t('requestAssistance.issueSelection.other')} · ${otherClean}`, onRemove: () => setOtherText('') });
@@ -248,14 +267,14 @@ export default function IssueSelectionScreen() {
         // The same tinted page as the scheduled request: white cards stand out over it.
         <View className="flex-1" style={{ backgroundColor: SC.page }}>
             {/* Custom Header */}
-            <View className="px-6 pt-20 pb-2 flex-row items-center justify-between" style={[ROUNDED_HEADER, { paddingTop: 63 }]}>
+            <View className="px-[20px] pt-20 pb-2 flex-row items-center justify-between" style={[ROUNDED_HEADER, { paddingTop: 63 }]}>
                 <HeaderBackButton marginLeft={0} onPress={() => router.back()} />
                 <Text style={{ fontFamily: FONT.medium, fontSize: 18, color: '#1A1A1A', flex: 1, textAlign: 'center' }}>
                     {getTitle()}
                 </Text>
                 <HeaderBell />
             </View>
-            <KeyboardAwareScrollView className="flex-1 px-6 pt-4" contentContainerStyle={{ paddingBottom: 24 }}>
+            <KeyboardAwareScrollView className="flex-1 px-[20px] pt-4" contentContainerStyle={{ paddingBottom: 24 }}>
                     <RequestSteps type={params.type} step="issue" flush />
                 <View className="flex-row items-center justify-between" style={{ marginBottom: 16 }}>
                     <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>

@@ -16,14 +16,15 @@ import { paymentMethodDAO } from '@/lib/dao/PaymentMethodDAO';
 import { brandName, isExpired } from '@/lib/payments/cardLabel';
 import { RETURN_TO_BACK } from '@/lib/payments/cardRequired';
 import { TYPE } from '@/lib/ui/type';
+import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 
 /** Matches `scheme` in app.json: Stripe returns here after a 3-D Secure check. */
 const STRIPE_URL_SCHEME = 'mechanic';
 
 const CARD_SHADOW = {
-  shadowColor: '#000',
+  shadowColor: '#0E2F8A',
   shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.12,
+  shadowOpacity: 0.08,
   shadowRadius: 8,
   elevation: 6,
 };
@@ -241,7 +242,7 @@ function PaymentCardsContent() {
                     {card.expMonth && card.expYear ? (
                       <Text
                         className="font-outfit-regular text-sm"
-                        style={{ color: isExpired(card) ? '#EF4444' : '#6B7280' }}
+                        style={{ color: isExpired(card) ? '#CF6B6B' : '#6B7280' }}
                       >
                         {t(isExpired(card) ? 'paymentCards.expired' : 'paymentCards.expires', {
                           date: `${String(card.expMonth).padStart(2, '0')}/${String(card.expYear).slice(-2)}`,
@@ -258,20 +259,32 @@ function PaymentCardsContent() {
                   )}
                 </View>
 
-                <View className="flex-row justify-end gap-4 mt-3 pt-3" style={{ borderTopWidth: 1, borderTopColor: '#E1EAFB' }}>
+                <View style={{ gap: 10, marginTop: 14 }}>
                   {busyId === card.id ? (
                     <ActivityIndicator color="#0047AB" />
                   ) : (
                     <>
                       {!card.isDefault && (
-                        <TouchableOpacity onPress={() => handleSetDefault(card)} disabled={busyId !== null}>
-                          <Text className="text-blue-600 font-outfit-semibold text-sm">
+                        <TouchableOpacity
+                          onPress={() => handleSetDefault(card)}
+                          disabled={busyId !== null}
+                          activeOpacity={0.8}
+                          accessibilityRole="button"
+                          style={{ minHeight: 46, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}
+                        >
+                          <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#4A5470' }}>
                             {t('paymentCards.makeDefault')}
                           </Text>
                         </TouchableOpacity>
                       )}
-                      <TouchableOpacity onPress={() => setPendingRemoval(card)} disabled={busyId !== null}>
-                        <Text className="font-outfit-semibold text-sm" style={{ color: '#EF4444' }}>
+                      <TouchableOpacity
+                        onPress={() => setPendingRemoval(card)}
+                        disabled={busyId !== null}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                        style={{ minHeight: 46, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}
+                      >
+                        <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#CF6B6B' }}>
                           {t('paymentCards.delete')}
                         </Text>
                       </TouchableOpacity>
@@ -282,7 +295,7 @@ function PaymentCardsContent() {
             ))}
 
             {actionError && (
-              <Text className="font-outfit-regular text-sm mb-3" style={{ color: '#EF4444' }}>
+              <Text className="font-outfit-regular text-sm mb-3" style={{ color: '#CF6B6B' }}>
                 {actionError}
               </Text>
             )}
@@ -307,14 +320,14 @@ function PaymentCardsContent() {
                     borderRadius: 16,
                     textColor: '#111827',
                     placeholderColor: '#9CA3AF',
-                    textErrorColor: '#EF4444',
+                    textErrorColor: '#CF6B6B',
                     fontSize: 17,
                   }}
                   style={{ height: 52, width: '100%' }}
                 />
 
                 {formError && (
-                  <Text className="font-outfit-regular text-sm mt-2" style={{ color: '#EF4444' }}>
+                  <Text className="font-outfit-regular text-sm mt-2" style={{ color: '#CF6B6B' }}>
                     {formError}
                   </Text>
                 )}
@@ -380,7 +393,7 @@ function PaymentCardsContent() {
 
             <View className="flex-row items-start gap-2 mt-6 px-1">
               <Lock size={14} color="#9CA3AF" style={{ marginTop: 2 }} />
-              <Text className="flex-1 text-gray-400 font-outfit-regular text-[13px]">
+              <Text className="flex-1 text-[#6B7490] font-outfit-regular text-[13px]">
                 {t('paymentCards.securityNote')}
               </Text>
               <StripeInfoButton audience="customer" size={20} testID="cards-stripe-info" />
@@ -399,14 +412,14 @@ function PaymentCardsContent() {
         icon={Trash2}
         confirmText={t('paymentCards.delete')}
         cancelText={t('paymentCards.cancel')}
-        confirmButtonColor="#EF4444"
+        confirmButtonColor="#CF6B6B"
         onConfirm={handleRemove}
         onClose={() => setPendingRemoval(null)}
       />
 
       <ScrollView
         style={{ backgroundColor: '#F6F8FC' }}
-        contentContainerStyle={{ padding: 24, paddingBottom: 40 + tabInset }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 + tabInset }}
         keyboardShouldPersistTaps="handled"
       >
         {/* Section Badge */}

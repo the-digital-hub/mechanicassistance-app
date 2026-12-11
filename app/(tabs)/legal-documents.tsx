@@ -110,14 +110,14 @@ export default function LegalDocumentsScreen() {
         icon={Trash2}
         confirmText={t('setup.legalDocs.remove')}
         cancelText={t('setup.legalDocs.cancel')}
-        confirmButtonColor="#EF4444"
+        confirmButtonColor="#CF6B6B"
         onConfirm={handleRemove}
         onClose={() => setPendingRemoval(null)}
       />
 
       <ScrollView
         style={{ backgroundColor: '#F6F8FC' }}
-        contentContainerStyle={{ padding: 24, paddingBottom: 40 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 }}
       >
         {/* Section Badge */}
         <View style={{ marginTop: 8 }}>
@@ -160,7 +160,7 @@ export default function LegalDocumentsScreen() {
             ))}
 
             {documents.length === 0 && (
-              <Text className="text-gray-400 font-outfit-regular text-[15px] text-center mt-2">
+              <Text className="text-[#6B7490] font-outfit-regular text-[15px] text-center mt-2">
                 {t('setup.legalDocs.profileEmpty')}
               </Text>
             )}

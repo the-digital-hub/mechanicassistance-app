@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { useUser } from '@/context/UserContext';
+import { JOBS_ENABLED } from '@/lib/jobs';
+import { useJobAlerts } from '@/lib/jobs/hooks';
 import { useInAppAlertsEnabled } from '@/lib/notifications/inAppAlerts';
 import { useSoundEnabled } from '@/lib/notifications/sound';
 import { useVibrateEnabled } from '@/lib/notifications/vibration';
@@ -15,6 +17,9 @@ export default function NotificationsSettingsScreen() {
     const [inAppAlerts, setInAppAlerts] = useInAppAlertsEnabled();
     const [vibrate, setVibrate] = useVibrateEnabled();
     const [sound, setSound] = useSoundEnabled();
+    // Job openings alerts are the technician's, and live on the server: it is the backend that sends them.
+    const showJobs = JOBS_ENABLED && user?.role === 'mechanic';
+    const jobAlerts = useJobAlerts(showJobs);
     const [settings, setSettings] = useState({
         general: true,
         specialOffers: false,
@@ -30,7 +35,7 @@ export default function NotificationsSettingsScreen() {
     ];
 
     return (
-        <ScrollView style={{ backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 24, paddingBottom: 40 }}>
+        <ScrollView style={{ backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 }}>
             {/* Section Badge */}
             <View style={{ marginTop: 8 }}>
               <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -62,6 +67,24 @@ export default function NotificationsSettingsScreen() {
                         onValueChange={setInAppAlerts}
                         value={inAppAlerts}
                         testID="in-app-alerts-switch"
+                    />
+                </View>
+            ) : null}
+
+            {showJobs ? (
+                <View className="flex-row items-center mb-8" style={{ gap: 16 }}>
+                    <View style={{ flex: 1 }}>
+                        <Text className="font-outfit-medium text-gray-900 text-lg">{t('settingsNotifications.jobAlerts')}</Text>
+                        <Text className="font-outfit-regular text-gray-500 text-base">{t('settingsNotifications.jobAlertsHelp')}</Text>
+                    </View>
+                    <Switch
+                        trackColor={{ false: '#767577', true: '#0047AB' }}
+                        thumbColor={jobAlerts.on ? '#fff' : '#f4f3f4'}
+                        ios_backgroundColor="#E5E7EB"
+                        onValueChange={(v) => { void jobAlerts.set(v); }}
+                        value={!!jobAlerts.on}
+                        disabled={jobAlerts.on === null}
+                        testID="job-alerts-switch"
                     />
                 </View>
             ) : null}

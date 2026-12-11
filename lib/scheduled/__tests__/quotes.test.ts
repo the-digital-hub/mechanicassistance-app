@@ -26,3 +26,31 @@ describe('quotes sent on scheduled requests', () => {
         expect(quotesWaiting([a, c, gone, b], now).map((r) => r.id)).toEqual(['b', 'a', 'c']);
     });
 });
+
+describe('replyDeadline', () => {
+    const { replyDeadline } = require('../quotes');
+    it('never runs past the day and hour the job is wanted', () => {
+        expect(replyDeadline('2026-12-06T21:13:00.000Z', '2026-12-04T23:30:00.000Z')).toBe('2026-12-04T23:30:00.000Z');
+    });
+    it('keeps the window when it closes first, or when the date has no hour', () => {
+        expect(replyDeadline('2026-12-03T21:13:00.000Z', '2026-12-04T23:30:00.000Z')).toBe('2026-12-03T21:13:00.000Z');
+        expect(replyDeadline('2026-12-06T21:13:00.000Z', '2026-12-04')).toBe('2026-12-06T21:13:00.000Z');
+        expect(replyDeadline(null, '2026-12-04T23:30:00.000Z')).toBeNull();
+    });
+});
+
+describe('isOpenForQuotes', () => {
+    const { isOpenForQuotes } = require('../quotes');
+    it('a scheduled request whose quote window has closed is over', () => {
+        expect(isOpenForQuotes({ type: 'scheduled', offersCloseAt: '2026-11-22T11:00:00Z' }, now)).toBe(false);
+        expect(isOpenForQuotes({ type: 'scheduled', offersCloseAt: '2026-11-22T12:00:00Z' }, now)).toBe(false);
+    });
+    it('is open while the window is, or when it has no date', () => {
+        expect(isOpenForQuotes({ type: 'scheduled', offersCloseAt: '2026-11-22T13:00:00Z' }, now)).toBe(true);
+        expect(isOpenForQuotes({ type: 'scheduled', offersCloseAt: null }, now)).toBe(true);
+    });
+    it('other kinds of request have no window', () => {
+        expect(isOpenForQuotes({ type: 'immediate', offersCloseAt: '2026-11-22T11:00:00Z' }, now)).toBe(true);
+        expect(isOpenForQuotes({ type: 'videocall' }, now)).toBe(true);
+    });
+});

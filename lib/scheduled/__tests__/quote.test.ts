@@ -9,6 +9,7 @@ import {
     quoteProblem,
     quoteTotals,
     requestDays,
+    requestWhenParts,
     type QuoteDraft,
 } from '../provider';
 
@@ -21,7 +22,6 @@ const draft = (extra: Partial<QuoteDraft> = {}): QuoteDraft => ({
         { name: 'Wheel alignment', on: false, price: '' },
     ],
     partsIncluded: true,
-    travelFee: '',
     day: '2026-11-20',
     time: 13 * 60,
     durationId: '2h',
@@ -104,8 +104,8 @@ describe('days and times', () => {
 });
 
 describe('quote totals', () => {
-    it('adds the services that are on and the travel fee', () => {
-        const t = quoteTotals(draft({ travelFee: '25' }));
+    it('adds the services that are on and the parts', () => {
+        const t = quoteTotals(draft({ partsPrice: '25' }));
         expect(t.subtotal).toBeCloseTo(275.5);
         expect(t.total).toBeCloseTo(300.5);
         expect(t.notIncluded).toEqual(['Wheel alignment']);
@@ -126,7 +126,7 @@ describe('quote totals', () => {
 
 describe('the offer', () => {
     it('sends one final price with the slot and the warranty', () => {
-        const o = buildQuoteOffer(draft({ travelFee: '24.50' }));
+        const o = buildQuoteOffer(draft({ partsPrice: '24.50' }));
         expect(o.quoteType).toBe('final');
         expect(o.price).toBe('300.00');
         expect(o.warrantyDays).toBe(90);
@@ -141,7 +141,7 @@ describe('the offer', () => {
     });
 
     it('writes a description the owner app can read back as service lines', () => {
-        const d = buildQuoteDescription(draft({ travelFee: '25', message: 'I bring my own tools' }));
+        const d = buildQuoteDescription(draft({ partsPrice: '25', message: 'I bring my own tools' }));
         const { text, items } = splitQuoteDescription(d);
         expect(text).toContain('Quote for: Tire rotation, Brake pads.');
         expect(text).toContain('Not included: Wheel alignment.');
@@ -150,8 +150,71 @@ describe('the offer', () => {
         expect(items.filter((i) => i.quoted).map((i) => [i.name, i.total])).toEqual([
             ['Tire rotation', 60],
             ['Brake pads', 215.5],
-            ['Travel fee', 25],
+            ['Parts', 25],
         ]);
         expect(items.find((i) => i.name === 'Wheel alignment')?.quoted).toBe(false);
+    });
+});
+
+describe('availability written in other shapes', () => {
+    it('reads a window without minutes, lower case or with "to"', () => {
+        expect(parseRequestNotes('Fri, Dec 4 · 9 AM – 12 PM').window).toBe('9:00 AM – 12:00 PM');
+        expect(parseRequestNotes('Fri, Dec 4 · 9am-12pm').window).toBe('9:00 AM – 12:00 PM');
+        expect(parseRequestNotes('Fri, Dec 4 · 10:00 AM to 7:00 PM').window).toBe('10:00 AM – 7:00 PM');
+    });
+    it('falls back to the time the request date carries when the notes name no window', () => {
+        const p = parseRequestNotes('Synthetic Oil & Filter Change: please', new Date(2026, 11, 4, 10, 30).toISOString());
+        expect(p.window).toBe('');
+        expect(p.startTime).toBe('10:30 AM');
+    });
+    it('shows no start time for a bare day', () => {
+        expect(parseRequestNotes('Something', '2026-12-04T00:00:00.000Z').startTime).toBe('');
+    });
+});
+
+describe('arrivalTimes with only a start', () => {
+    it('offers nothing before the start, then each hour until 6:00 PM', () => {
+        expect(arrivalTimes('', '1:00 PM')).toEqual([780, 840, 900, 960, 1020, 1080]);
+    });
+    it('still offers the whole day when nothing is known', () => {
+        expect(arrivalTimes('')).toHaveLength(11);
+    });
+});
+
+describe('the parts charge in a quote', () => {
+    const base: QuoteDraft = { lines: [{ name: 'Oil', on: true, price: '500' }], partsIncluded: false, day: '2026-12-04', time: 780, durationId: '2h', warrantyId: '90d', message: '' };
+    it('adds the parts to the total and writes them as their own line', () => {
+        const q = { ...base, partsPrice: '200' };
+        expect(quoteTotals(q).total).toBe(700);
+        const d = buildQuoteDescription(q);
+        expect(d).toContain('Parts: $200.00.');
+        expect(d).toContain('"serviceName":"Parts"');
+    });
+    it('keeps the old wording when there is no parts charge', () => {
+        expect(buildQuoteDescription({ ...base, partsIncluded: true })).toContain('Parts included in the prices.');
+    });
+});
+
+describe('requestWhenParts', () => {
+    it('gives the whole range and the hours', () => {
+        expect(requestWhenParts('Fri, Dec 4 – Sat, Dec 5 · 9:00 AM – 12:00 PM')).toEqual({ days: 'Fri, Dec 4 – Sat, Dec 5', window: '9:00 AM – 12:00 PM', startTime: '' });
+    });
+    it('falls back to the day of the date and the start time it carries', () => {
+        const date = new Date(2026, 11, 4, 13, 0).toISOString();
+        expect(requestWhenParts('Oil: please', date)).toEqual({ days: 'Fri, Dec 4', window: '', startTime: '1:00 PM' });
+    });
+    it('is null when the request says nothing', () => {
+        expect(requestWhenParts(null, null)).toBeNull();
+    });
+});
+
+describe('formatRequestNotes', () => {
+    const { formatRequestNotes } = require('../provider');
+    it('puts a run-on note one fact per line, without tags or separators', () => {
+        const raw = 'Mon, Dec 7 – Fri, Dec 11 · 9:00 AM – 5:00 PM\n[SCHEDULED ASSISTANCE] | Modality: Mobile / On-site | Disponibilidad: Rango 2026-12-07 al 2026-12-11 (9:00 AM - 5:00 PM EST) | Zona horaria: America/New_York | Required services: Synthetic Oil & Filter Change';
+        expect(formatRequestNotes(raw)).toBe('Mon, Dec 7 – Fri, Dec 11 · 9:00 AM – 5:00 PM\nModality: Mobile / On-site\nTime zone: America/New_York\nRequired services: Synthetic Oil & Filter Change');
+    });
+    it('leaves ordinary notes alone', () => {
+        expect(formatRequestNotes('Fri, Dec 4 · 9:00 AM – 12:00 PM\nOil: low')).toBe('Fri, Dec 4 · 9:00 AM – 12:00 PM\nOil: low');
     });
 });

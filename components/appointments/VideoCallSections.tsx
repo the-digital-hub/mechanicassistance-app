@@ -141,12 +141,14 @@ export function SessionTimerNote({ minutes }: { minutes: number }) {
 }
 
 /** Technician: the customer is already in the video room, waiting. Shown above "Join video call". */
-export function CustomerInRoomCard() {
+export function CustomerInRoomCard({ when }: { when?: VideoWhen }) {
     const { t } = useTranslation();
     return (
         <InfoCard
             icon="videocam"
             tone="green"
+            tinted
+            when={when}
             // Live: the camera pulses like a radar, so it reads as someone waiting right now.
             iconNode={(
                 <View style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
@@ -162,12 +164,14 @@ export function CustomerInRoomCard() {
 }
 
 /** Technician: the customer has not opened the video room yet. Joining waits for them. */
-export function WaitingForCustomerCard() {
+export function WaitingForCustomerCard({ when }: { when?: VideoWhen }) {
     const { t } = useTranslation();
     return (
         <InfoCard
             icon="hourglass-outline"
-            tone="orange"
+            tone="blue"
+            tinted
+            when={when}
             title={t(`${K}.mechanic.waitingForCustomerTitle`)}
             body={t(`${K}.mechanic.waitingForCustomerBody`)}
             testID="waiting-for-customer"
@@ -198,7 +202,26 @@ export function JoinVideoCallButton({ onPress, rejoin = false, disabled = false 
     return <GradientButton label={t(rejoin ? `${K}.rejoin` : `${K}.join`)} icon="videocam" tone="success" onPress={onPress} testID="join-video-call" />;
 }
 
-export function InfoCard({ icon, tone, title, body, children, testID, iconNode, tinted }: {
+/** What a video call needs to say when it is (or was). */
+export type VideoWhen = { date?: string | null; startNow?: boolean; startedAt?: string | null; completedAt?: string | null };
+
+/** The "When" of a video call as a row inside a status card, under a thin line. */
+function WhenRow({ when, color }: { when: VideoWhen; color: string }) {
+    const { t, i18n } = useTranslation();
+    const booked = videoCallBookedLabel(when, i18n.language);
+    const label = booked ?? t('requestDetail.videoCallNow');
+    return (
+        <View className="flex-row items-center" style={{ gap: 10, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(11,21,48,0.08)' }} testID="video-call-when">
+            <Ionicons name="calendar-outline" size={18} color={color} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+                <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: AO.muted }}>{booked && !when.startNow ? t(`${K}.scheduledFor`).toUpperCase() : t('requestDetail.videoCallWhen')}</Text>
+                <Text className="font-outfit-bold" style={{ fontSize: 15, color: AO.text, marginTop: 1 }}>{label}</Text>
+            </View>
+        </View>
+    );
+}
+
+export function InfoCard({ icon, tone, title, body, children, testID, iconNode, tinted, when }: {
     icon: IconName;
     /** Replaces the plain icon tile (a live, animated one). */
     iconNode?: React.ReactNode;
@@ -209,6 +232,8 @@ export function InfoCard({ icon, tone, title, body, children, testID, iconNode, 
     testID?: string;
     /** The whole card takes a very soft shade of its tone (and a border of it): for the cards that say where the assistance stands. */
     tinted?: boolean;
+    /** The call's day and time, as the last row of the card (instead of a separate "When" card). */
+    when?: VideoWhen;
 }) {
     const palette = {
         blue: { bg: AO.blueSoft, fg: AO.blue },
@@ -239,6 +264,7 @@ export function InfoCard({ icon, tone, title, body, children, testID, iconNode, 
                 </View>
             </View>
             {children}
+            {when ? <WhenRow when={when} color={palette.fg} /> : null}
         </View>
     );
 }
@@ -294,8 +320,9 @@ export function ConfirmOrDisputeRow({ busy, confirmLabel, disputeLabel, onConfir
 }
 
 /** Owner: confirm / dispute card, or the outcome once it is past that. */
-export function OwnerVideoCallStatusCard({ state, mechanicName, busy, onConfirm, onNotResolved }: {
+export function OwnerVideoCallStatusCard({ state, mechanicName, busy, onConfirm, onNotResolved, when }: {
     state: VideoCallState;
+    when?: VideoWhen;
     mechanicName: string;
     busy: boolean;
     onConfirm: () => void;
@@ -305,7 +332,7 @@ export function OwnerVideoCallStatusCard({ state, mechanicName, busy, onConfirm,
     const k = `${K}.owner`;
     if (state.status === 'awaiting_confirmation') {
         return (
-            <InfoCard tinted icon="help-circle-outline" tone="blue" title={t(`${k}.awaitingTitle`)} body={t(`${k}.awaitingBody`, { name: mechanicName })} testID="owner-video-confirm-card">
+            <InfoCard tinted when={when} icon="help-circle-outline" tone="blue" title={t(`${k}.awaitingTitle`)} body={t(`${k}.awaitingBody`, { name: mechanicName })} testID="owner-video-confirm-card">
                 {!!state.finishNote && <NoteBlock label={t(`${k}.mechanicNote`)} text={state.finishNote} />}
                 <DeadlineLine deadline={state.confirmDeadline} />
                 <ConfirmOrDisputeRow
@@ -320,38 +347,39 @@ export function OwnerVideoCallStatusCard({ state, mechanicName, busy, onConfirm,
         );
     }
     if (state.status === 'disputed') {
-        return <InfoCard tinted icon="shield-checkmark-outline" tone="orange" title={t(`${k}.disputedTitle`)} body={t(`${k}.disputedBody`)} testID="owner-video-disputed" />;
+        return <InfoCard tinted when={when} icon="shield-checkmark-outline" tone="orange" title={t(`${k}.disputedTitle`)} body={t(`${k}.disputedBody`)} testID="owner-video-disputed" />;
     }
     if (state.status === 'completed' && state.currentStatus === 'not_resolved') {
-        return <InfoCard icon="card-outline" tone="gray" title={t(`${k}.notChargedTitle`)} body={t(`${k}.notChargedBody`)} testID="owner-video-not-charged" />;
+        return <InfoCard when={when} icon="card-outline" tone="gray" title={t(`${k}.notChargedTitle`)} body={t(`${k}.notChargedBody`)} testID="owner-video-not-charged" />;
     }
     // Closed and confirmed: the same card the technician sees, in the owner's words.
     if (state.status === 'completed') {
-        return <InfoCard tinted icon="checkmark-circle-outline" tone="green" title={t(`${k}.completedTitle`)} body={t(`${k}.completedBody`)} testID="owner-video-completed" />;
+        return <InfoCard tinted when={when} icon="checkmark-circle-outline" tone="green" title={t(`${k}.completedTitle`)} body={t(`${k}.completedBody`)} testID="owner-video-completed" />;
     }
     return null;
 }
 
 /** Mechanic: what happens after "Finish assistance". Renders nothing before it. */
-export function MechanicVideoCallStatusCard({ state }: { state: VideoCallState }) {
+export function MechanicVideoCallStatusCard({ state, when }: { state: VideoCallState; when?: VideoWhen }) {
     const { t } = useTranslation();
     const k = `${K}.mechanic`;
     if (state.status === 'awaiting_confirmation') {
         return (
-            <InfoCard tinted icon="hourglass-outline" tone="blue" title={t(`${k}.awaitingTitle`)} testID="mechanic-video-awaiting">
+            <InfoCard tinted when={when} icon="hourglass-outline" tone="blue" title={t(`${k}.awaitingTitle`)} testID="mechanic-video-awaiting">
                 {!!state.finishNote && <NoteBlock label={t(`${k}.yourNote`)} text={state.finishNote} />}
                 <DeadlineLine deadline={state.confirmDeadline} />
             </InfoCard>
         );
     }
     if (state.status === 'disputed') {
-        return <InfoCard tinted icon="alert-circle-outline" tone="orange" title={t(`${k}.disputedTitle`)} body={t(`${k}.disputedBody`)} testID="mechanic-video-disputed" />;
+        return <InfoCard tinted when={when} icon="alert-circle-outline" tone="orange" title={t(`${k}.disputedTitle`)} body={t(`${k}.disputedBody`)} testID="mechanic-video-disputed" />;
     }
     if (state.status === 'completed') {
         const notResolved = state.currentStatus === 'not_resolved';
         return (
             <InfoCard
                 tinted
+                when={when}
                 icon={notResolved ? 'card-outline' : 'checkmark-circle-outline'}
                 tone={notResolved ? 'gray' : 'green'}
                 title={notResolved ? t(`${K}.status.notCharged`) : t(`${k}.completedTitle`)}

@@ -24,7 +24,6 @@ import {
     SlidersHorizontal,
     Store,
     Thermometer,
-    Upload,
     User,
     Video,
     Wrench,
@@ -42,6 +41,7 @@ import { addressDisplayName } from '@/lib/address';
 import { CalendarPanel, DateField, SelectField, type SelectOption } from '@/components/scheduled/DateTime';
 import { RadiusSlider } from '@/components/scheduled/RadiusSlider';
 import type { PendingAttachment } from '@/lib/media/attachments';
+import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import {
     bookableDates,
     dateFromKey,
@@ -49,6 +49,8 @@ import {
     earliestMinutes,
     formatMinutes,
     isSameDay,
+    vehicleText,
+    windowText,
     MAX_EVIDENCE,
     MAX_SERVICES,
     timeSlots,
@@ -228,6 +230,7 @@ export function LocationStep({
                                     icon={MapPin}
                                     badge={addressDisplayName(a, t)}
                                     title={line}
+                                    compact
                                 />
                             );
                         })}
@@ -348,6 +351,12 @@ export function ServicesStep({
     const toggleService = (code: string) => {
         const has = draft.services.includes(code);
         if (!has && draft.services.length >= MAX_SERVICES) return;
+        // A pick folds its category away, as on the immediate flow: the list is clean again and the pick stays above, as a badge.
+        if (!has) {
+            cancelTimers();
+            setOpen(new Set<string>());
+            setOutlineId(null);
+        }
         patch({ services: has ? draft.services.filter((c) => c !== code) : [...draft.services, code] });
     };
 
@@ -459,7 +468,7 @@ export function AvailabilityStep({
     draft: ScheduledDraft;
     patch: Patch;
     evidence: PendingAttachment[];
-    onAddEvidence: () => void;
+    onAddEvidence: (source: 'photo' | 'video' | 'library') => void;
     onRemoveEvidence: (index: number) => void;
     now: Date;
 }) {
@@ -616,20 +625,23 @@ export function AvailabilityStep({
                         {t('scheduled.availability.evidenceTitle')} <Text className="font-outfit-semibold" style={{ color: SC.muted }}>{t('scheduled.availability.optional')}</Text>
                     </Text>
                 </View>
-                <TouchableOpacity
-                    onPress={onAddEvidence}
-                    disabled={evidence.length >= MAX_EVIDENCE}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    className="flex-row items-center justify-center"
-                    style={{ gap: 10, paddingVertical: 16, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: SC.border, backgroundColor: SC.blueSofter, opacity: evidence.length >= MAX_EVIDENCE ? 0.5 : 1 }}
-                >
-                    <Upload size={20} color={SC.blue} />
-                    <View>
-                        <Text className="font-outfit-semibold text-center" style={{ ...TYPE.cardTitle, lineHeight: 20, color: SC.text }}>{t('scheduled.availability.uploadTitle')}</Text>
-                        <Text className="font-outfit-regular text-center" style={{ ...TYPE.caption, color: SC.muted }}>{t('scheduled.availability.uploadHint')}</Text>
+                {/* The same asking as the photos step of the other requests: one blue action, the other soft, the library as a link. */}
+                {evidence.length < MAX_EVIDENCE ? (
+                    <View style={{ gap: 10 }}>
+                        <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted }}>{t('scheduled.availability.evidenceHint')}</Text>
+                        <TouchableOpacity onPress={() => onAddEvidence('photo')} activeOpacity={0.85} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 10, minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: SC.blue }} testID="evidence-photo">
+                            <Camera size={20} color="#FFFFFF" />
+                            <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t('requestAssistance.vehicleDocumentation.takePhoto')}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => onAddEvidence('video')} activeOpacity={0.85} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 10, minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }} testID="evidence-video">
+                            <Video size={20} color="#4A5470" />
+                            <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#4A5470' }}>{t('requestAssistance.vehicleDocumentation.recordVideo')}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => onAddEvidence('library')} hitSlop={8} accessibilityRole="button" className="self-center" style={{ paddingVertical: 6 }} testID="evidence-library">
+                            <Text className="font-outfit-semibold" style={{ fontSize: 15, color: SC.blue }}>{t('requestAssistance.vehicleDocumentation.fromLibrary')}</Text>
+                        </TouchableOpacity>
                     </View>
-                </TouchableOpacity>
+                ) : null}
                 {evidence.length > 0 ? (
                     <View className="flex-row flex-wrap" style={{ gap: 10 }}>
                         {evidence.map((file, i) => (
@@ -680,14 +692,6 @@ function ReviewRow({ icon: Icon, label, value, onEdit, last }: { icon: LucideIco
     );
 }
 
-/** "Fri, Nov 20 (today) · 12:30 PM – 4:30 PM", the way the review and the sent screens show the window. */
-export function windowText(draft: ScheduledDraft, now: Date, todayLabel: string): string {
-    const days = draft.date ? daysLabel(draft) : '—';
-    const today = draft.dateMode === 'exact' && draft.date && isSameDay(draft.date, now) ? ` (${todayLabel})` : '';
-    const hours = draft.fromMin != null && draft.toMin != null ? ` · ${formatMinutes(draft.fromMin)} – ${formatMinutes(draft.toMin)}` : '';
-    return `${days}${today}${hours}`;
-}
-
 export function ReviewStep({
     draft,
     services,
@@ -723,7 +727,7 @@ export function ReviewStep({
         <View style={{ gap: 16 }}>
             <StepHead eyebrow={t('scheduled.review.eyebrow')} title={t('scheduled.review.title')} sub={t('scheduled.review.sub')} />
             <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
-                <ReviewRow icon={Car} label={t('scheduled.review.vehicle')} value={draft.mileage ? `${draft.vehicleName} · ${draft.mileage} mi` : draft.vehicleName} onEdit={() => goTo(1)} />
+                <ReviewRow icon={Car} label={t('scheduled.review.vehicle')} value={vehicleText(draft.vehicleName, draft.mileage)} onEdit={() => goTo(1)} />
                 <ReviewRow icon={MapPin} label={t('scheduled.review.location')} value={locationLabel} onEdit={() => goTo(2)} />
                 {shop ? null : <ReviewRow icon={User} label={t('scheduled.review.contact')} value={contact} onEdit={() => goTo(2)} />}
                 <ReviewRow icon={Wrench} label={t('scheduled.review.services')} value={serviceLines || '—'} onEdit={() => goTo(3)} />
@@ -790,7 +794,7 @@ export function SentStep({
             </ScrollView>
             <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 }}>
                 <TouchableOpacity onPress={onView} activeOpacity={0.85} accessibilityRole="button">
-                    <LinearGradient colors={[SC.blue, SC.blueDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 15, alignItems: 'center' }}>
+                    <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 15, alignItems: 'center' }}>
                         <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#FFFFFF' }}>{t('scheduled.sent.view')}</Text>
                     </LinearGradient>
                 </TouchableOpacity>

@@ -127,7 +127,7 @@ export function EarningsFiltersBar({ value, onChange, statement }: {
                 >
                     <SlidersHorizontal size={20} color={count > 0 ? '#FFFFFF' : C.blue} />
                     {count > 0 ? (
-                        <View className="items-center justify-center" style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#E53E3E', borderWidth: 2, borderColor: '#F4F6FC' }}>
+                        <View className="items-center justify-center" style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#CF6B6B', borderWidth: 2, borderColor: '#F4F6FC' }}>
                             <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 15, color: '#FFFFFF' }}>{count}</Text>
                         </View>
                     ) : null}
@@ -183,7 +183,7 @@ function FilterSheet({ visible, onClose, value, onApply, statement }: {
             <View style={{ ...SHEET, paddingTop: 16 }} testID="earnings-filter-sheet">
                 <View className="flex-row items-center justify-between" style={{ paddingHorizontal: 20 }}>
                     <Text className="font-outfit-bold" style={{ fontSize: 22, letterSpacing: -0.4, color: C.text }}>{t(`${F}.sheetTitle`)}</Text>
-                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
+                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
                         <X size={16} color="#4B5563" />
                     </TouchableOpacity>
                 </View>
@@ -233,7 +233,7 @@ function FilterSheet({ visible, onClose, value, onApply, statement }: {
                                     {statement.busy ? <ActivityIndicator color="#4A5470" /> : <FileDown size={18} color="#4A5470" />}
                                     <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#4A5470' }}>{t('payments.actions.statementDownload')}</Text>
                                 </TouchableOpacity>
-                                <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: statement.failed ? '#B91C1C' : C.muted, marginTop: 8 }}>
+                                <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: statement.failed ? '#CF6B6B' : C.muted, marginTop: 8 }}>
                                     {statement.failed ? t('payments.actions.statementFailed') : t('payments.actions.statementHint')}
                                 </Text>
                             </Section>

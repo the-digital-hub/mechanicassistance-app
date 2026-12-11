@@ -26,7 +26,7 @@ export function timerTone(elapsed: number, limit: number): TimerTone {
 const TONES: Record<TimerTone, { fg: string; bg: string }> = {
     normal: { fg: AO.blue, bg: AO.blueSofter },
     warn: { fg: AO.orange, bg: AO.orangeSoft },
-    over: { fg: AO.red, bg: '#FDECEC' },
+    over: { fg: AO.red, bg: '#FBEDED' },
 };
 
 const RING = 128;

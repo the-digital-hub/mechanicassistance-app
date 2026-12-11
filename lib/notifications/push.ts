@@ -150,8 +150,12 @@ export interface PushData {
      */
     recipientRole?: string;
     requestId?: string;
+    /** new_request: `scheduled` for a request that is quoted (marketplace), absent for the immediate ones. */
+    assistanceType?: string;
     appointmentId?: string;
     status?: string;
+    /** job_opening / job_application_update: the opening to open. */
+    jobId?: string;
     /** chat_message_created: the chat to open (its appointment id). */
     conversationId?: string;
     /** Card of a confirmed request (MA-634); read them with `cardFromPushData`. */
@@ -174,16 +178,21 @@ export interface PushViewer {
  */
 const ROLE_OF_KIND: Partial<Record<string, PushViewer['role']>> = {
     new_request: 'mechanic',
+    job_opening: 'mechanic',
+    job_application_update: 'mechanic',
     offer_accepted: 'mechanic',
     offer_not_selected: 'mechanic',
     final_quote_approved: 'mechanic',
     final_quote_rejected: 'mechanic',
     obd_reminder: 'mechanic',
+    parts_request_approved: 'mechanic',
+    parts_request_rejected: 'mechanic',
     video_call_confirmed: 'mechanic',
     video_call_disputed: 'mechanic',
     service_confirmed: 'mechanic',
     service_disputed: 'mechanic',
     mechanic_found: 'user',
+    parts_request_created: 'user',
     request_reopened: 'user',
     final_quote_proposed: 'user',
     request_status: 'user',
@@ -218,9 +227,20 @@ export function routeForPush(data: PushData | undefined, viewer: PushViewer): Hr
     const appointmentId = data.appointmentId ?? data.requestId;
     switch (data.kind) {
         case 'new_request':
+            // A scheduled request is only visible through the marketplace: the immediate-request screen would ask
+            // GET /assistance/:id and get a 404. Its own quote screen is where the lists of Requests and Dashboard lead.
+            if (data.requestId && data.assistanceType === 'scheduled') {
+                return { pathname: '/assist/scheduled-request' as never, params: { requestId: data.requestId } };
+            }
             return data.requestId
                 ? { pathname: '/assist/[id]', params: { id: data.requestId } }
                 : '/assist';
+        case 'job_opening':
+        case 'job_application_update': // the shop answered the application (contacted / interested): the same opening, now with its name
+            // A shop near the technician posted work: the job board (the opening itself when the push says which).
+            return data.jobId
+                ? { pathname: '/job-detail' as never, params: { id: data.jobId } }
+                : ('/jobs' as never);
         case 'mechanic_found':
             return data.requestId
                 ? { pathname: '/request-assistance/mechanic-found', params: { requestId: data.requestId } }
@@ -258,6 +278,14 @@ export function routeForPush(data: PushData | undefined, viewer: PushViewer): Hr
         case 'service_dispute_resolved':
             // On-site close-out: the owner confirms or disputes the visit there;
             // the mechanic sees whether it was confirmed, disputed or settled.
+            return appointmentId
+                ? { pathname: '/appointments/[id]', params: { id: appointmentId } }
+                : '/appointments';
+        case 'parts_request_created':
+        case 'parts_request_approved':
+        case 'parts_request_rejected':
+            // The technician asks the owner to approve the parts (owner), and the answer comes back (technician):
+            // the visit's detail shows the approval card.
             return appointmentId
                 ? { pathname: '/appointments/[id]', params: { id: appointmentId } }
                 : '/appointments';

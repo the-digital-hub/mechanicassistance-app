@@ -15,7 +15,7 @@ export function KPICard({ icon: Icon, iconColor, value, label, bgColor }: KPICar
     <View
       className="flex-1 rounded-3xl p-5 items-center justify-center bg-white"
       style={{
-        shadowColor: '#000',
+        shadowColor: '#0E2F8A',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.08,
         shadowRadius: 4,

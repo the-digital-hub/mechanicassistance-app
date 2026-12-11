@@ -44,6 +44,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { ChangeBadge } from '@/components/ui/ChangeBadge';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 
 /**
  * Last step of the video-call wizard (vehicle → issue → OBD scanner → here): the owner picks
@@ -570,11 +571,11 @@ export default function VideoCallWhenScreen() {
             />
             {/* Header — same as the other wizard steps */}
             <View
-                className="px-6 pt-20 pb-2 flex-row items-center justify-between"
+                className="px-[20px] pt-20 pb-2 flex-row items-center justify-between"
                 style={[ROUNDED_HEADER, { paddingTop: 63 }]}
             >
                 <TouchableOpacity onPress={() => (showReview ? leaveReview() : router.back())} testID="when-back">
-                    <View className="rounded-full justify-center items-center" style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}>
+                    <View className="rounded-full justify-center items-center" style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}>
                         <ChevronLeft size={16} color="#0047AB" />
                     </View>
                 </TouchableOpacity>
@@ -603,7 +604,7 @@ export default function VideoCallWhenScreen() {
                 </View>
 
                 {loading ? (
-                    <ActivityIndicator size="large" color={C.blue} style={{ marginTop: 32 }} />
+                    <View style={{ marginTop: 24 }}><SkeletonCards count={2} /></View>
                 ) : loadFailed ? (
                     <View style={{ alignItems: 'center', gap: 10, marginTop: 24 }}>
                         <Text className="font-outfit-medium" style={{ color: C.muted, textAlign: 'center' }}>
@@ -636,15 +637,8 @@ export default function VideoCallWhenScreen() {
                                     {t('requestAssistance.when.durationHint')}
                                 </Text>
                             </View>
-                            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-                                {(() => {
-                                    // Columns follow how many lengths there are: up to three share one row, four make a square, and a
-                                    // longer menu goes three to a row when it divides evenly, else two. Never a lone tile stretched wide.
-                                    const list = now?.durations ?? [];
-                                    const cols = list.length <= 3 ? Math.max(1, list.length) : list.length === 4 ? 2 : list.length % 3 === 0 ? 3 : 2;
-                                    const tileWidth = cols === 1 ? '100%' : cols === 2 ? '48%' : '31%';
-                                    const tight = cols === 3;
-                                    return list.map((d) => {
+                            <View style={{ gap: 10 }}>
+                                {(now?.durations ?? []).map((d) => {
                                     const selected = duration === d.minutes;
                                     return (
                                         <TouchableOpacity
@@ -654,40 +648,38 @@ export default function VideoCallWhenScreen() {
                                             activeOpacity={0.85}
                                             accessibilityRole="radio"
                                             accessibilityState={{ selected }}
+                                            className="flex-row items-center"
                                             style={{
-                                                // Two to a row; an odd last one keeps its width instead of stretching across.
-                                                width: tileWidth,
-                                                flexGrow: 0,
-                                                minHeight: tight ? 118 : 108,
-                                                paddingVertical: 16,
-                                                paddingHorizontal: tight ? 8 : 16,
+                                                gap: 14,
+                                                paddingVertical: 14,
+                                                paddingHorizontal: 16,
                                                 borderRadius: 14,
                                                 borderWidth: 2,
                                                 borderColor: selected ? C.blue : '#E3EBFA',
-                                                backgroundColor: selected ? '#EDF3FF' : '#FAFCFF',
-                                                justifyContent: 'center',
-                                                shadowColor: '#0E2F8A',
-                                                shadowOffset: { width: 0, height: 4 },
-                                                shadowOpacity: selected ? 0.12 : 0.05,
-                                                shadowRadius: 10,
-                                                elevation: selected ? 4 : 2,
+                                                backgroundColor: selected ? '#EDF3FF' : '#FFFFFF',
                                             }}
                                             testID={`when-duration-${d.minutes}`}
                                         >
-                                            <View style={{ position: 'absolute', top: 10, right: 10, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? C.blue : '#FFFFFF', borderWidth: selected ? 0 : 2, borderColor: '#D5E1F8' }}>
-                                                {selected ? <Check size={14} color="#FFFFFF" strokeWidth={3.4} /> : null}
+                                            <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? C.blue : '#FFFFFF', borderWidth: selected ? 0 : 2, borderColor: '#D5E1F8' }}>
+                                                {selected ? <Check size={15} color="#FFFFFF" strokeWidth={3.4} /> : null}
                                             </View>
-                                            <Text className="font-outfit-bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: tight ? 28 : 30, lineHeight: 36, letterSpacing: -0.6, color: selected ? C.blue : C.ink, marginTop: tight ? 10 : 0 }}>
-                                                {d.minutes}
-                                                <Text className="font-outfit-semibold" style={{ fontSize: 17, letterSpacing: 0, color: selected ? C.blue : C.muted }}>{' min'}</Text>
-                                            </Text>
-                                            <Text className="font-outfit-bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ ...TYPE.group, color: C.blue, marginTop: 6 }} testID={`when-duration-price-${d.minutes}`}>
+                                            <View style={{ flex: 1 }}>
+                                                <Text className="font-outfit-bold" style={{ fontSize: 20, lineHeight: 26, color: selected ? C.blue : C.ink }}>
+                                                    {t('requestAssistance.when.durationValue', { count: d.minutes })}
+                                                </Text>
+                                                {/* A line about when each length fits; only the usual 15/30/45 have one. */}
+                                                {t(`requestAssistance.when.durationFit.${d.minutes}`, { defaultValue: '' }) ? (
+                                                    <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: C.muted }}>
+                                                        {t(`requestAssistance.when.durationFit.${d.minutes}`, { defaultValue: '' })}
+                                                    </Text>
+                                                ) : null}
+                                            </View>
+                                            <Text className="font-outfit-bold" style={{ fontSize: 20, lineHeight: 26, color: C.blue }} testID={`when-duration-price-${d.minutes}`}>
                                                 {`$${(optionPrices[d.minutes] ?? d.price).toFixed(2)}`}
                                             </Text>
                                         </TouchableOpacity>
                                     );
-                                    });
-                                })()}
+                                })}
                             </View>
                         </View>
                         )}
