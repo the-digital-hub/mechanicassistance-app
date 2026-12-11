@@ -4,6 +4,7 @@ import { useNotifications } from '@/context/NotificationsContext';
 import { useUser } from '@/context/UserContext';
 import { ApiError } from '@/lib/api/types';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
+import { type CardTone, type NotificationCard } from '@/lib/notifications/card';
 import { routeForPush } from '@/lib/notifications/push';
 import { useRouter } from 'expo-router';
 import {
@@ -45,6 +46,16 @@ const TONES = {
     red: { fg: '#D93636', bg: '#FDECEC' },
 } as const;
 
+// Colors of a confirmed-request card (MA-634). The server only names the tone.
+const CARD_TONES: Record<CardTone, { fg: string; bg: string }> = {
+    success: { fg: '#0E8A5F', bg: '#E6F7EF' },
+    progress: { fg: '#1E56E3', bg: '#EAF1FF' },
+    action: { fg: '#B7791F', bg: '#FFF8E1' },
+    warning: { fg: '#D9480F', bg: '#FFF0E6' },
+    danger: { fg: '#D93636', bg: '#FDECEC' },
+    info: { fg: '#4B5563', bg: '#F1F3F7' },
+};
+
 type KindIcon = { Icon: LucideIcon; tone: keyof typeof TONES };
 
 const KIND_ICON: Record<string, KindIcon> = {
@@ -69,9 +80,28 @@ const KIND_ICON: Record<string, KindIcon> = {
 
 const DEFAULT_ICON: KindIcon = { Icon: Bell, tone: 'blue' };
 
-function NotificationIcon({ kind, unread }: { kind: string; unread: boolean }) {
+/** "Step 3 of 5" with one segment per step; only for the main flow of a confirmed request. */
+function CardSteps({ card, label }: { card: NotificationCard; label: string }) {
+    if (!card.step || !card.steps) return null;
+    const { fg } = CARD_TONES[card.tone];
+    return (
+        <View style={{ marginTop: 8 }}>
+            <View className="flex-row" style={{ gap: 4 }}>
+                {Array.from({ length: card.steps }, (_, i) => (
+                    <View
+                        key={i}
+                        style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i < card.step! ? fg : '#E5E7EB' }}
+                    />
+                ))}
+            </View>
+            <Text className="font-outfit-medium" style={{ fontSize: 13, marginTop: 4, color: fg }}>{label}</Text>
+        </View>
+    );
+}
+
+function NotificationIcon({ kind, unread, card }: { kind: string; unread: boolean; card?: NotificationCard }) {
     const { Icon, tone } = KIND_ICON[kind] ?? DEFAULT_ICON;
-    const { fg, bg } = TONES[tone];
+    const { fg, bg } = card ? CARD_TONES[card.tone] : TONES[tone];
     return (
         <View style={{ position: 'relative' }}>
             <View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -378,7 +408,10 @@ export default function NotificationsScreen() {
                             >
                             <TouchableOpacity
                                 className={`px-6 py-5 border-b border-gray-50 ${notif.unread ? 'bg-blue-50/30' : ''}`}
-                                style={{ backgroundColor: notif.unread ? '#F2F7FF' : '#F6F8FC' }}
+                                style={{
+                                    backgroundColor: notif.unread ? '#F2F7FF' : '#F6F8FC',
+                                    ...(notif.card ? { borderLeftWidth: 4, borderLeftColor: CARD_TONES[notif.card.tone].fg } : null),
+                                }}
                                 onPress={() => handleNotificationPress(notif)}
                                 activeOpacity={notif.requestId ? 0.7 : 1}
                                 accessibilityActions={[{ name: 'delete', label: t('notifications.delete') }]}
@@ -387,7 +420,7 @@ export default function NotificationsScreen() {
                                 {/* The dimming is on the content, not on the row: the row keeps its own solid background, so the red of the delete swipe never shows through it. */}
                                 <View className="flex-row gap-4">
                                 {/* Icon */}
-                                <NotificationIcon kind={notif.kind} unread={notif.unread} />
+                                <NotificationIcon kind={notif.kind} unread={notif.unread} card={notif.card} />
 
                                 {/* Content: the title and the time share the first line; the text under them has the whole width. */}
                                 <View className="flex-1">
@@ -411,6 +444,12 @@ export default function NotificationsScreen() {
                                         </View>
                                     </View>
                                     <Text className="text-gray-500 font-outfit-regular text-[16.5px] leading-6" style={{ marginTop: 2 }}>{notif.body}</Text>
+                                    {notif.card && (
+                                        <CardSteps
+                                            card={notif.card}
+                                            label={t('notifications.step', { step: notif.card.step, steps: notif.card.steps })}
+                                        />
+                                    )}
                                     {callIsOver(notif) ? (
                                         <EndedPill label={t('notifications.callEnded')} />
                                     ) : null}

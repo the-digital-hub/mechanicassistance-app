@@ -31,6 +31,8 @@ export interface InboxItem {
     requestId?: string;
     appointmentId?: string;
     status?: string;
+    /** Only on the notices of a confirmed request (MA-634); validate with `parseCard`. */
+    card?: { stage: string; tone: string; step?: number; steps?: number };
     /** UTC, ISO 8601. */
     createdAt: string;
     read: boolean;
