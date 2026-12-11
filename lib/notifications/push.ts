@@ -158,6 +158,11 @@ export interface PushData {
     jobId?: string;
     /** chat_message_created: the chat to open (its appointment id). */
     conversationId?: string;
+    /** Card of a confirmed request (MA-634); read them with `cardFromPushData`. */
+    cardStage?: string;
+    cardTone?: string;
+    cardStep?: string;
+    cardSteps?: string;
 }
 
 /** Who is signed in when a push is tapped. */

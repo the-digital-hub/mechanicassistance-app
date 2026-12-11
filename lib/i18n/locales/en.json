@@ -3412,6 +3412,7 @@
     "empty": "No notifications yet",
     "emptyHint": "When a technician responds to your request, it will appear here.",
     "tapToView": "Tap to view details →",
+    "step": "Step {{step}} of {{steps}}",
     "offerEnded": "This offer is no longer available",
     "offerEndedTitle": "This offer is over",
     "offerEndedMessage": "The technician's offer was already answered, expired or the request was cancelled, so there is nothing to open. You can delete this notification.",

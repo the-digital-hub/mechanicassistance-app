@@ -3413,6 +3413,7 @@
     "empty": "Todavía no hay notificaciones",
     "emptyHint": "Cuando un mecánico responda a tu solicitud, va a aparecer acá.",
     "tapToView": "Tocá para ver detalles →",
+    "step": "Paso {{step}} de {{steps}}",
     "offerEnded": "Esta oferta ya no está disponible",
     "offerEndedTitle": "Esta oferta terminó",
     "offerEndedMessage": "La oferta del mecánico ya se respondió, venció o la solicitud se canceló, así que no hay nada para abrir. Puedes borrar esta notificación.",
