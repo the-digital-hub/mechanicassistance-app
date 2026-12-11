@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 
 import { SheetHandle } from '@/components/ui/SheetHandle';
 import { SlideModal } from '@/components/ui/SlideModal';
-import { NO_JOB_FILTERS, type JobEmployerType, type JobFilters, type JobPayUnit } from '@/lib/jobs';
+import { NO_JOB_FILTERS, type JobEmployerType, type JobFilters, type JobPayUnit, type JobWhen } from '@/lib/jobs';
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import { TYPE } from '@/lib/ui/type';
 
@@ -36,14 +36,16 @@ function Group<V extends string | number>({ label, value, options, onChange, tes
     );
 }
 
-/** Business, how it is paid and how far: chosen in the sheet, applied with "Show results". */
-export function JobFilterSheet({ visible, filters, onClose, onApply }: { visible: boolean; filters: JobFilters; onClose: () => void; onApply: (f: JobFilters) => void }) {
+/** Business, how it is paid, how far, when, specialty, experience and certifications: chosen in the sheet, applied with "Show results". */
+export function JobFilterSheet({ visible, filters, specialties, onClose, onApply }: { visible: boolean; filters: JobFilters; /** The specialties on the board: the choices of that filter (none: the group is left out). */ specialties: string[]; onClose: () => void; onApply: (f: JobFilters) => void }) {
     const { t } = useTranslation();
+    const { height } = useWindowDimensions();
     const [draft, setDraft] = useState<JobFilters>(filters);
     useEffect(() => { if (visible) setDraft(filters); }, [visible, filters]);
     const all = t('jobs.filters.all');
     const types: JobEmployerType[] = ['dealership', 'repair_shop', 'body_shop', 'other'];
     const units: JobPayUnit[] = ['hour', 'day'];
+    const whens: JobWhen[] = ['today', 'week', 'month'];
 
     return (
         <SlideModal visible={visible} onClose={onClose}>
@@ -52,12 +54,27 @@ export function JobFilterSheet({ visible, filters, onClose, onApply }: { visible
                     <SheetHandle />
                     <Text className="font-outfit-bold" style={{ ...TYPE.section, color: C.text }}>{t('jobs.filters.title')}</Text>
                 </View>
-                <Group<JobEmployerType> testID="jobs-f-type" label={t('jobs.filters.business')} value={draft.type} onChange={(type) => setDraft((d) => ({ ...d, type }))}
-                    options={[{ value: null, label: all }, ...types.map((v) => ({ value: v, label: t(`jobs.type.${v}`) }))]} />
-                <Group<JobPayUnit> testID="jobs-f-unit" label={t('jobs.filters.paid')} value={draft.unit} onChange={(unit) => setDraft((d) => ({ ...d, unit }))}
-                    options={[{ value: null, label: all }, ...units.map((v) => ({ value: v, label: t(`jobs.filters.by_${v}`) }))]} />
-                <Group<number> testID="jobs-f-miles" label={t('jobs.filters.within')} value={draft.maxMiles} onChange={(maxMiles) => setDraft((d) => ({ ...d, maxMiles }))}
-                    options={[{ value: null, label: t('jobs.filters.anyDistance') }, ...[10, 25, 50].map((v) => ({ value: v, label: t('jobs.filters.miles', { count: v }) }))]} />
+                {/* The groups scroll when there are more than the screen holds; the two buttons stay in view. */}
+                <ScrollView style={{ maxHeight: height * 0.55 }} contentContainerStyle={{ gap: 20 }} showsVerticalScrollIndicator={false}>
+                    <Group<'yes' | 'no'> testID="jobs-f-applied" label={t('jobs.filters.application')} value={draft.applied} onChange={(applied) => setDraft((d) => ({ ...d, applied }))}
+                        options={[{ value: null, label: all }, { value: 'no', label: t('jobs.filters.notApplied') }, { value: 'yes', label: t('jobs.filters.appliedTo') }]} />
+                    <Group<JobEmployerType> testID="jobs-f-type" label={t('jobs.filters.business')} value={draft.type} onChange={(type) => setDraft((d) => ({ ...d, type }))}
+                        options={[{ value: null, label: all }, ...types.map((v) => ({ value: v, label: t(`jobs.type.${v}`) }))]} />
+                    <Group<JobPayUnit> testID="jobs-f-unit" label={t('jobs.filters.paid')} value={draft.unit} onChange={(unit) => setDraft((d) => ({ ...d, unit }))}
+                        options={[{ value: null, label: all }, ...units.map((v) => ({ value: v, label: t(`jobs.filters.by_${v}`) }))]} />
+                    <Group<number> testID="jobs-f-miles" label={t('jobs.filters.within')} value={draft.maxMiles} onChange={(maxMiles) => setDraft((d) => ({ ...d, maxMiles }))}
+                        options={[{ value: null, label: t('jobs.filters.anyDistance') }, ...[10, 25, 50].map((v) => ({ value: v, label: t('jobs.filters.miles', { count: v }) }))]} />
+                    <Group<JobWhen> testID="jobs-f-when" label={t('jobs.filters.when')} value={draft.when} onChange={(when) => setDraft((d) => ({ ...d, when }))}
+                        options={[{ value: null, label: t('jobs.filters.anyTime') }, ...whens.map((v) => ({ value: v, label: t(`jobs.filters.when_${v}`) }))]} />
+                    {specialties.length > 0 ? (
+                        <Group<string> testID="jobs-f-specialty" label={t('jobs.filters.specialty')} value={draft.specialty} onChange={(specialty) => setDraft((d) => ({ ...d, specialty }))}
+                            options={[{ value: null, label: all }, ...specialties.map((v) => ({ value: v, label: v }))]} />
+                    ) : null}
+                    <Group<number> testID="jobs-f-exp" label={t('jobs.filters.experience')} value={draft.maxExperience} onChange={(maxExperience) => setDraft((d) => ({ ...d, maxExperience }))}
+                        options={[{ value: null, label: all }, { value: 0, label: t('jobs.filters.noExperience') }, ...[2, 5].map((v) => ({ value: v, label: t('jobs.filters.upToYears', { count: v }) }))]} />
+                    <Group<'none'> testID="jobs-f-certs" label={t('jobs.filters.certs')} value={draft.certs} onChange={(certs) => setDraft((d) => ({ ...d, certs }))}
+                        options={[{ value: null, label: all }, { value: 'none', label: t('jobs.filters.noCerts') }]} />
+                </ScrollView>
                 <View style={{ gap: 10 }}>
                     <TouchableOpacity onPress={() => onApply(draft)} activeOpacity={0.85} testID="jobs-filters-apply" style={{ minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: C.blue, alignItems: 'center', justifyContent: 'center' }}>
                         <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#FFFFFF' }}>{t('jobs.filters.show')}</Text>

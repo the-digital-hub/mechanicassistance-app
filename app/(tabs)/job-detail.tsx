@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View, type ViewStyle } from 'react-native';
 
 import { JobBadges, JC } from '@/components/jobs/JobCard';
+import { JobDisclaimer } from '@/components/jobs/JobDisclaimer';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 import { SheetHandle } from '@/components/ui/SheetHandle';
 import { Stars } from '@/components/offer/OfferSections';
@@ -267,7 +268,7 @@ export default function JobDetailScreen() {
                     </View>
                 )}
 
-                <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: JC.muted }}>{t('jobs.disclaimer')}</Text>
+                <JobDisclaimer />
             </KeyboardAwareScrollView>
 
             <View style={FLOATING_FOOTER}>

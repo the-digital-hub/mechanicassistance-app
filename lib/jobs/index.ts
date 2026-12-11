@@ -184,21 +184,69 @@ export interface JobFilters {
     unit: JobPayUnit | null;
     /** Farthest the opening may be, in miles. */
     maxMiles: number | null;
+    /** One of the specialties the openings on the board ask for. */
+    specialty: string | null;
+    /** How soon it starts: today, in the next 7 days, in the next 30. */
+    when: JobWhen | null;
+    /** The most years of experience the technician has to have: 0 is "no experience asked". */
+    maxExperience: number | null;
+    /** `none`: only the openings that ask for no certification. */
+    certs: 'none' | null;
+    /** Whether the technician already applied: `no` hides the ones applied to, `yes` shows only those. */
+    applied: 'yes' | 'no' | null;
 }
-export const NO_JOB_FILTERS: JobFilters = { type: null, unit: null, maxMiles: null };
+export type JobWhen = 'today' | 'week' | 'month';
+export const NO_JOB_FILTERS: JobFilters = { type: null, unit: null, maxMiles: null, specialty: null, when: null, maxExperience: null, certs: null, applied: null };
 
 /** How many filters are on (the search words do not count: they show in the field). */
 export function countJobFilters(f: JobFilters): number {
-    return [f.type, f.unit, f.maxMiles].filter((x) => x !== null).length;
+    return [f.type, f.unit, f.maxMiles, f.specialty, f.when, f.maxExperience, f.certs, f.applied].filter((x) => x !== null).length;
 }
 
+/** The distinct specialties of the openings, A to Z: the choices of the specialty filter. */
+export function specialtiesOf(items: Pick<JobOpening, 'specialty'>[]): string[] {
+    return [...new Set(items.map((o) => o.specialty?.trim()).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b));
+}
+
+const WHEN_DAYS: Record<JobWhen, number> = { today: 0, week: 7, month: 30 };
+
 /** By words (name, role, city, specialty, certification) and by the filters. An opening without a distance is not cut by the distance. */
-export function filterOpenings<T extends JobOpening>(items: T[], query: string, f: JobFilters): T[] {
+/**
+ * An opening that should no longer be listed even if the server still sends it: past its `expiresAt`, past its `applyBy`, or whose
+ * work dates (the end date, else the start date) are already behind us. The board must never show yesterday's job.
+ */
+export function isStaleOpening(o: Pick<JobOpening, 'expiresAt' | 'applyBy' | 'startsOn' | 'endsOn'>, now: Date = new Date()): boolean {
+    const exp = Date.parse(o.expiresAt);
+    if (!Number.isNaN(exp) && exp < now.getTime()) return true;
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const deadline = ymd(o.applyBy);
+    const worked = ymd(o.endsOn ?? o.startsOn);
+    return (deadline !== null && deadline.getTime() < today) || (worked !== null && worked.getTime() < today);
+}
+
+export function filterOpenings<T extends JobOpening>(items: T[], query: string, f: JobFilters, now: Date = new Date()): T[] {
     const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return items.filter((o) => {
+        if (isStaleOpening(o, now)) return false;
         if (f.type && o.employerType !== f.type) return false;
         if (f.unit && o.payUnit !== f.unit) return false;
         if (f.maxMiles !== null && o.distanceMiles != null && o.distanceMiles > f.maxMiles) return false;
+        if (f.specialty && o.specialty?.trim() !== f.specialty) return false;
+        // An opening without a start date is not cut by "when"; one that already started is still open if it has not ended.
+        if (f.when) {
+            const start = ymd(o.startsOn);
+            if (start) {
+                const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                const away = Math.round((start.getTime() - t0) / 86400000);
+                const end = ymd(o.endsOn);
+                const running = away < 0 && !!end && end.getTime() >= t0;
+                if (!running && (away < 0 || away > WHEN_DAYS[f.when])) return false;
+            }
+        }
+        if (f.maxExperience !== null && (o.experienceYears ?? 0) > f.maxExperience) return false;
+        if (f.certs === 'none' && (o.certifications?.length ?? 0) > 0) return false;
+        if (f.applied === 'yes' && !o.applied) return false;
+        if (f.applied === 'no' && o.applied) return false;
         if (words.length === 0) return true;
         const hay = [o.employerName ?? '', o.title, o.city, o.state, o.specialty, ...(o.certifications ?? [])].filter(Boolean).join(' ').toLowerCase();
         return words.every((w) => hay.includes(w));

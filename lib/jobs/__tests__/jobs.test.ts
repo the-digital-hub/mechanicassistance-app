@@ -1,5 +1,5 @@
 import { countNew } from '../hooks';
-import { NO_JOB_FILTERS, daysLeft, employerLabel, countJobFilters, daysText, filterOpenings, hoursText, payText, placeText, relativeDay, shiftHours, sortByDistance, timeText, whenText, type JobOpening } from '../index';
+import { NO_JOB_FILTERS, specialtiesOf, daysLeft, employerLabel, countJobFilters, daysText, filterOpenings, hoursText, payText, placeText, relativeDay, shiftHours, sortByDistance, timeText, whenText, type JobOpening } from '../index';
 
 const t = (key: string, o?: Record<string, unknown>) => `${key}|${o?.amount ?? ''}`;
 
@@ -98,7 +98,52 @@ describe('filterOpenings', () => {
     });
     it('counts the filters that are on', () => {
         expect(countJobFilters(NO_JOB_FILTERS)).toBe(0);
-        expect(countJobFilters({ type: 'other', unit: null, maxMiles: 10 })).toBe(2);
+        expect(countJobFilters({ ...NO_JOB_FILTERS, type: 'other', maxMiles: 10 })).toBe(2);
+        expect(countJobFilters({ ...NO_JOB_FILTERS, specialty: 'Brakes', when: 'week', maxExperience: 0, certs: 'none' })).toBe(4);
+    });
+    it('filters by specialty, when it starts, the experience asked and the certifications', () => {
+        const now = new Date(2026, 11, 10);
+        const more = [
+            o('s1', { specialty: 'Brakes', startsOn: '2026-12-10', experienceYears: null, certifications: null }),
+            o('s2', { specialty: 'Engine', startsOn: '2026-12-15', experienceYears: 3, certifications: ['ASE A5'] }),
+            o('s3', { specialty: 'Brakes', startsOn: '2027-01-20', experienceYears: 6, certifications: ['ASE Master'] }),
+            o('s4', { specialty: 'Brakes', startsOn: '2026-12-01', endsOn: '2026-12-20' }),
+            o('s5', { specialty: null, startsOn: null }),
+        ];
+        const ids = (f: Partial<typeof NO_JOB_FILTERS>) => filterOpenings(more, '', { ...NO_JOB_FILTERS, ...f }, now).map((x) => x.id);
+        expect(ids({ specialty: 'Brakes' })).toEqual(['s1', 's3', 's4']);
+        // Today: the one that starts today, the one already running, and the one without a date (it is not cut).
+        expect(ids({ when: 'today' })).toEqual(['s1', 's4', 's5']);
+        expect(ids({ when: 'week' })).toEqual(['s1', 's2', 's4', 's5']);
+        expect(ids({ when: 'month' })).toEqual(['s1', 's2', 's4', 's5']);
+        expect(ids({ maxExperience: 0 })).toEqual(['s1', 's4', 's5']);
+        expect(ids({ maxExperience: 5 })).toEqual(['s1', 's2', 's4', 's5']);
+        expect(ids({ certs: 'none' })).toEqual(['s1', 's4', 's5']);
+        expect(ids({ specialty: 'Brakes', when: 'week', certs: 'none' })).toEqual(['s1', 's4']);
+    });
+    it('never lists an opening that is already over', () => {
+        const now = new Date(2026, 11, 10, 15);
+        const ids = (list: ReturnType<typeof o>[]) => filterOpenings(list, '', NO_JOB_FILTERS, now).map((x) => x.id);
+        expect(ids([
+            o('tomorrow', { startsOn: '2026-12-11', endsOn: '2026-12-11' }),
+            o('yesterday', { startsOn: '2026-12-09', endsOn: '2026-12-09' }),
+            o('running', { startsOn: '2026-12-08', endsOn: '2026-12-12' }),
+            o('late-apply', { applyBy: '2026-12-09' }),
+            o('expired', { expiresAt: new Date(2026, 11, 9).toISOString() }),
+            o('open-ended', {}),
+        ])).toEqual(['tomorrow', 'running', 'open-ended']);
+    });
+
+    it('filters by whether the technician already applied', () => {
+        const mine = [o('p1', { applied: true }), o('p2', { applied: false }), o('p3', {})];
+        const ids = (applied: 'yes' | 'no' | null) => filterOpenings(mine, '', { ...NO_JOB_FILTERS, applied }).map((x) => x.id);
+        expect(ids('yes')).toEqual(['p1']);
+        expect(ids('no')).toEqual(['p2', 'p3']);
+        expect(ids(null)).toEqual(['p1', 'p2', 'p3']);
+        expect(countJobFilters({ ...NO_JOB_FILTERS, applied: 'no' })).toBe(1);
+    });
+    it('lists the specialties on the board once each, A to Z', () => {
+        expect(specialtiesOf([{ specialty: 'Engine' }, { specialty: ' Brakes ' }, { specialty: 'Engine' }, { specialty: null }, {}])).toEqual(['Brakes', 'Engine']);
     });
 });
 

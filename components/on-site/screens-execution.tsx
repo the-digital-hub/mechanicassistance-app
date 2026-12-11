@@ -426,13 +426,26 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
 
     const live = PARTS_APPROVAL_LIVE && !!appointmentId;
     const [request, setRequest] = React.useState<PartsRequest | null>(null);
+    const restoredFor = React.useRef<string | null>(null);
     const [sendError, setSendError] = React.useState(false);
     const applyRequest = React.useCallback((r: PartsRequest | null) => {
         setRequest(r);
         if (!r) return;
         if (r.status === 'approved') setApproval('approved');
         else if (r.status === 'pending') setApproval('sent');
-        else setApproval('idle'); // rejected / cancelled / expired: the technician can edit and send again
+        else {
+            // Rejected / cancelled / expired: the technician can edit and send again. The list and the store come back as they were sent
+            // (once, and only if nothing is picked yet), so "send again" is one tap and not a list to rebuild.
+            setApproval('idle');
+            if (restoredFor.current !== r.id) {
+                restoredFor.current = r.id;
+                setParts((ps) => (ps.some((p) => p.checked) ? ps : r.parts.map((p, i) => ({ id: `again-${i}`, label: p.label, sku: p.partNumber ?? undefined, price: p.price, checked: true }))));
+                const back: NearbyStore = { id: `again-${r.id}`, name: r.store.name, address: r.store.address, latitude: r.store.latitude, longitude: r.store.longitude, distanceMiles: 0 };
+                setNearby((ns) => ns ?? [back]);
+                setStoreIds((ids) => (ids.length > 0 ? ids : [back.id]));
+                setPicking(false);
+            }
+        }
     }, []);
     // Simulation: the owner "approves" after 2 s.
     React.useEffect(() => {
@@ -499,6 +512,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
     const partsTotal = parts.filter((p) => p.checked).reduce((s, p) => s + (p.price ?? 0), 0);
     // The owner is asked to pay for what is on the list: every part ticked needs its price before it can be sent.
     const missingPrice = parts.some((p) => p.checked && !((p.price ?? 0) > 0));
+    const sendBlocker = !parts.some((p) => p.checked) ? 'needPart' : !chosen ? 'needStore' : missingPrice ? 'needPrice' : null;
 
     const renderStore = (n: NearbyStore, i: number, list: NearbyStore[]) => {
                             const selected = storeIds.includes(n.id);
@@ -897,8 +911,15 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
             </Body>
             {keyboardOpen ? null : (
                 <ActionBar>
+                    {/* A disabled button says nothing: tell the technician the one thing still missing, and what it unlocks. */}
+                    {sendBlocker ? (
+                        <View testID="send-blocker" className="flex-row items-center justify-center" style={{ gap: 6, marginBottom: 10 }}>
+                            <Ionicons name="information-circle" size={18} color={OS.blueDark} />
+                            <Text className="font-outfit-medium" style={{ ...TYPE.helper, color: OS.blueDark, flexShrink: 1 }}>{t(`${k}.${sendBlocker}`)}</Text>
+                        </View>
+                    ) : null}
                     <PrimaryButton
-                        label={t(`${k}.sendApproval`)}
+                        label={t(`${k}.${request?.status === 'rejected' || request?.status === 'expired' ? 'sendAgain' : 'sendApproval'}`)}
                         onPress={() => void sendApproval()}
                         disabled={!parts.some((p) => p.checked) || !chosen || missingPrice}
                     />

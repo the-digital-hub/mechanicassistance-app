@@ -34,7 +34,7 @@ export default function AppointmentsScreen() {
     const { scrollProps, guard } = useScrollPressGuard();
     const { lastMessage } = useSocket();
     // A technician's quotes waiting for the customer: counted in the summary shown when nothing is coming up.
-    const quotesFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage);
+    const quotesFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage, user?.id);
 
     // Offers are not a tab: they are pinned on top of Upcoming. The tabs are what is coming and what is over.
     const [selectedTab, setSelectedTab] = useState<'upcoming' | 'past'>('upcoming');
