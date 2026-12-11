@@ -26,7 +26,7 @@ const URGENT_MS = 3 * 3_600_000;
  * `mode`: the owner can confirm right there, so the automatic confirmation is only a quiet footnote under the buttons until the last 3 hours;
  * then it becomes the orange block above them. The technician, who can only wait, always sees the block.
  */
-function AutoConfirmLine({ deadline, who, mode = 'block' }: { deadline: string | null | undefined; who: 'owner' | 'mechanic'; mode?: 'block' | 'quiet' | 'urgent' }) {
+function AutoConfirmLine({ deadline, who, mode = 'block', shop = false }: { deadline: string | null | undefined; who: 'owner' | 'mechanic'; mode?: 'block' | 'quiet' | 'urgent'; shop?: boolean }) {
     const { t, i18n } = useTranslation();
     const [now, setNow] = React.useState(() => Date.now());
     React.useEffect(() => {
@@ -59,7 +59,7 @@ function AutoConfirmLine({ deadline, who, mode = 'block' }: { deadline: string |
         <ConfirmCountdown
             deadline={deadline}
             title={t(`${K}.autoConfirmTitle`)}
-            note={(d, tm) => t(`${K}.autoConfirmNote.owner`, { date: d, time: tm })}
+            note={(d, tm) => t(shop ? `${K}.autoConfirmNote.ownerShop` : `${K}.autoConfirmNote.owner`, { date: d, time: tm })}
             style={{ marginTop: 14 }}
             testID="on-site-auto-confirm"
         />
@@ -72,7 +72,9 @@ const isCancelled = (status: string | undefined) => status === 'cancelled' || st
  * Owner of an on-site (not video call) job: confirm or dispute while it awaits
  * confirmation, then the review / no-charge outcome. Renders nothing otherwise.
  */
-export function OwnerOnSiteConfirmCard({ status, visit, busy, onConfirm, onDispute }: {
+export function OwnerOnSiteConfirmCard({ status, visit, busy, onConfirm, onDispute, shop = false }: {
+    /** In-shop work: the repair shop, not a technician, marked it finished. */
+    shop?: boolean;
     status: string | undefined;
     visit: OnSiteVisit | null;
     busy: boolean;
@@ -83,8 +85,8 @@ export function OwnerOnSiteConfirmCard({ status, visit, busy, onConfirm, onDispu
     const k = `${K}.owner`;
     if (status === 'awaiting_confirmation') {
         return (
-            <InfoCard icon="help-circle-outline" tone="blue" title={t(`${k}.awaitingTitle`)} body={t(`${k}.awaitingBody`)} testID="owner-on-site-confirm-card">
-                <AutoConfirmLine deadline={visit?.confirmDeadline} who="owner" mode="urgent" />
+            <InfoCard icon="help-circle-outline" tone="blue" title={t(shop ? `${k}.awaitingTitleShop` : `${k}.awaitingTitle`)} body={t(`${k}.awaitingBody`)} testID="owner-on-site-confirm-card">
+                <AutoConfirmLine deadline={visit?.confirmDeadline} who="owner" mode="urgent" shop={shop} />
                 <ConfirmOrDisputeRow
                     busy={busy}
                     confirmLabel={t(`${k}.confirm`)}

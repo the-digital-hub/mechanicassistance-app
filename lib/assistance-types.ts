@@ -121,19 +121,23 @@ export const assistanceTypeRoute = (item: AssistanceTypeCatalogItem) => {
  * The catalog plus the language id its translations are keyed by. Starts from
  * FALLBACK_TYPES and keeps it if the request fails.
  */
+// What the last visit loaded, kept while the app runs: coming back to the screen starts from it, so the list does not change shape again.
+const memo: { types: AssistanceTypeCatalogItem[] | null; languageIds: Record<string, number | null> } = { types: null, languageIds: {} };
+
 export function useAssistanceTypeCatalog() {
     const { i18n } = useTranslation();
     const language = i18n.language;
 
-    const [types, setTypes] = useState<AssistanceTypeCatalogItem[]>(FALLBACK_TYPES);
-    const [loading, setLoading] = useState(true);
-    const [languageId, setLanguageId] = useState<number | null>(null);
+    const [types, setTypes] = useState<AssistanceTypeCatalogItem[]>(memo.types ?? FALLBACK_TYPES);
+    const [loading, setLoading] = useState(!memo.types);
+    const [languageId, setLanguageId] = useState<number | null>(memo.languageIds[language] ?? null);
 
     useEffect(() => {
         let mounted = true;
         (async () => {
             try {
                 const data = await assistanceTypeDAO.getCatalog();
+                if (Array.isArray(data) && data.length > 0) memo.types = data;
                 if (mounted && Array.isArray(data) && data.length > 0) setTypes(data);
             } catch (err) {
                 console.warn('Could not load the assistance type catalog; using fallback list', err);
@@ -149,6 +153,7 @@ export function useAssistanceTypeCatalog() {
     useEffect(() => {
         let mounted = true;
         getLanguageId(language).then(id => {
+            memo.languageIds[language] = id;
             if (mounted) setLanguageId(id);
         });
         return () => {

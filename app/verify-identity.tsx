@@ -5,7 +5,6 @@ import { verificationDAO } from "@/lib/dao/VerificationDAO";
 import { startVerification } from "@didit-protocol/sdk-react-native";
 import { AlertCircle, BadgeCheck, Hourglass, ShieldCheck, X, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { CONFIRM_GRADIENT } from "@/lib/ui/floatingFooter";
 import { SETUP_BG, SETUP_GRADIENT, SetupFooter, SetupHeading } from "@/components/setup/SetupKit";
 import { EmptyStateIcon } from "@/components/ui/EmptyStateIcon";
 import { IdentityConsent, IdentitySteps } from "@/components/setup/IdentityIntro";
@@ -160,7 +159,7 @@ export default function VerificationPendingScreen() {
   // only continues. No "check again" next to a start button: the screen updates itself when the decision arrives.
   const primary =
     variant === "approved"
-      ? { label: t("verification.continueButton"), onPress: leave, loading: false, gradient: CONFIRM_GRADIENT, chevron: true }
+      ? { label: t("verification.continueButton"), onPress: leave, loading: false, gradient: SETUP_GRADIENT, chevron: true }
       : canRetry
         ? {
             label: t(variant === "declined" ? "verification.retryButton" : variant === "inProgress" ? "verification.resumeButton" : "verification.startButton"),
@@ -209,9 +208,9 @@ export default function VerificationPendingScreen() {
         )}
 
         {variant === "declined" && declineReason && (
-          <View className="flex-row items-center" style={{ gap: 12, padding: 14, borderRadius: 16, backgroundColor: "#FEF2F2", borderWidth: 1, borderColor: "#FBD5D5" }}>
+          <View className="flex-row items-center" style={{ gap: 12, padding: 14, borderRadius: 16, backgroundColor: "#FBEDED", borderWidth: 1, borderColor: "#FBD5D5" }}>
             <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: "#FDE2E2" }}>
-              <AlertCircle size={22} color="#DC2626" />
+              <AlertCircle size={22} color="#CF6B6B" />
             </View>
             <Text className="flex-1 font-outfit-semibold" style={{ ...TYPE.helper, color: "#B42318" }}>
               {t("verification.declinedReason", { reason: declineReason })}

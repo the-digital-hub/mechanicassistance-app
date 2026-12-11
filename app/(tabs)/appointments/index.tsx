@@ -14,7 +14,7 @@ import { quotesWaiting } from '@/lib/scheduled/quotes';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
 import { ScrollPressGuardContext, useScrollPressGuard } from '@/hooks/useScrollPressGuard';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Trash2, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Modal, Text, TouchableOpacity, View } from 'react-native';
@@ -146,7 +146,7 @@ export default function AppointmentsScreen() {
                         </View>
 
                         {/* Title */}
-                        <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>{t(user?.role === 'mechanic' ? 'appointments.list.title' : 'appointments.list.titleOwner')}</Text>
+                        <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{t(user?.role === 'mechanic' ? 'appointments.list.title' : 'appointments.list.titleOwner')}</Text>
                         <Text className="text-gray-500 font-outfit-regular text-base" style={{ marginBottom: 8 }}>{t('appointments.list.subtitle')}</Text>
 
                         {/* Tab switcher: Upcoming and Past, always, so the history is one tap away and never the first thing shown */}
@@ -178,18 +178,21 @@ export default function AppointmentsScreen() {
                         <AppointmentCard
                             appointment={item}
                             onCancel={handleCancelRequest}
+                            reserveRight={activeTab === 'past' && isCancelledStatus(item.status) ? 40 : 0}
                         />
                         {activeTab === 'past' && isCancelledStatus(item.status) ? (
+                            // The X at the top right of the card, like the other cards that can be hidden: it asks first, then takes the card off the list.
                             <TouchableOpacity
                                 onPress={() => setRemoveId(item.id)}
-                                activeOpacity={0.85}
+                                hitSlop={10}
+                                activeOpacity={0.7}
                                 accessibilityRole="button"
-                                className="flex-row items-center justify-center"
-                                style={{ gap: 8, height: 44, borderTopWidth: 1, borderTopColor: '#EEF1F7' }}
+                                accessibilityLabel={t('appointments.list.removeCancelled')}
+                                className="items-center justify-center"
+                                style={{ position: 'absolute', top: 14, right: 34, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(11,21,48,0.07)' }}
                                 testID={`remove-cancelled-${item.id}`}
                             >
-                                <Trash2 size={18} color="#B4584F" />
-                                <Text className="font-outfit-semibold" style={{ fontSize: 15, color: '#B4584F' }}>{t('appointments.list.removeCancelled')}</Text>
+                                <X size={16} color="#4B5563" />
                             </TouchableOpacity>
                         ) : null}
                     </View>
@@ -265,8 +268,8 @@ export default function AppointmentsScreen() {
             >
                 <View className="flex-1 justify-center items-center bg-black/40 px-6">
                     <View className="bg-white rounded-2xl w-full p-6 items-center shadow-lg">
-                        <View className="w-16 h-16 rounded-full border-2 border-red-500 items-center justify-center mb-4">
-                            <X size={32} color="#EF4444" />
+                        <View className="w-16 h-16 rounded-full border-2 border-[#CF6B6B] items-center justify-center mb-4">
+                            <X size={32} color="#CF6B6B" />
                         </View>
 
                         <Text className="text-xl font-outfit-bold text-blue-900 mb-2">{t('appointments.list.cancelModalTitle')}</Text>

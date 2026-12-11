@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowRight, Calendar, Car, Clock, CreditCard, ShieldCheck, Store, Home, Wrench } from 'lucide-react-native';
+import { ArrowRight, Calendar, Car, Clock, CreditCard, Home, Plus, ShieldCheck, Store, Wrench } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -71,7 +71,6 @@ export function WaitingHub({
         return () => clearInterval(id);
     }, []);
     const { h, m, s } = countdownParts(closeAt, now);
-    const pct = elapsedShare(createdAt, closeAt, now);
     const icons = { vehicle: Car, shop: Store, home: Home, when: Calendar } as const;
 
     return (
@@ -95,34 +94,32 @@ export function WaitingHub({
                     <Text className="font-outfit-bold" style={{ fontSize: 20, color: 'rgba(255,255,255,0.85)', fontVariant: ['tabular-nums'] }}>:{pad(s)}</Text>
                 </View>
                 <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: 'rgba(255,255,255,0.9)', marginTop: 4 }}>{t('scheduledOffers.hub.leftNote')}</Text>
-                <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.22)', marginTop: 14, overflow: 'hidden' }}>
-                    <View style={{ width: `${Math.round(pct * 100)}%`, height: '100%', borderRadius: 3, backgroundColor: '#FFFFFF' }} />
-                </View>
                 {!closed ? (
-                    <TouchableOpacity onPress={onExtend} disabled={busy} accessibilityRole="button" style={{ alignSelf: 'flex-start', marginTop: 12, opacity: busy ? 0.6 : 1 }}>
-                        <Text className="font-outfit-bold" style={{ fontSize: 13, color: '#FFFFFF', textDecorationLine: 'underline' }}>{extendLabel}</Text>
+                    <TouchableOpacity onPress={onExtend} disabled={busy} accessibilityRole="button" className="flex-row items-center self-start rounded-full" style={{ gap: 6, marginTop: 16, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: 'rgba(255,255,255,0.18)', opacity: busy ? 0.6 : 1 }}>
+                        <Plus size={15} color="#FFFFFF" strokeWidth={2.6} />
+                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#FFFFFF' }}>{extendLabel}</Text>
                     </TouchableOpacity>
                 ) : null}
             </LinearGradient>
 
-            <View style={{ ...CARD_STYLE, padding: 14, gap: 14, borderWidth: 1.5, borderColor: SC.blue }}>
-                <View className="flex-row items-center" style={{ gap: 12 }}>
-                    <View className="items-center justify-center" style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: SC.blueSoft }}><CreditCard size={23} color={SC.blue} /></View>
+            <View style={{ ...CARD_STYLE, padding: 20, gap: 20, borderWidth: 1.5, borderColor: SC.blue }}>
+                <View className="flex-row items-center" style={{ gap: 16 }}>
+                    <View className="items-center justify-center" style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: SC.blueSoft }}><CreditCard size={26} color={SC.blue} /></View>
                     <View className="flex-1">
                         {offerCount > 0 ? (
-                            <View className="flex-row items-baseline" style={{ gap: 5 }}>
-                                <Text className="font-outfit-bold" style={{ fontSize: 26, letterSpacing: -0.8, lineHeight: 28, color: SC.blue }}>{offerCount}</Text>
-                                <Text className="font-outfit-bold" style={{ fontSize: 16, color: SC.text }}>{t('scheduledOffers.hub.offersReceived', { count: offerCount })}</Text>
+                            <View className="flex-row items-baseline" style={{ gap: 8 }}>
+                                <Text className="font-outfit-bold" style={{ fontSize: 34, letterSpacing: -1, lineHeight: 38, color: SC.blue }}>{offerCount}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 19, lineHeight: 24, color: SC.text }}>{t('scheduledOffers.hub.offersReceived', { count: offerCount })}</Text>
                             </View>
                         ) : (
-                            <Text className="font-outfit-bold" style={{ fontSize: 16, color: SC.text }}>{t('scheduledOffers.hub.noOffers')}</Text>
+                            <Text className="font-outfit-bold" style={{ fontSize: 19, lineHeight: 24, color: SC.text }}>{t('scheduledOffers.hub.noOffers')}</Text>
                         )}
-                        <View className="flex-row items-center flex-wrap" style={{ gap: 8, marginTop: 5 }}>
-                            <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.muted }}>{offerCount > 0 ? t('scheduledOffers.hub.latest') : t('scheduledOffers.hub.reviewing')}</Text>
+                        <View className="flex-row items-center flex-wrap" style={{ gap: 10, marginTop: 10 }}>
+                            <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: SC.muted }}>{offerCount > 0 ? t('scheduledOffers.hub.latest') : t('scheduledOffers.hub.reviewing')}</Text>
                             {offerCount > 0 && latestAgo ? (
-                                <View className="flex-row items-center rounded-full" style={{ gap: 4, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: SC.blueSoft }}>
-                                    <Clock size={11} color={SC.blue} />
-                                    <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.blue }}>{latestAgo}</Text>
+                                <View className="flex-row items-center rounded-full" style={{ gap: 5, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: SC.blueSoft }}>
+                                    <Clock size={13} color={SC.blue} />
+                                    <Text className="font-outfit-bold" style={{ fontSize: 14, color: SC.blue }}>{latestAgo}</Text>
                                 </View>
                             ) : null}
                         </View>
@@ -130,8 +127,8 @@ export function WaitingHub({
                 </View>
                 {offerCount > 0 ? (
                     <TouchableOpacity onPress={onCompare} activeOpacity={0.85} accessibilityRole="button">
-                        <LinearGradient colors={[SC.blue, SC.blueDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
-                            <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t('scheduledOffers.hub.compare')}</Text>
+                        <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 17, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}>
+                            <Text className="font-outfit-bold" style={{ fontSize: 17, color: '#FFFFFF' }}>{t('scheduledOffers.hub.compare')}</Text>
                             <ArrowRight size={16} color="#FFFFFF" strokeWidth={2.4} />
                         </LinearGradient>
                     </TouchableOpacity>

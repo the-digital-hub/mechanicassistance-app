@@ -74,7 +74,7 @@ export function CheckInCodeCard({ appointmentId, status }: { appointmentId: stri
                     <ActivityIndicator color="#1E56E3" />
                 </View>
             ) : state === 'error' || !code ? (
-                <Text className="font-outfit-medium text-[13px] mt-4" style={{ color: '#E53E3E' }}>{t('appointments.customerCheckIn.unavailable')}</Text>
+                <Text className="font-outfit-medium text-[13px] mt-4" style={{ color: '#CF6B6B' }}>{t('appointments.customerCheckIn.unavailable')}</Text>
             ) : (
                 <View className="items-center">
                     <View style={{ marginTop: 16, padding: 12, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E4EAF5' }}>

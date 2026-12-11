@@ -2,30 +2,43 @@ import { Button } from '@/components/ui/Button';
 import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
 import { useUser } from '@/context/UserContext';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
+import { MEMBERSHIP_FREE_AT_LAUNCH } from '@/lib/membership/launch';
 import { ownerVehiclePrice } from '@/lib/membership/plan';
 import { hasVin } from '@/lib/vehicles/duplicateVin';
 import { Vehicle } from '@/lib/dao/interfaces';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from "expo-router/react-navigation";
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, FileText } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { VehicleIdsRow } from '@/components/scheduled/ui';
-import { VehicleForm, VehicleFormPayload } from '@/components/vehicles/VehicleForm';
+import { VehicleForm, VehicleFormPayload, type VehicleFormSection } from '@/components/vehicles/VehicleForm';
 import { VehicleFormHeader } from '@/components/vehicles/vehicleFormDesign';
 import { appAlert } from '@/lib/ui/appAlert';
 import { VehicleTitle, vehicleLine } from '@/components/ui/VehicleTitle';
 
-export default function VehiclesScreen() {
+/**
+ * The tab navigator keeps a screen it already has and only swaps its params, so a link that opens a vehicle's form would land on whatever the
+ * last visit left. Keyed by what it was opened with, the screen starts over each time.
+ */
+export default function VehiclesRoute() {
+    const { add, edit, section } = useLocalSearchParams<{ add?: string; edit?: string; section?: string }>();
+    return <VehiclesScreen key={`${add ?? ''}|${edit ?? ''}|${section ?? ''}`} />;
+}
+
+function VehiclesScreen() {
     const router = useRouter();
     const { t } = useTranslation();
     const { user } = useUser();
     // Opened from "Add vehicle" (a request, the plan): it lands straight on the form and goes back to where it came from when done.
-    const { add } = useLocalSearchParams<{ add?: string }>();
+    // Or from a tip ("add your tire size"): `edit` is a vehicle's id, `section` the part of its form to open on.
+    const { add, edit, section } = useLocalSearchParams<{ add?: string; edit?: string; section?: string }>();
+    const formSection = (['info', 'technical', 'tires', 'insurance', 'additional'] as const).find((s) => s === section);
     const openedToAdd = add === '1';
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -80,6 +93,12 @@ export default function VehiclesScreen() {
         try {
             const data = await vehicleDAO.getByUser(user.id);
             setVehicles(data);
+            // Opened to edit one vehicle: its form is the first thing shown.
+            const wanted = edit ? data.find((v) => v.id === edit) : undefined;
+            if (wanted) {
+                setEditingVehicle(wanted);
+                setIsEditing(true);
+            }
         } catch (error) {
             console.error('Failed to load vehicles', error);
         } finally {
@@ -108,7 +127,7 @@ export default function VehiclesScreen() {
             } else {
                 await vehicleDAO.create({ userId: user.id, ...payload });
                 // The owner's plan is per vehicle with a VIN: say what this one adds, bonus included.
-                if (user.role !== 'mechanic' && payload.vin?.trim()) addedPrice = ownerVehiclePrice(vehicles.filter((v) => v.vin?.trim()).length);
+                if (!MEMBERSHIP_FREE_AT_LAUNCH && user.role !== 'mechanic' && payload.vin?.trim()) addedPrice = ownerVehiclePrice(vehicles.filter((v) => v.vin?.trim()).length);
             }
             closeForm();
             loadVehicles();
@@ -164,8 +183,8 @@ export default function VehiclesScreen() {
 
     if (isLoading) {
         return (
-            <View className="flex-1 bg-white justify-center items-center">
-                <ActivityIndicator size="large" color="#0047AB" />
+            <View className="flex-1 bg-white" style={{ padding: 20 }}>
+                <SkeletonCards count={3} />
             </View>
         );
     }
@@ -175,6 +194,7 @@ export default function VehiclesScreen() {
             <VehicleForm
                 topInset={32}
                 key={editingVehicle?.id ?? 'new'}
+                openSection={editingVehicle && editingVehicle.id === edit ? formSection : undefined}
                 initialValue={editingVehicle ?? undefined}
                 submitLabel={t('vehicles.saveVehicle')}
                 submitting={isSaving}
@@ -191,7 +211,7 @@ export default function VehiclesScreen() {
     }
 
     return (
-        <View className="flex-1 px-6 pt-4" style={{ backgroundColor: '#F6F8FC' }}>
+        <View className="flex-1 px-[20px] pt-4" style={{ backgroundColor: '#F6F8FC' }}>
             {/* Section Badge */}
             <View style={{ marginTop: 18 }}>
               <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -221,14 +241,29 @@ export default function VehiclesScreen() {
                         <TouchableOpacity
                             key={v.id}
                             onPress={() => handleEditVehicle(v)}
-                            className="bg-white rounded-2xl p-5 mb-4 border border-gray-300 flex-row items-center"
+                            className="bg-white p-5 mb-4 flex-row items-center"
+                            style={{ borderRadius: 20, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }}
                         >
-                            <View className="flex-1">
-                                <Text className="text-lg font-outfit-bold text-[#0F172A] uppercase"><VehicleTitle vehicle={v} /></Text>
-                                <VehicleIdsRow plate={v.plate} vin={v.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} />
+                            <View className="flex-1" style={{ paddingRight: 40 }}>
+                                <Text className="text-lg font-outfit-bold text-[#0F172A]"><VehicleTitle vehicle={v} /></Text>
+                                <VehicleIdsRow plate={v.plate} vin={v.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} mileage={v.mileage} mileageLabel={t('vehicles.mileageBadge')} />
+                                {/* The way to this vehicle's records (services, documents, maintenance), without going through the dashboard. */}
+                                <TouchableOpacity
+                                    onPress={() => router.push({ pathname: '/(tabs)/vehicle-vault', params: { vehicleId: v.id ?? '' } } as never)}
+                                    activeOpacity={0.8}
+                                    accessibilityRole="button"
+                                    className="flex-row items-center self-start"
+                                    style={{ gap: 6, minHeight: 36, marginTop: 12, paddingLeft: 12, paddingRight: 8, borderRadius: 100, backgroundColor: '#EAF1FF' }}
+                                    testID={`vehicle-records-${v.id}`}
+                                >
+                                    <FileText size={16} color="#1E56E3" />
+                                    <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#1E56E3' }}>{t('vault.link')}</Text>
+                                    <ChevronRight size={16} color="#1E56E3" />
+                                </TouchableOpacity>
                             </View>
-                            <TouchableOpacity onPress={() => handleDeleteVehicle(v)} className="p-2">
-                                <Ionicons name="trash-outline" size={20} color="#EF4444" style={{ opacity: 0.6 }} />
+                            {/* The X at the corner of the card, like the other cards that can be taken off (it asks first). */}
+                            <TouchableOpacity onPress={() => handleDeleteVehicle(v)} hitSlop={10} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={t('vehicles.delete')} className="items-center justify-center" style={{ position: 'absolute', top: 14, right: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(11,21,48,0.07)' }}>
+                                <Ionicons name="close" size={17} color="#4B5563" />
                             </TouchableOpacity>
                         </TouchableOpacity>
                     ))

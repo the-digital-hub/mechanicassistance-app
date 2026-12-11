@@ -1,3 +1,4 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { useAppointments, type Appointment } from '@/context/AppointmentsContext';
 import { useUser } from '@/context/UserContext';
@@ -11,7 +12,7 @@ import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
 import { Calendar, Clock, Navigation, HelpCircle, Zap, Car, Wrench, Lock, ArrowUpRight, DollarSign, Video, Timer, ShieldCheck } from 'lucide-react-native';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { FixedLocationMap } from '@/components/ui/FixedLocationMap';
 import { VideoCallZoneNote } from '@/components/video/VideoCallZoneNote';
@@ -20,6 +21,7 @@ import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
 import { DEFAULT_CALL_MINUTES } from '@/lib/video/callLength';
 import { LinearGradient } from 'expo-linear-gradient';
 import { RequestIssueText } from '@/components/ui/RequestIssueText';
+import { useRequestIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { appAlert } from '@/lib/ui/appAlert';
 import { ApiError } from '@/lib/api/types';
 import { apiErrorCode } from '@/lib/payments/cardRequired';
@@ -55,6 +57,14 @@ export default function RequestDetailScreen() {
         return () => { cancelled = true; };
     }, [id, needsFetch]);
 
+    // A scheduled request has its own screen (the feed opens it there). A tapped push only carries the id, so once loaded it is sent there
+    // too, instead of showing it in this older layout.
+    const router = useRouter();
+    const scheduledId = fetched?.type === 'scheduled' ? fetched.id : null;
+    useEffect(() => {
+        if (scheduledId) router.replace({ pathname: '/assist/scheduled-request' as never, params: { requestId: scheduledId } });
+    }, [scheduledId, router]);
+
     const field = (key: keyof AssistanceRequest) => {
         const fromParams = params[key as string];
         if (fromParams !== undefined && fromParams !== '') return fromParams;
@@ -83,7 +93,10 @@ export default function RequestDetailScreen() {
             return '';
         }
     }, [vehicleIssues]);
-    const router = useRouter();
+    // The name of the service for the "send this offer?" card: the issues the owner reported (translated, as the page shows them), else the
+    // request's title. A title that is only blanks counted as a title and left the card with nothing under the kind of assistance.
+    const issueLabel = useRequestIssueLabel(id ? String(Array.isArray(id) ? id[0] : id) : undefined);
+    const jobName = issueLabel || String(title ?? '').trim() || String(notes ?? '').trim();
     const navigation = useNavigation();
     const { user } = useUser();
     const { markOffered } = useAppointments();
@@ -328,8 +341,8 @@ export default function RequestDetailScreen() {
 
     if (loadingRequest) {
         return (
-            <View className="flex-1 justify-center items-center" style={{ backgroundColor: '#F4F6FC' }}>
-                <ActivityIndicator size="large" color="#0047AB" />
+            <View className="flex-1" style={{ backgroundColor: '#F4F6FC', padding: 20 }}>
+                <SkeletonCards count={3} />
             </View>
         );
     }
@@ -359,28 +372,28 @@ export default function RequestDetailScreen() {
                     </Text>
                 </View>
 
-                <View className="px-6">
+                <View className="px-[20px]">
                     {/* Header Card: service, urgency, budget */}
                     <View
                         className="bg-white rounded-2xl p-5 mb-4 flex-row items-center"
-                        style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 4 }}
+                        style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 }}
                     >
                         <View
                             className="w-14 h-14 rounded-2xl justify-center items-center mr-4"
-                            style={{ backgroundColor: isUrgent ? '#FEE2E2' : '#E9F1FF' }}
+                            style={{ backgroundColor: isUrgent ? '#FBEDED' : '#E9F1FF' }}
                         >
                             {isVideo ? (
                                 <Video size={26} color="#0047AB" />
                             ) : (
-                                <Zap size={26} color={isUrgent ? '#EF4444' : '#0047AB'} fill={isUrgent ? '#EF4444' : '#0047AB'} />
+                                <Zap size={26} color={isUrgent ? '#CF6B6B' : '#0047AB'} fill={isUrgent ? '#CF6B6B' : '#0047AB'} />
                             )}
                         </View>
                         <View className="flex-1">
                             <View className="flex-row items-center gap-2">
                                 <Text className="font-outfit-bold text-lg text-gray-900" numberOfLines={1}>{serviceLabel}</Text>
                                 {isUrgent && (
-                                    <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FEE2E2' }}>
-                                        <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#EF4444' }}>{t('requestDetail.urgent')}</Text>
+                                    <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FBEDED' }}>
+                                        <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#CF6B6B' }}>{t('requestDetail.urgent')}</Text>
                                     </View>
                                 )}
                             </View>
@@ -394,7 +407,7 @@ export default function RequestDetailScreen() {
                     {/* Details Card: budget, vehicle, assistance, address */}
                     <View
                         className="bg-white rounded-2xl mb-4"
-                        style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 4 }}
+                        style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 }}
                     >
                         {/* Budget */}
                         <View className="flex-row items-center px-5 py-4 border-b border-gray-100">
@@ -402,7 +415,7 @@ export default function RequestDetailScreen() {
                                 <DollarSign size={20} color="#0047AB" />
                             </View>
                             <View className="flex-1">
-                                <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t(isVideo ? 'requestDetail.videoPrice' : 'requestDetail.budget')}</Text>
+                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t(isVideo ? 'requestDetail.videoPrice' : 'requestDetail.budget')}</Text>
                                 <Text className="font-outfit-bold text-base text-gray-900">
                                     {isVideo && fetched?.providerBreakdown?.total
                                         ? `$${fetched.providerBreakdown.total}`
@@ -418,7 +431,7 @@ export default function RequestDetailScreen() {
                                     <Timer size={20} color="#0047AB" />
                                 </View>
                                 <View className="flex-1">
-                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('requestDetail.videoDuration')}</Text>
+                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('requestDetail.videoDuration')}</Text>
                                     <Text className="font-outfit-bold text-base text-gray-900" testID="video-call-duration">
                                         {t('requestDetail.videoDurationValue', { count: callMinutes })}
                                     </Text>
@@ -433,7 +446,7 @@ export default function RequestDetailScreen() {
                                     <Clock size={20} color="#0047AB" />
                                 </View>
                                 <View className="flex-1">
-                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('requestDetail.videoCallWhen')}</Text>
+                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('requestDetail.videoCallWhen')}</Text>
                                     <Text className="font-outfit-bold text-base text-gray-900">
                                         {videoCallStartLabel(typeof date === 'string' ? date : undefined, i18n.language) ?? t('requestDetail.videoCallNow')}
                                     </Text>
@@ -456,7 +469,7 @@ export default function RequestDetailScreen() {
                                 <Car size={20} color="#0047AB" />
                             </View>
                             <View className="flex-1">
-                                <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('requestDetail.vehicle')}</Text>
+                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('requestDetail.vehicle')}</Text>
                                 <Text className="font-outfit-bold text-base text-gray-900">{car}</Text>
                             </View>
                         </View>
@@ -468,7 +481,7 @@ export default function RequestDetailScreen() {
                                     <Wrench size={20} color="#0047AB" />
                                 </View>
                                 <View className="flex-1">
-                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('requestDetail.vehicleIssue')}</Text>
+                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('requestDetail.vehicleIssue')}</Text>
                                     <Text className="font-outfit-bold text-base text-gray-900">{vehicleIssueNames}</Text>
                                 </View>
                             </View>
@@ -480,7 +493,7 @@ export default function RequestDetailScreen() {
                                 <Wrench size={20} color="#0047AB" />
                             </View>
                             <View className="flex-1">
-                                <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('requestDetail.assistanceNeeded')}</Text>
+                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('requestDetail.assistanceNeeded')}</Text>
                                 <RequestIssueText
                                     requestId={id ? String(Array.isArray(id) ? id[0] : id) : undefined}
                                     fallback={String(notes || title || '')}
@@ -496,11 +509,11 @@ export default function RequestDetailScreen() {
                                 <Lock size={20} color="#0047AB" />
                             </View>
                             <View className="flex-1">
-                                <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-1.5">{t('requestDetail.address')}</Text>
+                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-1.5">{t('requestDetail.address')}</Text>
                                 {/* Redacted street — unlocks after accept */}
                                 <View className="h-4 rounded-md mb-1.5" style={{ backgroundColor: '#E5E7EB', width: '75%' }} />
                                 <Text className="font-outfit-bold text-base text-gray-900">{cityLine}</Text>
-                                <Text className="font-outfit-regular text-sm text-gray-400 mt-0.5">{t('requestDetail.addressUnlock')}</Text>
+                                <Text className="font-outfit-regular text-sm text-[#6B7490] mt-0.5">{t('requestDetail.addressUnlock')}</Text>
                             </View>
                         </View>
                         )}
@@ -627,7 +640,8 @@ export default function RequestDetailScreen() {
                     >
                         {isImmediate || (selectedDate && selectedTime) ? (
                             <LinearGradient
-                                colors={['#10B981', '#047857']}
+                                // Blue: this opens the confirmation; the green one is the "Send" inside it.
+                                colors={['#2B66F8', '#081E72']}
                                 start={{ x: 0, y: 1 }}
                                 end={{ x: 1, y: 0 }}
                                 style={{
@@ -651,7 +665,7 @@ export default function RequestDetailScreen() {
                         disabled={declining || submitting}
                         activeOpacity={0.8}
                         className="items-center justify-center"
-                        style={{ alignSelf: 'stretch', height: 52, borderRadius: 12, backgroundColor: '#E6EAF2', opacity: declining ? 0.6 : 1 }}
+                        style={{ alignSelf: 'stretch', height: 52, borderRadius: 14, backgroundColor: '#E6EAF2', opacity: declining ? 0.6 : 1 }}
                     >
                         <Text className="font-outfit-bold text-base" style={{ color: '#4A5470' }}>{t('requestDetail.decline')}</Text>
                     </TouchableOpacity>
@@ -662,7 +676,7 @@ export default function RequestDetailScreen() {
                     {isVideo && !noLongerAvailable && !alreadyOffered ? (
                         <View
                             className="bg-white rounded-2xl mt-5"
-                            style={{ padding: 16, gap: 12, shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 6, elevation: 2 }}
+                            style={{ padding: 16, gap: 12, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.05, shadowRadius: 6, elevation: 2 }}
                             testID="video-call-good-to-know"
                         >
                             <Text className="font-outfit-bold" style={{ fontSize: 17, color: '#0B1530' }}>{t('requestDetail.goodToKnow.title')}</Text>
@@ -693,13 +707,24 @@ export default function RequestDetailScreen() {
                 title={t(isVideo ? 'requestDetail.confirmVideoTitle' : 'requestDetail.confirmOfferTitle')}
                 message={t('requestDetail.confirmOfferPending')}
                 highlight={isVideo
-                    ? { label: t('requestDetail.offerHighlight.video'), value: [t('requestDetail.videoDurationValue', { count: callMinutes }), fetched?.providerBreakdown?.total ? `$${fetched.providerBreakdown.total}` : price ? `$${price}` : ''].filter(Boolean).join(' · '), icon: 'videocam-outline' }
+                    ? { label: t('requestDetail.offerHighlight.video'), value: '', icon: 'videocam-outline', rows: [
+                        { label: t('requestDetail.offerHighlight.rowService'), value: jobName },
+                        { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(car ?? '').trim() },
+                        { label: t('requestDetail.offerHighlight.rowDuration'), value: t('requestDetail.videoDurationValue', { count: callMinutes }) },
+                        { label: t('requestDetail.offerHighlight.rowCost'), value: fetched?.providerBreakdown?.total ? `$${fetched.providerBreakdown.total}` : price ? `$${price}` : '' },
+                    ].filter((row) => row.value) }
                     : isImmediate
-                    ? { label: t('requestDetail.offerHighlight.immediate'), value: String(title || (price ? `$${price}` : budget) || ''), sub: etaText ? `${t('requestDetail.eta')}: ${etaText}` : undefined, icon: 'flash-outline' }
+                    ? { label: t('requestDetail.offerHighlight.immediate'), value: String(jobName || (price ? `$${price}` : budget) || ''), icon: 'flash-outline', rows: [
+                        { label: t('requestDetail.offerHighlight.rowService'), value: jobName },
+                        { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(car ?? '').trim() },
+                        { label: t('requestDetail.offerHighlight.rowCost'), value: price ? `$${price}` : String(budget ?? '') },
+                        { label: t('requestDetail.offerHighlight.rowEta'), value: etaText || '' },
+                    ].filter((row) => row.value) }
                     : { label: t('requestDetail.offerHighlight.scheduled'), value: selectedDate ?? '', sub: selectedTime ?? undefined, icon: 'calendar-outline' }
                 }
                 confirmText={submitting ? t('requestDetail.sendingOffer') : t(isVideo ? 'requestDetail.confirmVideo' : 'requestDetail.confirmOfferYes')}
                 cancelText={t('requestDetail.cancel')}
+                hideCancel
             />
         </View>
     );

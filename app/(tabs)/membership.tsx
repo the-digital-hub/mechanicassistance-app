@@ -19,7 +19,7 @@ import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { cardLabel, isExpired } from '@/lib/payments/cardLabel';
 import { RETURN_TO_BACK } from '@/lib/payments/cardRequired';
 import { appAlert } from '@/lib/ui/appAlert';
-import { BUTTON_RADIUS, CONFIRM_GRADIENT, CONFIRM_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
+import { BUTTON_RADIUS, FLOATING_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import { TYPE } from '@/lib/ui/type';
 
@@ -197,7 +197,7 @@ export default function MembershipScreen() {
 
     return (
         <View style={{ flex: 1, backgroundColor: '#F6F8FC' }}>
-        <KeyboardAwareScrollView ref={scroller} style={{ flex: 1, backgroundColor: '#F6F8FC' }} contentContainerStyle={{ padding: 24, paddingBottom: 48 + tabInset, gap: 18 }} keyboardShouldPersistTaps="handled" testID="membership-screen">
+        <KeyboardAwareScrollView ref={scroller} style={{ flex: 1, backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 48 + tabInset, gap: 18 }} keyboardShouldPersistTaps="handled" testID="membership-screen">
             <View>
                 <View className="flex-row items-center self-start" style={{ gap: 6, marginTop: 8, marginBottom: 14, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: '#E9F1FF' }}>
                     <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#0047AB' }} />
@@ -365,7 +365,7 @@ export default function MembershipScreen() {
                                     <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: '#4B5563' }}>{t('membership.coupon.off', { percent: plan.coupon.percentOff })}</Text>
                                 </View>
                                 <TouchableOpacity onPress={takeCouponOff} hitSlop={10} accessibilityRole="button" testID="promo-remove">
-                                    <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: '#DC2626' }}>{t('membership.coupon.remove')}</Text>
+                                    <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{t('membership.coupon.remove')}</Text>
                                 </TouchableOpacity>
                             </View>
                         ) : (
@@ -465,8 +465,8 @@ export default function MembershipScreen() {
                     {/* Quiet on purpose: a small red link, not a button (same as cancelling a quote). */}
                     {plan.status !== 'cancelled' ? (
                         <TouchableOpacity onPress={askCancel} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 16, right: 16 }} className="self-center flex-row items-center" style={{ gap: 6, paddingVertical: 6 }} testID="membership-cancel">
-                            <X size={14} color="#DC2626" />
-                            <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: '#DC2626' }}>{t('membership.actions.cancel')}</Text>
+                            <X size={14} color="#CF6B6B" />
+                            <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{t('membership.actions.cancel')}</Text>
                         </TouchableOpacity>
                     ) : null}
 
@@ -491,8 +491,8 @@ export default function MembershipScreen() {
         {/* The pay bar steps aside while the promo code is being typed: the keyboard (and the field) get the room. */}
         {canPay && plan && !keyboardOpen ? (
             <View style={{ ...FLOATING_FOOTER }} testID="membership-pay-footer">
-                <TouchableOpacity onPress={askPay} disabled={paying} activeOpacity={0.85} accessibilityRole="button" style={{ ...CONFIRM_CTA, opacity: paying ? 0.7 : 1 }} testID="membership-pay">
-                    <LinearGradient colors={[...CONFIRM_GRADIENT]} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={{ minHeight: 56, borderRadius: BUTTON_RADIUS, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 }}>
+                <TouchableOpacity onPress={askPay} disabled={paying} activeOpacity={0.85} accessibilityRole="button" style={{ ...FLOATING_CTA, opacity: paying ? 0.7 : 1 }} testID="membership-pay">
+                    <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={{ minHeight: 56, borderRadius: BUTTON_RADIUS, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 }}>
                         {paying ? <ActivityIndicator color="#FFFFFF" /> : (
                             <>
                                 <CreditCard size={20} color="#FFFFFF" />

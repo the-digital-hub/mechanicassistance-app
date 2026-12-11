@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { Car, CalendarClock, Gauge, MapPin, Navigation, Wrench, Zap } from 'lucide-react-native';
+import { Car, CalendarClock, Gauge, Lock, MapPin, Navigation, Wrench, Zap } from 'lucide-react-native';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
@@ -9,8 +9,12 @@ import { canCancelBeforeStart } from '@/components/appointments/CancelRequestLin
 import { InfoRows } from '@/components/ui/CardInfoRows';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
 import type { Appointment } from '@/context/AppointmentsContext';
+import { useEnteredCall } from '@/hooks/useEnteredCall';
 import { useHeadOut } from '@/hooks/useHeadOut';
 import { useConfirmDeadlines } from '@/lib/dashboard/useConfirmDeadlines';
+import { useIssueLabel } from '@/lib/i18n/requestIssueLabel';
+import { detailsLocked, detailsOpenAt } from '@/lib/scheduled/reveal';
+import { useRevealLeft } from '@/components/scheduled/RevealNotice';
 import { splitJobTitle } from '@/lib/ui/jobTitle';
 import { TYPE } from '@/lib/ui/type';
 import { formatLocalDateTime, formatZonedDateTime } from '@/lib/video/videoCallTime';
@@ -49,7 +53,11 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
 
     const isVideoCall = (appointment.assistanceType ?? appointment.type) === 'videocall';
     const departed = !!(appointment.departedAt ?? departedNow);
-    const canHeadOut = appointment.status === 'accepted' && !isVideoCall && !departed;
+    // A scheduled job that is still far away keeps the address, the client and "Head out" closed until shortly before it.
+    const locked = detailsLocked(appointment);
+    const opensAt = detailsOpenAt(appointment);
+    const revealLeft = useRevealLeft(locked ? opensAt : null);
+    const canHeadOut = appointment.status === 'accepted' && !isVideoCall && !departed && !locked;
     const canCancel = canCancelBeforeStart(appointment.status);
 
     const state = getCardState({ ...appointment, departedAt: appointment.departedAt ?? departedNow });
@@ -69,20 +77,26 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
     const callOpen = ['accepted', 'scheduled', 'started', 'in_progress'].includes(appointment.status);
     const joinable = isVideoCall && callOpen && (inRoom || appointment.startNow || (hasTime && at!.getTime() - Date.now() <= JOIN_WINDOW_MS));
 
-    const { main: jobTitle, topic } = splitJobTitle(appointment.title);
+    const { main: titleMain, topic } = splitJobTitle(appointment.title);
+    // The service the owner reported: the issues they ticked (translated, as the Appointments card shows them), else the request's title. Some rows
+    // come without a title, and the card was left with the type and no name for the job.
+    const issueLabel = useIssueLabel(appointment.vehicleIssues);
+    const jobTitle = issueLabel || titleMain;
     const conditionLabel = appointment.vehicleCondition ? t(`requestAssistance.vehicleInformation.condition.${appointment.vehicleCondition}`, { defaultValue: '' }) : '';
     const rows: { key: string; label: string; Icon: typeof Car; value: string; sub?: string; stacked?: boolean }[] = [
         topic ? { key: 'issue', label: t('appointments.list.card.rows.issue'), Icon: Wrench, value: topic } : null,
-        hasTime ? { key: 'when', label: t('appointments.list.card.rows.when'), Icon: CalendarClock, value: whenLabel, sub: future ? relativeFromNow(at!, t) : undefined } : null,
+        hasTime ? { key: 'when', label: t('appointments.list.card.rows.when'), Icon: CalendarClock, value: whenLabel, sub: future ? relativeFromNow(at!, t) : undefined, stacked: true } : null,
         awaiting && confirmDeadline ? { key: 'confirmBy', label: t('appointments.list.card.rows.confirmBy'), Icon: CalendarClock, value: formatLocalDateTime(confirmDeadline, i18n.language), sub: new Date(confirmDeadline).getTime() > Date.now() ? timeLeftFromNow(new Date(confirmDeadline), t) : undefined, stacked: true } : null,
         appointment.car ? { key: 'vehicle', label: t('appointments.list.card.rows.vehicle'), Icon: Car, value: appointment.car } : null,
         conditionLabel && !isVideoCall ? { key: 'condition', label: t('appointments.list.card.rows.condition'), Icon: Gauge, value: conditionLabel } : null,
-        appointment.address && !isVideoCall ? { key: 'location', label: t('appointments.list.card.rows.location'), Icon: MapPin, value: appointment.address } : null,
+        locked && opensAt ? { key: 'reveal', label: t('scheduledProvider.reveal.rowLabel'), Icon: Lock, value: revealLeft ? t('scheduledProvider.reveal.opensIn', { left: revealLeft }) : t('scheduledProvider.reveal.rowValue', { when: formatZonedDateTime(opensAt, i18n.language) }), sub: formatZonedDateTime(opensAt, i18n.language), stacked: true } : null,
+        appointment.address && !isVideoCall && !locked ? { key: 'location', label: t('appointments.list.card.rows.location'), Icon: MapPin, value: appointment.address } : null,
     ].filter((row): row is NonNullable<typeof row> => row !== null);
 
     const openDetail = () => router.navigate(`/appointments/${appointment.id}`);
+    const enteredCall = useEnteredCall(appointment.id, 'mechanic', joinable && inRoom);
     const mainLabel = joinable
-        ? t(inRoom ? 'appointments.videoCall.rejoin' : 'appointments.videoCall.join')
+        ? t(inRoom && enteredCall ? 'appointments.videoCall.rejoin' : 'appointments.videoCall.join')
         : t('appointments.list.card.viewDetails');
 
     return (
@@ -112,23 +126,22 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
                     <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: '#6B7490' }} testID="active-job-type">
                         {t(typeBar.labelKey).toUpperCase()}
                     </Text>
-                    <Text className="font-outfit-bold" style={{ fontSize: 18, lineHeight: 23, letterSpacing: -0.3, color: '#0B1530', marginTop: 1 }} numberOfLines={2}>
+                    <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 21, letterSpacing: -0.3, color: '#0B1530', marginTop: 1 }} numberOfLines={2}>
                         {jobTitle}
                     </Text>
                 </View>
             </View>
 
-            {/* The dot sits at the first line; the title and its explanation share one column, so they line up. */}
-            <View className="flex-row items-start" style={{ marginTop: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14, backgroundColor: colors.bg, gap: 10 }}>
-                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.title, marginTop: 6 }} />
-                <View className="flex-1" style={{ gap: 3 }}>
-                    <Text className="font-outfit-bold" style={{ fontSize: 15, lineHeight: 20, color: colors.title }}>
+            {/* The status: its title as a pill, its explanation as plain text under it (no box inside the card). */}
+            <View style={{ marginTop: 14, gap: 6 }}>
+                <View style={{ alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 100, backgroundColor: colors.bg }}>
+                    <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 19, color: colors.title }}>
                         {t(`appointments.list.card.title.${stateTextKey(state, true)}`)}
                     </Text>
-                    <Text className="font-outfit-regular" style={{ fontSize: 15, lineHeight: 21, color: '#4A5470' }}>
-                        {t(`appointments.list.card.status.${stateTextKey(state, true)}Hint`)}
-                    </Text>
                 </View>
+                <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: '#4A5470' }}>
+                    {t(`appointments.list.card.status.${stateTextKey(state, true)}Hint`)}
+                </Text>
             </View>
 
             {rows.length > 0 && (
@@ -185,7 +198,8 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
                         </LinearGradient>
                     </TouchableOpacity>
                 )}
-                {joinable && !canHeadOut ? (
+                {/* With nothing else to do (not head out, not join) "View details" is the main action: solid blue. Under "Head out" it is the quiet one. */}
+                {!canHeadOut ? (
                     <TouchableOpacity onPress={openDetail} activeOpacity={0.85} accessibilityRole="button" testID="active-job-join">
                         <LinearGradient
                             colors={['#2B66F8', '#081E72']}
@@ -198,12 +212,12 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
                     </TouchableOpacity>
                 ) : (
                     <TouchableOpacity
-                        style={{ borderRadius: 14, minHeight: 54, paddingHorizontal: 8, backgroundColor: '#EAF1FF', alignItems: 'center', justifyContent: 'center' }}
+                        style={{ borderRadius: 14, minHeight: 54, paddingHorizontal: 8, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}
                         onPress={openDetail}
                         activeOpacity={0.85}
                         accessibilityRole="button"
                     >
-                        <Text className="font-outfit-semibold text-center" style={{ ...TYPE.button, color: '#1E56E3' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                        <Text className="font-outfit-semibold text-center" style={{ ...TYPE.button, color: '#4A5470' }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                             {mainLabel}
                         </Text>
                     </TouchableOpacity>

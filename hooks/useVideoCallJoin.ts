@@ -151,8 +151,11 @@ export function useVideoCallJoin(appointmentId: string, enabled: boolean, onEnte
     }, [accepted, connecting, acceptedAt, appointmentId, consentRole, isUserRole, start, join, t]);
 
     const minutes = callState?.contractedMinutes ?? callState?.baseMinutes ?? appointment?.durationMinutes ?? DEFAULT_CALL_MINUTES;
-    // The call already started: whoever left and came back is rejoining, not starting.
-    const rejoin = callState?.startedAtLocalMs != null && (callState.status === 'accepted' || callState.status === 'in_progress');
+    // The call is running (both sides were connected at some point).
+    const running = callState?.startedAtLocalMs != null && (callState.status === 'accepted' || callState.status === 'in_progress');
+    // Rejoining is for whoever already entered it and came back: this person's own acceptance is the proof. Someone connecting for the first time
+    // to a call the other side already opened sees "Join", not "Reconnect".
+    const rejoin = running && !!acceptedAt;
 
     return {
         appointment,
@@ -167,6 +170,7 @@ export function useVideoCallJoin(appointmentId: string, enabled: boolean, onEnte
         setAccepted,
         minutes,
         rejoin,
+        running,
         /** The owner can always open the room; the technician needs it to exist. Both need to have accepted. */
         canConnect: accepted && (isUserRole || !!roomUrl),
         connect,

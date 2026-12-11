@@ -51,7 +51,7 @@ export function AppointmentsHome({ isMechanic, completed, cancelled, quotes, onO
 
             {history > 0 || quotes > 0 ? (
                 <View style={{ gap: 10 }}>
-                    <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: INK.muted }}>{t(`${k}.summary`).toUpperCase()}</Text>
+                    <Text className="font-outfit-bold" style={{ fontSize: 18, color: INK.text }}>{t(`${k}.summary`)}</Text>
                     <View className="flex-row" style={{ gap: 10 }}>
                         <Stat icon={CheckCircle2} value={completed} label={t(`${k}.completed`)} bg="#E7F6EE" fg="#15803D" onPress={onOpenPast} testID="home-completed" />
                         <Stat icon={XCircle} value={cancelled} label={t(`${k}.cancelled`)} bg="#EEF0F4" fg="#6B7280" onPress={onOpenPast} testID="home-cancelled" />

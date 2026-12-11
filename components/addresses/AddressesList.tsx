@@ -82,11 +82,11 @@ export function AddressesList({ picking = false }: { picking?: boolean }) {
                 {/* Addresses List */}
                 {visibleAddresses.length > 0 ? (
                     <>
-                        <View className="bg-white rounded-3xl overflow-hidden mb-6" style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.10, shadowRadius: 10, elevation: 5 }}>
+                        <View className="bg-white rounded-3xl overflow-hidden mb-6" style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }}>
                             {visibleAddresses.map((address, position) => (
                                 <TouchableOpacity
                                     key={address.index}
-                                    className="flex-row items-center px-6 py-4"
+                                    className="flex-row items-center px-[20px] py-4"
                                     style={{ borderBottomWidth: position < visibleAddresses.length - 1 ? 1 : 0, borderBottomColor: '#F3F4F6' }}
                                     disabled={picking && (!address.id || savingId !== null)}
                                     onPress={() => {
@@ -171,7 +171,7 @@ export function AddressesList({ picking = false }: { picking?: boolean }) {
                     <>
                         <View className="items-center justify-center py-16">
                             <MapPin size={48} color="#9CA3AF" />
-                            <Text className="text-gray-400 font-outfit-medium text-base mt-4">{t('addresses.empty')}</Text>
+                            <Text className="text-[#6B7490] font-outfit-medium text-base mt-4">{t('addresses.empty')}</Text>
                             <Text className="text-gray-300 font-outfit-regular text-sm text-center mt-2">
                                 {t('addresses.emptyHint')}
                             </Text>

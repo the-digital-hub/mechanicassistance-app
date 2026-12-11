@@ -74,13 +74,13 @@ export function CancellationModal({ visible, onClose, onConfirm, departedAt, fre
             <View className="flex-1 bg-black/50 justify-center items-center px-6">
                 <View className="bg-white w-full rounded-2xl p-6 items-center">
                     {/* Header with Red X (a warning sign once the charge would go to review) */}
-                    <View className="w-16 h-16 rounded-full border-2 border-red-100 items-center justify-center mb-4">
-                        <Ionicons name={stage === 'review' ? 'warning-outline' : 'close-outline'} size={32} color="#EF4444" />
+                    <View className="w-16 h-16 rounded-full border-2 border-[#CF6B6B] items-center justify-center mb-4">
+                        <Ionicons name={stage === 'review' ? 'warning-outline' : 'close-outline'} size={32} color="#CF6B6B" />
                     </View>
 
                     <Text className="font-outfit-bold text-xl text-gray-900 mb-2">{t('appointments.list.cancelModalTitle')}</Text>
                     <Text
-                        className={`text-center font-outfit-regular text-sm mb-6 ${stage === 'review' ? 'text-red-600' : 'text-gray-500'}`}
+                        className={`text-center font-outfit-regular text-sm mb-6 ${stage === 'review' ? 'text-[#CF6B6B]' : 'text-gray-500'}`}
                         testID={`cancel-modal-${stage}`}
                     >
                         {message}

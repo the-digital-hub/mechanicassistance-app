@@ -10,7 +10,7 @@ import { TYPE } from '@/lib/ui/type';
 
 const K = 'payments.summary';
 
-const SHADOW = { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 8, elevation: 6 };
+const SHADOW = { shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 6 };
 
 /** One state of the money (pending, ready, paid out): icon, name with its detail under it, and the amount. */
 function Row({

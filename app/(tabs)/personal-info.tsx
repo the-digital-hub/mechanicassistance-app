@@ -1,3 +1,4 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -194,8 +195,8 @@ export default function PersonalInfoScreen() {
 
     if (isLoading || !user) {
         return (
-            <View className="flex-1 bg-white justify-center items-center">
-                <ActivityIndicator size="large" color="#0047AB" />
+            <View className="flex-1 bg-white" style={{ padding: 20 }}>
+                <SkeletonCards count={3} />
             </View>
         );
     }
@@ -208,7 +209,7 @@ export default function PersonalInfoScreen() {
         >
             <ScrollView
                 ref={scrollViewRef}
-                className="flex-1 px-6 pt-4"
+                className="flex-1 px-[20px] pt-4"
                 style={{ backgroundColor: '#F6F8FC' }}
                 keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{ paddingBottom: 40 + tabInset }}
@@ -257,7 +258,7 @@ export default function PersonalInfoScreen() {
                     <Text className="text-gray-500 font-outfit-regular mt-2 text-[15px]">{t('personalInfo.tapToChangePhoto')}</Text>
                     {!!user?.refCode && (
                         // Selectable, so a long press copies it to read out or paste to support.
-                        <Text selectable className="text-gray-400 font-outfit-regular mt-3 text-[15px]" testID="personal-info-reference">
+                        <Text selectable className="text-[#6B7490] font-outfit-regular mt-3 text-[15px]" testID="personal-info-reference">
                             {t('personalInfo.reference')}: <Text className="font-outfit-semibold text-gray-600">{user.refCode}</Text>
                         </Text>
                     )}

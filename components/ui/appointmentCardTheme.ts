@@ -1,11 +1,13 @@
 import { isFarScheduled } from '@/lib/scheduled/timing';
 import { Appointment } from '@/context/AppointmentsContext';
-import { Calendar, Clock, LucideIcon, ShieldCheck, Video } from 'lucide-react-native';
+import { ClipboardList, Clock, LucideIcon, ShieldCheck, Video } from 'lucide-react-native';
 
 /** Which state the card renders — collapses the raw statuses the design treats alike. */
 export type CardState =
     | 'pending'
     | 'offered'
+    | 'waitingQuotes'
+    | 'quotesClosed'
     | 'ready'
     | 'enRoute'
     | 'inProgress'
@@ -16,12 +18,17 @@ export type CardState =
     | 'notCharged'
     | 'canceled';
 
-export function getCardState(appointment: Pick<Appointment, 'status' | 'type' | 'assistanceType' | 'currentStatus' | 'departedAt' | 'date'>): CardState {
+export function getCardState(appointment: Pick<Appointment, 'status' | 'type' | 'assistanceType' | 'currentStatus' | 'departedAt' | 'date' | 'offersCloseAt'>): CardState {
     const { status } = appointment;
     // A video call is remote: nobody is "en route" to it.
     if (status === 'accepted' && (appointment.assistanceType ?? appointment.type) === 'videocall') return 'scheduled';
     switch (status) {
         case 'pending':
+            // A scheduled request is not "waiting for a technician" (that is the immediate one): it waits for quotes, until the window to receive them closes.
+            if ((appointment.assistanceType ?? appointment.type) === 'scheduled') {
+                const end = appointment.offersCloseAt ? Date.parse(appointment.offersCloseAt) : NaN;
+                return Number.isFinite(end) && end <= Date.now() ? 'quotesClosed' : 'waitingQuotes';
+            }
             return 'pending';
         case 'offered':
             return 'offered';
@@ -55,17 +62,20 @@ export function isPastState(state: CardState): boolean {
 
 /** Status banner colours (bg / small label / state / hint) per state. */
 export const BANNER_COLORS: Record<CardState, { bg: string; label: string; title: string; hint: string }> = {
-    pending: { bg: '#FFF4E8', label: '#F59E0B', title: '#EA580C', hint: '#FB923C' },
+    // "Waiting for a technician" and "Waiting for quotes" are the same kind of wait: one colour for both.
+    pending: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
     offered: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
+    waitingQuotes: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
+    quotesClosed: { bg: '#FFF4E8', label: '#F59E0B', title: '#EA580C', hint: '#FB923C' },
     ready: { bg: '#FFF4E8', label: '#F59E0B', title: '#EA580C', hint: '#FB923C' },
     enRoute: { bg: '#E7F6EE', label: '#6BAF8A', title: '#15803D', hint: '#22A35A' },
     inProgress: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
     scheduled: { bg: '#E9F1FF', label: '#6B8BD6', title: '#1E56E3', hint: '#3B6FE8' },
     awaitingConfirmation: { bg: '#FFF4E8', label: '#F59E0B', title: '#EA580C', hint: '#FB923C' },
-    disputed: { bg: '#FDECEC', label: '#E58A8A', title: '#C53030', hint: '#E53E3E' },
-    completed: { bg: '#EEF0F4', label: '#9CA3AF', title: '#4B5563', hint: '#9CA3AF' },
+    disputed: { bg: '#FBEDED', label: '#E58A8A', title: '#C53030', hint: '#CF6B6B' },
+    completed: { bg: '#E7F6EE', label: '#6BAF8A', title: '#15803D', hint: '#22A35A' },
     notCharged: { bg: '#EEF0F4', label: '#9CA3AF', title: '#4B5563', hint: '#9CA3AF' },
-    canceled: { bg: '#EEF0F4', label: '#9CA3AF', title: '#4B5563', hint: '#9CA3AF' },
+    canceled: { bg: '#FBEAEA', label: '#E2A0A0', title: '#C25B5B', hint: '#D98585' },
 };
 
 /** Type bar: one blue for active jobs, slate once the job is over. */
@@ -82,7 +92,7 @@ export function getTypeBar(appointment: Appointment): { icon: LucideIcon; labelK
         case 'videocall':
             return { icon: Video, labelKey: 'appointments.list.card.type.videocall' };
         default:
-            return { icon: Calendar, labelKey: 'appointments.list.card.type.scheduled' };
+            return { icon: ClipboardList, labelKey: 'appointments.list.card.type.scheduled' };
     }
 }
 

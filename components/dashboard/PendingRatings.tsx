@@ -17,6 +17,7 @@ import { userDAO } from '@/lib/dao/UserDAO';
 import { appAlert } from '@/lib/ui/appAlert';
 import { TYPE } from '@/lib/ui/type';
 import { splitJobTitle } from '@/lib/ui/jobTitle';
+import { vehicleName } from '@/lib/vehicle';
 
 const GAP = 12;
 const SIDE = 20; // the sheet's side padding
@@ -120,7 +121,7 @@ function RatingCard({ appointment, role, width, position, total, onSent, onSkip 
                     {person.rating != null ? (
                         <View className="flex-row items-center" style={{ gap: 5 }}>
                             <Stars rating={person.rating} size={12} />
-                            <Text className="font-outfit-semibold" style={{ fontSize: 12.5, color: OS.muted }}>
+                            <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.muted }}>
                                 {t('appointments.list.card.ratingValue', { rating: person.rating.toFixed(1), count: person.ratingCount })}
                             </Text>
                         </View>
@@ -129,7 +130,7 @@ function RatingCard({ appointment, role, width, position, total, onSent, onSkip 
                 {date ? (
                     <View style={{ ...pill, backgroundColor: OS.blueSoft, alignSelf: 'flex-start' }}>
                         <Ionicons name="calendar-outline" size={13} color={OS.blue} />
-                        <Text className="font-outfit-bold" style={{ fontSize: 12, color: OS.blue }}>{date}</Text>
+                        <Text className="font-outfit-bold" style={{ fontSize: 13, color: OS.blue }}>{date}</Text>
                     </View>
                 ) : null}
             </View>
@@ -138,19 +139,19 @@ function RatingCard({ appointment, role, width, position, total, onSent, onSkip 
                 {kindKey ? (
                     <View style={{ ...pill, backgroundColor: OS.blueSoft }}>
                         <Ionicons name={kindKey === 'videocall' ? 'videocam-outline' : kindKey === 'scheduled' ? 'calendar-outline' : 'flash-outline'} size={13} color={OS.blue} />
-                        <Text className="font-outfit-semibold" style={{ fontSize: 12, color: OS.blue, flexShrink: 1 }} numberOfLines={1}>{t(`appointments.detail.types.${kindKey}`)}</Text>
+                        <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.blue, flexShrink: 1 }} numberOfLines={1}>{t(`appointments.detail.types.${kindKey}`)}</Text>
                     </View>
                 ) : null}
                 {appointment.car ? (
                     <View style={{ ...pill, backgroundColor: '#E9EEF8' }}>
                         <Ionicons name="car-outline" size={13} color={OS.muted} />
-                        <Text className="font-outfit-semibold" style={{ fontSize: 12, color: OS.text, flexShrink: 1 }} numberOfLines={1}>{appointment.car}</Text>
+                        <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.text, flexShrink: 1 }} numberOfLines={1}>{vehicleName(appointment.car)}</Text>
                     </View>
                 ) : null}
                 {issue ? (
                     <View style={{ ...pill, backgroundColor: OS.orangeSoft }}>
                         <Ionicons name="construct-outline" size={13} color={OS.orangeText} />
-                        <Text className="font-outfit-semibold" style={{ fontSize: 12, color: OS.orangeText, flexShrink: 1 }} numberOfLines={1}>{issue}</Text>
+                        <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.orangeText, flexShrink: 1 }} numberOfLines={1}>{issue}</Text>
                     </View>
                 ) : null}
             </View>

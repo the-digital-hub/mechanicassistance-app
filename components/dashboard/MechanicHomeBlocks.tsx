@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Animated, Easing, Pressable, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
 import type { MechanicStatus } from '@/lib/dao/interfaces';
+import { useTranslation } from 'react-i18next';
 
 /** Building blocks of the technician home, following the Mechanic Home design. */
 const C = {
@@ -187,7 +188,7 @@ export type EarnNudge = {
     cta?: string;
     onPress?: () => void;
     /** Short tips that follow the status line, swiped (or moving on by themselves) inside the same strip. */
-    tips?: { key: string; icon: LucideIcon; label: string; text: string; onPress?: () => void; /** "Not now": hides this tip for a few days. */ onDismiss?: () => void }[];
+    tips?: { key: string; icon: LucideIcon; label: string; text: string; /** A pill under the text that says what the tap does (e.g. "Request a video call"). */ cta?: string; /** The tip's key figure ("12 recalls", "Dec 4"), as a badge on the label line. */ figure?: string; onPress?: () => void; /** "Not now": hides this tip for a few days. */ onDismiss?: () => void }[];
 };
 
 /** A pulsing dot: someone is on the lookout. */
@@ -238,7 +239,8 @@ function TapPage({ onTap, style, children, testID, accessibilityLabel }: { onTap
     );
 }
 
-export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
+export function EarnNudgeStrip({ nudge, soft }: { nudge: EarnNudge; /** The soft blue of the owner's vehicle card (tint and thin line) instead of white, the icon on white. */ soft?: boolean }) {
+    const { t } = useTranslation();
     const tips = nudge.tips ?? [];
     const hasStatus = !!nudge.text;
     const pages = (hasStatus ? 1 : 0) + tips.length;
@@ -262,33 +264,40 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
     // small label and the line, green and live when listening for requests, amber when offline.
     const StatusIcon = nudge.icon ?? (nudge.live ? Radar : PowerOff);
     const statusTone = nudge.live ? { bg: '#E7F8EF', fg: '#15803D', label: '#15803D' } : { bg: '#FEF3C7', fg: '#B45309', label: '#B45309' };
-    type Page = { key: string; icon: LucideIcon; tone: { bg: string; fg: string; label: string }; label?: string; text: string; live?: boolean; onPress?: () => void; onDismiss?: () => void; testID?: string; a11y?: string };
+    type Page = { key: string; icon: LucideIcon; tone: { bg: string; fg: string; label: string }; label?: string; text: string; cta?: string; figure?: string; live?: boolean; onPress?: () => void; onDismiss?: () => void; testID?: string; a11y?: string };
     const pageList: Page[] = [
         ...(hasStatus ? [{ key: 'status', icon: StatusIcon, tone: statusTone, label: nudge.label, text: nudge.text as string, live: nudge.live, onPress: nudge.onPress, testID: 'earn-nudge-action', a11y: nudge.cta }] : []),
-        ...tips.map((tip) => ({ key: tip.key, icon: tip.icon, tone: { bg: C.blueSoft, fg: C.blue, label: C.blue }, label: tip.label, text: tip.text, onPress: tip.onPress, onDismiss: tip.onDismiss })),
+        ...tips.map((tip) => ({ key: tip.key, icon: tip.icon, tone: { bg: C.blueSoft, fg: C.blue, label: C.blue }, label: tip.label, text: tip.text, cta: tip.cta, figure: tip.figure, onPress: tip.onPress, onDismiss: tip.onDismiss })),
     ];
     // After every hook (an early return above them changes the hook count between renders).
     if (pages === 0) return null;
     return (
-        <View style={{ paddingTop: 14, paddingBottom: pages > 1 ? 12 : 14, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: C.borderSoft }} testID="earn-nudge">
+        <View style={{ paddingTop: 14, paddingBottom: pages > 1 ? 12 : 14, borderRadius: 20, backgroundColor: soft ? '#F4F8FF' : '#FFFFFF', borderWidth: 1, borderColor: soft ? '#DCE8FF' : C.borderSoft, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }} testID="earn-nudge">
             <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
-                <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onSwipeEnd} scrollEventThrottle={16} bounces={false} scrollEnabled={pages > 1}>
-                    {pageList.map(({ key, icon: Icon, tone, label, text, live, onPress, onDismiss, testID, a11y }) => {
+                {/* Pages of different heights share the tallest one's room; each sits in the middle of it, so a short tip does not hang from the top. */}
+                <ScrollView ref={scroller} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onSwipeEnd} scrollEventThrottle={16} bounces={false} scrollEnabled={pages > 1} contentContainerStyle={{ alignItems: 'center' }}>
+                    {pageList.map(({ key, icon: Icon, tone, label, text, cta, live, onPress, onDismiss, testID, a11y }) => {
                         // Layout written out (not a className): a Pressable with a style function does not take NativeWind's row, and the text ran off the page.
-                        const pageStyle = { width: width || undefined, flexDirection: 'row' as const, alignItems: 'center' as const, paddingHorizontal: 14, gap: 12, minHeight: 48 };
+                        // A page reads top to bottom: the icon next to its label, the sentence at the full width of the card, the button at the bottom right.
+                        const pageStyle = { width: width || undefined, flexDirection: 'column' as const, alignItems: 'stretch' as const, paddingHorizontal: 14, gap: 8, minHeight: 48 };
                         const body = (
                             <>
-                                <View className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: tone.bg }}>
-                                    <Icon size={20} color={tone.fg} />
-                                    {live ? <View style={{ position: 'absolute', top: -2, right: -2 }}><LiveDot /></View> : null}
+                                <View className="flex-row items-center" style={{ gap: 8, paddingRight: onDismiss ? 24 : 0 }}>
+                                    <View className="items-center justify-center" style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: soft ? '#FFFFFF' : tone.bg }}>
+                                        <Icon size={16} color={tone.fg} />
+                                        {live ? <View style={{ position: 'absolute', top: -3, right: -3 }}><LiveDot /></View> : null}
+                                    </View>
+                                    {label ? <Text className="font-outfit-bold uppercase flex-shrink" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: tone.label }}>{label}</Text> : null}
                                 </View>
-                                <View className="flex-1" style={{ minWidth: 0 }}>
-                                    {label ? <Text className="font-outfit-bold uppercase" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: tone.label }}>{label}</Text> : null}
-                                    <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: C.text }}>{text}</Text>
-                                </View>
-                                {onPress ? <ChevronRight size={18} color={C.mutedLight} /> : null}
+                                <Text className="font-outfit-semibold" style={{ fontSize: 15, lineHeight: 21, color: C.text }} numberOfLines={3}>{text}</Text>
+                                {cta ? (
+                                    <View className="flex-row items-center self-end" style={{ gap: 4, minHeight: 32, paddingLeft: 14, paddingRight: 10, borderRadius: 100, backgroundColor: C.blue }}>
+                                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#FFFFFF' }}>{cta}</Text>
+                                        <ChevronRight size={16} color="#FFFFFF" />
+                                    </View>
+                                ) : null}
                                 {onDismiss ? (
-                                    <TouchableOpacity onPress={onDismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel="Not now" testID={`tip-dismiss-${key}`} style={{ position: 'absolute', top: -4, right: 8 }}>
+                                    <TouchableOpacity onPress={onDismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.notNow')} testID={`tip-dismiss-${key}`} style={{ position: 'absolute', top: -4, right: 8 }}>
                                         <X size={16} color={C.mutedLight} />
                                     </TouchableOpacity>
                                 ) : null}
@@ -298,7 +307,7 @@ export function EarnNudgeStrip({ nudge }: { nudge: EarnNudge }) {
                         // The layout lives on an inner View: on Android a Pressable whose style is a function dropped the padding, gap and wrapping of its className/style.
                         return onPress ? (
                             <TapPage key={key} onTap={onPress} testID={testID} accessibilityLabel={a11y} style={{ width: pageStyle.width }}>
-                                <View className="flex-row items-center" style={pageStyle}>{body}</View>
+                                <View style={pageStyle}>{body}</View>
                             </TapPage>
                         ) : (
                             <View key={key} style={pageStyle}>{body}</View>
@@ -458,31 +467,35 @@ export function WeeklyEarnings({
 
 /**
  * Immediate / Scheduled / Video segmented control, each with its request count.
- * A tab keeps the width it has when all `slots` are shown, so with fewer tabs the
- * control shrinks instead of stretching them across the screen.
+ * The tabs share the whole width equally: two or three fill the row (a lone tab is not shown by the screens that use this).
  */
 export function RequestTypeTabs<T extends string>({
     tabs,
     selected,
     onSelect,
-    slots = 3,
+    slots,
     horizontalInset = 48,
 }: {
     /** `alert`: the count stays red while the tab is not selected (it asks for a decision). */
     tabs: { id: T; label: string; count: number; alert?: boolean }[];
     selected: T;
     onSelect: (id: T) => void;
+    /** Number of equal parts the row is split into; by default the number of tabs. */
     slots?: number;
     /** Screen width not available to the control (side padding of the screen). */
     horizontalInset?: number;
 }) {
     const { width } = useWindowDimensions();
+    // The room the control really has: on a tablet the app sits in a column narrower than the window, so the window's width would push the last tab out.
+    const [room, setRoom] = useState(0);
     const PAD = 4;
     const GAP = 4;
-    const full = width - horizontalInset;
-    const tabWidth = Math.floor((full - PAD * 2 - GAP * (slots - 1)) / slots);
+    const full = room > 0 ? room : width - horizontalInset;
+    const parts = Math.max(1, slots ?? tabs.length);
+    const tabWidth = Math.floor((full - PAD * 2 - GAP * (parts - 1)) / parts);
     const containerWidth = tabs.length * tabWidth + (tabs.length - 1) * GAP + PAD * 2;
     return (
+        <View onLayout={(e) => { const w = Math.floor(e.nativeEvent.layout.width); if (w > 0 && w !== room) setRoom(w); }} style={{ alignSelf: 'stretch' }}>
         <View className="flex-row" style={{ padding: PAD, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: C.borderSoft, gap: GAP, width: containerWidth, maxWidth: '100%' }} accessibilityRole="tablist">
             {tabs.map((tab) => {
                 const on = tab.id === selected;
@@ -498,12 +511,13 @@ export function RequestTypeTabs<T extends string>({
                     >
                         {/* The word shrinks a little before it ever touches the count or the edge (long labels, large text sizes). */}
                         <Text className="font-outfit-bold" style={{ flexShrink: 1, fontSize: 15, color: on ? '#FFFFFF' : C.muted }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>{tab.label}</Text>
-                        <View className="items-center justify-center rounded-full" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, backgroundColor: on ? 'rgba(255,255,255,0.24)' : tab.alert ? '#E53E3E' : C.blueSoft }}>
+                        <View className="items-center justify-center rounded-full" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, backgroundColor: on ? 'rgba(255,255,255,0.24)' : tab.alert ? '#CF6B6B' : C.blueSoft }}>
                             <Text className="font-outfit-bold" style={{ fontSize: 13, color: on || tab.alert ? '#FFFFFF' : C.blue }}>{tab.count}</Text>
                         </View>
                     </TouchableOpacity>
                 );
             })}
+        </View>
         </View>
     );
 }
@@ -521,21 +535,21 @@ export function AttentionList({ items, hideLabel, onDismiss, restore }: { items:
 }
 
 /** Blue card inviting the technician to add an ASE certification. */
-export function AseCta({ badge, title, subtitle, onPress }: { badge: string; title: string; subtitle: string; onPress: () => void }) {
+export function AseCta({ badge, title, subtitle, onPress, icon: Icon = Award, liveDot = true }: { badge: string; title: string; subtitle: string; onPress: () => void; /** The big icon of the card (the certification award by default). */ icon?: LucideIcon; /** The green dot before the badge says "live, now": off where the badge is only a label (partner discounts). */ liveDot?: boolean }) {
     return (
         <TouchableOpacity
             onPress={onPress}
             activeOpacity={0.9}
             accessibilityRole="button"
-            style={{ borderRadius: 22, shadowColor: C.blue, shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.3, shadowRadius: 16, elevation: 6, backgroundColor: C.blue }}
+            style={{ borderRadius: 22, shadowColor: C.blue, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.2, shadowRadius: 12, elevation: 4, backgroundColor: C.blue }}
         >
             <LinearGradient colors={['#2F6BFF', '#1E56E3', '#0B2A8E', '#061A66']} locations={[0, 0.38, 0.8, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 22, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <View className="items-center justify-center" style={{ width: 54, height: 54, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.15)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)' }}>
-                    <Award size={28} color="#FFFFFF" />
+                    <Icon size={28} color="#FFFFFF" />
                 </View>
                 <View className="flex-1">
                     <View className="flex-row items-center self-start rounded-full" style={{ gap: 5, paddingHorizontal: 8, paddingVertical: 3, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', marginBottom: 6 }}>
-                        <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: '#4ADE80' }} />
+                        {liveDot ? <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: '#4ADE80' }} /> : null}
                         <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.1, color: '#FFFFFF' }}>{badge}</Text>
                     </View>
                     <Text className="font-outfit-bold" style={{ fontSize: 16.5, letterSpacing: -0.3, color: '#FFFFFF' }}>{title}</Text>

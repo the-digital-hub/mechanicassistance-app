@@ -26,7 +26,7 @@ export const OS = {
     border: '#E4EAF5',
     borderSoft: '#EEF2FA',
     page: '#F6F8FC',
-    red: '#E53E3E',
+    red: '#CF6B6B',
     redSoft: '#FEF0F0',
     orange: '#F08A1C',
     orangeSoft: '#FEF4E2',
@@ -75,6 +75,7 @@ export function PhaseBar({ phase }: { phase: Phase }) {
  * screens hide the tab header above them, so there are never two stacked headers; this one takes the status-bar room itself.
  */
 export function FlowHeader({ title, onBack, closeIcon }: { title: string; onBack?: () => void; closeIcon?: boolean }) {
+    const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     return (
         <View className="flex-row items-center px-4 pb-3" style={[ROUNDED_HEADER, { paddingTop: insets.top - 2 }]}>
@@ -84,9 +85,9 @@ export function FlowHeader({ title, onBack, closeIcon }: { title: string; onBack
                         onPress={onBack}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         accessibilityRole="button"
-                        accessibilityLabel="Close"
+                        accessibilityLabel={t('a11y.close')}
                         className="items-center justify-center bg-white"
-                        style={{ width: 30, height: 30, borderRadius: 15, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}
+                        style={{ width: 30, height: 30, borderRadius: 15, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}
                         testID="on-site-back"
                     >
                         <Ionicons name="close" size={16} color="#0047AB" />
@@ -206,10 +207,10 @@ export function CheckRow({ checked, onToggle, label, sub, last, compact }: {
 }
 
 /** Scrollable screen content; pair with an ActionBar below it. */
-export function Body({ children, focusScroll = true }: { children: React.ReactNode; focusScroll?: boolean }) {
+export function Body({ children, focusScroll = true, roomBelow }: { children: React.ReactNode; focusScroll?: boolean; /** Room to keep visible under the field being typed in (a drop-down list). */ roomBelow?: number }) {
     const phase = React.useContext(PhaseContext);
     return (
-        <KeyboardAwareScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} focusScroll={focusScroll}>
+        <KeyboardAwareScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} focusScroll={focusScroll} roomBelow={roomBelow}>
             {/* Always the same room under the rounded header: the phase bar carries it, a screen without one gets the same. */}
             {phase ? <PhaseBar phase={phase} /> : <View style={{ height: 16 }} />}
             {children}
@@ -237,7 +238,8 @@ export function InfoRow({ icon, label, value, last }: {
 }
 
 /** Fixed bottom bar for the screen's main actions. */
-const StackedBarContext = React.createContext(false);
+/** Inside it, PrimaryButton takes its own full-width line (as in a stacked action bar) instead of flex-1. */
+export const StackedBarContext = React.createContext(false);
 
 export function ActionBar({ children, stacked }: { children: React.ReactNode; stacked?: boolean }) {
     return (
@@ -286,13 +288,15 @@ export function GhostButton({ label, onPress, flex }: { label: string; onPress: 
 }
 
 /** Two-option pill switch (Scan QR / Enter PIN, Record video / Add photos…). */
-export function Segmented<K extends string>({ value, onChange, options }: {
+export function Segmented<K extends string>({ value, onChange, options, compact }: {
+    /** A slimmer control for a switch inside a card (list / map). */
+    compact?: boolean;
     value: K;
     onChange: (k: K) => void;
     options: { key: K; label: string; icon?: React.ComponentProps<typeof Ionicons>['name'] }[];
 }) {
     return (
-        <View className="mx-4 flex-row gap-1.5 p-1.5" style={{ borderRadius: 18, backgroundColor: OS.borderSoft }}>
+        <View className={compact ? 'mx-4 flex-row gap-1 p-1' : 'mx-4 flex-row gap-1.5 p-1.5'} style={{ borderRadius: compact ? 14 : 18, backgroundColor: OS.borderSoft }}>
             {options.map((o) => {
                 const active = o.key === value;
                 return (
@@ -301,16 +305,16 @@ export function Segmented<K extends string>({ value, onChange, options }: {
                         onPress={() => onChange(o.key)}
                         className="flex-1 flex-row items-center justify-center gap-2"
                         style={{
-                            minHeight: 56,
-                            borderRadius: 14,
+                            minHeight: compact ? 38 : 56,
+                            borderRadius: compact ? 11 : 14,
                             backgroundColor: active ? '#FFFFFF' : 'transparent',
                             shadowColor: '#0E2F8A', shadowOpacity: active ? 0.1 : 0, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
                             elevation: active ? 2 : 0,
                         }}
                         testID={`segment-${o.key}`}
                     >
-                        {o.icon ? <Ionicons name={o.icon} size={20} color={active ? OS.blue : OS.mutedLight} /> : null}
-                        <Text className="font-outfit-bold" style={{ fontSize: 16, color: active ? OS.blue : OS.mutedLight }}>{o.label}</Text>
+                        {o.icon ? <Ionicons name={o.icon} size={compact ? 16 : 20} color={active ? OS.blue : OS.mutedLight} /> : null}
+                        <Text className="font-outfit-bold" style={{ fontSize: compact ? 14 : 16, color: active ? OS.blue : OS.mutedLight }}>{o.label}</Text>
                     </TouchableOpacity>
                 );
             })}

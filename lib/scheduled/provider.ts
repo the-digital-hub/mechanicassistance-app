@@ -1,4 +1,5 @@
-import type { AssistanceRequest, MarketplaceRequest, OfferInput } from '@/lib/dao/interfaces';
+import type { AssistanceRequest, MarketplaceRequest, OfferInput, RequestAvailability } from '@/lib/dao/interfaces';
+import { replyDeadline } from '@/lib/scheduled/quotes';
 
 /** Providers need at least this many characters in the quote's description. */
 export const MIN_DESCRIPTION = 10;
@@ -26,12 +27,12 @@ export function feedProblem(code: string | undefined): FeedProblem {
     }
 }
 
-/** "Toyota Corolla (2021)": make, model and the year in parentheses, skipping whatever is missing. */
+/** "2021 Toyota Corolla": the year, make and model, skipping whatever is missing. */
 export function vehicleLabel(m: MarketplaceRequest): string {
     const v = m.vehicle;
     const has = (x: unknown) => x !== undefined && x !== null && x !== '';
     const name = [v?.make, v?.model].filter(has).join(' ');
-    return has(v?.year) ? (name ? `${name} (${v?.year})` : String(v?.year)) : name;
+    return has(v?.year) ? (name ? `${v?.year} ${name}` : String(v?.year)) : name;
 }
 
 /** "3.2 mi away", or empty when the distance is unknown. */
@@ -79,9 +80,46 @@ export function normalizeAvailabilityLines(notes: string): string {
                 const days = range[1] === range[2] ? dayKeyLabel(range[1]) : `${dayKeyLabel(range[1])} – ${dayKeyLabel(range[2])}`;
                 return `${days} · ${range[3]} – ${range[4]}`;
             }
-            return line.replace(/(\d{1,2}:\d{2} [AP]M)\s*[-—]\s*(\d{1,2}:\d{2} [AP]M)(\s*[A-Z]{2,4})?\s*$/, '$1 – $2');
+            // A window written with a hyphen, "to", no minutes ("9 AM – 12 PM") or lower case ("9am-12pm") is put in the app's own shape.
+            return line.replace(
+                /(\d{1,2})(?::(\d{2}))?\s*([AaPp][Mm])\s*(?:[-–—]|to)\s*(\d{1,2})(?::(\d{2}))?\s*([AaPp][Mm])(\s*[A-Z]{2,4})?\s*$/,
+                (_m, h1, m1, a1, h2, m2, a2) => `${h1}:${m1 ?? '00'} ${String(a1).toUpperCase()} – ${h2}:${m2 ?? '00'} ${String(a2).toUpperCase()}`,
+            );
         })
         .join('\n');
+}
+
+const to12h = (hhmm: string): string | null => {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
+    if (!m) return null;
+    const h = Number(m[1]);
+    if (h > 23) return null;
+    return `${((h + 11) % 12) + 1}:${m[2]} ${h >= 12 ? 'PM' : 'AM'}`;
+};
+
+/**
+ * The availability line the screens read ("Wed, Nov 25 – Thu, Nov 26 · 10:00 AM – 7:00 PM") from the structured `availability`
+ * (MA-680). Null when it is missing or not understood: the line in `notes` then stays the source.
+ */
+export function availabilityLine(a: RequestAvailability | null | undefined): string | null {
+    if (!a || !/^\d{4}-\d{2}-\d{2}$/.test(a.from ?? '') || !/^\d{4}-\d{2}-\d{2}$/.test(a.to ?? '')) return null;
+    const start = to12h(a.windowStart ?? '');
+    const end = to12h(a.windowEnd ?? '');
+    if (!start || !end) return null;
+    const days = a.from === a.to ? dayKeyLabel(a.from) : `${dayKeyLabel(a.from)} – ${dayKeyLabel(a.to)}`;
+    return `${days} · ${start} – ${end}`;
+}
+
+/** Notes with the structured availability first and any availability line the owner's client wrote dropped (it said the same, worse). */
+export function notesWithAvailability(notes: string | undefined, a: RequestAvailability | null | undefined): string | undefined {
+    const line = availabilityLine(a);
+    if (!line) return notes;
+    const rest = (notes ?? '')
+        .split('\n')
+        .filter((l) => !(/(\d{1,2}:\d{2} [AP]M) – (\d{1,2}:\d{2} [AP]M)\s*$/.test(l.trim()) && !/^[A-Za-z][^:·]*: /.test(l.trim())))
+        .join('\n')
+        .trim();
+    return rest ? `${line}\n${rest}` : line;
 }
 
 /**
@@ -102,7 +140,7 @@ export function toFeedRequest(m: MarketplaceRequest): AssistanceRequest {
         car: vehicleLabel(m),
         address: m.zip ?? '',
         zip: m.zip ?? undefined,
-        notes: notesWithDay(m.notes, m.date),
+        notes: notesWithAvailability(notesWithDay(m.notes, m.date), m.availability),
         budget: '',
         // Never a price from the customer: only the provider's own quote, once sent.
         price: m.myOffer?.price ?? undefined,
@@ -112,7 +150,7 @@ export function toFeedRequest(m: MarketplaceRequest): AssistanceRequest {
         status: 'pending',
         locationLat: typeof lat === 'number' ? lat : undefined,
         locationLng: typeof lng === 'number' ? lng : undefined,
-        offersCloseAt: m.offersCloseAt ?? null,
+        offersCloseAt: replyDeadline(m.offersCloseAt, m.date),
         myQuote: m.myOffer ? { price: m.myOffer.price ?? null, status: m.myOffer.status ?? null, validUntil: m.myOffer.validUntil ?? null, createdAt: m.myOffer.createdAt ?? null } : null,
     };
 }
@@ -186,6 +224,8 @@ export interface RequestNotes {
     days: string;
     /** "8:00 AM – 12:00 PM"; empty when the notes carry none. */
     window: string;
+    /** "8:00 AM": the time of day the request's `date` carries, for when the notes name no window. Empty for a bare day. */
+    startTime: string;
     /** The owner's words for one service, by the service's name. */
     serviceNotes: Record<string, string>;
     other: string;
@@ -196,7 +236,7 @@ const WINDOW_LINE = /(\d{1,2}:\d{2} [AP]M) – (\d{1,2}:\d{2} [AP]M)\s*$/;
 
 /** Reads the free text the app writes (`buildNotes`): the window line, service details, other request, symptoms. */
 export function parseRequestNotes(notes: string | null | undefined, date?: string | null): RequestNotes {
-    const out: RequestNotes = { mode: 'onsite', days: '', window: '', serviceNotes: {}, other: '', symptoms: '' };
+    const out: RequestNotes = { mode: 'onsite', days: '', window: '', startTime: '', serviceNotes: {}, other: '', symptoms: '' };
     let last: { kind: 'service' | 'other' | 'symptoms'; key?: string } | null = null;
     for (const raw of (notesWithDay(notes, date) ?? '').split('\n')) {
         const line = raw.trim();
@@ -225,7 +265,23 @@ export function parseRequestNotes(notes: string | null | undefined, date?: strin
             else if (last?.kind === 'service' && last.key) out.serviceNotes[last.key] += `\n${line}`;
         }
     }
+    // No window in the notes: the request's own date still says when it starts, if it is more than a bare day.
+    if (!out.window && date && !/^\d{4}-\d{2}-\d{2}(?:T00:00:00(?:\.0+)?Z?)?$/.test(date)) {
+        const d = new Date(date);
+        if (!isNaN(d.getTime())) out.startTime = `${((d.getHours() + 11) % 12) + 1}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() >= 12 ? 'PM' : 'AM'}`;
+    }
     return out;
+}
+
+/**
+ * What a card says about when a scheduled request is wanted: the days (the whole range) and the hours, or just the start when the
+ * notes carry no window. `null` when the request says nothing about it.
+ */
+export function requestWhenParts(notes: string | null | undefined, date?: string | null, locale = 'en-US'): { days: string; window: string; startTime: string } | null {
+    const n = parseRequestNotes(notes, date);
+    const days = n.days || (calendarDate(date)?.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' }) ?? '');
+    if (!days && !n.window && !n.startTime) return null;
+    return { days, window: n.window, startTime: n.startTime };
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -260,13 +316,22 @@ export function minutesOf(label: string): number {
 }
 
 /** Arrival times the technician can offer inside the owner's window: its start, then every full hour before its end. */
-export function arrivalTimes(window: string): number[] {
+export function arrivalTimes(window: string, startTime = ''): number[] {
     const [a, b] = window.split(' – ');
     const from = minutesOf(a ?? '');
     const to = minutesOf(b ?? '');
     // No readable window (the request did not carry one in a shape we know): the technician still has to be able to name an arrival,
     // so the day is offered from 8:00 AM to 6:00 PM, on the hour. The customer sees the exact time in the quote anyway.
-    if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) return Array.from({ length: 11 }, (_, i) => (8 + i) * 60);
+    if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) {
+        // Only the start is known (the request's own date): nothing before it is offered, then every full hour until 6:00 PM.
+        const start = minutesOf(startTime);
+        if (Number.isFinite(start)) {
+            const out = [start];
+            for (let m = (Math.floor(start / 60) + 1) * 60; m <= Math.max(18 * 60, start + 120) && out.length < 8; m += 60) out.push(m);
+            return out;
+        }
+        return Array.from({ length: 11 }, (_, i) => (8 + i) * 60);
+    }
     const out: number[] = [from];
     for (let m = (Math.floor(from / 60) + 1) * 60; m < to && out.length < 8; m += 60) out.push(m);
     return out;
@@ -298,7 +363,10 @@ export interface QuoteLine {
 export interface QuoteDraft {
     lines: QuoteLine[];
     partsIncluded: boolean;
-    travelFee: string;
+    /** How the parts are handled, as the technician picks it: inside the prices, charged on their own or supplied by the customer. */
+    partsMode?: 'included' | 'separate' | 'customer';
+    /** What the technician charges for the parts, apart from the services; empty when there is none. */
+    partsPrice?: string;
     /** `YYYY-MM-DD` of the arrival day. */
     day: string;
     /** Arrival time, minutes from midnight. */
@@ -316,7 +384,7 @@ export const amountOf = (raw: string): number => {
 
 export interface QuoteTotals {
     subtotal: number;
-    travel: number;
+    parts: number;
     total: number;
     priced: QuoteLine[];
     notIncluded: string[];
@@ -328,12 +396,12 @@ export interface QuoteTotals {
 export function quoteTotals(q: QuoteDraft): QuoteTotals {
     const priced = q.lines.filter((l) => l.on && amountOf(l.price) > 0);
     const subtotal = priced.reduce((s, l) => s + amountOf(l.price), 0);
-    const travel = amountOf(q.travelFee);
+    const parts = amountOf(q.partsPrice ?? '');
     const missingPrice = q.lines.some((l) => l.on && amountOf(l.price) <= 0);
     return {
         subtotal,
-        travel,
-        total: subtotal + travel,
+        parts,
+        total: subtotal + parts,
         priced,
         notIncluded: q.lines.filter((l) => !l.on).map((l) => l.name),
         missingPrice,
@@ -355,8 +423,7 @@ export function buildQuoteDescription(q: QuoteDraft): string {
     const t = quoteTotals(q);
     const lines = [`Quote for: ${t.priced.map((l) => l.name).join(', ')}.`];
     if (t.notIncluded.length) lines.push(`Not included: ${t.notIncluded.join(', ')}.`);
-    lines.push(q.partsIncluded ? 'Parts included in the prices.' : 'Parts supplied by the customer.');
-    if (t.travel > 0) lines.push(`Travel fee: $${t.travel.toFixed(2)}.`);
+    lines.push(t.parts > 0 ? `Parts: $${t.parts.toFixed(2)}.` : q.partsIncluded ? 'Parts included in the prices.' : 'Parts supplied by the customer.');
     if (q.message.trim()) lines.push(q.message.trim());
     const block = {
         items: [
@@ -365,7 +432,7 @@ export function buildQuoteDescription(q: QuoteDraft): string {
                 status: l.on ? 'quoted' : 'not_quoted',
                 ...(l.on ? { laborPrice: amountOf(l.price), itemTotal: amountOf(l.price) } : {}),
             })),
-            ...(t.travel > 0 ? [{ serviceName: 'Travel fee', status: 'quoted', laborPrice: t.travel, itemTotal: t.travel }] : []),
+            ...(t.parts > 0 ? [{ serviceName: 'Parts', status: 'quoted', laborPrice: t.parts, itemTotal: t.parts }] : []),
         ],
     };
     return `${lines.join('\n')}\n[MA_ITEMIZED_QUOTE:v1]${JSON.stringify(block)}[/MA_ITEMIZED_QUOTE]`;
@@ -385,10 +452,40 @@ export function buildQuoteOffer(q: QuoteDraft): OfferInput {
 }
 
 /** Why a quote cannot be sent yet. */
-export function quoteProblem(q: QuoteDraft, now: Date = new Date()): 'services' | 'prices' | 'arrival' | null {
+export function quoteProblem(q: QuoteDraft, now: Date = new Date()): 'services' | 'prices' | 'parts' | 'arrival' | null {
     const t = quoteTotals(q);
     if (!t.valid) return t.priced.length === 0 && !t.missingPrice ? 'services' : 'prices';
+    // Parts charged on their own need their amount: without it the quote would read as if the customer supplies them.
+    if (q.partsMode === 'separate' && t.parts <= 0) return 'parts';
     const slot = arrivalSlot(q);
     if (!slot || Date.parse(slot.start) <= now.getTime()) return 'arrival';
     return null;
+}
+
+/**
+ * Notes written by another system in one run ("[SCHEDULED ASSISTANCE] | Modality: Mobile / On-site | Disponibilidad: Rango 2026-12-07 al
+ * 2026-12-11 (9:00 AM - 5:00 PM EST) | Zona horaria: America/New_York | Required services: Oil change") are put one fact per line, with no
+ * tags or separators, and the availability in the app's own shape. A line already in that shape (or any note without " | ") is left alone.
+ */
+export function formatRequestNotes(notes: string | null | undefined): string {
+    if (!notes) return '';
+    const out: string[] = [];
+    const add = (line: string) => {
+        const l = line.trim();
+        if (l && !out.includes(l)) out.push(l);
+    };
+    for (const raw of notes.split('\n')) {
+        if (!raw.includes(' | ') && !/^\s*\[[^\]]*\]\s*$/.test(raw)) {
+            add(raw);
+            continue;
+        }
+        for (const part of raw.split(/\s*\|\s*/)) {
+            const seg = part.trim();
+            if (!seg || /^\[[^\]]*\]$/.test(seg)) continue;
+            const avail = seg.match(/^(?:Disponibilidad|Availability):\s*(.+)$/i);
+            if (avail) add(normalizeAvailabilityLines(avail[1]));
+            else add(seg.replace(/^Zona horaria:/i, 'Time zone:'));
+        }
+    }
+    return out.join('\n');
 }

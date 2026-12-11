@@ -618,7 +618,7 @@ const styles = StyleSheet.create({
   tools: { position: 'absolute', zIndex: 3, gap: 10 },
   tool: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(15,23,41,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   toolOn: { backgroundColor: 'rgba(30,86,227,0.95)', borderColor: 'rgba(255,255,255,0.4)' },
-  toolBadge: { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center' },
+  toolBadge: { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#CF6B6B', alignItems: 'center', justifyContent: 'center' },
   toolBadgeText: { fontFamily: FONT.bold, fontSize: 12, color: '#FFFFFF' },
   // Sideways, the top has the tool buttons: the notices go to the bottom instead.
   pillBottom: { top: undefined, bottom: 14 },

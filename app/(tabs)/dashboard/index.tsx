@@ -1,20 +1,33 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
-import { EmergencyRow, MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
-import { AseCta, AttentionList, AvailabilityCard, EarnNudgeStrip, RequestTypeTabs, SectionTitle, TodayBlock, WeeklyEarnings, type AttentionItem } from '@/components/dashboard/MechanicHomeBlocks';
+import { HorizontalCards, MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, RequestFilterChips, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
+import { AseCta, AttentionList, AvailabilityCard, EarnNudgeStrip, SectionTitle, TodayBlock, WeeklyEarnings, type AttentionItem } from '@/components/dashboard/MechanicHomeBlocks';
 import { attentionKey, visibleAttention } from '@/lib/dashboard/attention';
-import { pendingRatings, RATING_WINDOW_DAYS } from '@/lib/dashboard/pendingRatings';
+import { groupRequests, type RequestGroup } from '@/lib/dashboard/requestGroups';
+import { pendingRatings } from '@/lib/dashboard/pendingRatings';
+import { userDAO } from '@/lib/dao/UserDAO';
 import { useConfirmDeadlines } from '@/lib/dashboard/useConfirmDeadlines';
 import { onSiteDAO } from '@/lib/dao/OnSiteDAO';
 import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
 import { PendingRatings } from '@/components/dashboard/PendingRatings';
 import { UndoToast } from '@/components/dashboard/UndoToast';
+import { DismissRequestButton, ShowHiddenPill } from '@/components/dashboard/RequestDismiss';
+import { useDismissedRequests } from '@/lib/requests/dismissed';
 import type { AttentionSlide } from '@/components/dashboard/AttentionCard';
 import { useAttentionState } from '@/lib/dashboard/useAttentionState';
+import { clearDraft } from '@/lib/scheduled/draft';
 import { useScheduledAttention } from '@/lib/scheduled/useScheduledAttention';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
-import { hasSentQuote, quotesWaiting } from '@/lib/scheduled/quotes';
-import { parseRequestNotes } from '@/lib/scheduled/provider';
+import { JobOpeningsCard } from '@/components/dashboard/JobOpeningsCard';
+import { JOBS_ENABLED } from '@/lib/jobs';
+import { useJobAlerts, useJobOpenings } from '@/lib/jobs/hooks';
+import { hasSentQuote, isOpenForQuotes, quotesWaiting } from '@/lib/scheduled/quotes';
+import { ScheduledCardRows } from '@/components/scheduled/ScheduledCardRows';
+import { VideoCallCardRows } from '@/components/dashboard/VideoCallCardRows';
+import { ImmediateCardRows } from '@/components/dashboard/ImmediateCardRows';
+import { ScheduledOfferPanel } from '@/components/scheduled/ScheduledOfferPanel';
+import { requestWhenParts } from '@/lib/scheduled/provider';
 import { connectDAO } from '@/lib/dao/ConnectDAO';
 import { UserRequestCard } from '@/components/ui/UserRequestCard';
 import { MechanicActiveJobCard } from '@/components/ui/MechanicActiveJobCard';
@@ -35,7 +48,7 @@ import { countCompletedToday } from '@/lib/dashboard/mechanicKpis';
 import { useMechanicKpis } from '@/lib/dashboard/useMechanicKpis';
 import { formatMoney } from '@/lib/payments/paymentSource';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { FileText, RotateCcw, Calendar, Video, Zap, MapPin, Wrench, DollarSign, Clock, Car, Gauge, Lock, Power, CreditCard, AlertTriangle, Star, Briefcase, CheckCircle2, ClipboardList, Inbox, ScanLine, Send } from 'lucide-react-native';
+import { ClipboardList, FileText, RotateCcw, Calendar, Video, Zap, MapPin, Wrench, DollarSign, Clock, Car, Gauge, Lock, Power, CreditCard, AlertTriangle, Star, Briefcase, CheckCircle2, ChevronDown, ChevronRight, Inbox, ScanLine, Send, BadgePercent } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useScrollPressGuard } from '@/hooks/useScrollPressGuard';
@@ -58,6 +71,7 @@ import { VehicleTitle } from '@/components/ui/VehicleTitle';
 import { MechanicStatusSheet } from '@/components/profile/MechanicStatusSheet';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
+import { mechanicStatusChip, mechanicStatusColor } from '@/lib/mechanicStatusUi';
 
 /** Returns a translation key for the current time of day — resolve with t() at the call site. */
 const getTimeGreetingKey = (): string => {
@@ -67,12 +81,6 @@ const getTimeGreetingKey = (): string => {
     return 'dashboard.greeting.night';
 };
 
-
-/** The soonest a rating still owed stops being possible: the oldest finished job plus the rating window. */
-const ratingDeadline = (list: readonly Appointment[]): string | undefined => {
-    const ends = list.map((a) => Date.parse(a.completedAt ?? a.updatedAt ?? '') + RATING_WINDOW_DAYS * 86_400_000).filter(Number.isFinite);
-    return ends.length ? new Date(Math.min(...ends)).toISOString() : undefined;
-};
 
 // Horizontal padding of the user dashboard.
 const DASHBOARD_PADDING_X = 20;
@@ -105,6 +113,9 @@ export default function DashboardScreen() {
     // Immediate requests are offered right from their card (no detail screen in between): one tap, one confirmation.
     const { startOffer, offerDialog } = useOfferFromCard();
     const [declinedIds, setDeclinedIds] = useState<Set<string>>(new Set());
+    // The X on a card hides it until the app is opened again (shared with the Requests tab); the notice lets it be taken back right away.
+    const dismissed = useDismissedRequests();
+    const [hideUndo, setHideUndo] = useState<{ id: string; reqId: string } | null>(null);
     const handleDecline = (id: string) => {
         setDeclinedIds((prev) => new Set(prev).add(id));
         assistanceDAO.reject(id).catch(() => {
@@ -135,6 +146,23 @@ export default function DashboardScreen() {
         const giveUp = setTimeout(() => setRateAfterConfirm(false), 10_000);
         return () => clearTimeout(giveUp);
     }, [rateAfterConfirm, appointments]);
+    // The names of the customers still to rate, for the "Customers to rate" card (looked up once each).
+    const [customerNames, setCustomerNames] = useState<Record<string, string>>({});
+    // (and, for the owner, of the technicians: same card, the other person.)
+    const customerIdsToRate = user?.role === 'mechanic'
+        ? pendingRatings(appointments, 'mechanic').map((a) => a.userId).filter((x): x is string => !!x)
+        : user?.role === 'user' ? pendingRatings(appointments, 'user').map((a) => a.mechanicId).filter((x): x is string => !!x) : [];
+    const customerIdsKey = customerIdsToRate.join(',');
+    useEffect(() => {
+        let cancelled = false;
+        customerIdsToRate.filter((id) => !(id in customerNames)).forEach((id) => {
+            userDAO.getPublicProfile(id)
+                .then((p) => { if (!cancelled) setCustomerNames((cur) => ({ ...cur, [id]: [p?.name, p?.surname ? `${String(p.surname).trim().charAt(0).toUpperCase()}.` : ''].filter(Boolean).join(' ') })); })
+                .catch(() => undefined);
+        });
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [customerIdsKey]);
     // The full-page spinner is only for the first load: a later refresh (e.g. after sending a rating) must not blank the dashboard
     // and take the open sheet with it.
     const loadedAppointmentsOnce = useRef(false);
@@ -171,6 +199,13 @@ export default function DashboardScreen() {
         attention.dismiss(key);
         setUndo({ id: `${key}:${Date.now()}`, key });
     };
+    const [activeJobsCollapsed, setActiveJobsCollapsed] = useState(false);
+    const [requestsCollapsed, setRequestsCollapsed] = useState(false);
+    const [careCollapsed, setCareCollapsed] = useState(false);
+    const [recentCollapsed, setRecentCollapsed] = useState(false);
+    const [recentJobsCollapsed, setRecentJobsCollapsed] = useState(false);
+    // Which group of the owner's open requests is shown ('all' = every group, each under its own header).
+    const [requestFilter, setRequestFilter] = useState<RequestGroup | 'all'>('all');
     const [requestTab, setRequestTab] = useState<'immediate' | 'scheduled' | 'video'>('immediate');
     const [requestPage, setRequestPage] = useState(0);
     // null until the Stripe payout account has been read; only a confirmed "cannot be paid yet" raises the alert.
@@ -183,8 +218,12 @@ export default function DashboardScreen() {
     );
     const { lastMessage } = useSocket();
     const marketplaceFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage);
+    // Job openings near the technician: only for those who asked for the alerts (Settings → Notifications).
+    const jobsOn = JOBS_ENABLED && user?.role === 'mechanic';
+    const jobAlerts = useJobAlerts(jobsOn);
+    const jobBoard = useJobOpenings(jobsOn && jobAlerts.on === true);
     // The tips (see hooks/useMechanicTips): what the profile lacks, then what the stage calls for (first offer, a lull); "not now" hides one a few days.
-    const openRequestCount = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r)).length;
+    const openRequestCount = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r) && isOpenForQuotes(r) && !dismissed.ids.has(r.id)).length;
     const mechanicTips = useMechanicTips(user, user?.role === 'mechanic', { appointments, openRequests: openRequestCount, completedCount: mechanicStats ? mechanicStats.completedCount : null });
     const ownerTips = useOwnerTips(user, user?.role === 'user', vehiclesLoaded ? vehicles.length : null, appointments);
     const weekdayName = (day: number) => new Date(2024, 0, 7 + day).toLocaleDateString(i18n.language, { weekday: 'long' });
@@ -198,18 +237,7 @@ export default function DashboardScreen() {
     const [confirmingId, setConfirmingId] = useState<string | null>(null);
     const { mechanicStatus, setMechanicStatus, isUpdatingStatus } = useMechanicStatus();
 
-    const getStatusStyles = () => {
-        switch (mechanicStatus) {
-            case 'available':
-                return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-            case 'busy':
-                return { bgColor: '#FEF3C7', textColor: '#111827', dotColor: '#F97316' };
-            case 'offline':
-                return { bgColor: '#F3F4F6', textColor: '#6B7280', dotColor: '#9CA3AF' };
-            default:
-                return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-        }
-    };
+    const getStatusStyles = () => mechanicStatusChip(mechanicStatus);
 
     const getStatusLabel = () => {
         if (mechanicStatus === 'available') return t('dashboard.mechanic.status.available.label');
@@ -217,11 +245,7 @@ export default function DashboardScreen() {
         return t('dashboard.mechanic.status.offline.label');
     };
 
-    const getStatusColor = (status: 'available' | 'busy' | 'offline') => {
-        if (status === 'available') return '#10B981';
-        if (status === 'busy') return '#F97316';
-        return '#9CA3AF';
-    };
+    const getStatusColor = mechanicStatusColor;
 
     const statusOptions: Array<{ id: MechanicStatus; label: string; description: string }> = [
         {
@@ -335,8 +359,8 @@ export default function DashboardScreen() {
 
     if (isUserLoading) {
         return (
-            <View className="flex-1 bg-white justify-center items-center">
-                <ActivityIndicator size="large" color="#0047AB" />
+            <View className="flex-1 bg-white" style={{ padding: 20 }}>
+                <SkeletonCards count={3} />
             </View>
         );
     }
@@ -354,7 +378,9 @@ export default function DashboardScreen() {
         const tabOf = (r: AssistanceRequest): 'immediate' | 'scheduled' | 'video' =>
             r.type === 'videocall' ? 'video' : r.type === 'scheduled' ? 'scheduled' : 'immediate';
         // A scheduled request already quoted by this technician is no longer "new": it lives under Your quotes.
-        const openRequests = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r));
+        const requestCandidates = [...requests, ...marketplaceFeed.items].filter((r) => !declinedIds.has(r.id) && !hasSentQuote(r) && isOpenForQuotes(r));
+        const openRequests = requestCandidates.filter((r) => !dismissed.ids.has(r.id));
+        const hiddenRequestCount = requestCandidates.length - openRequests.length;
         const waitingQuotes = quotesWaiting(marketplaceFeed.items);
         // Only the types that have requests get a tab.
         const requestTabs = (['immediate', 'scheduled', 'video'] as const)
@@ -372,9 +398,9 @@ export default function DashboardScreen() {
         // Nothing to show (or still loading the first time): hide the whole section.
         const multiRequests = visibleRequests.length > 1;
         const requestPageIdx = Math.min(requestPage, Math.max(0, visibleRequests.length - 1));
-        // Same width as a single request: screen minus the 24px side padding.
-        const requestCardWidth = screenWidth - 48;
-        const showRequests = !isLoadingRequests && openRequests.length > 0;
+        // Same width as a single request: screen minus the 20px side margins.
+        const requestCardWidth = screenWidth - 40;
+        const showRequests = !isLoadingRequests && requestCandidates.length > 0;
 
         const attentionItems: AttentionItem[] = [];
         if (payoutsReady === false) {
@@ -387,12 +413,17 @@ export default function DashboardScreen() {
             });
         }
         // One job inside an alert (a page of its slider): the issue in bold and the vehicle under it.
-        const jobSlide = (job: { id: string; title?: string; car?: string }, extra?: Partial<AttentionSlide>): AttentionSlide => ({
+        const jobSlide = (job: { id: string; title?: string; car?: string; assistanceType?: string; type?: string }, extra?: Partial<AttentionSlide>): AttentionSlide => {
+            // A job with no title of its own (a held offer) says what kind of assistance it is instead of an empty line.
+            const kind = String(job.assistanceType ?? job.type ?? '').toLowerCase();
+            const kindLabel = ['immediate', 'scheduled', 'videocall', 'accident'].includes(kind) ? t(`appointments.detail.types.${kind}`) : '';
+            return {
             id: job.id,
-            title: splitJobTitle(job.title ?? '').main || job.title || '',
+            title: splitJobTitle(job.title ?? '').main || job.title || kindLabel,
             sub: job.car || undefined,
             ...extra,
-        });
+            };
+        };
     // A closed visit without its scanner report: the one thing worth reminding about here (the unread count is already on the bell).
         if (obdPending.length > 0) {
             attentionItems.push({
@@ -444,9 +475,19 @@ export default function DashboardScreen() {
                 id: 'rate', signature: `rate:${toRate.map((a) => a.id).join(',')}`, tone: 'blue', icon: Star,
                 title: t('dashboard.mechanic.attention.rate.title'),
                 count: toRate.length,
-                sub: t('dashboard.mechanic.attention.rate.sub'),
+                // One page per finished job: the customer's name in bold and the kind of assistance it was under it (the header already says
+                // "Customers to rate").
+                slides: toRate.map((a) => {
+                    const kind = String(a.assistanceType ?? a.type ?? '').toLowerCase();
+                    const kindLabel = ['immediate', 'scheduled', 'videocall', 'accident'].includes(kind) ? t(`appointments.detail.types.${kind}`) : '';
+                    const name = a.userId ? customerNames[a.userId] : '';
+                    // The day it was done, in brackets next to the kind of assistance.
+                    const done = new Date(a.completedAt ?? a.updatedAt ?? '');
+                    const day = isNaN(done.getTime()) ? '' : done.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' });
+                    const kindWithDay = kindLabel && day ? `${kindLabel} (${day})` : kindLabel;
+                    return { ...jobSlide(a), title: name || kindWithDay || jobSlide(a).title, sub: name ? kindWithDay || jobSlide(a).sub : t('dashboard.mechanic.attention.rate.sub') };
+                }),
                 cta: t('dashboard.mechanic.attention.rate.cta'),
-                timer: ratingDeadline(toRate) ? { deadline: ratingDeadline(toRate)!, urgentUnderMinutes: 3 * 1440, label: (time) => t('dashboard.attention.timer.rate', { time }) } : undefined,
                 // They open right here: a card per customer, side by side.
                 onPress: () => setRatingOpen(true),
             });
@@ -462,7 +503,7 @@ export default function DashboardScreen() {
         return (
             <View className="flex-1">
                 <KeyboardAwareScrollView {...scrollProps} style={{ backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingBottom: 40 + tabInset }}>
-                    <View className="px-6 pt-4">
+                    <View className="px-[20px] pt-4">
                     {/* Section Badge */}
                     <View style={{ marginTop: 18 }}>
                       <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -474,7 +515,7 @@ export default function DashboardScreen() {
                     </View>
 
                     {/* Title */}
-                    <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>
+                    <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>
                         {t('dashboard.mechanic.readyToWork')}{user?.name ? `, ${user.name.split(' ')[0]}` : ''}
                     </Text>
 
@@ -485,7 +526,7 @@ export default function DashboardScreen() {
                             openRequests.length > 0 ? { key: 'requests', Icon: Inbox, text: t('dashboard.mechanic.summaryRequests', { count: openRequests.length }) } : null,
                         ]
                             .filter((x): x is { key: string; Icon: typeof Briefcase; text: string } => !!x)
-                            .concat(activeJobs.length === 0 && openRequests.length === 0 ? [{ key: 'clear', Icon: CheckCircle2, text: t('dashboard.mechanic.summaryEmpty') }] : [])
+                            .concat(activeJobs.length === 0 && openRequests.length === 0 && shownAll.length === 0 ? [{ key: 'clear', Icon: CheckCircle2, text: t('dashboard.mechanic.summaryEmpty') }] : [])
                             .map(({ key, Icon, text }) => (
                                 <View
                                     key={key}
@@ -542,10 +583,22 @@ export default function DashboardScreen() {
                     {/* Active jobs — otherwise only reachable from the Appointments tab */}
                     {activeJobs.length > 0 && (
                         <View className="mb-4">
-                            <Text className="font-outfit-bold" style={{ ...TYPE.section, color: '#0B1530', marginBottom: 12 }}>
-                                {t('dashboard.mechanic.activeJob.title', { count: activeJobs.length })}
-                            </Text>
-                            {activeJobs.map((job) => (
+                            {/* Same header as New requests: the title with its count, and a line under it; tapping it folds the section. */}
+                            <TouchableOpacity onPress={() => setActiveJobsCollapsed((v) => !v)} activeOpacity={0.7} accessibilityRole="button" accessibilityState={{ expanded: !activeJobsCollapsed }} className="mb-3.5" testID="active-jobs-header">
+                                <View className="flex-row items-center" style={{ gap: 8 }}>
+                                    <Text className="font-outfit-bold flex-shrink" style={{ ...TYPE.section, color: '#0B1530' }} numberOfLines={1}>
+                                        {t('dashboard.mechanic.activeJob.title', { count: activeJobs.length })}
+                                    </Text>
+                                    <View className="items-center justify-center" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: '#E3ECFD' }} testID="active-jobs-count">
+                                        <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 16, color: '#1E56E3' }}>{activeJobs.length}</Text>
+                                    </View>
+                                    {activeJobsCollapsed ? <ChevronRight size={18} color="#8C96AE" /> : <ChevronDown size={18} color="#8C96AE" />}
+                                </View>
+                                <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490' }}>
+                                    {t('dashboard.mechanic.activeJob.caption', { count: activeJobs.length })}
+                                </Text>
+                            </TouchableOpacity>
+                            {!activeJobsCollapsed && activeJobs.map((job) => (
                                 <MechanicActiveJobCard key={job.id} appointment={job} />
                             ))}
                         </View>
@@ -571,55 +624,55 @@ export default function DashboardScreen() {
                         <View className="mb-2">
                             {/* New requests: the title with how many there are; the caption says what the tabs do, or, with a single kind, what is waiting. */}
                             <View className="flex-row items-center mb-3.5" style={{ gap: 12 }}>
-                                <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#EAF1FF' }}>
-                                    <ClipboardList size={20} color="#1E56E3" />
-                                </View>
-                                <View className="flex-1" style={{ minWidth: 0 }}>
+                                <TouchableOpacity className="flex-1" style={{ minWidth: 0 }} onPress={() => setRequestsCollapsed((v) => !v)} activeOpacity={0.7} accessibilityRole="button" accessibilityState={{ expanded: !requestsCollapsed }} testID="requests-header">
                                     <View className="flex-row items-center" style={{ gap: 8 }}>
                                         <Text className="font-outfit-bold flex-shrink" style={{ ...TYPE.section, color: '#0B1530' }} numberOfLines={1}>
                                             {t('dashboard.mechanic.newRequestsTitle')}
                                         </Text>
-                                        <View className="items-center justify-center" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: '#1E56E3' }} testID="requests-count">
-                                            <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 16, color: '#FFFFFF' }}>{openRequests.length}</Text>
-                                        </View>
+                                        {openRequests.length > 0 ? (
+                                            <View className="items-center justify-center" style={{ minWidth: 24, height: 24, paddingHorizontal: 7, borderRadius: 12, backgroundColor: '#E3ECFD' }} testID="requests-count">
+                                                <Text className="font-outfit-bold" style={{ fontSize: 13, lineHeight: 16, color: '#1E56E3' }}>{openRequests.length}</Text>
+                                            </View>
+                                        ) : null}
+                                        {requestsCollapsed ? <ChevronRight size={18} color="#8C96AE" /> : <ChevronDown size={18} color="#8C96AE" />}
                                     </View>
                                     <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490' }}>
-                                        {requestTabs.length > 1 ? t('dashboard.mechanic.typeCaption') : t('dashboard.mechanic.waitingCaption', { count: openRequests.length })}
+                                        {openRequests.length === 0 && hiddenRequestCount > 0 ? t('dashboard.mechanic.allHiddenCaption') : requestTabs.length > 1 ? t('dashboard.mechanic.typeCaption') : t('dashboard.mechanic.waitingCaption', { count: openRequests.length })}
                                     </Text>
-                                </View>
+                                </TouchableOpacity>
+                                <ShowHiddenPill count={hiddenRequestCount} onPress={dismissed.restoreAll} />
                             </View>
+                            {!requestsCollapsed ? (<>
                             {/* The tabs only separate kinds: with one kind there is nothing to choose, so no lone tab. */}
                             {requestTabs.length > 1 ? (
-                                <View className="mb-4">
-                                    <RequestTypeTabs
-                                        tabs={requestTabs}
-                                        selected={activeTab}
-                                        onSelect={(id) => { setRequestTab(id); setRequestPage(0); }}
-                                    />
-                                </View>
+                                <RequestFilterChips
+                                    chips={requestTabs}
+                                    selected={activeTab}
+                                    onSelect={(id) => { setRequestTab(id); setRequestPage(0); }}
+                                />
                             ) : null}
 
                             {/* Requests List */}
                         {(() => {
                             const cards = visibleRequests.map((request) => {
                                 const iconType = request.type === 'videocall' ? 'video' : request.type === 'scheduled' ? 'scheduled' : 'urgent';
-                                const iconBgColor = iconType === 'urgent' ? '#FEE2E2' : iconType === 'scheduled' ? '#EDE9FE' : '#DBEAFE';
-                                const iconColor = iconType === 'urgent' ? '#DC2626' : iconType === 'scheduled' ? '#7C3AED' : '#0047AB';
+                                const iconBgColor = iconType === 'urgent' ? '#FBEDED' : iconType === 'scheduled' ? '#EDE9FE' : '#DBEAFE';
+                                const iconColor = iconType === 'urgent' ? '#CF6B6B' : iconType === 'scheduled' ? '#7C3AED' : '#0047AB';
                                 const serviceTypeLabel = request.type === 'videocall' ? t('requestAssistance.header.videoCall') : request.type === 'scheduled' ? t('requestAssistance.header.scheduled') : t('requestAssistance.header.immediate');
                                 const badge = request.type === 'immediate' ? t('dashboard.mechanic.urgent') : null;
 
                                 // Hide the street; show only city/state (+ zip) once.
                                 const addressParts = String(localizedAddress(request.address, t) || '').split(',').map((p) => p.trim()).filter(Boolean);
                                 // Scheduled: the wanted days and hours, read from the request's notes.
-                                const whenParts = request.type === 'scheduled' ? (() => { const n = parseRequestNotes(request.notes, request.date); return n.days || n.window ? n : null; })() : null;
+                                const whenParts = request.type === 'scheduled' ? requestWhenParts(request.notes, request.date, i18n.language) : null;
                                 const cityLine = addressParts.length > 1
                                     ? `${addressParts.slice(1).join(', ')}${request.zip ? ` · ${request.zip}` : ''}`
                                     : String(localizedAddress(request.address, t) || '');
 
                                 const cardShadow = {
-                                    shadowColor: '#000',
+                                    shadowColor: '#0E2F8A',
                                     shadowOffset: { width: 0, height: 4 },
-                                    shadowOpacity: 0.12,
+                                    shadowOpacity: 0.08,
                                     shadowRadius: 8,
                                     elevation: 6,
                                 };
@@ -654,25 +707,28 @@ export default function DashboardScreen() {
                                                             <Text className="text-gray-500 font-outfit-regular text-sm">{formatTimeAgo(request.date || request.updatedAt)}</Text>
                                                         </View>
                                                         {badge && (
-                                                            <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FEE2E2' }}>
-                                                                <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#EF4444' }}>
+                                                            <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FBEDED' }}>
+                                                                <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#CF6B6B' }}>
                                                                     {badge}
                                                                 </Text>
                                                             </View>
                                                         )}
                                                     </View>
                                                 </View>
+                                                <DismissRequestButton onPress={() => { dismissed.dismiss(request.id); setHideUndo({ id: `${request.id}:${Date.now()}`, reqId: request.id }); }} />
                                             </View>
 
+                                            {request.type === 'scheduled' ? <ScheduledCardRows request={request} when={whenParts} /> : request.type === 'videocall' ? <VideoCallCardRows request={request} /> : request.type === 'immediate' ? <ImmediateCardRows request={request} /> : (
+                                            <>
                                             {/* Budget */}
                                             <View className="flex-row items-center px-5 py-4 border-b border-gray-100">
                                                 <View className="w-11 h-11 rounded-xl justify-center items-center mr-4" style={{ backgroundColor: '#E9F1FF' }}>
                                                     <DollarSign size={20} color="#0047AB" />
                                                 </View>
                                                 <View className="flex-1">
-                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('dashboard.mechanic.budget')}</Text>
+                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('dashboard.mechanic.budget')}</Text>
                                                     <Text className="font-outfit-bold text-base text-gray-900">
-                                                        {request.price ? `$${request.price}` : request.budget || (request.type === 'scheduled' ? t('scheduledProvider.sendQuote') : t('dashboard.mechanic.priceCalculating'))}
+                                                        {request.price ? `$${request.price}` : request.budget || t('dashboard.mechanic.priceCalculating')}
                                                     </Text>
                                                 </View>
                                             </View>
@@ -683,7 +739,7 @@ export default function DashboardScreen() {
                                                     <Car size={20} color="#0047AB" />
                                                 </View>
                                                 <View className="flex-1">
-                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('dashboard.mechanic.vehicle')}</Text>
+                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('dashboard.mechanic.vehicle')}</Text>
                                                     <Text className="font-outfit-bold text-base text-gray-900">{request.car}</Text>
                                                 </View>
                                             </View>
@@ -695,7 +751,7 @@ export default function DashboardScreen() {
                                                         <Gauge size={20} color="#0047AB" />
                                                     </View>
                                                     <View className="flex-1">
-                                                        <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('appointments.list.card.rows.condition').toUpperCase()}</Text>
+                                                        <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('appointments.list.card.rows.condition').toUpperCase()}</Text>
                                                         <Text className="font-outfit-bold text-base text-gray-900">{t(`requestAssistance.vehicleInformation.condition.${request.vehicleCondition}`, { defaultValue: request.vehicleCondition })}</Text>
                                                     </View>
                                                 </View>
@@ -707,8 +763,8 @@ export default function DashboardScreen() {
                                                     <Wrench size={20} color="#0047AB" />
                                                 </View>
                                                 <View className="flex-1">
-                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('dashboard.mechanic.assistanceNeeded')}</Text>
-                                                    <RequestIssueText requestId={request.id} fallback={request.type === 'scheduled' ? (request.title || request.notes) : (request.notes || request.title)} className="font-outfit-bold text-base text-gray-900" />
+                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('dashboard.mechanic.assistanceNeeded')}</Text>
+                                                    <RequestIssueText requestId={request.id} fallback={request.notes || request.title} className="font-outfit-bold text-base text-gray-900" />
                                                 </View>
                                             </View>
 
@@ -726,11 +782,11 @@ export default function DashboardScreen() {
 
                                                 <View className="flex-1">
 
-                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-0.5">{t('appointments.list.card.rows.when')}</Text>
+                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('appointments.list.card.rows.when')}</Text>
 
                                                     {whenParts.days ? <Text className="font-outfit-bold text-base text-gray-900">{whenParts.days}</Text> : null}
 
-                                                    {whenParts.window ? <Text className="font-outfit-bold text-base text-gray-900">{whenParts.window}</Text> : null}
+                                                    {whenParts.window ? <Text className="font-outfit-bold text-base text-gray-900">{whenParts.window}</Text> : whenParts.startTime ? <Text className="font-outfit-bold text-base text-gray-900">{t('scheduledProvider.startingAt', { time: whenParts.startTime })}</Text> : null}
 
                                                 </View>
 
@@ -739,24 +795,29 @@ export default function DashboardScreen() {
                                             )}
 
 
+                                            </>
+                                            )}
+
                                             {/* Address (blurred street, city/state shown) — none for a remote video call */}
-                                            {iconType !== 'video' && (
+                                            {iconType !== 'video' && request.type !== 'scheduled' && (
                                             <View className="flex-row px-5 py-4">
                                                 <View className="w-11 h-11 rounded-xl justify-center items-center mr-4" style={{ backgroundColor: '#E9F1FF' }}>
                                                     <Lock size={20} color="#0047AB" />
                                                 </View>
                                                 <View className="flex-1">
-                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-gray-400 mb-1.5">{t('dashboard.mechanic.address')}</Text>
+                                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-1.5">{t('dashboard.mechanic.address')}</Text>
                                                     <View className="h-4 rounded-md mb-1.5" style={{ backgroundColor: '#E5E7EB', width: '75%' }} />
                                                     <Text className="font-outfit-bold text-base text-gray-900">{cityLine}</Text>
-                                                    <Text className="font-outfit-regular text-sm text-gray-400 mt-0.5">{t('dashboard.mechanic.addressUnlock')}</Text>
+                                                    <Text className="font-outfit-regular text-sm text-[#6B7490] mt-0.5">{t('dashboard.mechanic.addressUnlock')}</Text>
                                                 </View>
                                             </View>
                                             )}
 
                                             {/* Immediate: the zone, distance and ETA and "Send offer" are on the card itself; the rest keeps the detail screen. */}
                                             {request.type === 'immediate' || request.type === 'videocall' ? (
-                                                <ImmediateOfferPanel request={request} onSend={guard(startOffer)} onDecline={guard(handleDecline)} />
+                                                <ImmediateOfferPanel request={request} onSend={guard(startOffer)} />
+                                            ) : request.type === 'scheduled' ? (
+                                                <ScheduledOfferPanel request={request} onSend={guard(() => router.push({ pathname: '/assist/scheduled-request' as never, params: { requestId: request.id, quote: '1' } }))} />
                                             ) : (
                                             <View className="gap-2 px-5 py-4 border-t border-gray-100">
                                                 <TouchableOpacity
@@ -798,7 +859,6 @@ export default function DashboardScreen() {
                                                         </Text>
                                                     </LinearGradient>
                                                 </TouchableOpacity>
-                                                {request.type !== 'scheduled' && (
                                                 <TouchableOpacity
                                                     className="items-center justify-center"
                                                     style={{ minHeight: 56, borderRadius: 14, backgroundColor: '#E6EAF2' }}
@@ -809,7 +869,6 @@ export default function DashboardScreen() {
                                                         {t('dashboard.mechanic.decline')}
                                                     </Text>
                                                 </TouchableOpacity>
-                                                )}
                                             </View>
                                             )}
                                         </View>
@@ -826,7 +885,7 @@ export default function DashboardScreen() {
                                         snapToInterval={requestCardWidth + REQUEST_CARD_GAP}
                                         snapToAlignment="start"
                                         style={{ marginHorizontal: -24 }}
-                                        contentContainerStyle={{ paddingHorizontal: 24, gap: REQUEST_CARD_GAP, alignItems: 'flex-start' }}
+                                        contentContainerStyle={{ paddingHorizontal: 20, gap: REQUEST_CARD_GAP, alignItems: 'flex-start' }}
                                         onMomentumScrollEnd={(e) => {
                                             const idx = Math.round(e.nativeEvent.contentOffset.x / (requestCardWidth + REQUEST_CARD_GAP));
                                             setRequestPage(Math.max(0, Math.min(visibleRequests.length - 1, idx)));
@@ -848,6 +907,7 @@ export default function DashboardScreen() {
                                 </View>
                             );
                         })()}
+                            </>) : null}
                         </View>
                     )}
 
@@ -858,8 +918,8 @@ export default function DashboardScreen() {
                                 title={t('dashboard.mechanic.attention.title')}
                                 collapsed={attention.collapsed}
                                 onToggle={attention.toggleCollapsed}
-                                actionLabel={hiddenAttention.length > 0 ? t(attention.showHidden ? 'dashboard.attention.hiddenClose' : 'dashboard.attention.hiddenCount', { count: hiddenAttention.length }) : undefined}
-                                onAction={attention.toggleShowHidden}
+                                actionLabel={hiddenAttention.length > 0 ? t('dashboard.attention.showHidden', { count: hiddenAttention.length }) : undefined}
+                                onAction={attention.restoreAll}
                             />
                             {!attention.collapsed && (
                                 <>
@@ -868,17 +928,6 @@ export default function DashboardScreen() {
                                         hideLabel={t('dashboard.mechanic.attention.hide')}
                                         onDismiss={(item) => hideAlert(attentionKey(item))}
                                     />
-                                    {/* What was hidden, dimmed, with a way back. */}
-                                    {attention.showHidden && hiddenAttention.length > 0 ? (
-                                        <View style={{ opacity: 0.6, marginTop: shownAttention.length > 0 ? 10 : 0 }} testID="attention-hidden-list">
-                                            <AttentionList
-                                                items={hiddenAttention}
-                                                hideLabel={t('dashboard.attention.showAgain')}
-                                                onDismiss={(item) => attention.restore(attentionKey(item))}
-                                                restore
-                                            />
-                                        </View>
-                                    ) : null}
                                 </>
                             )}
                         </View>
@@ -902,6 +951,16 @@ export default function DashboardScreen() {
                                         onDismiss: () => mechanicTips.dismiss(tip.key),
                                     })),
                                 }}
+                            />
+                        </View>
+                    ) : null}
+
+                    {jobsOn && jobAlerts.on === true ? (
+                        <View className="mt-6">
+                            <JobOpeningsCard
+                                items={jobBoard.items}
+                                onOpen={(job) => router.push({ pathname: '/job-detail' as never, params: { id: job.id } })}
+                                onSeeAll={() => router.push('/jobs' as never)}
                             />
                         </View>
                     ) : null}
@@ -951,20 +1010,22 @@ export default function DashboardScreen() {
                     {/* The last finished jobs, in the same three lines as the owner's: kind, job and vehicle, and how the customer was rated. */}
                     {recentJobs.length > 0 && (
                         <View className="mt-8">
-                            <SectionTitle title={t('dashboard.mechanic.recent.title')} />
-                            <RecentActivityList
+                            <SectionTitle title={t('dashboard.mechanic.recent.title')} actionLabel={t('dashboard.mechanic.recent.seeAll')} onAction={() => router.push({ pathname: '/(tabs)/appointments', params: { tab: 'past' } } as never)} collapsed={recentJobsCollapsed} onToggle={() => setRecentJobsCollapsed((v) => !v)} />
+                            {!recentJobsCollapsed ? <RecentActivityList
                                 items={recentJobs.map((a) => ({
                                     id: a.id,
                                     title: a.title || t(`requestAssistance.header.${a.type === 'videocall' ? 'videoCall' : a.type === 'scheduled' ? 'scheduled' : 'immediate'}`),
-                                    sub: [a.car, formatLocalDateTime(a.completedAt || a.date, i18n.language)].filter(Boolean).join(' · '),
+                                    sub: a.car || '',
+                                    date: formatLocalDateTime(a.completedAt || a.date, i18n.language) || undefined,
                                     kicker: t(`dashboard.user.recent.kind.${a.type === 'videocall' ? 'video' : a.type === 'scheduled' ? 'scheduled' : 'immediate'}`),
+                                    icon: a.type === 'videocall' ? Video : a.type === 'scheduled' ? ClipboardList : Clock,
                                     meta: a.clientRating != null
                                         ? { text: t('dashboard.mechanic.recent.rated'), tone: 'done', stars: a.clientRating }
                                         : { text: t('dashboard.mechanic.recent.notRated'), tone: 'todo' },
                                     amount: a.budget ? String(a.budget) : undefined,
                                     onPress: guard(() => router.push({ pathname: '/(tabs)/appointments/[id]', params: { id: a.id } })),
                                 }))}
-                            />
+                            /> : null}
                         </View>
                     )}
 
@@ -979,6 +1040,15 @@ export default function DashboardScreen() {
                     </View>
                     </View>
                 </KeyboardAwareScrollView>
+
+                <UndoToast
+                    id={hideUndo?.id ?? null}
+                    label={t('dashboard.mechanic.requestHiddenToast')}
+                    actionLabel={t('dashboard.attention.undo')}
+                    onAction={() => { if (hideUndo) dismissed.restore(hideUndo.reqId); setHideUndo(null); }}
+                    onDone={() => setHideUndo(null)}
+                    bottom={96}
+                />
 
                 <UndoToast
                     id={undo?.id ?? null}
@@ -1023,11 +1093,14 @@ export default function DashboardScreen() {
     }
 
     const activeRequests = getActiveRequests();
+    const requestGroups = groupRequests(activeRequests);
+    // A filter whose group emptied (the request was accepted, cancelled…) falls back to everything.
+    const shownFilter: RequestGroup | 'all' = requestFilter === 'all' || requestGroups.some((g) => g.group === requestFilter) ? requestFilter : 'all';
 
     if (isLoadingAppointments && !loadedAppointmentsOnce.current && activeRequests.length === 0) {
         return (
-            <View className="flex-1 bg-white justify-center items-center">
-                <ActivityIndicator size="large" color="#0047AB" />
+            <View className="flex-1 bg-white" style={{ padding: 20 }}>
+                <SkeletonCards count={3} />
             </View>
         );
     }
@@ -1042,13 +1115,9 @@ export default function DashboardScreen() {
     };
 
     // The three ways to ask for help live in the "Request assistance" sheet; every other
-    // catalog type (towing, accident, locksmith…) is an emergency shortcut.
+    // catalog type (towing, accident, locksmith…) is found in the Requests tab.
     const MAIN_CODES = ['immediate', 'scheduled', 'videocall'];
     const mainTypes = assistanceTypes.filter((i) => MAIN_CODES.includes(codeFor(i) ?? ''));
-    const emergencyTypes = assistanceTypes.filter((i) => {
-        const code = codeFor(i);
-        return !!code && !MAIN_CODES.includes(code);
-    });
     const SHEET_SUBTITLE: Record<string, string> = {
         immediate: t('dashboard.user.sheet.immediate'),
         scheduled: t('dashboard.user.sheet.scheduled'),
@@ -1109,6 +1178,19 @@ export default function DashboardScreen() {
         appAlert(t('dashboard.user.cancelConfirmTitle'), t('dashboard.user.cancelConfirmMessage'), [
             { text: t('dashboard.user.cancelConfirmNo'), style: 'cancel' },
             { text: t('dashboard.user.cancelConfirmYes'), style: 'destructive', onPress: () => void doCancelRequest(id) },
+        ]);
+    };
+
+    // The unfinished scheduled request is not hidden for a while like the other alerts: it comes back every time. Its X deletes the draft, after asking.
+    const discardDraft = () => {
+        const run = async () => { if (user?.id) await clearDraft(`user:${user.id}`); await scheduledAttention.reload(); };
+        if (Platform.OS === 'web') {
+            if (window.confirm(t('dashboard.user.attention.draft.discardTitle'))) void run();
+            return;
+        }
+        appAlert(t('dashboard.user.attention.draft.discardTitle'), t('dashboard.user.attention.draft.discardMessage'), [
+            { text: t('dashboard.user.attention.draft.discardNo'), style: 'cancel' },
+            { text: t('dashboard.user.attention.draft.discardYes'), style: 'destructive', onPress: () => void run() },
         ]);
     };
 
@@ -1207,9 +1289,17 @@ export default function DashboardScreen() {
             id: 'rate', signature: `rate:${toRate.map((a) => a.id).join(',')}`, tone: 'blue', icon: Star,
             title: t('dashboard.user.attention.rate.title'),
             count: toRate.length,
-            sub: t('dashboard.user.attention.rate.sub'),
+            // One page per finished job: the technician's name in bold (surname as its initial) and the kind of assistance with its day under it.
+            slides: toRate.map((a) => {
+                const kind = String(a.assistanceType ?? a.type ?? '').toLowerCase();
+                const kindLabel = ['immediate', 'scheduled', 'videocall', 'accident'].includes(kind) ? t(`appointments.detail.types.${kind}`) : '';
+                const done = new Date(a.completedAt ?? a.updatedAt ?? '');
+                const day = isNaN(done.getTime()) ? '' : done.toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' });
+                const kindWithDay = kindLabel && day ? `${kindLabel} (${day})` : kindLabel;
+                const name = a.mechanicId ? customerNames[a.mechanicId] : '';
+                return { id: a.id, title: name || kindWithDay || a.title || "", sub: name ? kindWithDay || a.car || undefined : t('dashboard.user.attention.rate.sub') };
+            }),
             cta: t('dashboard.user.attention.rate.cta'),
-            timer: ratingDeadline(toRate) ? { deadline: ratingDeadline(toRate)!, urgentUnderMinutes: 3 * 1440, label: (time) => t('dashboard.attention.timer.rate', { time }) } : undefined,
             // They open right here: a card per service, side by side.
             onPress: () => setRatingOpen(true),
         });
@@ -1238,7 +1328,12 @@ export default function DashboardScreen() {
 
     // ── Vehicle care & activity ──
     const vehicle = vehicles.find((v) => v.id === vehicleId) ?? vehicles[0];
-    const vehicleShort = (a: Appointment) => a.car || '';
+    // An old job saved without the year ("Ford Mustang") borrows it from the vehicle it belongs to, so the rows read alike.
+    const vehicleShort = (a: Appointment) => {
+        const car = a.car || '';
+        const year = vehicle?.year ? String(vehicle.year) : '';
+        return car && year && !car.includes(year) && vehicle?.model && car.toLowerCase().includes(vehicle.model.toLowerCase()) ? `${year} ${car}` : car;
+    };
     const recent = appointments
         .filter((a) => a.status === 'completed')
         .filter((a) => !vehicle || (vehicle.model ? a.car?.toLowerCase().includes(vehicle.model.toLowerCase()) : true))
@@ -1305,15 +1400,6 @@ export default function DashboardScreen() {
                         subtitle={t('dashboard.user.requestCta.subtitle')}
                         onPress={() => setSheet('request')}
                     />
-                    <EmergencyRow
-                        label={t('dashboard.user.emergencyLabel')}
-                        items={emergencyTypes.map((item) => ({
-                            id: item.id,
-                            label: typeLabel(item),
-                            icon: iconFor(item),
-                            onPress: startType(item),
-                        }))}
-                    />
                 </View>
 
                 {/* Tips for this owner: only what is still missing to ask for help without a hitch (card, vehicle, address, verification). */}
@@ -1337,23 +1423,42 @@ export default function DashboardScreen() {
                 {activeRequests.length > 0 && (
                     <View style={{ marginTop: 24 }}>
                         <OwnerSectionTitle title={t('dashboard.user.activeRequestTitle', { count: activeRequests.length })} />
-                        {activeRequests.map((item) => (
-                            <UserRequestCard
-                                key={item.id}
-                                id={item.id}
-                                refCode={item.refCode}
-                                type={item.type}
-                                assistanceType={item.assistanceType}
-                                title={item.title}
-                                car={item.car}
-                                address={item.address}
-                                status={item.status}
-                                offerExpiresAt={item.offerExpiresAt}
-                                offersCloseAt={item.offersCloseAt}
-                                onPress={guard(() => openRequest(item))}
-                                onCancel={guard(() => cancelRequest(item.id))}
+                        {requestGroups.length > 1 ? (
+                            <RequestFilterChips
+                                selected={shownFilter}
+                                onSelect={setRequestFilter}
+                                chips={[
+                                    { id: 'all' as const, label: t('dashboard.user.requestGroups.all'), count: activeRequests.length },
+                                    ...requestGroups.map((g) => ({ id: g.group, label: t(`dashboard.user.requestGroups.${g.group}`), count: g.items.length })),
+                                ]}
                             />
-                        ))}
+                        ) : null}
+                        <HorizontalCards>
+                            {requestGroups
+                                .filter((g) => shownFilter === 'all' || g.group === shownFilter)
+                                .flatMap((g) => g.items)
+                                .map((item) => (
+                                    <UserRequestCard
+                                        key={item.id}
+                                        id={item.id}
+                                        refCode={item.refCode}
+                                        type={item.type}
+                                        assistanceType={item.assistanceType}
+                                        title={item.title}
+                                        car={item.car}
+                                        address={item.address}
+                                        notes={item.notes}
+                                        status={item.status}
+                                        offerExpiresAt={item.offerExpiresAt}
+                                        offersCloseAt={item.offersCloseAt}
+                                        date={item.date}
+                                        startNow={item.startNow}
+                                        startedAt={item.startedAt}
+                                        onPress={guard(() => openRequest(item))}
+                                        onCancel={guard(() => cancelRequest(item.id))}
+                                    />
+                                ))}
+                        </HorizontalCards>
                     </View>
                 )}
 
@@ -1364,26 +1469,16 @@ export default function DashboardScreen() {
                             title={t('dashboard.user.attention.title')}
                             collapsed={attention.collapsed}
                             onToggle={attention.toggleCollapsed}
-                            actionLabel={hiddenAttention.length > 0 ? t(attention.showHidden ? 'dashboard.attention.hiddenClose' : 'dashboard.attention.hiddenCount', { count: hiddenAttention.length }) : undefined}
-                            onAction={attention.toggleShowHidden}
+                            actionLabel={hiddenAttention.length > 0 ? t('dashboard.attention.showHidden', { count: hiddenAttention.length }) : undefined}
+                            onAction={attention.restoreAll}
                         />
                         {!attention.collapsed && (
                             <>
                                 <OwnerAttentionList
                                     items={shownAttention}
                                     hideLabel={t('dashboard.user.attention.hide')}
-                                    onDismiss={(item) => hideAlert(attentionKey(item))}
+                                    onDismiss={(item) => (item.id === 'scheduled-draft' ? discardDraft() : hideAlert(attentionKey(item)))}
                                 />
-                                {attention.showHidden && hiddenAttention.length > 0 ? (
-                                    <View style={{ opacity: 0.6, marginTop: shownAttention.length > 0 ? 10 : 0 }} testID="attention-hidden-list">
-                                        <OwnerAttentionList
-                                            items={hiddenAttention}
-                                            hideLabel={t('dashboard.attention.showAgain')}
-                                            onDismiss={(item) => attention.restore(attentionKey(item))}
-                                            restore
-                                        />
-                                    </View>
-                                ) : null}
                             </>
                         )}
                     </View>
@@ -1405,8 +1500,8 @@ export default function DashboardScreen() {
                 {/* Vehicle care & activity */}
                 {vehicle && (
                     <View style={{ marginTop: 24 }}>
-                        <OwnerSectionTitle title={t('dashboard.user.vehicleCare.title')} />
-                        <VehicleCareCard
+                        <OwnerSectionTitle title={t('dashboard.user.vehicleCare.title')} collapsed={careCollapsed} onToggle={() => setCareCollapsed((v) => !v)} />
+                        {!careCollapsed && <VehicleCareCard
                             name={<VehicleTitle vehicle={vehicle} />}
                             ids={<VehicleIdsRow plate={vehicle.plate} vin={vehicle.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} />}
                             canSwitch={vehicles.length > 1}
@@ -1416,25 +1511,41 @@ export default function DashboardScreen() {
                                 : t('dashboard.user.vehicleCare.noMileage')}
                             mileageCta={vehicle.mileage != null ? t('dashboard.user.vehicleCare.update') : t('dashboard.user.vehicleCare.add')}
                             onMileage={openMileageSheet}
-                        />
+                            vaultLabel={t('vault.link')}
+                            vaultSub={t('vault.linkSub')}
+                            onVault={() => router.push({ pathname: '/(tabs)/vehicle-vault', params: { vehicleId: vehicle.id ?? '' } } as never)}
+                        />}
                         {recent.length > 0 && (
                             <View style={{ marginTop: 20 }}>
-                                <OwnerSectionTitle title={t('dashboard.user.recent.title')} />
-                                <RecentActivityList
+                                <OwnerSectionTitle title={t('dashboard.user.recent.title')} actionLabel={t('dashboard.user.recent.seeAll')} onAction={() => router.push({ pathname: '/(tabs)/appointments', params: { tab: 'past' } } as never)} collapsed={recentCollapsed} onToggle={() => setRecentCollapsed((v) => !v)} />
+                                {!recentCollapsed ? <RecentActivityList
                                     items={recent.map((a) => ({
                                         id: a.id,
                                         title: serviceName(a),
-                                        sub: [vehicleShort(a), dateLabel(a.completedAt || a.date)].filter(Boolean).join(' · '),
+                                        sub: vehicleShort(a) || '',
+                                        date: dateLabel(a.completedAt || a.date) || undefined,
                                         kicker: t(`dashboard.user.recent.kind.${a.type === 'videocall' ? 'video' : a.type === 'scheduled' ? 'scheduled' : 'immediate'}`),
+                                        icon: a.type === 'videocall' ? Video : a.type === 'scheduled' ? ClipboardList : Clock,
                                         meta: a.reviewRating != null
                                             ? { text: t('dashboard.user.recent.rated'), tone: 'done', stars: a.reviewRating }
                                             : a.mechanicId ? { text: t('dashboard.user.recent.notRated'), tone: 'todo' } : undefined,
                                         amount: a.budget ? String(a.budget) : undefined,
                                         onPress: guard(() => openRequest(a)),
                                     }))}
-                                />
+                                /> : null}
                             </View>
                         )}
+                        {/* The partners' promotions, last: the same blue card the technician's dashboard ends with. */}
+                        <View style={{ marginTop: 24, marginBottom: 8 }}>
+                            <AseCta
+                                icon={BadgePercent}
+                                liveDot={false}
+                                badge={t('dashboard.user.promo.badge')}
+                                title={t('dashboard.user.promo.title')}
+                                subtitle={t('dashboard.user.promo.subtitle')}
+                                onPress={() => router.push('/(tabs)/promotions' as never)}
+                            />
+                        </View>
                     </View>
                 )}
             </KeyboardAwareScrollView>

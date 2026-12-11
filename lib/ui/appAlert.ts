@@ -26,6 +26,8 @@ export interface AppAlertHighlight {
     sub?: string;
     /** An Ionicons name for the tile. */
     icon?: string;
+    /** Several facts instead of one big one (service, vehicle, minutes, cost): each on its own line, in small type. `value` is then not drawn. */
+    rows?: { label: string; value: string }[];
     /** The request's code (AS-4H8TX2): tiny and grey under the message, for whoever has to quote it. */
     ref?: string;
 }

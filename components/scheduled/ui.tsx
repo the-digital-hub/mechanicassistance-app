@@ -27,7 +27,7 @@ export const SC = {
     greenText: '#0E8A5F',
     amberSoft: '#FFF4E0',
     amberText: '#8A5200',
-    red: '#E53E3E',
+    red: '#CF6B6B',
 };
 
 export const CARD_STYLE = {
@@ -46,7 +46,7 @@ export const CARD_STYLE = {
 export function WizardHeader({ title, onBack, right }: { title: string; onBack?: () => void; right?: string }) {
     return (
         <View
-            className="px-6 pt-20 pb-2 flex-row items-center justify-between"
+            className="px-[20px] pt-20 pb-2 flex-row items-center justify-between"
             style={[ROUNDED_HEADER, { paddingTop: 63 }]}
         >
             {onBack ? <HeaderBackButton onPress={onBack} marginLeft={0} /> : <View style={{ width: 40 }} />}
@@ -108,14 +108,16 @@ export function SeeAllVehiclesBadge({ label, onPress }: { label: string; onPress
     );
 }
 
-export function StepHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
+export function StepHead({ eyebrow, title, sub }: { eyebrow?: string; title: string; sub?: string }) {
     return (
         <View>
+            {eyebrow ? (
             <View className="flex-row items-center self-start rounded-full" style={{ gap: 6, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: SC.blueSoft, marginBottom: 12 }}>
                 <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: SC.blue }} />
                 <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.3, color: SC.blue }}>{eyebrow}</Text>
             </View>
-            <Text className="font-outfit-bold" style={{ fontSize: 26, lineHeight: 30, letterSpacing: -0.6, color: SC.text }}>{title}</Text>
+            ) : null}
+            <Text className="font-outfit-bold" style={{ fontSize: 26, lineHeight: 32, letterSpacing: -0.6, color: SC.text }}>{title}</Text>
             {sub ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 8 }}>{sub}</Text> : null}
         </View>
     );
@@ -166,6 +168,7 @@ export function ChoiceCard({
     sub,
     badge,
     detail,
+    compact,
 }: {
     on: boolean;
     onPress: () => void;
@@ -175,6 +178,8 @@ export function ChoiceCard({
     badge?: string;
     /** Extra content under the sub line (e.g. a VIN row). */
     detail?: ReactNode;
+    /** Title in the body size, medium weight: for a long text such as an address, which should not outweigh the options around it. */
+    compact?: boolean;
 }) {
     return (
         <TouchableOpacity
@@ -191,14 +196,13 @@ export function ChoiceCard({
                 </View>
             ) : null}
             <View className="flex-1">
-                <View className="flex-row items-center" style={{ gap: 8 }}>
-                    {badge ? (
-                        <View className="rounded-full" style={{ paddingHorizontal: 8, paddingVertical: 2, backgroundColor: SC.blueSoft }}>
-                            <Text className="font-outfit-bold" style={{ ...TYPE.caption, color: SC.blue }}>{badge}</Text>
-                        </View>
-                    ) : null}
-                    <Text className="font-outfit-bold flex-1" style={{ ...TYPE.group, color: SC.text }} numberOfLines={2}>{title}</Text>
-                </View>
+                {/* The badge (Home, Office...) over the title: one column, so a long address gets the whole width. */}
+                {badge ? (
+                    <View className="self-start rounded-full" style={{ paddingHorizontal: 8, paddingVertical: 2, backgroundColor: SC.blueSoft, marginBottom: 4 }}>
+                        <Text className="font-outfit-bold" style={{ ...TYPE.caption, color: SC.blue }}>{badge}</Text>
+                    </View>
+                ) : null}
+                <Text className={compact ? 'font-outfit-medium' : 'font-outfit-bold'} style={{ ...(compact ? TYPE.body : TYPE.group), color: SC.text }} numberOfLines={3}>{title}</Text>
                 {sub ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 2 }}>{sub}</Text> : null}
                 {detail}
             </View>
@@ -224,13 +228,15 @@ function BadgeValueRow({ label, value }: { label: string; value?: string | null 
     );
 }
 
-/** Plate and VIN side by side (wrapping on narrow screens) to keep vehicle cards short. */
-export function VehicleIdsRow({ plate, vin, plateLabel }: { plate?: string | null; vin?: string | null; plateLabel: string }) {
-    if (!plate && !vin) return null;
+/** Plate, VIN and, when the card asks for it, the mileage side by side (wrapping on narrow screens) to keep vehicle cards short. */
+export function VehicleIdsRow({ plate, vin, plateLabel, mileage, mileageLabel }: { plate?: string | null; vin?: string | null; plateLabel: string; mileage?: number | null; mileageLabel?: string }) {
+    const hasMileage = mileage != null && mileageLabel !== undefined;
+    if (!plate && !vin && !hasMileage) return null;
     return (
         <View className="flex-row flex-wrap items-center" style={{ columnGap: 12, rowGap: 4, marginTop: 6 }}>
             <BadgeValueRow label={plateLabel} value={plate} />
             <BadgeValueRow label="VIN" value={vin} />
+            {hasMileage ? <BadgeValueRow label={mileageLabel} value={`${(mileage as number).toLocaleString('en-US')} mi`} /> : null}
         </View>
     );
 }

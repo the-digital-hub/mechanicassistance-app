@@ -40,16 +40,11 @@ export type AttentionCardData = {
 
 const TONES = { amber: { bg: '#FCE8BD', fg: '#8A5200', soft: '#FFFAF0' }, blue: { bg: '#DCE7FA', fg: '#1E56E3', soft: '#F5F8FE' } } as const;
 const INK = { text: '#0B1530', muted: '#6B7490' };
-/** How much text still fits beside the action pill (characters); beyond it the pill goes under the text. */
-const STACK_TITLE = 30;
-const STACK_SUB = 32;
-const STACK_BODY = 36;
-
 /** The one action of an alert, small, at the end of the line of what it is about: the line itself is the button, the pill says what it does. */
 function ActionPill({ label, tone, stacked }: { label: string; tone: { bg: string; fg: string; soft: string }; /** Under the text, at its end, instead of beside it. */ stacked?: boolean }) {
     return (
-        // Almost the white of the row it sits in, with a thin line of the tone: it still reads as a button without a third block of colour.
-        <View className="flex-row items-center" style={{ gap: 1, minHeight: 34, paddingLeft: 12, paddingRight: 6, borderRadius: 100, backgroundColor: tone.soft, borderWidth: 1, borderColor: tone.bg, ...(stacked ? { alignSelf: 'flex-end' } : null) }} testID="attention-cta">
+        // White with a thin line of the tone: it reads as a button on the alert without a third block of colour.
+        <View className="flex-row items-center" style={{ gap: 1, minHeight: 34, paddingLeft: 12, paddingRight: 6, borderRadius: 100, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: tone.bg, ...(stacked ? { alignSelf: 'flex-end' } : null) }} testID="attention-cta">
             <Text className="font-outfit-bold" style={{ fontSize: 14, color: tone.fg }}>{label}</Text>
             <ChevronRight size={16} color={tone.fg} />
         </View>
@@ -67,15 +62,13 @@ export function AttentionCard({ item, dismissLabel, onDismiss, restore }: {
     const tone = TONES[item.tone];
     const Icon = item.icon;
     const slides = item.slides ?? [];
-    // Short text leaves room for the action beside it; long text gets the whole width and the action goes under it, at the end. Decided for the
-    // whole card, so its pages (and their dots) keep one look while you swipe.
-    const stacked = slides.length > 0
-        ? slides.some((s) => s.title.length > STACK_TITLE || (s.sub?.length ?? 0) > STACK_SUB)
-        : (item.sub?.length ?? 0) > STACK_BODY;
+    // Text and action on one line (text left, action right): no empty band under the text; a long text wraps to two lines.
+    const stacked = false;
     const lines = stacked ? { title: 3, sub: 2 } : { title: 2, sub: 1 };
+    // No card inside the card: the text sits straight on the alert, at the card's left edge like the icon, and the action at its end.
     const rowStyle = stacked
-        ? { gap: 10, backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 14, paddingVertical: 11, paddingHorizontal: 12 } as const
-        : { gap: 10, backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 14, paddingVertical: 11, paddingLeft: 12, paddingRight: 8 } as const;
+        ? { gap: 10 } as const
+        : { gap: 10 } as const;
     const [width, setWidth] = React.useState(0);
     const [page, setPage] = React.useState(0);
     const onLayout = (e: LayoutChangeEvent) => setWidth(Math.floor(e.nativeEvent.layout.width));

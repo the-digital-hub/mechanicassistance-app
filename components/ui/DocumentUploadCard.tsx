@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
 import type { LegalDocument, LegalDocumentStatus } from '@/lib/dao/interfaces';
+import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 
 interface DocumentUploadCardProps {
   /** Card heading, e.g. t('setup.legalDocs.insurance') */
@@ -38,8 +39,8 @@ const STATUS_STYLES: Record<
     key: 'setup.legalDocs.statusApproved',
   },
   declined: {
-    bg: '#FEE2E2',
-    color: '#EF4444',
+    bg: '#FBEDED',
+    color: '#CF6B6B',
     key: 'setup.legalDocs.statusDeclined',
   },
 };
@@ -130,7 +131,7 @@ export function DocumentUploadCard({
           )}
 
           {document.declineReason && (
-            <Text className="font-outfit-regular text-red-500 text-[13px] mt-2">
+            <Text className="font-outfit-regular text-[#CF6B6B] text-[13px] mt-2">
               {document.declineReason}
             </Text>
           )}
@@ -140,11 +141,11 @@ export function DocumentUploadCard({
             disabled={uploading}
             activeOpacity={0.8}
             accessibilityRole="button"
-            className="mt-3 flex-row items-center self-start"
-            style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, backgroundColor: '#FEE2E2' }}
+            className="mt-3 flex-row items-center justify-center"
+            style={{ gap: 8, minHeight: 46, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }}
           >
-            <Trash2 size={14} color="#DC2626" />
-            <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#DC2626' }}>
+            <Trash2 size={14} color="#CF6B6B" />
+            <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#CF6B6B' }}>
               {t('setup.legalDocs.remove')}
             </Text>
           </TouchableOpacity>
@@ -188,7 +189,7 @@ export function DocumentUploadCard({
       )}
 
       {error && (
-        <Text className="font-outfit-regular text-red-500 text-[13px] mt-2">
+        <Text className="font-outfit-regular text-[#CF6B6B] text-[13px] mt-2">
           {error}
         </Text>
       )}

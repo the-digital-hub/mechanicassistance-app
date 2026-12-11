@@ -1,8 +1,8 @@
-import { StackActions } from "expo-router/react-navigation";
 import { FONT } from '@/lib/ui/fonts';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUser } from "@/context/UserContext";
 import { useMechanicStatus } from "@/context/MechanicStatusContext";
+import { showTabRoot } from "@/lib/navigation/showTabRoot";
 import { Tabs, useRouter, usePathname } from "expo-router";
 import {
   Bell,
@@ -30,6 +30,7 @@ import { useColorScheme } from "@/hooks/use-color-scheme";
 import { goBackOr } from "@/lib/navigation/goBackOr";
 import { useTranslation } from "react-i18next";
 import { MechanicStatusSheet } from '@/components/profile/MechanicStatusSheet';
+import { mechanicStatusChip, mechanicStatusColor } from '@/lib/mechanicStatusUi';
 
 /** The brand's isologo, where the technician has their availability badge: the vehicle owner's root screens. Tapping it goes to the dashboard. */
 function BrandMark() {
@@ -42,7 +43,8 @@ function BrandMark() {
       accessibilityRole="button"
       accessibilityLabel="Mechanic Assistance"
       testID="header-brand-mark"
-      style={{ marginLeft: 16 }}
+      // A little up: centered in the header it sat too close to its rounded bottom edge.
+      style={{ marginLeft: 16, transform: [{ translateY: -4 }] }}
     >
       <Image
         source={require("@/assets/images/mechanic_assistance_isologo.png")}
@@ -93,18 +95,7 @@ function MechanicStatusBadge() {
     return null;
   }
 
-  const getStatusStyles = () => {
-    switch (mechanicStatus) {
-      case 'available':
-        return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-      case 'busy':
-        return { bgColor: '#FEF3C7', textColor: '#111827', dotColor: '#F97316' };
-      case 'offline':
-        return { bgColor: '#F3F4F6', textColor: '#6B7280', dotColor: '#9CA3AF' };
-      default:
-        return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-    }
-  };
+  const getStatusStyles = () => mechanicStatusChip(mechanicStatus);
 
   const getStatusLabel = () => {
     if (mechanicStatus === 'available') return t('profile.availability.available');
@@ -112,11 +103,7 @@ function MechanicStatusBadge() {
     return t('profile.availability.offline');
   };
 
-  const getStatusColor = (status: 'available' | 'busy' | 'offline') => {
-    if (status === 'available') return '#10B981';
-    if (status === 'busy') return '#F97316';
-    return '#9CA3AF';
-  };
+  const getStatusColor = mechanicStatusColor;
 
   const statusOptions: Array<{ id: 'available' | 'busy' | 'offline', label: string, description: string }> = [
     {
@@ -162,17 +149,6 @@ function MechanicStatusBadge() {
       />
     </>
   );
-}
-
-/**
- * What tapping a tab does when it already has screens stacked inside it (a detail opened from the list): the stack goes back to its first
- * screen, then the tab is shown. In React Navigation 8 `navigate` no longer pops a stack to a screen that is already in it, so asking for
- * `{ screen: 'index' }` alone could leave the detail on top (or stack a second list over it).
- */
-function showTabRoot(navigation: { getState: () => { routes: { key: string; state?: { key?: string } }[] }; dispatch: (action: object) => void; navigate: (...args: never[]) => void }, event: { target?: string }, tab: string) {
-  const nestedKey = navigation.getState().routes.find((r) => r.key === event.target)?.state?.key;
-  if (nestedKey) navigation.dispatch({ ...StackActions.popToTop(), target: nestedKey });
-  (navigation.navigate as unknown as (name: string, params: object) => void)(tab, { screen: 'index' });
 }
 
 export function NotificationHeaderRight() {
@@ -379,7 +355,7 @@ export default function TabLayout() {
         name="personal-info"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.personalInfo'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -398,7 +374,7 @@ export default function TabLayout() {
         name="phone-change"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.personalInfo'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -407,7 +383,7 @@ export default function TabLayout() {
         name="email-change"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.personalInfo'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -443,7 +419,7 @@ export default function TabLayout() {
         name="ase"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.ase'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -452,7 +428,7 @@ export default function TabLayout() {
         name="certification-form"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.ase'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -461,7 +437,7 @@ export default function TabLayout() {
         name="other-certifications"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.otherCertifications'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -470,7 +446,7 @@ export default function TabLayout() {
         name="legal-documents"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.legalDocuments'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -479,13 +455,40 @@ export default function TabLayout() {
         name="payments"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.payments'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
       />
       <Tabs.Screen
         name="promotions"
+        options={{
+          tabBarItemStyle: { display: "none" },
+          title: t('profile.menu.promotions'),
+          headerLeft: () => <PersonalInfoHeaderLeft />,
+          headerRight: () => <PersonalInfoHeaderRight />,
+        }}
+      />
+      <Tabs.Screen
+        name="jobs"
+        options={{
+          tabBarItemStyle: { display: "none" },
+          title: t('profile.menu.jobs'),
+          headerLeft: () => <PersonalInfoHeaderLeft />,
+          headerRight: () => <PersonalInfoHeaderRight />,
+        }}
+      />
+      <Tabs.Screen
+        name="job-detail"
+        options={{
+          tabBarItemStyle: { display: "none" },
+          title: t('jobs.detailTitle'),
+          headerLeft: () => <HeaderBackButton onPress={() => goBackOr(router, "/jobs")} />,
+          headerRight: () => <PersonalInfoHeaderRight />,
+        }}
+      />
+      <Tabs.Screen
+        name="report"
         options={{
           tabBarItemStyle: { display: "none" },
           title: t('tabs.profile'),
@@ -497,7 +500,7 @@ export default function TabLayout() {
         name="help"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.help'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -506,7 +509,7 @@ export default function TabLayout() {
         name="privacy"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.privacy'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -515,7 +518,7 @@ export default function TabLayout() {
         name="membership"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.membership'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
         }}
@@ -524,24 +527,24 @@ export default function TabLayout() {
         name="settings"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.settings'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
-        }}
-      />
-      <Tabs.Screen
-        name="live-chat"
-        options={{
-          tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
-          headerLeft: () => <HeaderBackButton onPress={() => goBackOr(router, "/(tabs)")} />,
         }}
       />
       <Tabs.Screen
         name="vehicles"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.vehicles'),
+          headerLeft: () => <HeaderBackButton onPress={() => goBackOr(router, "/(tabs)")} />,
+        }}
+      />
+      <Tabs.Screen
+        name="vehicle-vault"
+        options={{
+          tabBarItemStyle: { display: "none" },
+          title: t('vault.header'),
           headerLeft: () => <HeaderBackButton onPress={() => goBackOr(router, "/(tabs)")} />,
         }}
       />
@@ -549,7 +552,7 @@ export default function TabLayout() {
         name="addresses"
         options={{
           tabBarItemStyle: { display: "none" },
-          title: t('tabs.profile'),
+          title: t('profile.menu.addresses'),
           headerLeft: () => <PersonalInfoHeaderLeft />,
           headerRight: () => <PersonalInfoHeaderRight />,
           tabBarStyle: { ...FLOATING_TAB_BAR, height: PILL_HEIGHT, paddingBottom: 0 },

@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Car, ClipboardList, Clock, MapPin, ShieldCheck } from 'lucide-react-native';
+import { Calendar, Car, ClipboardList, Clock, MapPin, ShieldCheck, Store } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -7,6 +7,9 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import type { AppointmentStatus } from '@/context/AppointmentsContext';
 import type { AssistanceType } from '@/lib/dao/interfaces';
 import { useCountdown } from '@/hooks/useCountdown';
+import { useOpenOfferCount } from '@/hooks/useOpenOfferCount';
+import { formatLocalDateTime, videoCallBookedLabel } from '@/lib/video/videoCallTime';
+import { parseRequestNotes } from '@/lib/scheduled/provider';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
 
 interface UserRequestCardProps {
@@ -18,11 +21,17 @@ interface UserRequestCardProps {
     title: string;
     car?: string;
     address?: string;
+    /** The request's notes: a scheduled one says there whether it is done at the owner's place or in a shop. */
+    notes?: string;
     status: AppointmentStatus;
     /** While `offered`: when the hold on the technician's offer ends (ISO). The time left shows on the card. */
     offerExpiresAt?: string | null;
     /** A scheduled request: when the window to receive offers ends (ISO). Past it, the card no longer says it is searching. */
     offersCloseAt?: string | null;
+    /** Video calls: the booked time (ISO), or `startNow` for one asked for right away. Its card says when instead of a place. */
+    date?: string | null;
+    startNow?: boolean;
+    startedAt?: string | null;
     onPress: () => void;
     /** Only rendered while the request can still be called off (pending/offered). */
     onCancel?: () => void;
@@ -40,13 +49,17 @@ export function UserRequestCard({
     title,
     car,
     address,
+    notes,
     status,
     offerExpiresAt,
     offersCloseAt,
+    date,
+    startNow,
+    startedAt,
     onPress,
     onCancel,
 }: UserRequestCardProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const heldUntil = useMemo(() => {
         const ms = status === 'offered' && offerExpiresAt ? new Date(offerExpiresAt).getTime() : NaN;
         return Number.isFinite(ms) ? ms : null;
@@ -54,6 +67,11 @@ export function UserRequestCard({
     const heldLeft = useCountdown(heldUntil);
     const heldTime = `${Math.floor(heldLeft / 60)}:${String(heldLeft % 60).padStart(2, '0')}`;
 
+    const waitingForQuotes = type === 'scheduled' && status === 'pending' && !(offersCloseAt && Date.parse(offersCloseAt) <= Date.now());
+    const quotesReceived = useOpenOfferCount(id, waitingForQuotes);
+    const inShop = type === 'scheduled' && parseRequestNotes(notes).mode === 'workshop';
+    const radiusMatch = inShop ? notes?.match(/within (\d+) mile/)?.[1] : undefined;
+    const shopRadius = radiusMatch ? parseInt(radiusMatch, 10) : null;
     const isWitness = assistanceType === 'witness' || type === 'witness';
     const canCancel = !!onCancel && (status === 'pending' || status === 'offered');
 
@@ -86,7 +104,7 @@ export function UserRequestCard({
             case 'accepted':
                 return {
                     label: t('dashboard.user.requestStatus.accepted'),
-                    detail: t('dashboard.user.requestStatusDetail.accepted'),
+                    detail: t(inShop ? 'dashboard.user.requestStatusDetail.acceptedShop' : 'dashboard.user.requestStatusDetail.accepted'),
                     bg: '#E7F8F1', color: '#0E8A5F', dot: '#10B981',
                 };
             case 'started':
@@ -106,7 +124,7 @@ export function UserRequestCard({
                 return {
                     label: t('dashboard.user.requestStatus.disputed'),
                     detail: t('dashboard.user.requestStatusDetail.disputed'),
-                    bg: '#FDECEC', color: '#C53030', dot: '#E53E3E',
+                    bg: '#FBEDED', color: '#C53030', dot: '#CF6B6B',
                 };
             default:
                 // A scheduled request whose window to receive offers is over is waiting for the owner, not searching.
@@ -119,6 +137,13 @@ export function UserRequestCard({
                         };
                     }
                     // While the window is open a scheduled request is not "searching for a technician" (that is the immediate one): it waits for quotes.
+                    if (quotesReceived > 0) {
+                        return {
+                            label: t('dashboard.user.requestStatus.quotesReceived', { count: quotesReceived }),
+                            detail: t('dashboard.user.requestStatusDetail.quotesReceived'),
+                            bg: '#E7F6EE', color: '#15803D', dot: '#22A35A',
+                        };
+                    }
                     return {
                         label: t('dashboard.user.requestStatus.waitingQuotes'),
                         detail: t('dashboard.user.requestStatusDetail.waitingQuotes'),
@@ -135,9 +160,20 @@ export function UserRequestCard({
 
     const badge = getStatusBadge();
 
+    const videoBooked = type === 'videocall' ? videoCallBookedLabel({ date, startNow, startedAt }, i18n.language) : null;
     const infoRows = [
         car ? { key: 'vehicle', Icon: Car, label: t('dashboard.user.requestVehicleLabel'), value: car } : null,
-        address ? { key: 'location', Icon: MapPin, label: t('dashboard.user.requestLocationLabel'), value: address } : null,
+        // In-shop scheduled work has no "my location": it says the modality (and how far the owner will go) instead.
+        inShop
+            ? { key: 'modality', Icon: Store, label: t('scheduledOffers.hub.modality'), value: shopRadius !== null ? t('scheduledOffers.hub.modeShopWithin', { count: shopRadius }) : t('scheduledOffers.hub.modeShop') }
+            : type === 'videocall'
+                // A video call has no place ("Remote Video Call" says nothing): it says when it is.
+                ? { key: 'when', Icon: Calendar, label: videoBooked && !startNow ? t('appointments.videoCall.scheduledFor') : t('requestDetail.videoCallWhen').charAt(0) + t('requestDetail.videoCallWhen').slice(1).toLowerCase(), value: videoBooked ?? t('requestDetail.videoCallNow') }
+                : address ? { key: 'location', Icon: MapPin, label: t('dashboard.user.requestLocationLabel'), value: address } : null,
+        // A scheduled request still taking quotes says when the window closes (a quote that came in can still be picked until then).
+        waitingForQuotes && offersCloseAt
+            ? { key: 'closes', Icon: Clock, label: t('dashboard.user.requestWindowLabel'), value: formatLocalDateTime(offersCloseAt, i18n.language) }
+            : null,
     ].filter((row): row is NonNullable<typeof row> => row !== null);
 
     return (
@@ -191,21 +227,16 @@ export function UserRequestCard({
                 </View>
             </View>
 
-            {/* Status strip */}
-            <View
-                className="flex-row items-center"
-                style={{ marginTop: 12, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: badge.bg }}
-            >
-                <View style={{ width: 7, height: 7, borderRadius: 3.5, backgroundColor: badge.dot, marginRight: 8 }} />
-                <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: badge.color }}>
-                    {badge.label.toUpperCase()}
-                </Text>
-                <Text
-                    className="font-outfit-regular"
-                    style={{ flex: 1, fontSize: 13, color: badge.color, marginLeft: 8 }}
-                    numberOfLines={1}
-                >
-                    · {badge.detail}
+            {/* Status: a pill with the state, and its explanation as plain text under it (no box inside the card). */}
+            <View style={{ marginTop: 14, gap: 6 }}>
+                <View className="flex-row items-center" style={{ alignSelf: 'flex-start', gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100, backgroundColor: badge.bg }}>
+                    <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: badge.dot }} />
+                    <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: badge.color }}>
+                        {badge.label.toUpperCase()}
+                    </Text>
+                </View>
+                <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#4A5470' }}>
+                    {badge.detail}
                 </Text>
             </View>
 
@@ -220,16 +251,15 @@ export function UserRequestCard({
                 </View>
             ) : null}
 
-            {/* Info block */}
+            {/* Info rows: straight on the card, a hairline above and between them (no bordered box inside the card). */}
             {infoRows.length > 0 && (
-                <View style={{ marginTop: 14, borderRadius: 14, borderWidth: 1, borderColor: '#EEF2FA', overflow: 'hidden' }}>
+                <View style={{ marginTop: 14, borderTopWidth: 1, borderTopColor: '#EEF2FA' }}>
                     {infoRows.map(({ key, Icon, label, value }, index) => (
                         <View
                             key={key}
                             className="flex-row items-center"
                             style={{
-                                paddingVertical: 12,
-                                paddingHorizontal: 14,
+                                paddingVertical: 11,
                                 borderBottomWidth: index < infoRows.length - 1 ? 1 : 0,
                                 borderBottomColor: '#EEF2FA',
                             }}
@@ -255,7 +285,7 @@ export function UserRequestCard({
             )}
 
             {/* Actions */}
-            <View className="flex-row gap-3" style={{ marginTop: 14 }}>
+            <View className="flex-row gap-3" style={{ marginTop: infoRows.length > 0 ? 6 : 14 }}>
                 <TouchableOpacity
                     onPress={onPress}
                     activeOpacity={0.85}
@@ -271,7 +301,7 @@ export function UserRequestCard({
                     }}
                 >
                     <LinearGradient
-                        colors={['#1E56E3', '#0B2A8E']}
+                        colors={['#2B66F8', '#081E72']}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 0 }}
                         style={{

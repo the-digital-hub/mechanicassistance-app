@@ -66,6 +66,10 @@ describe('routeIsCurrent', () => {
         expect(routeIsCurrent(null, '/dashboard')).toBe(false);
     });
 
+    it('is never true for the scheduled quote screen: one path, many requests', () => {
+        expect(routeIsCurrent({ pathname: '/assist/scheduled-request', params: { requestId: 'r2' } }, '/assist/scheduled-request')).toBe(false);
+    });
+
     it('ignores route groups such as (tabs)', () => {
         expect(routeIsCurrent('/(tabs)/notifications', '/notifications')).toBe(true);
     });

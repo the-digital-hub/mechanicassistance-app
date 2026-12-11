@@ -34,14 +34,15 @@ const DAYS = Array.from({ length: 31 }, (_, i) =>
   String(i + 1).padStart(2, "0"),
 );
 const CURRENT_YEAR = new Date().getFullYear();
-const YEARS = Array.from({ length: 100 }, (_, i) =>
-  String(CURRENT_YEAR - 18 - i),
-); // max age: 118, min: 18
+const yearsFor = (minAge: number) =>
+  Array.from({ length: 100 }, (_, i) => String(CURRENT_YEAR - minAge - i)); // newest = youngest allowed
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface DatePickerProps {
   value?: string; // "MM/DD/YYYY" or empty
+  /** Youngest age the list of years allows (default 18); the exact day is checked by the screen. */
+  minAge?: number;
   onChange: (formatted: string) => void;
   placeholder?: string;
   containerClassName?: string;
@@ -142,7 +143,9 @@ export function DatePicker({
   onChange,
   placeholder = "Select date",
   containerClassName,
+  minAge = 18,
 }: DatePickerProps) {
+  const YEARS = yearsFor(minAge);
   const [visible, setVisible] = useState(false);
 
   // Parse initial value — "MM/DD/YYYY"

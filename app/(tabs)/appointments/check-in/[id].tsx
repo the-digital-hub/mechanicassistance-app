@@ -1,6 +1,9 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { useSocket } from '@/context/SocketContext';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
+import { partsRequestDAO } from '@/lib/dao/PartsRequestDAO';
+import { PARTS_APPROVAL_LIVE } from '@/lib/parts';
 import { onSiteDAO, OnSiteStep, OnSiteVisit, RedirectReasonId } from '@/lib/dao/OnSiteDAO';
 import { OnSiteCaptureProvider } from '@/components/on-site/MediaSlot';
 import { ScreenDiagnosticsVin } from '@/components/on-site/screens-vin';
@@ -8,9 +11,10 @@ import { getVinCapture, saveVinCapture, type VinCapture } from '@/lib/onsite/vin
 import { reportedIssue, ScreenArrived, ScreenCheckIn, ScreenCheckinDone, ScreenCheckoutStart, ScreenDiagnosticsObd, ScreenDiagnosticsPhotos, ScreenFeasibility, ScreenRetry } from '@/components/on-site/screens-checkin';
 import { DoneVariant, ScreenCloseService } from '@/components/on-site/screens-checkout';
 import { ScreenCloseout } from '@/components/on-site/screens-closeout';
-import { PartsOrder, RedirectReason, ScreenBuyParts, ScreenEvaluateOptions, ScreenFinalCheck, ScreenResolveIncident } from '@/components/on-site/screens-execution';
+import { PartsOrder, PartsSummary, RedirectReason, ScreenBuyParts, ScreenPartsRun, ScreenEvaluateOptions, ScreenFinalCheck, ScreenResolveIncident } from '@/components/on-site/screens-execution';
 import { FlowHeader, OS, Phase, PhaseContext, Spinner } from '@/components/on-site/ui';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
+import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { goBackOr } from '@/lib/navigation/goBackOr';
 import { refLabel } from '@/lib/refCode';
 import React from 'react';
@@ -79,19 +83,44 @@ export default function OnSiteFlowScreen() {
     const [screen, setScreen] = React.useState<Screen>('checkin');
     // The VIN of the vehicle the owner asked help for, to check the one the mechanic captures against it.
     const [requestVin, setRequestVin] = React.useState<string | null>(null);
+    // What the owner saved with the vehicle (trim, engine...): the parts step uses it instead of decoding the VIN again.
+    const [requestVehicle, setRequestVehicle] = React.useState<NonNullable<AssistanceRequest['vehicle']> | null>(null);
+    // The job's address as coordinates: the parts stores are looked up around it.
+    const jobLat = Number(appointment?.locationLat);
+    const jobLng = Number(appointment?.locationLng);
+    const jobLocation = React.useMemo(
+        () => (appointment?.locationLat != null && appointment?.locationLng != null && Number.isFinite(jobLat) && Number.isFinite(jobLng) ? { lat: jobLat, lng: jobLng } : null),
+        [appointment?.locationLat, appointment?.locationLng, jobLat, jobLng],
+    );
     React.useEffect(() => {
         if (!id) return;
         let cancelled = false;
         assistanceDAO
             .getById(id)
-            .then((req) => !cancelled && setRequestVin(req?.vehicle?.vin ?? null))
+            .then((req) => { if (cancelled) return; setRequestVin(req?.vehicle?.vin ?? null); setRequestVehicle(req?.vehicle ?? null); })
             .catch(() => undefined); // no VIN to compare with: the step works as before
         return () => {
             cancelled = true;
         };
     }, [id]);
     const [doneVariant, setDoneVariant] = React.useState<DoneVariant>('completed');
-    const [partsOrder, setPartsOrder] = React.useState<PartsOrder | null>(null);
+    // The parts bought are only known here (the visit has no field for them yet): kept on the device so a reload or reopening the job does not lose them.
+    // The owner follows the parts run: tell the server when the technician heads out and when they are back (once the approval is live).
+    const tellOwner = (what: 'depart' | 'returned') => {
+        if (!PARTS_APPROVAL_LIVE) return;
+        void partsRequestDAO.getCurrent(id).then((r) => (r && r.status === 'approved' ? partsRequestDAO[what](id, r.id) : null)).catch(() => undefined);
+    };
+    const partsKey = `partsOrder:${id}`;
+    const [partsOrder, setPartsOrderState] = React.useState<PartsOrder | null>(null);
+    const setPartsOrder = React.useCallback((order: PartsOrder | null) => {
+        setPartsOrderState(order);
+        void (order ? AsyncStorage.setItem(partsKey, JSON.stringify(order)) : AsyncStorage.removeItem(partsKey)).catch(() => undefined);
+    }, [partsKey]);
+    React.useEffect(() => {
+        let alive = true;
+        AsyncStorage.getItem(partsKey).then((raw) => { if (alive && raw) setPartsOrderState((cur) => cur ?? (JSON.parse(raw) as PartsOrder)); }).catch(() => undefined);
+        return () => { alive = false; };
+    }, [partsKey]);
     const [redirectReason, setRedirectReason] = React.useState<RedirectReason | null>(null);
     const [vinCapture, setVinCapture] = React.useState<VinCapture | null>(null);
 
@@ -293,7 +322,7 @@ export default function OnSiteFlowScreen() {
             break;
         case 'checkin-done':
             // The close of the check-in: what it covered, and the way into the assistance.
-            body = <ScreenCheckinDone visit={visit} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} onStart={() => go('resolve')} />;
+            body = partsOrder ? <ScreenPartsRun order={partsOrder} onChangeStore={(store) => setPartsOrder({ ...partsOrder, store })} onBack={() => go('resolve')} onDepart={() => tellOwner('depart')} onReturned={() => tellOwner('returned')} /> : <ScreenCheckinDone visit={visit} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} onStart={() => go('resolve')} />;
             break;
         case 'feasibility':
             body = (
@@ -306,7 +335,7 @@ export default function OnSiteFlowScreen() {
                 />
             );
             break;
-        case 'buy-parts': body = <ScreenBuyParts obdFilled={obdFilled} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} />; break;
+        case 'buy-parts': body = <ScreenBuyParts appointmentId={id} obdFilled={obdFilled} vehicle={appointment.car ?? null} vin={requestVin} saved={requestVehicle} jobLocation={jobLocation} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} />; break;
         case 'options-checkin':
             body = <ScreenEvaluateOptions context="checkin" onSelect={redirect} checklist={checklist} onChecklistChange={saveChecklist} step={optionsStep} onStepChange={setOptionsStep} />;
             break;
@@ -314,7 +343,7 @@ export default function OnSiteFlowScreen() {
             body = (
                 <ScreenResolveIncident
                     issue={reportedIssue(appointment)}
-                    partsOrder={partsOrder}
+                    bought={partsOrder}
                     workStartedAt={visit?.workStartedAt ?? null}
                     workNotes={visit?.workNotes ?? ''}
                     onWorkNotesChange={(workNotes) => save({ workNotes })}
@@ -330,7 +359,7 @@ export default function OnSiteFlowScreen() {
             body = <ScreenFinalCheck checklist={checklist} onChecklistChange={saveChecklist} onDone={() => setScreen('resolve-outcome')} />;
             break;
         case 'checkout-start':
-            body = <ScreenCheckoutStart issue={reportedIssue(appointment)} workStartedAt={visit?.workStartedAt ?? null} checklist={checklist} onStart={() => setScreen('proof')} />;
+            body = <ScreenCheckoutStart issue={reportedIssue(appointment)} parts={partsOrder ? { count: partsOrder.parts.length, total: partsOrder.partsTotal } : null} workStartedAt={visit?.workStartedAt ?? null} checklist={checklist} onStart={() => setScreen('proof')} />;
             break;
         case 'resolve-outcome':
         case 'proof':
@@ -338,7 +367,6 @@ export default function OnSiteFlowScreen() {
             body = (
                 <ScreenResolveIncident
                     issue={reportedIssue(appointment)}
-                    partsOrder={partsOrder}
                     workStartedAt={visit?.workStartedAt ?? null}
                     workNotes={visit?.workNotes ?? ''}
                     onWorkNotesChange={(workNotes) => save({ workNotes })}
@@ -358,6 +386,7 @@ export default function OnSiteFlowScreen() {
                 <ScreenCloseService
                     variant={doneVariant}
                     partsCost={partsOrder?.partsTotal ?? 0}
+                    partsList={partsOrder?.parts}
                     redirectReason={redirectReason}
                     serviceAmount={visit?.serviceAmount ?? null}
                     checkedInAt={visit?.checkedInAt ?? null}

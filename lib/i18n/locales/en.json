@@ -99,6 +99,8 @@
   },
   "profile": {
     "badge": "MY PROFILE",
+    "availabilityFailedTitle": "Update Failed",
+    "availabilityFailedMessage": "Could not change your availability. Please try again.",
     "title": "Your account, your preferences",
     "subtitle": "Manage your personal info, vehicles and app settings.",
     "roleMechanic": "Technician",
@@ -137,7 +139,8 @@
       "addressesOne": "My Address",
       "vehiclesOne": "My Vehicle",
       "savedAddressesOne": "Saved address",
-      "identity": "Identity verification"
+      "identity": "Identity verification",
+      "jobs": "Job board"
     },
     "reviews": {
       "titleMechanic": "What customers say",
@@ -202,11 +205,15 @@
       "openWorkTitle": "Heads up",
       "ownerRequestsOpen_one": "You have {{count}} open request as a vehicle owner. Its updates wait in that role; switch back to see them.",
       "ownerRequestsOpen_other": "You have {{count}} open requests as a vehicle owner. Their updates wait in that role; switch back to see them.",
+      "ownerLabel": "As a vehicle owner",
+      "ownerRowOpen": "Open requests",
+      "ownerRequestsWait_one": "Its updates wait in that role; switch back to see them.",
+      "ownerRequestsWait_other": "Their updates wait in that role; switch back to see them.",
       "upcomingMechanicJob": "You have a service on {{date}}. Switch back to the technician role before then to attend it.",
       "upcomingNoDateValue": "As a technician",
-      "upcomingMechanicJobNoDate": "Switch back to the technician role before it starts to attend it.",
-      "upcomingLabel": "Booked service",
-      "upcomingMechanicJobSwitch": "Switch back to the technician role before then to attend it.",
+      "upcomingMechanicJobNoDate": "You accepted a scheduled assistance as a technician and the customer is expecting you. Switch back to the technician role before it starts to attend it; if you don't, the customer is left waiting.",
+      "upcomingLabel": "Your next job",
+      "upcomingMechanicJobSwitch": "You accepted a scheduled assistance as a technician and the customer is expecting you on that day. Switch back to the technician role before then to attend it; if you don't, the customer is left waiting.",
       "notHeldTitle": "Role not available",
       "notHeldMessage": "This account doesn't have the {{role}} role. Set it up from this menu to add it.",
       "failedTitle": "Couldn't switch",
@@ -229,7 +236,9 @@
           "label": "Locksmith",
           "desc": "Lockouts and key replacement"
         }
-      }
+      },
+      "rowDate": "Date",
+      "rowTime": "Time"
     },
     "groups": {
       "account": "Account",
@@ -238,6 +247,7 @@
     "pending": {
       "count_one": "{{count}} pending",
       "count_other": "{{count}} pending",
+      "new": "New",
       "verify": "Verify",
       "missing": "Missing",
       "pay": "Pay",
@@ -263,9 +273,7 @@
       "accident": "Accident assistance"
     },
     "attention": {
-      "hiddenCount": "Hidden {{count}}",
-      "hiddenClose": "Hide list",
-      "showAgain": "Show again",
+      "showHidden": "Show hidden {{count}}",
       "hiddenToast": "Alert hidden",
       "undo": "Undo",
       "timer": {
@@ -318,7 +326,13 @@
         "accidentTitle": "Accident",
         "accidentSubtitle": "Support"
       },
-      "activeRequestTitle": "Your active request!",
+      "requestGroups": {"all": "All", "ongoing": "Ongoing", "upcoming": "Upcoming", "quotes": "Quotes", "searching": "Searching"},
+      "activeRequestTitle": "Your active request",
+      "promo": {
+        "badge": "PARTNER DISCOUNTS",
+        "title": "Promotions and discounts",
+        "subtitle": "Deals from our partners, just for you."
+      },
       "noActiveRequests": "No active requests at the moment",
       "requestStatus": {
         "pending": "Searching",
@@ -328,17 +342,21 @@
         "awaitingConfirmation": "Confirm it",
         "disputed": "Under review",
         "windowClosed": "Offers closed",
-        "waitingQuotes": "Waiting for quotes"
+        "waitingQuotes": "Waiting for quotes",
+        "quotesReceived_one": "{{count}} offer received",
+        "quotesReceived_other": "{{count}} offers received"
       },
       "requestStatusDetail": {
         "pending": "Looking for a technician",
         "offered": "Technician found",
         "accepted": "Technician assigned",
+        "acceptedShop": "Repair shop assigned",
         "started": "Service underway",
         "awaitingConfirmation": "The technician finished — confirm it",
         "disputed": "Support is reviewing it",
         "windowClosed": "The time to receive offers ended",
-        "waitingQuotes": "Providers can quote until the window closes"
+        "waitingQuotes": "Providers can quote until the window closes",
+        "quotesReceived": "Compare them and pick the one you like"
       },
       "offerHeldHint": "Confirm it before the hold ends.",
       "viewRequest": "View request",
@@ -350,12 +368,13 @@
       "cancelFailedTitle": "Could not cancel",
       "cancelFailedMessage": "Please try again in a moment.",
       "requestVehicleLabel": "Vehicle",
+      "requestWindowLabel": "Offers close",
       "requestLocationLabel": "Location",
       "requestCta": {
         "title": "Request assistance",
         "subtitle": "Immediate help, scheduled service or video guidance"
       },
-      "emergencyLabel": "ADDITIONAL SERVICES",
+      "emergencyLabel": "Additional services",
       "attention": {
         "rate": {
           "title": "Technicians to rate",
@@ -389,7 +408,11 @@
         "draft": {
           "title": "Finish your request",
           "sub": "You left a scheduled request unfinished.",
-          "cta": "Continue"
+          "cta": "Continue",
+          "discardTitle": "Discard this request?",
+          "discardMessage": "What you filled in will be deleted. You can start a new one any time.",
+          "discardYes": "Discard",
+          "discardNo": "Keep it"
         }
       },
       "upcoming": {
@@ -427,7 +450,7 @@
         "videoCall": "Solve it with a technician via video call.",
         "subtitle": "How do you want to be helped?"
       },
-      "activeRequestTitle_other": "Your active requests!",
+      "activeRequestTitle_other": "Your active requests",
       "tips": {
         "card": {
           "label": "Add a payment card",
@@ -460,6 +483,10 @@
         "membership": {
           "label": "Finish your plan",
           "text": "Complete the sign-up of your Assistance Pass plan in Membership."
+        },
+        "policy": {
+          "label": "Policy update",
+          "text": "We updated our Terms and Privacy Policy. Read them and accept the new version."
         }
       }
     },
@@ -471,11 +498,14 @@
     },
     "mechanic": {
       "recent": {
-        "title": "Recent jobs",
+        "title": "Recent assistances",
         "rated": "Your rating",
-        "notRated": "Rating pending"
+        "notRated": "Rating pending",
+        "seeAll": "See all"
       },
       "activeJob": {
+        "caption_one": "The job you are working on now",
+        "caption_other": "The jobs you are working on now",
         "title": "Active job",
         "headOut": "Head out",
         "title_other": "Active jobs",
@@ -562,6 +592,10 @@
           "membership": {
             "label": "Finish your plan",
             "text": "Complete the sign-up of your All-access plan in Membership."
+          },
+          "policy": {
+            "label": "Policy update",
+            "text": "We updated our Terms and Privacy Policy. Read them and accept the new version."
           }
         },
         "offlineLabel": "You're offline",
@@ -571,6 +605,9 @@
       "earnedToday": "Earned today",
       "rating": "Rating",
       "noRating": "New",
+      "hideRequest": "Hide for now",
+      "allHiddenCaption": "All your new requests are hidden for now",
+      "requestHiddenToast": "Hidden until you reopen the app",
       "newRequestsTitle": "New requests",
       "waitingCaption_one": "{{count}} request waiting for a technician",
       "waitingCaption_other": "{{count}} requests waiting for a technician",
@@ -711,7 +748,7 @@
       "scheduled": {
         "title": "Scheduled Assistance",
         "description": "Pick a date and time that works for you.",
-        "badge": "7 DAYS PERIOD"
+        "badge": "15 DAYS PERIOD"
       },
       "videoCall": {
         "title": "Video Call Assistance",
@@ -721,14 +758,14 @@
       "accident": {
         "title": "Accident",
         "description": "Insurance support and on-scene response.",
-        "badge": "24H PERIOD"
+        "badge": "24H"
       },
       "additionalServices": "ADDITIONAL SERVICES"
     },
     "selectVehicle": {
       "badge": "SELECT YOUR VEHICLE",
-      "title": "Select the vehicle for the repair",
-      "subtitle": "Your available vehicles. Which one needs assistance?",
+      "title": "Which vehicle needs help?",
+      "subtitle": "Pick one of your saved vehicles.",
       "noVehicles": "No vehicles found. Please add one.",
       "noPlate": "NO PLATE",
       "addVehicle": "Add a vehicle",
@@ -783,7 +820,7 @@
       "optional": "(optional)",
       "placeholder": "Describe the issue in detail...",
       "suggestionToggle": "Get explanation suggestion",
-      "suggestionTitle": "Mechanic assistance suggestion",
+      "suggestionTitle": "Technician assistance suggestion",
       "suggestionHint": "Be specific about when it started, any unusual sounds, and what you've tried.",
       "suggestionGenerate": "Generate",
       "suggestionTemplate": "The vehicle {{condition}}. Reported issue: {{issues}}. It started recently and happens consistently. I have not attempted any repairs yet.",
@@ -802,7 +839,7 @@
     },
     "vehicleDocumentation": {
       "title": "Visual record of the issue",
-      "subtitle": "Up to {{max}} photos and 1 video of the problem, each with a short description. They help the mechanic understand it and quote better.",
+      "subtitle": "Up to {{max}} photos and 1 video of the problem, each with a short description. They help the technician understand it and quote better.",
       "optional": "OPTIONAL",
       "sectionTitle": "Video or photos",
       "sectionOptional": "(optional)",
@@ -840,7 +877,21 @@
       "videoCardTitle": "Video",
       "photoCardHint": "Take or choose a photo of what is wrong.",
       "videoCardHint": "Record or choose a short video of the problem.",
-      "detailPlaceholder": "What does it show? (optional)"
+      "detailPlaceholder": "What does it show? (optional)",
+      "heroTitle": "Show us what's happening",
+      "heroSubtitle": "A quick photo or video helps the technician arrive prepared. It takes about 10 seconds.",
+      "moreSubtitle": "Add more if it helps, or continue.",
+      "takePhoto": "Take a photo",
+      "recordVideo": "Record a video",
+      "fromLibrary": "Choose from your library",
+      "libraryPhoto": "Photo from your library",
+      "libraryVideo": "Video from your library",
+      "noteLabel": "What should the technician look at?",
+      "notePlaceholder": "A few words are enough (optional)",
+      "chipNoise": "Noise",
+      "chipLeak": "Leak",
+      "chipWarning": "Warning light",
+      "chipWontStart": "Won't start"
     },
     "locationMap": {
       "myCurrentLocation": "My Current Location",
@@ -1104,7 +1155,7 @@
       "price": "Price",
       "priceTbd": "TBD",
       "ctaNow": "Confirm and request",
-      "ctaSchedule": "Schedule for {{time}}",
+      "ctaSchedule": "Find a technician",
       "ctaPickTime": "Pick a time to continue",
       "ctaContinue": "Continue",
       "reviewTitle": "Review your request",
@@ -1132,7 +1183,12 @@
       "consentNote": "Live captions and a written transcript only exist if you and the technician both accept during the call. You will confirm these conditions again before entering the call.",
       "durationShort": "{{count}} min",
       "whenTitle": "When do you want the call?",
-      "ctaPickWhen": "Choose when"
+      "ctaPickWhen": "Choose when",
+      "durationFit": {
+        "15": "A quick question",
+        "30": "Most common",
+        "45": "For a longer diagnosis"
+      }
     },
     "cardRequired": {
       "title": "Add a card",
@@ -1169,6 +1225,8 @@
     }
   },
   "appointments": {
+    "partsRun": {"badge": "Getting your parts", "title": "{{name}} went to buy your parts", "theTechnician": "Your technician", "sub": "The job is paused while they are at the store. They will be back soon."},
+    "partsApproval": {"later": "Later","title": "Parts need your approval", "sub": "Your technician wants to buy these at {{store}}", "total": "Total", "approve": "Approve and pay ${{total}}", "decline": "Decline", "paymentFailed": "The payment didn't go through. Check your card and try again.", "failed": "Something went wrong. Try again."},
     "filters": {
       "searchPlaceholder": "Code, vehicle or service",
       "clearSearch": "Clear search",
@@ -1213,7 +1271,14 @@
       "noMatches": "No appointments match your filters.",
       "offersTitle": "Offers in progress",
       "offersSubOwner": "Requests looking for a technician and offers waiting for your answer.",
-      "offersSubMechanic": "Offers you sent, waiting for the customer to confirm."
+      "offersSubMechanic": "Waiting for the customer to confirm.",
+      "kindTitle": "Type of assistance",
+      "kind": {
+        "all": "All",
+        "immediate": "Immediate",
+        "scheduled": "Scheduled",
+        "videocall": "Video call"
+      }
     },
     "home": {
       "title": "Nothing coming up",
@@ -1249,6 +1314,12 @@
           "pendingHint": "We're looking for a technician",
           "offered": "Service offered",
           "offeredHint": "Tap to view offer",
+          "waitingQuotes": "Waiting for quotes",
+          "quotesReceived_one": "{{count}} offer received",
+          "quotesReceived_other": "{{count}} offers received",
+          "waitingQuotesHint": "Providers can quote until the window closes",
+          "quotesClosed": "Offers closed",
+          "quotesClosedHint": "The time to receive offers ended",
           "ready": "Technician hasn't left yet",
           "readyHint": "Waiting for the technician to head out",
           "readyMechanic": "Accepted by the vehicle owner",
@@ -1283,6 +1354,8 @@
         "title": {
           "pending": "Pending – Pending",
           "offered": "Pending – Offered",
+          "waitingQuotes": "Pending – Waiting for quotes",
+          "quotesClosed": "Pending – Offers closed",
           "ready": "Confirmed – Ready to head out",
           "readyMechanic": "Confirmed – Accepted by the vehicle owner",
           "enRoute": "Confirmed – En route",
@@ -1446,8 +1519,8 @@
         "arrivalTime": "Arrival time",
         "estimatedArrival": "Estimated arrival",
         "address": "Address",
-        "car": "Car",
-        "carIssue": "Car issue",
+        "car": "Vehicle",
+        "carIssue": "Vehicle issue",
         "notes": "Notes",
         "calculating": "Calculating...",
         "minAway": "{{minutes}} min away",
@@ -1456,6 +1529,8 @@
         "onTheWay": "On the way",
         "pending": "Pending",
         "noNotes": "No notes provided.",
+        "requiredServices": "Required services",
+        "notesAvailability": "Availability",
         "locationNotAvailable": "Location not available",
         "viewInMaps": "View in Maps",
         "mapsFailed": "Couldn't open Maps. Try again."
@@ -1468,6 +1543,7 @@
       "leftAt": "On your way · left at {{time}}",
       "clientNotified": "The client was notified you're on the way.",
       "headOutFailed": "Couldn't start the trip. Check your connection and try again.",
+      "headOutTooEarly": "It is too early to head out. The address and the customer open 2 hours before the arrival time.",
       "locationNeededTitle": "Location needed",
       "locationNeeded": "Allow location access so the client can follow you on the map.",
       "locationAlwaysNeeded": "To head out, set location access to \"Always\". The client keeps following you on the map while you drive, even with the app in the background or the phone locked.",
@@ -1585,6 +1661,7 @@
         "title": "Check-in complete",
         "subtitle": "Everything is in place. The assistance starts now.",
         "start": "Start assistance",
+        "startContinue": "Continue assistance",
         "items": {
           "code": "Customer's code verified",
           "codeQr": "Scanned the QR",
@@ -1772,7 +1849,14 @@
         },
         "moreOptions": "Add a code or VIN by hand",
         "codeLabel": "Trouble code",
-        "vinLabel": "VIN (optional)"
+        "vinLabel": "VIN (optional)",
+        "skipLink": "I don't have the scan, I won't upload it",
+        "skipTitle": "Skip the scanner report?",
+        "skipMessage": "The scan keeps the vehicle's trouble codes on record. Only skip it if you don't have it or can't upload it.",
+        "skipConfirm": "Yes, I won't upload it",
+        "skipKeep": "Go back",
+        "skippedNote": "You chose not to upload the scan for this service.",
+        "skipUndo": "I changed my mind, upload it"
       },
       "photos": {
         "eyebrow": "STEP 2 · PHOTOS",
@@ -1820,10 +1904,70 @@
       },
       "buyParts": {
         "eyebrow": "PARTS NEEDED",
-        "title": "Buy the parts and continue",
-        "subtitle": "Confirm the parts below. The owner will be asked to pay for them on the platform before you go pick them up.",
-        "noObd": "No OBD scan on file — upload it to get parts matched automatically. For now, search for the parts you need below.",
+        "title": "Choose the parts and get approval",
+        "subtitle": "Pick the parts and where to buy them, then send them to the vehicle owner. They approve and pay on the platform before you go buy anything.",
+        "noObd": "No OBD scan on file.",
         "uploadObd": "Upload OBD scan",
+        "vehicleEyebrow": "Vehicle",
+        "spec": { "trim": "Trim", "engine": "Engine", "drive": "Drive", "transmission": "Transmission" },
+        "vehicleFor": "Parts for {{vehicle}}",
+        "priceLabel": "Price of {{part}}",
+        "skuPh": "Part # (optional)",
+        "skuLabel": "Part number of {{part}}",
+        "finder": {
+            "find": "Find part #",
+            "loading": "Searching…",
+            "again": "Search again",
+            "none": "No part number found for this vehicle. Type it in if you have it.",
+            "error": "Couldn't search right now. Type the part number in.",
+            "use": "Use",
+            "noNumber": "No part number",
+            "fit_confirmed": "Fits this vehicle",
+            "fit_likely": "Likely fits",
+            "fit_unknown": "Fit not verified",
+            "check": "Check the part number at the counter before you buy."
+        },
+        "removePart": "Remove {{part}}",
+        "addCustom": "Add \"{{text}}\"",
+        "view": { "list": "List", "map": "Map" },
+        "jobHere": "Job address",
+        "pickOnMap": "Tap a store on the map",
+        "filter": {
+            "title": "Show stores",
+            "viewTitle": "View",
+            "list": "List",
+            "map": "Map",
+            "sortTitle": "Order",
+            "closest": "Closest first",
+            "openFirst": "Open first, then A–Z",
+            "showTitle": "Show",
+            "all": "All stores",
+            "onlyOpen": "Only open now",
+            "noneOpen": "No stores open right now. Change the filter to see them all."
+        },
+        "changeStore": "Change store",
+        "storeNamePh": "Store name",
+        "storeAddressPh": "Address (optional)",
+        "saveStore": "Save store",
+        "summaryParts": "Parts to buy",
+        "buyAt": "Where to buy them",
+        "summaryStore": "Where to buy them",
+        "rejected": "The owner declined the parts",
+        "expired": "The approval request expired",
+        "editAndResend": "Change the list if you need to and send it again.",
+        "sendFailed": "Couldn't send the request. Try again.",
+        "findStores": "Find stores",
+        "nearbyTitle": "Parts stores near you",
+        "nearbySub": "Around the job address. Pick the one where you will buy the parts",
+        "nearbyLoading": "Looking for stores near you…",
+        "nearbyEmpty": "No auto-parts stores found near the job address.",
+        "openUntil": "Open until {{time}}",
+        "todayHours": "Today: {{hours}}",
+        "openNow": "Open now",
+        "closed": "Closed now",
+        "milesAway": "{{miles}} mi away",
+        "call": "Call",
+        "directions": "Directions",
         "listTitle": "Auto parts for this vehicle",
         "matched": "Suggested from the OBD scan",
         "searchHint": "Search for the parts this repair needs",
@@ -1836,10 +1980,40 @@
         "approvalTitle": "Vehicle owner approval",
         "approvalSub": "Adding these parts to the invoice needs the owner's approval before you go.",
         "sendApproval": "Send approval to vehicle owner",
-        "waiting": "Waiting for owner approval…",
-        "approved": "Owner approved — payment already sent to the shop",
-        "approvedSub": "Nothing to collect at the counter — just show the pickup ticket",
-        "confirm": "Get the parts and continue to the job",
+        "waiting": "Waiting for approval…",
+        "waitingEyebrow": "Request sent",
+        "waitingTitle": "Waiting for the owner",
+        "waitingSub": "The vehicle owner has to approve the parts before you go buy them.",
+        "waitingCardTitle": "We asked the owner to approve",
+        "waitingCardSub": "They got a notification. You can stay here or leave the screen: we'll tell you as soon as they answer.",
+        "waitingLeft_one": "The request expires in {{count}} minute",
+        "waitingLeft_other": "The request expires in {{count}} minutes",
+        "waitingSent": "What you sent",
+        "waitingTip": "If the owner is slow to answer, you can call them from the assistance. To change the list or the store, tap Edit the list: the request is withdrawn and you send it again.",
+        "waitingEdit": "Edit the list",
+        "approved": "You can buy the parts now",
+        "approvedSub": "Go buy them. When you're back, continue to the job.",
+        "openInMaps": "Open in Google Maps",
+        "approvedBadge": "APPROVED",
+        "routeMinutes": "{{minutes}} min",
+        "routeSub": "{{miles}} mi by car",
+        "routeSubStops": "{{miles}} mi by car · {{count}} stops",
+        "kind_tires": "Tire shop",
+        "kind_parts": "Auto parts store",
+        "pickNext": "{{done}} chosen. Now choose the {{next}}.",
+        "kind_battery": "Batteries",
+        "priceRequired": "Add the price of every part before sending the approval.",
+        "storeSearchPh": "Search a store by name",
+        "storeSearchClear": "Clear",
+        "storeSearchNone": "No store near the job matches “{{q}}”.",
+        "storeSearchGoogle": "Search it on Google",
+        "listChanged": "Your list changed. Search again to see the stores that sell it.",
+        "searchAgain": "Search again",
+        "approvedPayment":"The vehicle owner approved them and the payment is released. You pay at the store and get it back in the final payment.",
+        "goEyebrow": "Parts approved",
+        "partsToBuy": "Parts to buy",
+        "confirm": "Head out for the parts",
+        "run": { "title": "Out getting the parts", "subtitle": "Buy them and come back to the job.", "back": "Back to the assistance", "readyTitle": "Ready to start the repair", "readySubtitle": "The timer starts when you tap Start and runs until you finish the repair.", "readyBadge": "Ready to start", "start": "Start" },
         "parts": {
           "p1": "Battery (Group 35, AGM)",
           "p2": "Serpentine belt",
@@ -1900,6 +2074,14 @@
         "timerLabel": "Time on the job",
         "inProgress": "In progress",
         "issueLabel": "Reported issue",
+        "boughtLabel": "Bought auto parts",
+        "chipBrakes": "Brakes",
+        "chipOil": "Oil change",
+        "chipBattery": "Battery",
+        "chipAC": "A/C",
+        "chipTires": "Tires",
+        "chipDiagnosis": "Diagnosis",
+        "notesSuggested": "Suggested:",
         "workTitle": "Work notes",
         "checklistWarnTitle": "Complete the maintenance checklist",
         "checklistWarnBody": "You haven't finished the maintenance checklist. Closing this assistance without it can affect your rating and the assistance's compliance.",
@@ -1969,9 +2151,11 @@
         "time": "Time on site",
         "timeCompleted": "38 min",
         "timeRedirected": "22 min",
-        "paidEyebrow": "ALREADY PAID BY CUSTOMER",
-        "partsPaid": "Auto parts (owner-approved)",
-        "paidBadge": "${{amount}} · PAID",
+        "breakdownEyebrow": "SERVICE + AUTO PARTS",
+        "serviceLine": "Service",
+        "serviceLineSub": "Agreed price",
+        "partLine": "Auto part",
+        "breakdownTotal": "Total to receive",
         "chargesEyebrow": "WHAT YOU'LL RECEIVE",
         "serviceValue": "Service value",
         "total": "Total",
@@ -2027,7 +2211,7 @@
         "allowCamera": "Allow camera to scan",
         "cameraBlocked": "Camera access is off. Enable it in Settings, or type the VIN below.",
         "or": "or type it",
-        "placeholder": "17-character VIN",
+        "placeholder": "Type your VIN",
         "charCount": "{{count}} / 17",
         "invalid": "A VIN has 17 letters and digits, without I, O or Q.",
         "valid": "VIN looks right",
@@ -2085,6 +2269,8 @@
         "minutes": "{{count}} min",
         "start": "Start check-out",
         "items": {
+          "parts": "Parts bought and replaced",
+          "partsSub": "{{count}} parts · ${{total}}",
           "fixed": "Issue fixed",
           "time": "Time on the job",
           "check": "Maintenance checklist",
@@ -2186,10 +2372,12 @@
       "autoConfirmMinutes": "{{minutes}} min",
       "autoConfirmNote": {
         "owner": "If you don't answer, the service is confirmed on {{date}} at {{time}} and the technician is paid.",
+        "ownerShop": "If you don't answer, the service is confirmed on {{date}} at {{time}} and the repair shop is paid.",
         "mechanic": "If the customer doesn't answer, it is confirmed on {{date}} at {{time}} and your payout is released."
       },
       "owner": {
         "awaitingTitle": "The technician marked the service as finished",
+        "awaitingTitleShop": "The repair shop marked the service as finished",
         "awaitingBody": "Was the work done? Confirm it to complete the service. If it wasn't, let us know: you won't be charged until support reviews it.",
         "confirm": "Confirm",
         "notDone": "The work wasn't done",
@@ -2234,6 +2422,25 @@
       "extendedTime": "Extended time",
       "totalEarned": "Total earned",
       "feeNote": "Fees and taxes are shown as one amount.",
+      "thanks": "Thank you for using Mechanic Assistance.",
+      "ratingsTitle": "Ratings",
+      "jobTitle": "The job",
+      "payoutTitle": "Your payout",
+      "kind": "Type",
+      "location": "Location",
+      "started": "Started",
+      "completed": "Completed",
+      "duration": "Time on the job",
+      "durationValue": "{{h}} h {{m}} min",
+      "durationShort": "{{m}} min",
+      "earnedOn": "Earned on",
+      "paidOutOn": "Paid out on",
+      "mechanicStatusHint": {
+        "pending": "The customer still has to confirm the work.",
+        "ready": "It will go out with your next payout.",
+        "settled": "It already reached your account.",
+        "void": "This service will not be paid."
+      },
       "status": "Payout status",
       "statusValue": {
         "pending": "Pending",
@@ -2256,6 +2463,7 @@
         "paidTitle": "You paid",
         "payment": "Payment",
         "paidWith": "Paid with",
+        "paymentId": "Payment ID",
         "charged": "Charged",
         "totalCharged": "Total charged",
         "refunded": "Refunded",
@@ -2307,6 +2515,16 @@
       "mediaTitle_other": "Photos & video ({{count}})",
       "title": "Assistance accepted",
       "assignedTechnician": "ASSIGNED TECHNICIAN",
+      "assignedShop": "ASSIGNED REPAIR SHOP",
+      "shopDirections": "Get directions",
+      "titleShop": "Repair shop confirmed",
+      "titleScheduled": "Appointment confirmed",
+      "titleImmediate": "Technician assigned",
+      "shopPill": "AT THE SHOP",
+      "shopTitle": "Bring your vehicle to {{name}}",
+      "shopHint": "Be there on {{date}}, the day and time you both agreed on.",
+      "shopHintNoDate": "Be there on the day and time you both agreed on.",
+      "checkInBannerRestShop": "The repair shop will scan it when you arrive.",
       "message": "Message",
       "call": "Call",
       "tabs": {
@@ -2314,6 +2532,7 @@
         "checkin": "Check-in",
         "info": "Details",
         "mechanic": "Technician",
+        "shop": "Repair shop",
         "budget": "Budget",
         "obd": "OBD"
       },
@@ -2337,6 +2556,8 @@
       "recenter": "Recenter",
       "closeMap": "Close",
       "checkInDone": "Your technician already checked in",
+      "checkInDoneShop": "Your repair shop already checked you in",
+      "checkInAt": "Checked in",
       "rows": {
         "service": "Service",
         "vehicle": "Vehicle",
@@ -2382,6 +2603,15 @@
       "firstRequest": "First request",
       "extendedTimeValueAmount": "+{{minutes}} min · ${{amount}}",
       "extendedTimeValue": "+{{minutes}} min added",
+      "timelineShop": {
+        "acceptedSub": "Your repair shop is assigned",
+        "route": "Bring your vehicle",
+        "routeDone": "You got to the shop",
+        "routeReady": "Be there on the agreed day and time",
+        "arrived": "Check-in at the shop",
+        "arrivedSub": "Share your QR or PIN when you get there",
+        "fixingLater": "Comes after check-in"
+      },
       "timeline": {
         "title": "Assistance timeline",
         "accepted": "Assistance accepted",
@@ -2406,7 +2636,12 @@
         "closingWaiting": "Waiting for your confirmation",
         "closingDisputed": "In review",
         "closingDone": "Done and confirmed",
-        "closingLater": "The last step"
+        "closingLater": "The last step",
+        "parts": "Getting the parts",
+        "partsWaiting": "Waiting for your approval",
+        "partsApproved": "Approved, your technician is heading out",
+        "partsOut": "Your technician is at the store",
+        "partsDone": "Parts bought"
       }
     },
     "videoCall": {
@@ -2802,6 +3037,8 @@
     }
   },
   "requestDetail": {
+    "showMap": "Show area on map",
+    "hideMap": "Hide map",
     "headerTitle": "Request Details",
     "badge": "REQUEST DETAILS",
     "title": "Review before you accept",
@@ -2824,7 +3061,12 @@
     "offerHighlight": {
       "video": "Video call",
       "immediate": "Immediate assistance",
-      "scheduled": "Scheduled offer"
+      "scheduled": "Scheduled offer",
+      "rowService": "Service",
+      "rowVehicle": "Vehicle",
+      "rowDuration": "Duration",
+      "rowCost": "Cost",
+      "rowEta": "Arrival"
     },
     "confirmOfferTitle": "Send this offer?",
     "waitingClientConfirmation": "Waiting for the client to confirm",
@@ -3007,7 +3249,7 @@
         "tiresHint": "Tire sizes speed up roadside dispatch and repair.",
         "insurance": "Insurance",
         "insuranceHint": "Can be vital during roadside dispatch or accident documentation.",
-        "additional": "Additional details"
+        "additional": "Notes"
       },
       "year": "Year",
       "trim": "Trim / Version",
@@ -3054,7 +3296,7 @@
       "design": {
         "vinTitle": "Start with your VIN",
         "vinDescription": "We use it to fill in your vehicle's make, model, year and factory specs for you.",
-        "vinPlaceholder": "1HGCM82633A004352",
+        "vinPlaceholder": "Type or scan your VIN",
         "scanVin": "Scan the VIN",
         "vinManual": "Prefer to type? Edit any field below.",
         "vinFound": "✓ Vehicle found · details filled in below",
@@ -3066,7 +3308,7 @@
         "technicalFromVin": "Filled from your VIN",
         "tiresSubtitle": "Speeds up roadside dispatch and repair",
         "insuranceSubtitle": "Useful during dispatch or accident documentation",
-        "additionalSubtitle": "Mileage and notes for the technician",
+        "additionalSubtitle": "Anything the technician should know",
         "optional": "Optional · Recommended",
         "make": "Make",
         "model": "Model",
@@ -3097,7 +3339,8 @@
       },
       "duplicateVinTitle": "This VIN is already added",
       "duplicateVinMessage": "A vehicle with this VIN is already in your list. Each vehicle can only be added once."
-    }
+    },
+    "mileageBadge": "MILEAGE"
   },
   "privacy": {
     "badge": "PRIVACY & SECURITY",
@@ -3116,7 +3359,8 @@
     "acceptFailedTitle": "We couldn't save your acceptance",
     "acceptFailed": "Check your connection and try again.",
     "supersededTitle": "The policy was updated",
-    "supersededMessage": "There is a newer version. Please read it and accept again."
+    "supersededMessage": "There is a newer version. Please read it and accept again.",
+    "scrollToAccept": "Scroll to the end to accept"
   },
   "help": {
     "badge": "HELP & SUPPORT",
@@ -3199,7 +3443,9 @@
     "specialOffers": "Special Offers",
     "payments": "Payments",
     "promo": "Promo and discount",
-    "cashback": "Cashback"
+    "cashback": "Cashback",
+    "jobAlerts": "Job openings",
+    "jobAlertsHelp": "Get an alert when a shop near you posts work by the hour or by the day."
   },
   "password": {
     "badge": "PASSWORD SETTINGS",
@@ -3225,18 +3471,34 @@
   "deleteAccount": {
     "badge": "ACCOUNT SETTINGS",
     "title": "Delete Account",
-    "subtitle": "Permanently remove your account and all associated data",
+    "subtitle": "Delete your account and your personal data",
     "sorry": "We're sorry to see you go.",
-    "warning": "If you delete your account, your profile and personal data will be permanently removed. Records of payments and completed services may be kept as the law requires, without your personal details.",
+    "warning": "We delete your personal data and anonymize your account. Some records stay because the law requires them or the other person needs them: payment and earnings history, past requests and appointments (your name will show as “Deleted user”) and audit records. This cannot be undone.",
     "confirmQuestion": "Are you sure you want to continue?",
     "back": "Back",
     "confirmModalTitle": "Are you still sure you want to Delete your account?",
     "yes": "Yes",
     "no": "No",
-    "errorTitle": "We couldn't delete your account",
-    "error": "We couldn't delete your account. Try again.",
-    "blocked": "You have something in progress (an open assistance or a pending payment). Finish or cancel it and try again.",
-    "deleting": "Deleting your account…"
+    "deleting": "Deleting your account…",
+    "failedTitle": "We couldn't delete your account",
+    "failed": "We couldn't delete your account. Please try again.",
+    "unavailable": "We couldn't check your account right now, so nothing was deleted. Please try again in a few minutes.",
+    "reauthFailedTitle": "Confirm it's you",
+    "reauthFailed": "We couldn't confirm it's you, so nothing was deleted. Sign in again with the same account and try once more.",
+    "blockedTitle": "Your account can't be deleted yet",
+    "blockedIntro": "Take care of this first, then try again:",
+    "blocked": {
+      "open_request": "You have a request that is still open. Wait for it to finish or cancel it.",
+      "open_job": "You have a job that is still open as a technician.",
+      "open_driver_request": "A company asked for a service for you that is still open.",
+      "open_dispute": "You have a cancellation dispute that isn't resolved.",
+      "open_payment": "You have a payment on hold or pending.",
+      "debt": "You have an unpaid balance.",
+      "wallet_balance": "You still have money in your wallet. Use it or withdraw it first.",
+      "unpaid_earnings": "You have earnings that haven't been paid out yet.",
+      "open_adjustment": "You have a pending discount on your next payout.",
+      "sole_organization_admin": "You are the only administrator of a company. Transfer the administration first."
+    }
   },
   "addresses": {
     "badge": "SAVE YOUR FAVORITE LOCATIONS",
@@ -3429,7 +3691,7 @@
         "buttonText": "Continue as Technician"
       },
       "user": {
-        "title": "Mechanic help at home, on the street or at a shop.",
+        "title": "Technician help at home, on the street or at a shop.",
         "description": "Connect with certified technicians around you, compare offers and get it solved without going anywhere.",
         "highlights": [
           "Live tracking",
@@ -3455,6 +3717,7 @@
       "emailAvailable": "Email available",
       "emailCheckError": "Could not verify email",
       "dob": "Date of birth",
+      "dobPlaceholder": "MM / DD / YYYY",
       "accountPassword": "Account password",
       "confirmPassword": "Confirm password",
       "ruleNoNameEmail": "Must not contain your name or email.",
@@ -3473,6 +3736,7 @@
       "errorEmail": "Enter your email.",
       "errorEmailInvalid": "Enter a valid email, like name@example.com.",
       "errorDob": "Choose your date of birth.",
+      "errorAge": "You must be at least {{age}} years old.",
       "errorPassword": "Use at least 8 characters, with a symbol or a number.",
       "errorConfirm": "The passwords must match.",
       "cameraHint": "Center your face inside the circle.",
@@ -3806,6 +4070,19 @@
       "roleUser": "vehicle owner",
       "roleMechanic": "technician",
       "registeredOnly": "Your profile is saved. This role is coming soon to the app — you'll keep using your current role meanwhile."
+    },
+    "terms": {
+      "prefix": "I agree to the",
+      "suffix": ". I will not post offensive, abusive or illegal content, and I understand that accounts that do may be removed.",
+      "accessibilityLabel": "Accept the Terms, the Privacy Policy and the content rules",
+      "and": "and"
+    },
+    "legal": {
+      "badge": "ALMOST DONE",
+      "title": "Terms and Privacy Policy",
+      "subtitle": "Read them to the end and accept to start using the app.",
+      "accept": "Accept and continue",
+      "skip": "Continue for now"
     }
   },
   "assist": {
@@ -4148,6 +4425,10 @@
     "payouts": {
       "title": "Payout history",
       "empty": "No payouts received yet.",
+      "setupTitle": "Set up your payout account to get paid",
+      "setupStep1": "Tap the button below to connect your payout account on Stripe.",
+      "setupStep2": "Enter your bank details there: they are never typed in this app.",
+      "setupStep3": "Once it is verified, your earnings go out automatically 2 days after each service is charged, and they show up here.",
       "services": "{{count}} service",
       "services_one": "1 service",
       "services_other": "{{count}} services"
@@ -4236,6 +4517,127 @@
     "requiredToOffer": "Verify your identity to take jobs.",
     "screenBadge": "VERIFICATION",
     "notNow": "Not now"
+  },
+  "vault": {
+    "header": "Vehicle maintenance",
+    "title": "Vehicle maintenance",
+    "link": "Vehicle maintenance",
+    "linkSub": "Services, documents and recalls",
+    "timeline": "Timeline",
+    "documents": "Documents",
+    "miles": "{{miles}} mi",
+    "retry": "Try again",
+    "loadMore": "Show older",
+    "loadFailed": "We couldn't load the history. Try again.",
+    "addedByYou": "Added by you",
+    "expiresOn": "Expires {{date}}",
+    "noVehicle": {
+      "title": "Add a vehicle first",
+      "body": "Vehicle maintenance keeps the history of each vehicle you register."
+    },
+    "empty": {
+      "title": "Nothing here yet",
+      "body": "Services done through the app, mileage updates and what you add yourself show up here."
+    },
+    "stat": {
+      "services": "Services",
+      "mileage": "Mileage",
+      "lastService": "Last service"
+    },
+    "filter": {
+      "all": "All",
+      "service": "Services",
+      "mileage": "Mileage",
+      "obd": "OBD",
+      "manual": "Added by you",
+      "document": "Documents"
+    },
+    "item": {
+      "service": "Service",
+      "mileage": "Mileage updated to {{miles}} mi",
+      "mileageNoValue": "Mileage updated",
+      "obd": "OBD report",
+      "manual": "Service entry",
+      "document": "Document added"
+    },
+    "assistance": {"immediate": "Immediate assistance", "scheduled": "Scheduled service", "videocall": "Video call"},
+    "obd": {"title": "OBD report", "subtitle": "What the scanner read.", "noDescription": "No description available.", "noCodes": "No codes were recorded in this scan.", "processing": "This report is still being read.", "vinMismatch": "The VIN in this scan belongs to another vehicle.", "note": "These codes say what to check, not what is wrong. A technician should confirm.", "openFile": "Open the scan report", "openFileError": "We couldn't open the file. Try again."},
+    "hero": {"badge": "MY VEHICLE", "title": "Everything about your vehicle", "subtitle": "Services, documents, recalls and what is due next, in one place."},
+    "maintenance": {"title": "Maintenance timeline", "hint": "Typical intervals for most vehicles. Your owner's manual has the exact schedule for your VIN.", "now": "Now", "kind": {"oil": "Oil & filter change", "rotation": "Tire rotation", "brakes": "Brake inspection", "cabinFilter": "Cabin air filter", "airFilter": "Engine air filter", "brakeFluid": "Brake fluid", "battery": "Battery check", "coolant": "Coolant", "transmission": "Transmission fluid", "sparkPlugs": "Spark plugs"}, "state": {"overdue": "Overdue", "soon": "Coming up", "later": "Later"}, "atMiles": "At {{miles}} mi", "aroundMiles": "Around {{miles}} mi", "dueNow": "Due now", "byDate": "By {{date}}", "leftMiles": "{{miles}} mi to go", "pastMiles": "{{miles}} mi past due", "leftDays_one": "in {{count}} day", "leftDays_other": "in {{count}} days", "pastDays_one": "{{count}} day past due", "pastDays_other": "{{count}} days past due", "last": "Last done: {{when}}", "noRecord": "No record yet · usually every {{miles}} mi", "noRecordTime": "No record yet", "showAll": "Show {{count}} more", "showLess": "Show less", "schedule": "Schedule a service"},
+    "next": {"title": "Recommended for you", "obd": {"label": "OBD scan", "text_one": "Your last scan flagged {{count}} code. Show it to a technician by video call.", "text_other": "Your last scan flagged {{count}} codes. Show them to a technician by video call."}, "video": {"label": "Video call", "text": "Something not right? Show it to a technician by video call, from wherever you are.", "cta": "Request a video call"}, "due": {"label": "Check-up", "text_one": "It's been {{count}} month since your last service. Schedule a check-up.", "text_other": "It's been {{count}} months since your last service. Schedule a check-up."}, "schedule": {"label": "Scheduled service", "text": "Plan your next service: get quotes for the day and time you choose.", "cta": "Schedule a service"}, "recalls": {"label": "Safety recalls", "text_one": "{{count}} recall is published for your model. Tap to read it.", "text_other": "{{count}} recalls are published for your model. Tap to read them.", "cta": "See the recalls"}, "docExpiring": {"label": "Document", "text_one": "{{title}} expires in {{count}} day. Tap to add the renewed one.", "text_other": "{{title}} expires in {{count}} days. Tap to add the renewed one.", "text_expired": "{{title}} has expired. Tap to add the renewed one.", "cta": "Add the new one"}, "noInsurance": {"label": "Insurance", "text": "Add your insurance policy so you have it at hand.", "cta": "Add my insurance"}, "tireSize": {"label": "Tires", "text": "Add your tire size (width, aspect and rim) so a technician can quote the right tires.", "cta": "Add tire size"}, "empty": {"label": "Your history", "text": "Add the services you've had done so your history is complete.", "cta": "Add a service"}},
+    "pager": {"range": "{{from}}–{{to}} of {{total}}", "prev": "Previous page", "next": "Next page"},
+    "history": "Service history",
+    "docKind": {
+      "registration": "Registration",
+      "insurance": "Insurance",
+      "invoice": "Invoice",
+      "inspection": "Inspection",
+      "other": "Other"
+    },
+    "expiry": {
+      "valid": "Valid",
+      "soon_one": "{{count}} day left",
+      "soon_other": "{{count}} days left",
+      "expired": "Expired"
+    },
+    "recalls": {
+      "heading": "Safety recalls",
+      "reportedOn": "Reported {{date}}",
+      "title_one": "{{count}} safety recall to check",
+      "title_other": "{{count}} safety recalls to check",
+      "body": "Source: NHTSA, the U.S. National Highway Traffic Safety Administration. Published for this make, model and year. Ask a dealer whether yours is affected.",
+      "sheetTitle": "Safety recalls",
+      "parkIt": "Do not drive",
+      "parkOutside": "Park outside",
+      "ota": "Software update",
+      "noComponent": "Safety recall",
+      "what": "What it is",
+      "risk": "The risk",
+      "fix": "The fix",
+      "more": "Show full details",
+      "less": "Show less"
+    },
+    "add": {
+      "button": "Add entry or document",
+      "title": "Add to your records",
+      "subtitle": "A service done somewhere else.",
+      "subtitleDoc": "A document to keep with this vehicle.",
+      "mode": {
+        "service": "Service",
+        "repair": "Repair",
+        "inspection": "Inspection",
+        "document": "Document"
+      },
+      "docKind": "Type of document",
+      "what": "What was done",
+      "whatPlaceholder": "Oil and filter change",
+      "docTitle": "Name",
+      "docTitlePlaceholder": "Insurance policy 2026",
+      "date": "Date",
+      "mileage": "Mileage",
+      "provider": "Shop or person",
+      "cost": "Cost",
+      "optional": "Optional",
+      "chooseFile": "Choose a PDF or photo",
+      "fileChosen": "File chosen",
+      "addExpiry": "Add an expiry date",
+      "hasExpiry": "Has an expiry date",
+      "expires": "Expires",
+      "save": "Save entry",
+      "saveDoc": "Save document",
+      "cancel": "Cancel",
+      "failed": "We couldn't save it. Check your connection and try again."
+    }
+  },
+  "a11y": {
+    "close": "Close",
+    "back": "Back",
+    "clear": "Clear",
+    "nextMonth": "Next month",
+    "previousMonth": "Previous month",
+    "notNow": "Not now",
+    "notifications": "Notifications",
+    "showNavigation": "Show navigation"
   },
   "common": {
     "updateRequired": {
@@ -4504,8 +4906,8 @@
     "startOver": "Start over",
     "vehicle": {
       "eyebrow": "STEP 1 · VEHICLE",
-      "title": "Select the vehicle for the repair",
-      "sub": "Your available vehicles. Which one needs assistance?",
+      "title": "Which vehicle needs help?",
+      "sub": "Pick one of your saved vehicles.",
       "mileageLabel": "CURRENT MILEAGE (MI)",
       "mileagePlaceholder": "e.g. 42,180",
       "mileageHint": "Helps the technician recommend the right services.",
@@ -4569,7 +4971,7 @@
     "availability": {
       "eyebrow": "STEP 4 · AVAILABILITY",
       "title": "When do you need it?",
-      "sub": "Choose your preferred date and time window, and add anything that helps mechanics and shops quote.",
+      "sub": "Choose your preferred date and time window, and add anything that helps technicians and shops quote.",
       "dayLabel": "SERVICE DATE",
       "today": "Today",
       "windowLabel": "PREFERRED TIME WINDOW",
@@ -4607,6 +5009,7 @@
       "optional": "(optional)",
       "detailsSub": "Symptoms or special requests, so quotes are accurate.",
       "evidenceTitle": "Evidence photos or videos",
+      "evidenceHint": "A photo or a short video of the problem helps providers quote better.",
       "uploadTitle": "Upload photos or videos",
       "uploadHint": "max 5MB photos · 50MB videos",
       "morning": "Morning",
@@ -4740,6 +5143,8 @@
     "reopened": "Your provider cancelled and your request is receiving offers again.",
     "cancelledTitle": "Request cancelled",
     "cancelledSub": "This request is cancelled. You can start a new one with the same details.",
+    "lapsedTitle": "Request expired",
+    "lapsedSub": "The date you asked for went by without choosing an offer. You can start a new request with the same details.",
     "noOffersTitle": "No offers yet",
     "noOffersSub": "The offer window closed without offers. Give providers more time or start a new request with other dates.",
     "extendLong": "Keep it open {{hours}} more hours",
@@ -4842,15 +5247,23 @@
       "decides": "Reply due in {{time}}",
       "open": "View quote",
       "deadline": "Response deadline",
+      "decidesIn": "The customer has {{left}} to respond",
       "decidesLabel": "Time left for the client to respond"
     },
     "title": "Scheduled request",
     "eyebrow": "SCHEDULED REQUEST",
+    "sendQuoteButton": "Quote this job",
+    "awaitingQuote": "Awaiting your quote",
     "sendQuote": "Send your quote",
-    "sendQuoteCta": "Send a quote",
+    "sendQuoteCta": "Quote this job",
     "back": "Back to requests",
     "optional": "(optional)",
     "scheduledAssistance": "Scheduled Assistance",
+    "where": "Where",
+    "addressUnlock": "Exact address unlocks once your quote is accepted",
+    "whereClient": "At the client's location",
+    "closesShort": "Closes in",
+    "whereShop": "At a repair shop",
     "atClient": "AT CLIENT LOCATION",
     "atShop": "AT A REPAIR SHOP",
     "hoursLeft": "{{count}} h left",
@@ -4858,6 +5271,7 @@
     "services": "SERVICES",
     "servicesRequested": "SERVICES REQUESTED",
     "when": "WHEN",
+    "startingAt": "From {{time}}",
     "between": "Between {{window}}",
     "locationClient": "LOCATION · AT THE CUSTOMER'S",
     "locationShop": "LOCATION · NEAR THIS AREA",
@@ -4896,6 +5310,8 @@
       "needed": "ASSISTANCE NEEDED",
       "servicesPrices": "SERVICES & PRICES",
       "servicesHint": "This is where you build your quote: switch on each service you can do and enter its price.",
+      "warrantyLabel": "Warranty on your work",
+      "pricedCount": "{{done}} of {{total}} priced",
       "canDo": "You can do this",
       "cantDo": "You can't do this one",
       "quoteService": "Quote {{name}}",
@@ -4903,7 +5319,21 @@
       "partialTitle": "Partial quote.",
       "partialBody": "Not included: {{list}}. The customer will see it flagged as partial.",
       "parts": "Parts included in your prices",
-      "partsHint": "Turn off if the customer supplies parts.",
+      "partsTitle": "Parts",
+      "partsHint": "How are the parts handled?",
+      "partsMode": {
+        "included": "Included in my prices",
+        "separate": "Charged separately",
+        "customer": "Supplied by the customer"
+      },
+      "partsChange": "Change",
+      "partsModeHint": {
+        "included": "The prices above already cover them.",
+        "separate": "You add their price on its own.",
+        "customer": "The customer buys the parts."
+      },
+      "partsPrice": "Parts",
+      "partsPriceHint": "What you charge for the parts, apart from the services.",
       "travel": "Travel fee",
       "arriveTitle": "WHEN CAN YOU ARRIVE AT THE CUSTOMER'S?",
       "customerAvailable": "CUSTOMER IS AVAILABLE",
@@ -4917,10 +5347,12 @@
       "messageTitle": "MESSAGE TO THE CUSTOMER",
       "messagePlaceholder": "Tell the customer what's included, tools you'll bring, anything they should prepare…",
       "protect": "Don't share phone numbers or ask to talk outside the app. The customer's protection and warranty only apply to jobs handled here.",
-      "reviewCta": "Review quote",
+      "reviewCta": "Continue",
       "problems": {
         "services": "Select at least one service you can do",
         "prices": "Add a price for every service you selected",
+        "parts": "Add the price of the parts, or choose another option",
+        "partsChoice": "Choose how the parts are handled",
         "arrival": "Pick an arrival day and time that is still ahead"
       }
     },
@@ -4943,6 +5375,7 @@
       "warranty": "WARRANTY",
       "parts": "PARTS",
       "partsIn": "Included in your prices",
+      "partsSeparate": "Charged separately",
       "partsCustomer": "Supplied by the customer",
       "yourMessage": "YOUR MESSAGE",
       "confirm": "I confirm I'm available at this time and can do the work I quoted. If the customer accepts, I commit to showing up.",
@@ -4950,6 +5383,7 @@
       "send": "Send quote"
     },
     "sent": {
+      "arrivalPassed": "The arrival time you proposed has already passed, so the customer can no longer accept this quote as it is. Cancel it if you can't make it.",
       "cancelQuote": "Cancel quote",
       "travel": "Travel fee",
       "notQuoted": "Not quoted",
@@ -5009,6 +5443,34 @@
     "withdrawn": {
       "title": "Quote withdrawn",
       "sub": "The customer can no longer select your quote."
+    },
+    "reveal": {
+      "title": "Address and client open later",
+      "body": "The address and the client's details are shown {{hours}} hours before the appointment, from {{when}}. Until then you can see what the job is and when it is.",
+      "short": "Address and client open at {{when}}",
+      "rowLabel": "Address and client",
+      "rowValue": "Open at {{when}}",
+      "opensIn": "Opens in {{left}}",
+      "leftDays": "{{d}} d {{h}} h",
+      "leftHours": "{{h}} h {{m}} min",
+      "leftMinutes": "{{m}} min",
+      "lockedTitle": "Address and client are locked",
+      "lockedSub": "They unlock {{hours}} hours before your appointment.",
+      "stepConfirmed": "Request confirmed",
+      "stepConfirmedSub": "You are booked for this job",
+      "stepOpens": "Address and client unlock",
+      "stepJob": "Your appointment",
+      "hiddenAddress": "Address",
+      "hiddenClient": "Client",
+      "statusShort": "Everything is confirmed.",
+      "statusTitle": "Scheduled",
+      "statusSub": "Everything is confirmed. The address and the client open {{hours}} hours before."
+    },
+    "expiredQuote": {
+      "title": "Your quote expired",
+      "sub": "A quote expires when the arrival time you proposed begins, and this request is no longer taking quotes.",
+      "subOpen": "A quote expires when the arrival time you proposed begins. The request is still taking quotes: you can send a new one.",
+      "sendNew": "Send a new quote"
     },
     "expired": {
       "title": "The quote window closed",
@@ -5077,7 +5539,7 @@
     "offerAcceptedBody": "The customer accepted your offer.",
     "jobCanceledTitle": "Job canceled",
     "jobCanceledBody": "The customer canceled this request.",
-    "onSiteConfirmTitle": "Service completed by the mechanic",
+    "onSiteConfirmTitle": "Service completed by the technician",
     "onSiteConfirmBody": "Confirm the work was done, or let us know if it wasn't.",
     "onSiteConfirmReview": "Review",
     "onSiteConfirmLater": "Later"
@@ -5108,5 +5570,161 @@
     "customer": "Stripe is the secure payments platform Mechanic Assistance uses to charge your services. Your card number goes straight to Stripe; we only keep the brand, the last 4 digits and the expiry date.",
     "gotIt": "Got it",
     "learnMore": "Learn more about Stripe"
+  },
+  "jobs": {
+    "badge": "JOB BOARD",
+    "title": "Job openings near you",
+    "subtitle": "Shops and dealerships hiring technicians by the hour or by the day.",
+    "detailTitle": "Job opening",
+    "searchPh": "Search by shop, role or city",
+    "searchClear": "Clear search",
+    "results_one": "{{count}} opening",
+    "results_other": "{{count}} openings",
+    "resultsFiltered_one": "{{count}} opening matches",
+    "resultsFiltered_other": "{{count}} openings match",
+    "noMatch": "No openings match your search.",
+    "pay": { "hour": "{{amount}}/hour", "day": "{{amount}}/day" },
+    "type": { "dealership": "Dealership", "repair_shop": "Repair shop", "body_shop": "Body shop", "other": "Business" },
+    "applied": "Applied",
+    "sent": {
+      "title": "Application sent",
+      "body": "If the business is interested, they will call you, or you will get a notification here in the app."
+    },
+    "hiddenNote": "The business name and exact address are shared once you apply.",
+    "anonymous": { "dealership": "A dealership in {{city}}", "repair_shop": "A repair shop in {{city}}", "body_shop": "A body shop in {{city}}", "other": "A business in {{city}}" },
+    "about": "About this job",
+    "empty": "No openings near you right now.",
+    "emptyHint": "New openings show up here as soon as shops and dealerships post them.",
+    "noBaseTitle": "Add your base address",
+    "emptyListening": "Watching for new openings",
+    "emptyPerks": {
+      "pay": "Pay by the hour or by the day",
+      "near": "Shops and dealerships near you",
+      "apply": "Apply, and the shop gets in touch"
+    },
+    "failed": "We could not load the openings.",
+    "noBaseLocation": "Add your base address in your profile to see the openings near you.",
+    "retry": "Try again",
+    "gone": "This opening is no longer available.",
+    "disclaimer": "Mechanic Assistance connects you with the shop. Pay and terms are agreed directly between you and the shop.",
+    "filters": {
+      "title": "Filters",
+      "business": "Business",
+      "paid": "Paid",
+      "within": "Distance",
+      "all": "All",
+      "anyDistance": "Any distance",
+      "by_hour": "By the hour",
+      "by_day": "By the day",
+      "miles_one": "{{count}} mile",
+      "miles_other": "{{count}} miles",
+      "show": "Show results",
+      "clear": "Clear filters"
+    },
+    "card": { "applyBy": "Apply by {{date}}" },
+    "when": {
+      "everyDay": "Every day",
+      "days": "Days",
+      "day": "Day",
+      "dates": "Dates",
+      "hours": "Hours",
+      "schedule": "Schedule",
+      "daily": "Daily schedule",
+      "applyBy": "Apply by",
+      "where": "Where",
+      "from": "Starting {{date}}",
+      "today": "Today",
+      "tomorrow": "Tomorrow"
+    },
+    "detail": {
+      "paidByDay": "Paid by the day",
+      "paidByHour": "Paid by the hour",
+      "dayNote": "Pay for each day worked.",
+      "hourNote": "Pay for each hour worked.",
+      "payArrangement": "Payment is not made through the app. You and the shop agree on how it is paid.",
+      "estimate": "About {{amount}} for a {{hours}}-hour shift",
+      "whenDay": "The day you are needed",
+      "whenHour": "When you are needed",
+      "dayLength": "A {{hours}}-hour day",
+      "shiftLength": "{{hours}} hours per shift",
+      "away": "{{miles}} mi from you",
+      "asked": "What the shop asks for",
+      "specialty": "Specialty",
+      "certifications": "Certifications",
+      "aseCerts": "ASE certifications",
+      "certCount_one": "{{count}} required",
+      "certCount_other": "{{count}} required",
+      "positions": "Technicians needed",
+      "experience": "Experience",
+      "experienceValue_one": "{{count}}+ year",
+      "experienceValue_other": "{{count}}+ years",
+      "alsoRequired": "Also required",
+      "deadlineLeft_one": "{{count}} day left to apply",
+      "deadlineLeft_other": "{{count}} days left to apply",
+      "lastDay": "Last day to apply",
+      "closingSoon": "Closing soon",
+      "noteTitle": "Add a note for {{shop}}",
+      "noteTitleAnon": "Add a note for the business",
+      "approxNote": "Approximate area. The exact address is shared when you apply.",
+      "noteHelp": "Optional. It goes with your application: your experience, when you can start, anything useful."
+    },
+    "alertsPrompt": {
+      "title": "Get alerts for new openings",
+      "on": "Turn on",
+      "later": "Dismiss",
+      "done": "Alerts are on. You can change this in Settings."
+    },
+    "apply": {
+      "button": "Apply",
+      "title": "Apply to {{shop}}",
+      "titleAnon": "Apply to this opening",
+      "shared": "You are sending this to {{shop}}:",
+      "sharedAnon": "You are sending this to the business:",
+      "sharedProfile": "Your specialties and certifications",
+      "sharedReviews": "Your ratings and reviews on Mechanic Assistance",
+      "reviewsSub_one": "{{rating}} average · {{count}} review",
+      "reviewsSub_other": "{{rating}} average · {{count}} reviews",
+      "noReviews": "No reviews yet",
+      "yourNote": "Your note: {{note}}",
+      "messagePlaceholder": "Write a short note (optional)",
+      "send": "Send application",
+      "cancel": "Cancel",
+      "failed": "We could not send your application. Try again."
+    },
+    "dashboard": { "title": "Job openings near you", "seeAll": "See all" }
+  },
+  "report": {
+    "button": "Report",
+    "cancel": "Cancel",
+    "send": "Report",
+    "chatTitle": "Report this conversation?",
+    "chatMessage": "We'll open an email to our support team so you can tell us what happened. We review every report and act on it.",
+    "subjectChat": "Report: conversation in the app",
+    "subjectGeneral": "Report: problem or inappropriate content",
+    "body": "Describe what happened:\n\n\n---\nReference (please keep): conversation {{ref}}, with {{who}}",
+    "bodyGeneral": "Describe what happened (messages, reviews or behaviour) and who was involved:\n\n",
+    "noMailTitle": "No email app found",
+    "noMailMessage": "Write to {{email}} and tell us what happened.",
+    "helpTitle": "Report a problem or inappropriate content",
+    "helpBody": "Abusive messages, fake reviews or unsafe behaviour: tell us and we will review it.",
+    "badge": "REPORT",
+    "formTitle": "Report a problem",
+    "formSubtitle": "Tell us what happened. We review every report and act on it.",
+    "whatHappened": "What happened?",
+    "categories": {
+      "abusive": "Abusive messages",
+      "review": "Fake review",
+      "unsafe": "Unsafe behavior",
+      "other": "Something else"
+    },
+    "details": "Details",
+    "detailsPlaceholder": "Describe what happened and who was involved.",
+    "sendReport": "Send report",
+    "sentTitle": "Report sent",
+    "sentMessage": "Thank you. Our team will review it.",
+    "ok": "OK",
+    "failedTitle": "Couldn't send the report",
+    "failedMessage": "Check your connection and try again.",
+    "referenceLine": "Reference (please keep): conversation {{ref}}, with {{who}}"
   }
 }

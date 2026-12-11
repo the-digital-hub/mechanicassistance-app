@@ -6,7 +6,7 @@ import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { Vehicle } from '@/lib/dao/interfaces';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Car } from 'lucide-react-native';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { VehicleTitle, vehicleLine } from '@/components/ui/VehicleTitle';
@@ -71,6 +71,18 @@ export default function SelectVehicleScreen() {
             };
         }, [user?.id])
     );
+
+    // Opened for a given vehicle (from its own screen): it is already chosen, once per attempt.
+    const wantedVehicleId = typeof params.vehicleId === 'string' ? params.vehicleId : undefined;
+    const preselectedFor = useRef<unknown>(undefined);
+    useEffect(() => {
+        if (!wantedVehicleId || vehicles.length === 0 || preselectedFor.current === entry) return;
+        const v = vehicles.find((x) => x.id === wantedVehicleId);
+        if (!v) return;
+        preselectedFor.current = entry;
+        setSelected(v);
+        setMileage(v.mileage != null ? String(v.mileage) : '');
+    }, [wantedVehicleId, entry, vehicles]);
 
     const handleSelectVehicle = (vehicle: Vehicle) => {
         // Tapping the chosen vehicle again un-chooses it.
@@ -139,7 +151,7 @@ export default function SelectVehicleScreen() {
                 <ScrollView
                     className="flex-1"
                     keyboardShouldPersistTaps="handled"
-                    contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 14, paddingBottom: 28, gap: 20 }}
+                    contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28, gap: 20 }}
                 >
                         <RequestSteps type={params.type} step="vehicle" gap={20} flush />
                     <StepHead

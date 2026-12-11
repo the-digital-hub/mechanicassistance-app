@@ -1,8 +1,9 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { CreditCard, ShieldCheck } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { QuoteDetails } from '@/components/scheduled/QuoteDetails';
 import { CARD_STYLE, Footer, Note, SC, StepHead, WizardHeader } from '@/components/scheduled/ui';
@@ -92,7 +93,7 @@ export default function ScheduledFinalQuoteScreen() {
         return (
             <View className="flex-1" style={{ backgroundColor: SC.page }}>
                 {header}
-                <View className="flex-1 items-center justify-center"><ActivityIndicator color={SC.blue} /></View>
+                <View className="flex-1" style={{ padding: 20 }}><SkeletonCards count={3} /></View>
             </View>
         );
     }
@@ -145,7 +146,7 @@ export default function ScheduledFinalQuoteScreen() {
                 }}
                 onClose={() => setCardModal(false)}
             />
-            <ScrollView contentContainerStyle={{ padding: 24, paddingTop: 32, gap: 16 }}>
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingTop: 32, gap: 16 }}>
                 <StepHead eyebrow={t('finalQuote.eyebrow')} title={money(customerTotal?.amount)} sub={t('finalQuote.sub')} />
                 {notice ? <Note tone="amber">{notice}</Note> : null}
                 <QuoteDetails description={quote.description} />

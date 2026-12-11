@@ -51,7 +51,7 @@ function RouteLayers({ destination, mechanic, route }: { destination: LatLng; me
     );
 }
 
-const floating = { backgroundColor: 'rgba(255,255,255,0.95)', shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 4 };
+const floating = { backgroundColor: 'rgba(255,255,255,0.95)', shadowColor: '#0E2F8A', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3 };
 
 /**
  * The route in a card over the dimmed screen, so the owner follows the mechanic
@@ -82,7 +82,7 @@ function RouteMapSheet({ destination, mechanic, route, onClose, showOpenInMaps }
             {/* The dimmed app behind the card: a tap there closes it. */}
             <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} testID="owner-route-map-backdrop" />
 
-            <View style={{ flex: 1, borderRadius: 22, overflow: 'hidden', backgroundColor: '#fff', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 12 }}>
+            <View style={{ flex: 1, borderRadius: 22, overflow: 'hidden', backgroundColor: '#fff', shadowColor: '#0E2F8A', shadowOpacity: 0.18, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 12 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 18, paddingRight: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: AO.border }}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                         <Ionicons name="navigate" size={16} color={AO.blue} />
