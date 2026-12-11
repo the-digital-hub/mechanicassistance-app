@@ -5109,5 +5109,14 @@
     "customer": "Stripe is the secure payments platform Mechanic Assistance uses to charge your services. Your card number goes straight to Stripe; we only keep the brand, the last 4 digits and the expiry date.",
     "gotIt": "Got it",
     "learnMore": "Learn more about Stripe"
+  },
+  "liveActivity": {
+    "en_route": "Your technician is on the way",
+    "arrived": "Your technician has arrived",
+    "started": "Work in progress",
+    "completed": "Service completed",
+    "canceled": "Service canceled",
+    "redirected": "Visit closed",
+    "step": "Step %1$d of %2$d"
   }
 }

@@ -105,6 +105,7 @@
       ],
       "./plugins/withFirebasePodfile",
       "./plugins/withFirebaseAuthAPNS",
+      "./plugins/withLiveActivity",
       "./plugins/withAndroidNotificationChannel",
       "./plugins/withCameraIntentQueries",
       "./plugins/withStripeNoTapAndPay",
@@ -133,7 +134,20 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "a0c61658-b62c-4483-9314-1a3d32f9b688"
+        "projectId": "a0c61658-b62c-4483-9314-1a3d32f9b688",
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "MALiveActivity",
+                  "bundleIdentifier": "com.mechanicassistance.app.LiveActivity",
+                  "entitlements": {}
+                }
+              ]
+            }
+          }
+        }
       }
     }
   }

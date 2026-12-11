@@ -5109,5 +5109,14 @@
     "customer": "Stripe es la plataforma de pagos segura que usa Mechanic Assistance para cobrar tus servicios. El número de tu tarjeta va directo a Stripe; nosotros solo guardamos la marca, los últimos 4 dígitos y el vencimiento.",
     "gotIt": "Entendido",
     "learnMore": "Conocer más sobre Stripe"
+  },
+  "liveActivity": {
+    "en_route": "Tu técnico va en camino",
+    "arrived": "Tu técnico llegó",
+    "started": "Trabajo en curso",
+    "completed": "Servicio completado",
+    "canceled": "Servicio cancelado",
+    "redirected": "Visita cerrada",
+    "step": "Paso %1$d de %2$d"
   }
 }

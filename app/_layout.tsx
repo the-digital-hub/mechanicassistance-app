@@ -18,6 +18,7 @@ import { GlobalNotificationListener } from "@/components/GlobalNotificationListe
 import { AppAlertHost } from "@/components/ui/AppAlertHost";
 import { InAppRequestBanner } from "@/components/InAppRequestBanner";
 import { PushNotificationRouter } from "@/components/PushNotificationRouter";
+import { LiveActivitySync } from "@/components/LiveActivitySync";
 import { AppointmentsProvider } from "@/context/AppointmentsContext";
 import { MechanicStatusProvider } from "@/context/MechanicStatusContext";
 import { NotificationsProvider } from "@/context/NotificationsContext";
@@ -100,6 +101,7 @@ function AppShell() {
       <GlobalNotificationListener />
       <AppAlertHost />
       <PushNotificationRouter />
+      <LiveActivitySync />
       <InAppRequestBanner />
       <Stack screenOptions={{ gestureEnabled: false, fullScreenGestureEnabled: false, headerShown: false }}>
         {/* Every (tabs) screen has its own back arrow. With the edge swipe on,
