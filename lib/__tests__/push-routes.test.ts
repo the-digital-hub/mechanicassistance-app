@@ -17,6 +17,16 @@ const mechanic = { id: 'mech-1', role: 'mechanic' as const };
 const customer = { id: 'client-1', role: 'user' as const };
 
 describe('routeForPush', () => {
+    it('opens the visit for quote and parts notices, on the right side only', () => {
+        const detail = { pathname: '/appointments/[id]', params: { id: 'ap-1' } };
+        expect(routeForPush({ kind: 'final_quote_proposed', appointmentId: 'ap-1' }, customer)).toEqual(detail);
+        expect(routeForPush({ kind: 'parts_request_created', appointmentId: 'ap-1' }, customer)).toEqual(detail);
+        expect(routeForPush({ kind: 'parts_request_approved', appointmentId: 'ap-1' }, mechanic)).toEqual(detail);
+        expect(routeForPush({ kind: 'final_quote_rejected', requestId: 'ap-1' }, mechanic)).toEqual(detail);
+        expect(routeForPush({ kind: 'parts_request_approved', appointmentId: 'ap-1' }, customer)).toBeNull();
+        expect(routeForPush({ kind: 'parts_request_created' }, customer)).toBe('/appointments');
+    });
+
     it('opens the request for a mechanic told about a new one', () => {
         expect(routeForPush({ kind: 'new_request', requestId: 'req-1' }, mechanic)).toEqual({
             pathname: '/assist/[id]',
