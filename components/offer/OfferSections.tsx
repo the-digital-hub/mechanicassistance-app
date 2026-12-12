@@ -268,7 +268,7 @@ export function RequestSummaryRows({ rows, large }: { rows: SummaryRow[]; large?
                             <Text className="font-outfit-medium" style={{ fontSize: 13, lineHeight: 17, color: AO.muted }}>{r.label}</Text>
                         )}
                         {typeof r.value === 'string' ? (
-                            <Text className="font-outfit-bold" style={{ fontSize: large ? 16 : r.strong ? 16 : 15, lineHeight: large ? 22 : 20, marginTop: large ? 0 : 1, color: r.tone === 'green' ? AO.greenText : AO.text }}>{r.value}</Text>
+                            <Text className="font-outfit-bold" style={{ fontSize: large ? (r.tone === 'green' ? 14 : 16) : r.strong ? 16 : 15, lineHeight: large ? (r.tone === 'green' ? 20 : 22) : 20, marginTop: large ? 0 : 1, color: r.tone === 'green' ? AO.greenText : AO.text }}>{r.value}</Text>
                         ) : (
                             <View style={{ marginTop: 2, alignItems: 'flex-start' }}>{r.value}</View>
                         )}
