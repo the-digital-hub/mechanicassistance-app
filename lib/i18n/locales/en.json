@@ -1225,6 +1225,7 @@
     }
   },
   "appointments": {
+    "cancelWorkingNote": "The provider is already working, so the held amount is kept and a dispute is opened. Support reviews it and decides how much is charged.",
     "partsRun": {"badge": "Getting your parts", "title": "{{name}} went to buy your parts", "theTechnician": "Your technician", "sub": "The job is paused while they are at the store. They will be back soon."},
     "partsApproval": {"later": "Later","title": "Parts need your approval", "sub": "Your technician wants to buy these at {{store}}", "total": "Total", "approve": "Approve and pay ${{total}}", "decline": "Decline", "paymentFailed": "The payment didn't go through. Check your card and try again.", "failed": "Something went wrong. Try again."},
     "filters": {
@@ -1997,7 +1998,10 @@
         "waitingLeft_other": "The request expires in {{count}} minutes",
         "waitingSent": "What you sent",
         "waitingTip": "If the owner is slow to answer, you can call them from the assistance. To change the list or the store, tap Edit the list: the request is withdrawn and you send it again.",
-        "waitingEdit": "Edit the list",
+        "waitingStepSent": "Sent",
+    "waitingStepReview": "Owner reviews",
+    "waitingStepBuy": "You buy",
+    "waitingEdit": "Edit the list",
         "approved": "You can buy the parts now",
         "approvedSub": "Go buy them. When you're back, continue to the job.",
         "openInMaps": "Open in Google Maps",
@@ -5598,7 +5602,7 @@
       "title": "Application sent",
       "body": "If the business is interested, they will call you, or you will get a notification here in the app."
     },
-    "hiddenNote": "The business name and exact address are shared once you apply.",
+    "hiddenNote": "The business name and exact address are shared when the business answers your application.",
     "anonymous": { "dealership": "A dealership in {{city}}", "repair_shop": "A repair shop in {{city}}", "body_shop": "A body shop in {{city}}", "other": "A business in {{city}}" },
     "about": "About this job",
     "empty": "No openings near you right now.",
@@ -5690,7 +5694,7 @@
       "closingSoon": "Closing soon",
       "noteTitle": "Add a note for {{shop}}",
       "noteTitleAnon": "Add a note for the business",
-      "approxNote": "Approximate area. The exact address is shared when you apply.",
+      "approxNote": "Approximate area. The exact address is shared when the business answers your application.",
       "noteHelp": "Optional. It goes with your application: your experience, when you can start, anything useful."
     },
     "alertsPrompt": {

@@ -29,7 +29,7 @@ without it (400).
 ```ts
 {
   id: string;
-  employerName?: string | null;   // KEPT BACK: null until this technician applies (then the name). See "Privacy" below
+  employerName?: string | null;   // KEPT BACK: null until the business answers this technician's application (contacted / interested), then the name. See "Privacy" below
   employerType: 'dealership' | 'repair_shop' | 'body_shop' | 'other';
   title: string;
   description: string;
@@ -63,9 +63,9 @@ and the first day (`startsOn`, `endsOn` optional).
 
 ### Privacy of the business
 
-Before the technician applies, the opening must **not** carry the business's name or its exact address: `employerName: null`, and
+Until the business answers the technician's application (marks it contacted / interested), the opening must **not** carry the business's name or its exact address: `employerName: null`, and
 `latitude` / `longitude` rounded to about 1 km (the app additionally shifts the centre and shows a zone circle, never a pin). The
-list and the detail then read "A dealership in Coral Springs". After `POST .../applications` succeeds, `GET` of that opening
+list and the detail then read "A dealership in Coral Springs". Applying does not reveal anything. Once the business marks the application contacted / interested, `GET` of that opening
 returns the real `employerName` (and the exact address, when the app needs it later). Search is done in the app over what it
 receives, so a hidden name cannot be found by searching.
 
@@ -98,7 +98,7 @@ Expire on `expiresAt` (default 30 days) or when the business closes it.
 
 | Business form | `JobOpening` |
 |---|---|
-| Workshop organization | `employerName` (kept back until the technician applies) |
+| Workshop organization | `employerName` (kept back until the business answers the application) |
 | Branch / location | `city`, `state`, `latitude`, `longitude` (approximate) |
 | Technician specialty | `specialty` |
 | Number of technicians required | `positions` |

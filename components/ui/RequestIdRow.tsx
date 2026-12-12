@@ -15,12 +15,14 @@ const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
  * Cancel either calls `onCancel` (the caller confirms) or, with `cancelAppointmentId`, runs the standard
  * confirmation and cancel-reason flow itself.
  */
-export function RequestIdRow({ id, refCode, onCancel, cancelAppointmentId, scheduled, style }: {
+export function RequestIdRow({ id, refCode, onCancel, cancelAppointmentId, scheduled, working, style }: {
     id: string;
     refCode?: string | null;
     onCancel?: () => void;
     cancelAppointmentId?: string;
     scheduled?: boolean;
+    /** The provider is already working: the confirmation says a dispute will be opened. */
+    working?: boolean;
     style?: React.ComponentProps<typeof View>['style'];
 }) {
     const { t } = useTranslation();
@@ -42,7 +44,7 @@ export function RequestIdRow({ id, refCode, onCancel, cancelAppointmentId, sched
             ) : null}
             <Text style={{ fontFamily: MONO, fontSize: 13, letterSpacing: 0.4, color: '#8C96AE', textAlign: canCancel ? 'center' : 'left' }} selectable>{refLabel(refCode, id)}</Text>
             {cancelAppointmentId ? (
-                <CancelRequestLink appointmentId={cancelAppointmentId} scheduled={scheduled} open={confirming} onClose={() => setConfirming(false)} />
+                <CancelRequestLink appointmentId={cancelAppointmentId} scheduled={scheduled} working={working} open={confirming} onClose={() => setConfirming(false)} />
             ) : null}
         </View>
     );

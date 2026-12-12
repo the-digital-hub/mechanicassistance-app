@@ -14,7 +14,7 @@ export class JobOpeningDAO {
         if (!this.sample) this.sample = sampleOpenings();
         return this.sample;
     }
-    // Like the backend: the name is only sent once the technician applied.
+    // Development samples only: the real backend sends the name once the business answers the application, not on applying.
     private seen(o: JobOpening): JobOpening {
         return o.applied ? o : { ...o, employerName: null };
     }

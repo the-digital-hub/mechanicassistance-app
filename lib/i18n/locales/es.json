@@ -1226,6 +1226,7 @@
     }
   },
   "appointments": {
+    "cancelWorkingNote": "El mecánico ya está trabajando: se mantiene el monto retenido y se abre una disputa. Soporte la revisa y decide cuánto se cobra.",
     "partsRun": {"badge": "Buscando tus repuestos", "title": "{{name}} salió a comprar tus repuestos", "theTechnician": "Tu mecánico", "sub": "El trabajo está en pausa mientras está en la tienda. Vuelve pronto."},
     "partsApproval": {"later": "Más tarde","title": "Repuestos para aprobar", "sub": "Tu mecánico quiere comprar estos repuestos en {{store}}", "total": "Total", "approve": "Aprobar y pagar ${{total}}", "decline": "Rechazar", "paymentFailed": "El pago no se pudo procesar. Revisá tu tarjeta y probá de nuevo.", "failed": "Algo salió mal. Probá de nuevo."},
     "filters": {
@@ -1998,7 +1999,10 @@
         "waitingLeft_other": "El pedido vence en {{count}} minutos",
         "waitingSent": "Lo que enviaste",
         "waitingTip": "Si el dueño tarda en responder, podés llamarlo desde la asistencia. Para cambiar la lista o la tienda, tocá Editar la lista: se retira el pedido y lo enviás de nuevo.",
-        "waitingEdit": "Editar la lista",
+        "waitingStepSent": "Enviado",
+    "waitingStepReview": "El dueño revisa",
+    "waitingStepBuy": "Vos comprás",
+    "waitingEdit": "Editar la lista",
         "approved": "Ya podés comprar los repuestos",
         "approvedSub": "Andá a comprarlos. Cuando vuelvas, seguí con el trabajo.",
         "openInMaps": "Abrir en Google Maps",
@@ -5598,7 +5602,7 @@
       "title": "Postulación enviada",
       "body": "Si el negocio está interesado, te va a llamar, o te llegará una notificación en la app."
     },
-    "hiddenNote": "El nombre del negocio y la dirección exacta se comparten cuando te postulás.",
+    "hiddenNote": "El nombre del negocio y la dirección exacta se comparten cuando el negocio responde a tu postulación.",
     "anonymous": { "dealership": "Un dealer en {{city}}", "repair_shop": "Un taller en {{city}}", "body_shop": "Un taller de carrocería en {{city}}", "other": "Un negocio en {{city}}" },
     "about": "Sobre este trabajo",
     "empty": "No hay ofertas cerca tuyo por ahora.",
@@ -5690,7 +5694,7 @@
       "closingSoon": "Cierra pronto",
       "noteTitle": "Agregá una nota para {{shop}}",
       "noteTitleAnon": "Agregá una nota para el negocio",
-      "approxNote": "Zona aproximada. La dirección exacta se comparte cuando te postulás.",
+      "approxNote": "Zona aproximada. La dirección exacta se comparte cuando el negocio responde a tu postulación.",
       "noteHelp": "Es opcional. Va junto con tu postulación: tu experiencia, cuándo podés empezar, lo que te parezca útil."
     },
     "alertsPrompt": {

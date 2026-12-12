@@ -5,16 +5,24 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Text, TouchableOpacity, View } from 'react-native';
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
 
-/** Statuses where a job can still be called off before work starts. */
-export function canCancelBeforeStart(status?: string | null): boolean {
-    return status === 'accepted' || status === 'scheduled' || status === 'pending';
+/**
+ * Statuses where a request can be called off. Cancelling is possible at every step up to the close-out (which has its own confirm / dispute):
+ * once the provider has headed out or is working, the hold is kept and a cancellation dispute is opened for support to decide.
+ */
+export function canCancelRequest(status?: string | null): boolean {
+    return status === 'accepted' || status === 'scheduled' || status === 'pending' || status === 'started' || status === 'in_progress';
+}
+
+/** The provider is already working: cancelling opens a dispute instead of releasing the hold. */
+export function isWorkUnderway(status?: string | null): boolean {
+    return status === 'started' || status === 'in_progress';
 }
 
 /**
  * "Cancel request" link with the same confirmation the Appointments list uses;
  * confirming continues to the cancel-reason screen, which performs the cancel.
  */
-export function CancelRequestLink({ appointmentId, align = 'flex-end', scheduled = false, open, onClose }: { appointmentId: string; align?: 'flex-end' | 'center'; scheduled?: boolean; open?: boolean; onClose?: () => void }) {
+export function CancelRequestLink({ appointmentId, align = 'flex-end', scheduled = false, working = false, open, onClose }: { appointmentId: string; align?: 'flex-end' | 'center'; scheduled?: boolean; working?: boolean; open?: boolean; onClose?: () => void }) {
     const { t } = useTranslation();
     const router = useRouter();
     const [shown, setShown] = useState(false);
@@ -48,6 +56,7 @@ export function CancelRequestLink({ appointmentId, align = 'flex-end', scheduled
                         </View>
                         <Text className="text-xl font-outfit-medium text-blue-900 mb-2">{t('appointments.list.cancelModalTitle')}</Text>
                         <Text className="text-gray-500 text-center font-outfit-regular mb-6">{t('appointments.list.cancelModalMessage')}</Text>
+                        {working ? <Text testID="cancel-working-note" className="text-gray-500 text-center font-outfit-regular mb-6 -mt-3" style={{ fontSize: 13 }}>{t('appointments.cancelWorkingNote')}</Text> : null}
                         {scheduled ? <Text className="text-gray-500 text-center font-outfit-regular mb-6 -mt-3" style={{ fontSize: 13 }}>{t('scheduled.cancelNote')}</Text> : null}
                         <View className="w-full" style={{ gap: 8 }}>
                             <TouchableOpacity style={{ minHeight: 52, borderRadius: 14, backgroundColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center' }} onPress={confirm}>

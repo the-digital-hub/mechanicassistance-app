@@ -13,7 +13,7 @@ import { PartsApprovalCard } from '@/components/appointments/PartsApprovalCard';
 import { PartsRunCard } from '@/components/appointments/PartsRunCard';
 import { usePartsStage } from '@/components/appointments/usePartsStage';
 import { CancellationDisputeBanner } from '@/components/appointments/CancellationDisputeBanner';
-import { canCancelBeforeStart } from '@/components/appointments/CancelRequestLink';
+import { canCancelRequest, isWorkUnderway } from '@/components/appointments/CancelRequestLink';
 import { CancellationModal } from '@/components/appointments/CancellationModal';
 import { MechanicAssistanceInfoTab } from '@/components/appointments/MechanicAssistanceInfoTab';
 import { HeadOutNextSteps, MechanicArrivalCard, PulseDot } from '@/components/appointments/MechanicArrivalCard';
@@ -1178,7 +1178,7 @@ export default function AppointmentDetailScreen() {
                                 <RequestIdRow
                                     id={appointment.id}
                                     refCode={appointment.refCode}
-                                    onCancel={canCancelBeforeStart(appointment.status) ? () => setShowCancelModal(true) : undefined}
+                                    onCancel={canCancelRequest(appointment.status) ? () => setShowCancelModal(true) : undefined}
                                 />
                             </View>
                         ) : (
@@ -1533,8 +1533,9 @@ export default function AppointmentDetailScreen() {
                                     <RequestIdRow
                                         id={appointment.id}
                                         refCode={appointment.refCode}
-                                        cancelAppointmentId={canCancelBeforeStart(appointment.status) ? appointment.id : undefined}
+                                        cancelAppointmentId={canCancelRequest(appointment.status) ? appointment.id : undefined}
                                         scheduled={appointment.type === 'scheduled'}
+                                        working={isWorkUnderway(appointment.status)}
                                     />
                                 </View>
                             )}

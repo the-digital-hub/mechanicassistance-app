@@ -21,8 +21,8 @@ const WEEK: Weekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 export interface JobOpening {
     id: string;
     /**
-     * The business's name. Kept back until the technician applies: the backend sends null before that (and
-     * only then the address), so the app never has it to show.
+     * The business's name. Kept back until the business answers the technician's application (contacted /
+     * interested): the backend sends null before that (and only then the exact address), so the app never has it to show.
      */
     employerName?: string | null;
     employerType: JobEmployerType;

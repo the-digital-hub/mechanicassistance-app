@@ -5,7 +5,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
-import { canCancelBeforeStart } from '@/components/appointments/CancelRequestLink';
+import { canCancelRequest, isWorkUnderway } from '@/components/appointments/CancelRequestLink';
 import { InfoRows } from '@/components/ui/CardInfoRows';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
 import type { Appointment } from '@/context/AppointmentsContext';
@@ -58,7 +58,7 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
     const opensAt = detailsOpenAt(appointment);
     const revealLeft = useRevealLeft(locked ? opensAt : null);
     const canHeadOut = appointment.status === 'accepted' && !isVideoCall && !departed && !locked;
-    const canCancel = canCancelBeforeStart(appointment.status);
+    const canCancel = canCancelRequest(appointment.status);
 
     const state = getCardState({ ...appointment, departedAt: appointment.departedAt ?? departedNow });
     const colors = BANNER_COLORS[state];
@@ -224,7 +224,7 @@ export function MechanicActiveJobCard({ appointment }: { appointment: Appointmen
                 )}
             </View>
 
-            <RequestIdRow id={appointment.id} refCode={appointment.refCode} cancelAppointmentId={canCancel ? appointment.id : undefined} style={{ marginTop: 12 }} />
+            <RequestIdRow id={appointment.id} refCode={appointment.refCode} cancelAppointmentId={canCancel ? appointment.id : undefined} working={isWorkUnderway(appointment.status)} style={{ marginTop: 12 }} />
         </View>
     );
 }

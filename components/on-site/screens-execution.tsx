@@ -560,36 +560,99 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
     // The owner has not answered yet: a screen of its own (a greyed-out button at the foot of the form read as a frozen app).
     if (approval === 'sent') {
         const minutesLeft = live && request?.expiresAt ? Math.max(0, Math.ceil((Date.parse(request.expiresAt) - nowMs) / 60000)) : null;
-        const sentParts = parts.filter((p) => p.checked);
+        // What was sent comes from the request itself (the screen can be reopened after the app was closed, with no local list).
+        const sentRows = request?.parts?.length
+            ? request.parts.map((p) => ({ label: p.label, sku: p.partNumber ?? undefined, price: p.price as number | null }))
+            : parts.filter((p) => p.checked).map((p) => ({ label: p.label, sku: p.sku, price: p.price }));
+        const sentTotal = request ? request.total : partsTotal;
+        const sentStore = request?.store ?? store;
+        const created = request?.createdAt ? Date.parse(request.createdAt) : NaN;
+        const expires = request?.expiresAt ? Date.parse(request.expiresAt) : NaN;
+        const leftFraction = Number.isFinite(created) && Number.isFinite(expires) && expires > created
+            ? Math.min(1, Math.max(0, (expires - nowMs) / (expires - created)))
+            : null;
+        const steps: { key: string; state: 'done' | 'active' | 'todo' }[] = [
+            { key: 'waitingStepSent', state: 'done' },
+            { key: 'waitingStepReview', state: 'active' },
+            { key: 'waitingStepBuy', state: 'todo' },
+        ];
         return (
             <>
                 <Body>
                     <Intro eyebrow={t(`${k}.waitingEyebrow`)} title={t(`${k}.waitingTitle`)} subtitle={t(`${k}.waitingSub`)} />
-                    <View className="mx-4 mt-4 items-center px-5 py-7" style={{ ...cardShadow, borderRadius: 22, backgroundColor: '#F3F7FF' }} testID="parts-waiting">
-                        <ActivityIndicator size="large" color={OS.blue} />
-                        <Text className="font-outfit-bold text-center mt-4" style={{ ...TYPE.cardTitle, color: OS.text }}>{t(`${k}.waitingCardTitle`)}</Text>
-                        <Text className="font-outfit-regular text-center mt-1.5" style={{ ...TYPE.helper, color: OS.muted }}>{t(`${k}.waitingCardSub`)}</Text>
+                    {/* The same strong blue card as the job in progress, so the waiting state stands out from the white cards below. */}
+                    <LinearGradient
+                        colors={['#2F6BFF', '#1E56E3', '#0B2A8E']}
+                        locations={[0, 0.5, 1]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 0.9, y: 1 }}
+                        style={{ marginHorizontal: 16, marginTop: 14, borderRadius: 20, padding: 18 }}
+                        testID="parts-waiting"
+                    >
+                        <View className="flex-row items-center" style={{ gap: 14 }}>
+                            <View className="items-center justify-center" style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.18)' }}>
+                                <ActivityIndicator size="large" color="#FFFFFF" />
+                            </View>
+                            <View style={{ flex: 1 }}>
+                                <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: '#FFFFFF' }}>{t(`${k}.waitingCardTitle`)}</Text>
+                                <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: 'rgba(255,255,255,0.85)', marginTop: 3 }}>{t(`${k}.waitingCardSub`)}</Text>
+                            </View>
+                        </View>
+                        <View className="flex-row items-center justify-between" style={{ marginTop: 18 }}>
+                            {steps.map((st, i) => (
+                                <React.Fragment key={st.key}>
+                                    {i > 0 ? <View style={{ flex: 1, height: 2, marginHorizontal: 6, marginBottom: 18, backgroundColor: steps[i - 1].state === 'done' ? '#FFFFFF' : 'rgba(255,255,255,0.3)' }} /> : null}
+                                    <View className="items-center" style={{ width: 82 }}>
+                                        <View className="items-center justify-center" style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: st.state === 'todo' ? 'rgba(255,255,255,0.22)' : '#FFFFFF' }}>
+                                            {st.state === 'done'
+                                                ? <Ionicons name="checkmark" size={17} color={OS.blue} />
+                                                : <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: st.state === 'active' ? '#F59E0B' : 'rgba(255,255,255,0.7)' }} />}
+                                        </View>
+                                        <Text className="font-outfit-semibold text-center" style={{ ...TYPE.caption, color: st.state === 'todo' ? 'rgba(255,255,255,0.7)' : '#FFFFFF', marginTop: 6 }}>{t(`${k}.${st.key}`)}</Text>
+                                    </View>
+                                </React.Fragment>
+                            ))}
+                        </View>
                         {minutesLeft !== null ? (
-                            <Text className="font-outfit-semibold text-center mt-3" style={{ ...TYPE.helper, color: OS.blueDark }} testID="parts-waiting-left">{t(`${k}.waitingLeft`, { count: minutesLeft })}</Text>
+                            <View style={{ marginTop: 6 }} testID="parts-waiting-left-wrap">
+                                {leftFraction !== null ? (
+                                    <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.25)', overflow: 'hidden' }}>
+                                        <View style={{ height: 6, borderRadius: 3, width: `${Math.round(leftFraction * 100)}%`, backgroundColor: '#FFFFFF' }} />
+                                    </View>
+                                ) : null}
+                                <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: '#FFFFFF', marginTop: 8 }} testID="parts-waiting-left">{t(`${k}.waitingLeft`, { count: minutesLeft })}</Text>
+                            </View>
                         ) : null}
-                    </View>
+                    </LinearGradient>
                     <Section title={t(`${k}.waitingSent`)} />
                     <Card>
-                        {sentParts.map((p) => (
-                            <View key={p.id} className="flex-row items-center px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
-                                <Text className="flex-1 font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
-                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price.toFixed(2)}` : '—'}</Text>
+                        <View className="flex-row items-center px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }} testID="parts-waiting-store">
+                            <View className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                                <Ionicons name="storefront-outline" size={18} color={OS.blue} />
+                            </View>
+                            <View style={{ flex: 1 }}>
+                                <Text className="font-outfit-bold" style={{ ...TYPE.option, color: OS.text }} numberOfLines={1}>{sentStore.name}</Text>
+                                <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: OS.muted }} numberOfLines={1}>{sentStore.address}</Text>
+                            </View>
+                        </View>
+                        {sentRows.map((p, i) => (
+                            <View key={`${p.label}-${i}`} className="flex-row items-center px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                <View style={{ flex: 1 }}>
+                                    <Text className="font-outfit-semibold" style={{ ...TYPE.option, color: OS.text }}>{p.label}</Text>
+                                    {p.sku ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: OS.mutedLight }}>{p.sku}</Text> : null}
+                                </View>
+                                <Text className="font-outfit-bold" style={{ ...TYPE.option, color: OS.text }}>{p.price != null ? `$${p.price.toFixed(2)}` : '—'}</Text>
                             </View>
                         ))}
-                        <View className="flex-row justify-between px-4 py-3">
-                            <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
-                            <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{`$${partsTotal.toFixed(2)}`}</Text>
+                        <View className="flex-row items-center justify-between px-4 py-3.5" style={{ backgroundColor: OS.blueSofter, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 }}>
+                            <Text className="font-outfit-bold" style={{ ...TYPE.option, color: OS.muted }}>{t(`${k}.total`)}</Text>
+                            <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{`$${sentTotal.toFixed(2)}`}</Text>
                         </View>
                     </Card>
-                    <Tip>{t(`${k}.waitingTip`)}</Tip>
+                    <Tip tone="orange">{t(`${k}.waitingTip`)}</Tip>
                 </Body>
                 <ActionBar>
-                    <GhostButton label={t(`${k}.waitingEdit`)} onPress={() => { if (live && request?.status === 'pending') withdrawIfPending(); else setApproval('idle'); }} />
+                    <GhostButton flex label={t(`${k}.waitingEdit`)} onPress={() => { if (live && request?.status === 'pending') withdrawIfPending(); else setApproval('idle'); }} />
                 </ActionBar>
             </>
         );
