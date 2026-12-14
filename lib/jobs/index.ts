@@ -69,6 +69,17 @@ export interface JobOpening {
     expiresAt: string;
     /** Whether this technician already applied. */
     applied?: boolean;
+    /**
+     * Where the technician's application stands, once applied: `pending` until the business answers, `contacted` / `interested`
+     * when it has (the same moment the name is revealed and the `job_application_update` push goes out). Optional: until the
+     * backend sends it (MA-706) the app only knows `applied`.
+     */
+    applicationStatus?: 'pending' | 'contacted' | 'interested' | 'rejected' | 'withdrawn';
+}
+
+/** The business has answered this technician's application: it will get in touch. */
+export function applicationAnswered(o: Pick<JobOpening, 'applied' | 'applicationStatus'>): boolean {
+    return !!o.applied && (o.applicationStatus === 'contacted' || o.applicationStatus === 'interested');
 }
 
 type T = (key: string, options?: Record<string, unknown>) => string;

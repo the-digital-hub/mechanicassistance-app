@@ -75,6 +75,7 @@ export default function VideoCallScreen() {
   const iStartedCaptions = useRef(false);
   // Captions need the other person's yes: the request waiting for the answer.
   const myRole: 'owner' | 'mechanic' = isOwner ? 'owner' : 'mechanic';
+  const pendingTranslate = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingAsk = useRef<{ language: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   const [askPending, setAskPending] = useState(false);
   // Bumped after the owner asks for extra time, so the "waiting for the technician" panel loads it.
@@ -179,6 +180,37 @@ export default function VideoCallScreen() {
             },
           },
         ], { cancelable: false });
+      } else if (message.t === 'tr-ask') {
+        // The other person wants to translate what this person says: it is sent to a translation service, so it needs a yes.
+        appAlert(t(`${K}.translateAskTitle`), t(`${K}.translateAskBody`), [
+          {
+            text: t(`${K}.captionsDecline`),
+            style: 'cancel',
+            onPress: () => {
+              sendMessage?.({ t: 'tr-answer', accepted: false });
+              void recordConsent(appointmentId, { kind: 'translation', role: myRole, accepted: false });
+            },
+          },
+          {
+            text: t(`${K}.captionsAccept`),
+            onPress: () => {
+              // The consent goes to the server before the answer, so the first translated line does not meet a 409.
+              void recordConsent(appointmentId, { kind: 'translation', role: myRole, accepted: true }).then(() => {
+                sendMessage?.({ t: 'tr-answer', accepted: true });
+              });
+            },
+          },
+        ], { cancelable: false });
+      } else if (message.t === 'tr-answer') {
+        const asked = pendingTranslate.current;
+        if (!asked) return;
+        clearTimeout(asked);
+        pendingTranslate.current = null;
+        if (message.accepted) {
+          setTranslateOn(true);
+        } else {
+          appAlert(t(`${K}.translateDeclinedTitle`), t(`${K}.translateDeclinedBody`));
+        }
       } else if (message.t === 'cc-answer') {
         const asked = pendingAsk.current;
         if (!asked) return;
@@ -230,9 +262,29 @@ export default function VideoCallScreen() {
     });
     return () => { alive = false; };
   }, [caption, translateOn, captionLanguage, myLanguage, appointmentId]);
+  // Turning it on asks the other person first; it starts when they accept. Turning it off takes this person's consent back.
   const toggleTranslate = (on: boolean) => {
-    setTranslateOn(on);
-    if (on && appointmentId) void recordConsent(appointmentId, { kind: 'translation', role: myRole, accepted: true });
+    if (pendingTranslate.current) {
+      clearTimeout(pendingTranslate.current);
+      pendingTranslate.current = null;
+    }
+    if (!on) {
+      setTranslateOn(false);
+      setTranslation(null);
+      if (appointmentId) void recordConsent(appointmentId, { kind: 'translation', role: myRole, accepted: false });
+      return;
+    }
+    if (!remoteParticipant) {
+      appAlert(t(`${K}.captionsNeedOtherTitle`), t(`${K}.captionsNeedOtherBody`));
+      return;
+    }
+    if (appointmentId) void recordConsent(appointmentId, { kind: 'translation', role: myRole, accepted: true });
+    sendMessage?.({ t: 'tr-ask' });
+    pendingTranslate.current = setTimeout(() => {
+      pendingTranslate.current = null;
+      appAlert(t(`${K}.captionsNoAnswerTitle`), t(`${K}.captionsNoAnswerBody`));
+    }, 30_000);
+    appAlert(t(`${K}.translateWaitingTitle`), t(`${K}.translateWaitingBody`));
   };
   const captionLanguageRef = useRef(captionLanguage);
   captionLanguageRef.current = captionLanguage;

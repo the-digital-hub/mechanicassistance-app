@@ -1,5 +1,5 @@
 import { countNew } from '../hooks';
-import { NO_JOB_FILTERS, specialtiesOf, daysLeft, employerLabel, countJobFilters, daysText, filterOpenings, hoursText, payText, placeText, relativeDay, shiftHours, sortByDistance, timeText, whenText, type JobOpening } from '../index';
+import { NO_JOB_FILTERS, applicationAnswered, specialtiesOf, daysLeft, employerLabel, countJobFilters, daysText, filterOpenings, hoursText, payText, placeText, relativeDay, shiftHours, sortByDistance, timeText, whenText, type JobOpening } from '../index';
 
 const t = (key: string, o?: Record<string, unknown>) => `${key}|${o?.amount ?? ''}`;
 
@@ -153,5 +153,15 @@ describe('employerLabel', () => {
         expect(employerLabel({ employerName: 'Coral Springs Toyota', employerType: 'dealership', city: 'Coral Springs' }, tt)).toBe('Coral Springs Toyota');
         expect(employerLabel({ employerName: null, employerType: 'dealership', city: 'Coral Springs' }, tt)).toBe('jobs.anonymous.dealership|Coral Springs');
         expect(employerLabel({ employerType: 'other', city: '' }, (k) => 'A business in ')).toBe('A business');
+    });
+});
+
+describe('applicationAnswered', () => {
+    it('is true only once the business contacted or showed interest, and only for an application of this technician', () => {
+        expect(applicationAnswered({ applied: true, applicationStatus: 'contacted' })).toBe(true);
+        expect(applicationAnswered({ applied: true, applicationStatus: 'interested' })).toBe(true);
+        expect(applicationAnswered({ applied: true, applicationStatus: 'pending' })).toBe(false);
+        expect(applicationAnswered({ applied: true })).toBe(false);
+        expect(applicationAnswered({ applied: false, applicationStatus: 'contacted' })).toBe(false);
     });
 });

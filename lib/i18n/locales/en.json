@@ -2776,6 +2776,12 @@
         "captionsLanguageHint": "Captions listen in one language for the whole call. Pick the one you will both speak.",
         "translateTitle": "Translate to {{language}}",
         "translateHint": "What the other person says is sent to a translation service. It works once you both agree.",
+        "translateAskTitle": "Translate what you say?",
+        "translateAskBody": "The other person wants to read what you say translated into their language. Your words are sent to a translation service (Amazon Translate) only while it is on, and are not stored by the translation service or by us beyond the call transcript. If you decline, the call continues as it is.",
+        "translateDeclinedTitle": "They declined",
+        "translateDeclinedBody": "The other person did not accept the translation. The call continues without it.",
+        "translateWaitingTitle": "Waiting for their answer",
+        "translateWaitingBody": "We asked the other person to accept the translation. It starts as soon as they say yes.",
         "captionsSheetOnTitle": "Live captions are on",
         "captionsTurnOff": "Turn off",
         "captionsApply": "Change language",
@@ -5601,6 +5607,7 @@
     "type": { "dealership": "Dealership", "repair_shop": "Repair shop", "body_shop": "Body shop", "other": "Business" },
     "applied": "Applied",
     "withdraw": {"button": "Withdraw application", "confirmTitle": "Withdraw your application?", "confirmBody": "The business will no longer see it. You can apply again while the opening is open.", "confirm": "Withdraw", "keep": "Keep it", "failed": "We could not withdraw your application. Try again."},
+    "answered": {"title": "The business answered", "body": "They will get in touch with you. Keep your phone close."},
     "sent": {
       "title": "Application sent",
       "body": "If the business is interested, they will call you, or you will get a notification here in the app."

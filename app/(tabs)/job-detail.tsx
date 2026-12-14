@@ -17,7 +17,7 @@ import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import { jobOpeningDAO } from '@/lib/dao/JobOpeningDAO';
 import type { MechanicStats } from '@/lib/dao/interfaces';
 import { ApiError } from '@/lib/api/types';
-import { WITHDRAW_LIVE, datesText, daysLeft, daysText, employerLabel, hoursText, payText, relativeDay, shiftHours, type JobOpening } from '@/lib/jobs';
+import { WITHDRAW_LIVE, applicationAnswered, datesText, daysLeft, daysText, employerLabel, hoursText, payText, relativeDay, shiftHours, type JobOpening } from '@/lib/jobs';
 import { formatMoney } from '@/lib/payments/paymentSource';
 import { BUTTON_RADIUS, CONFIRM_CTA, CONFIRM_GRADIENT, FLOATING_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { TYPE } from '@/lib/ui/type';
@@ -126,6 +126,10 @@ export default function JobDetailScreen() {
     }
 
     const hidden = !job.employerName?.trim();
+    // The business answered (the push "Respondieron a tu postulación"): say so here too, not the "if it is interested" line.
+    const answered = applicationAnswered(job);
+    // Withdrawing only while it is still unanswered: by the status when the backend sends it, else by the name still being kept back.
+    const canWithdraw = WITHDRAW_LIVE && !!job.applied && (job.applicationStatus ? job.applicationStatus === 'pending' : hidden);
     const label = employerLabel(job, t);
     const byDay = job.payUnit === 'day';
     const hours = hoursText(job, lang);
@@ -178,13 +182,13 @@ export default function JobDetailScreen() {
 
                 {/* Once applied: what happens next, without naming anyone. */}
                 {job.applied ? (
-                    <View testID="job-sent" className="flex-row" style={{ ...CARD, flexDirection: 'row', gap: 14, backgroundColor: JC.greenSoft, borderColor: '#BDEBD7' }}>
+                    <View testID={answered ? 'job-answered' : 'job-sent'} className="flex-row" style={{ ...CARD, flexDirection: 'row', gap: 14, backgroundColor: JC.greenSoft, borderColor: '#BDEBD7' }}>
                         <View className="items-center justify-center" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: JC.green }}>
                             <Check size={28} color="#FFFFFF" strokeWidth={3} />
                         </View>
                         <View style={{ flex: 1, gap: 2 }}>
-                            <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: JC.green }}>{t('jobs.sent.title')}</Text>
-                            <Text className="font-outfit-regular" style={{ ...TYPE.body, color: '#065F46' }}>{t('jobs.sent.body')}</Text>
+                            <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: JC.green }}>{t(answered ? 'jobs.answered.title' : 'jobs.sent.title')}</Text>
+                            <Text className="font-outfit-regular" style={{ ...TYPE.body, color: '#065F46' }}>{t(answered ? 'jobs.answered.body' : 'jobs.sent.body')}</Text>
                         </View>
                     </View>
                 ) : null}
@@ -302,7 +306,7 @@ export default function JobDetailScreen() {
                             <Check size={20} color={JC.green} strokeWidth={3} />
                             <Text className="font-outfit-bold" style={{ ...TYPE.button, color: JC.green }}>{t('jobs.applied')}</Text>
                         </View>
-                        {WITHDRAW_LIVE && hidden ? (
+                        {canWithdraw ? (
                             <TouchableOpacity onPress={withdraw} disabled={withdrawing} activeOpacity={0.85} testID="job-withdraw"
                                 style={{ ...footerButton, backgroundColor: '#E6EAF2', opacity: withdrawing ? 0.6 : 1 }}>
                                 <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t('jobs.withdraw.button')}</Text>

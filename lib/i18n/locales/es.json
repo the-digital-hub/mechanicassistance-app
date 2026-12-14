@@ -2777,6 +2777,12 @@
         "captionsLanguageHint": "Los subtítulos escuchan en un solo idioma durante toda la llamada. Elegí el que van a hablar los dos.",
         "translateTitle": "Traducir al {{language}}",
         "translateHint": "Lo que dice la otra persona se envía a un servicio de traducción. Funciona cuando los dos aceptan.",
+        "translateAskTitle": "¿Traducir lo que decís?",
+        "translateAskBody": "La otra persona quiere leer lo que decís traducido a su idioma. Tus palabras se envían a un servicio de traducción (Amazon Translate) solo mientras esté activado, y ni el servicio ni nosotros las guardamos más allá de la transcripción de la llamada. Si rechazás, la llamada sigue como está.",
+        "translateDeclinedTitle": "Rechazó",
+        "translateDeclinedBody": "La otra persona no aceptó la traducción. La llamada sigue sin ella.",
+        "translateWaitingTitle": "Esperando su respuesta",
+        "translateWaitingBody": "Le pedimos a la otra persona que acepte la traducción. Empieza apenas diga que sí.",
         "captionsSheetOnTitle": "Los subtítulos en vivo están activados",
         "captionsTurnOff": "Desactivar",
         "captionsApply": "Cambiar idioma",
@@ -5601,6 +5607,7 @@
     "type": { "dealership": "Dealer", "repair_shop": "Taller", "body_shop": "Taller de carrocería", "other": "Negocio" },
     "applied": "Postulado",
     "withdraw": {"button": "Retirar postulación", "confirmTitle": "¿Retirar tu postulación?", "confirmBody": "El negocio dejará de verla. Podés volver a postularte mientras la oferta siga abierta.", "confirm": "Retirar", "keep": "Mantenerla", "failed": "No pudimos retirar tu postulación. Probá de nuevo."},
+    "answered": {"title": "El negocio respondió", "body": "Te va a contactar. Tené el teléfono a mano."},
     "sent": {
       "title": "Postulación enviada",
       "body": "Si el negocio está interesado, te va a llamar, o te llegará una notificación en la app."
