@@ -1227,7 +1227,7 @@
   "appointments": {
     "cancelWorkingNote": "The provider is already working, so the held amount is kept and a dispute is opened. Support reviews it and decides how much is charged.",
     "partsRun": {"badge": "Getting your parts", "title": "{{name}} went to buy your parts", "theTechnician": "Your technician", "sub": "The job is paused while they are at the store. They will be back soon."},
-    "partsApproval": {"later": "Later","title": "Parts need your approval", "sub": "Your technician wants to buy these at {{store}}", "total": "Total", "approve": "Approve and pay ${{total}}", "decline": "Decline", "paymentFailed": "The payment didn't go through. Check your card and try again.", "failed": "Something went wrong. Try again."},
+    "partsApproval": {"addCard": "Add or change card", "later": "Later","title": "Parts need your approval", "sub": "Your technician wants to buy these at {{store}}", "total": "Total", "approve": "Approve and pay ${{total}}", "decline": "Decline", "paymentFailed": "The payment didn't go through. Check your card and try again.", "failed": "Something went wrong. Try again."},
     "filters": {
       "searchPlaceholder": "Code, vehicle or service",
       "clearSearch": "Clear search",
@@ -1752,12 +1752,8 @@
           "m3s": "Check tread depth",
           "m4": "Wiper fluid",
           "m4s": "Check level and top up",
-          "m5": "Coolant",
-          "m5s": "Check level",
           "m6": "Oil",
-          "m6s": "Check level",
-          "m7": "Battery charging test",
-          "m7s": "Run the charging test"
+          "m6s": "Check level"
         }
       },
       "incident": {
@@ -2157,7 +2153,7 @@
         "resolved": "Resolved ✓",
         "cannotResolve": "Cannot resolve on-site",
         "checklist": "Maintenance checklist",
-        "checklistValue": "7/7 completed",
+        "checklistValue": "5/5 completed",
         "reason": "Reason",
         "time": "Time on site",
         "timeCompleted": "38 min",
@@ -4412,6 +4408,8 @@
       "location": "Location: {{address}}",
       "unavailable": "Request details unavailable",
       "fallbackTitle": "Assistance",
+      "partsTitle": "Parts payment",
+      "partsBadge": "AUTO PARTS",
       "empty": "No earnings for these filters.",
       "loadFailed": "Could not load your earnings. Pull down to try again.",
       "pageRange": "{{from}}–{{to}} of {{total}}",
@@ -4931,7 +4929,7 @@
       "plate": "PLATE"
     },
     "location": {
-      "eyebrow": "STEP 2 · LOCATION",
+      "eyebrow": "STEP 3 · LOCATION",
       "title": "Where would you like your assistance?",
       "sub": "A mobile technician comes to you: home, work or wherever your vehicle is.",
       "yourAddresses": "YOUR ADDRESSES",
@@ -4951,6 +4949,9 @@
       "phone": "PHONE",
       "phonePlaceholder": "(954) 555-0100",
       "subChoose": "A technician comes to you, or you take your vehicle to a repair shop.",
+      "needsShop": "Needs a repair shop (lift or equipment): {{services}}",
+      "needsHome": "Only a mobile technician can do: {{services}}",
+      "noCommonMode": "Some of the services you picked can only be done at a repair shop and others only at your location. Go back and request them separately.",
       "modeOnsite": "Your location",
       "modeOnsiteSub": "A mobile technician comes to you. Home, work or wherever your vehicle is.",
       "modeShop": "Repair shop",
@@ -4966,7 +4967,8 @@
       "shopNote_other": "We'll invite repair shops within {{count}} miles of this address to send you a quote. You choose which one to book."
     },
     "services": {
-      "eyebrow": "STEP 3 · SERVICES",
+      "eyebrow": "STEP 2 · SERVICES",
+      "shopOnlyTag": "Repair shop only",
       "title": "What do you need done?",
       "sub": "Open a category and select every service you want quoted.",
       "loadFailed": "We couldn't load the services.",
@@ -5598,6 +5600,7 @@
     "pay": { "hour": "{{amount}}/hour", "day": "{{amount}}/day" },
     "type": { "dealership": "Dealership", "repair_shop": "Repair shop", "body_shop": "Body shop", "other": "Business" },
     "applied": "Applied",
+    "withdraw": {"button": "Withdraw application", "confirmTitle": "Withdraw your application?", "confirmBody": "The business will no longer see it. You can apply again while the opening is open.", "confirm": "Withdraw", "keep": "Keep it", "failed": "We could not withdraw your application. Try again."},
     "sent": {
       "title": "Application sent",
       "body": "If the business is interested, they will call you, or you will get a notification here in the app."

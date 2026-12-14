@@ -29,6 +29,12 @@ export interface MechanicEarning {
     status: 'pending' | 'ready' | 'settled' | 'void';
     settledAt: string | null;
     createdAt: string;
+    /**
+     * What the payment behind this earning was for. `parts`: auto parts the owner approved (100% the technician's, a row of
+     * its own next to the service). `scope_change`: an approved extra on the job. Missing / `service`: the job itself.
+     * Optional: older backends do not send it; an unknown value is treated as `service`.
+     */
+    purpose?: 'service' | 'scope_change' | 'parts';
 }
 
 /** All-time totals of `GET /api/earnings/me` (`summary`). Amounts are decimal strings, net of fees. */

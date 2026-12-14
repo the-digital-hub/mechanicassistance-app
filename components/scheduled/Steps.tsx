@@ -49,6 +49,7 @@ import {
     earliestMinutes,
     formatMinutes,
     isSameDay,
+    isShopOnly,
     vehicleText,
     windowText,
     MAX_EVIDENCE,
@@ -165,7 +166,7 @@ export function VehicleStep({
     );
 }
 
-// ───────────── Step 2 · Location ─────────────
+// ───────────── Step 3 · Location ─────────────
 
 export function LocationStep({
     draft,
@@ -176,6 +177,7 @@ export function LocationStep({
     onAddAddress,
     busy,
     error,
+    fit,
 }: {
     draft: ScheduledDraft;
     patch: Patch;
@@ -185,10 +187,23 @@ export function LocationStep({
     onAddAddress: () => void;
     busy: boolean;
     error: string | null;
+    /** What the picked services allow (decided in the step before). */
+    fit: { allowed: ServiceMode[]; shopOnly: string[]; homeOnly: string[] };
 }) {
     const { t } = useTranslation();
     const loc = draft.location;
     const mode = draft.mode;
+    const { allowed, shopOnly, homeOnly } = fit;
+    // The services decide where the work can happen: a mode they rule out is dropped, and a single option is chosen for the owner.
+    useEffect(() => {
+        if (mode && !allowed.includes(mode)) patch({ mode: allowed.length === 1 ? allowed[0] : null });
+        else if (!mode && allowed.length === 1) patch({ mode: allowed[0] });
+    }, [mode, allowed.join(','), patch]);
+    const lockNote = (id: ServiceMode): string | undefined => {
+        if (allowed.includes(id)) return undefined;
+        const names = (id === 'onsite' ? shopOnly : homeOnly).join(', ');
+        return t(id === 'onsite' ? 'scheduled.location.needsShop' : 'scheduled.location.needsHome', { services: names });
+    };
     const modes: { id: ServiceMode; icon: LucideIcon; title: string; sub: string }[] = [
         { id: 'onsite', icon: Home, title: t('scheduled.location.modeOnsite'), sub: t('scheduled.location.modeOnsiteSub') },
         { id: 'workshop', icon: Store, title: t('scheduled.location.modeShop'), sub: t('scheduled.location.modeShopSub') },
@@ -198,23 +213,26 @@ export function LocationStep({
         <View style={{ gap: 20 }}>
             <StepHead eyebrow={t('scheduled.location.eyebrow')} title={t('scheduled.location.title')} sub={t('scheduled.location.subChoose')} />
 
-            {!chosen ? (
-                <View style={{ gap: 10 }} accessibilityRole="radiogroup">
-                    {modes.map((m) => (
-                        <ChoiceCard key={m.id} on={false} onPress={() => patch({ mode: m.id })} icon={m.icon} title={m.title} sub={m.sub} />
-                    ))}
-                </View>
-            ) : (
-                <View style={{ gap: 8 }}>
-                    <View className="flex-row items-center justify-between">
-                        <FieldLabel>{t('scheduled.location.yourChoice')}</FieldLabel>
-                        <TouchableOpacity onPress={() => patch({ mode: null })} accessibilityRole="button" hitSlop={8}>
-                            <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: SC.blue }}>{t('scheduled.location.change')}</Text>
-                        </TouchableOpacity>
-                    </View>
-                    <ChoiceCard on onPress={() => undefined} icon={chosen.icon} title={chosen.title} sub={chosen.sub} />
-                </View>
-            )}
+            {/* Both options stay on screen and tappable: switching is one tap, no "Change" detour. */}
+            <View style={{ gap: 10 }} accessibilityRole="radiogroup">
+                {modes.map((m) => (
+                    <ChoiceCard
+                        key={m.id}
+                        on={mode === m.id}
+                        onPress={() => patch({ mode: m.id })}
+                        icon={m.icon}
+                        title={m.title}
+                        sub={m.sub}
+                        disabled={!allowed.includes(m.id)}
+                        detail={
+                            lockNote(m.id) ? (
+                                <Text className="font-outfit-medium" style={{ ...TYPE.helper, color: SC.amberText, marginTop: 4 }}>{lockNote(m.id)}</Text>
+                            ) : undefined
+                        }
+                    />
+                ))}
+            </View>
+            {allowed.length === 0 ? <Note tone="amber">{t('scheduled.location.noCommonMode')}</Note> : null}
 
             {chosen ? (
                 <View>
@@ -293,7 +311,7 @@ export function LocationStep({
     );
 }
 
-// ───────────── Step 3 · Services ─────────────
+// ───────────── Step 2 · Services ─────────────
 
 export function ServicesStep({
     draft,
@@ -414,6 +432,7 @@ export function ServicesStep({
                                                 key={sv.code}
                                                 label={itemName(sv, languageId)}
                                                 details={itemDetails(sv, languageId)}
+                                                tag={isShopOnly(sv) ? t('scheduled.services.shopOnlyTag') : undefined}
                                                 on={draft.services.includes(sv.code)}
                                                 tone="tint"
                                                 first={si === 0}
@@ -728,9 +747,9 @@ export function ReviewStep({
             <StepHead eyebrow={t('scheduled.review.eyebrow')} title={t('scheduled.review.title')} sub={t('scheduled.review.sub')} />
             <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
                 <ReviewRow icon={Car} label={t('scheduled.review.vehicle')} value={vehicleText(draft.vehicleName, draft.mileage)} onEdit={() => goTo(1)} />
-                <ReviewRow icon={MapPin} label={t('scheduled.review.location')} value={locationLabel} onEdit={() => goTo(2)} />
-                {shop ? null : <ReviewRow icon={User} label={t('scheduled.review.contact')} value={contact} onEdit={() => goTo(2)} />}
-                <ReviewRow icon={Wrench} label={t('scheduled.review.services')} value={serviceLines || '—'} onEdit={() => goTo(3)} />
+                <ReviewRow icon={MapPin} label={t('scheduled.review.location')} value={locationLabel} onEdit={() => goTo(3)} />
+                {shop ? null : <ReviewRow icon={User} label={t('scheduled.review.contact')} value={contact} onEdit={() => goTo(3)} />}
+                <ReviewRow icon={Wrench} label={t('scheduled.review.services')} value={serviceLines || '—'} onEdit={() => goTo(2)} />
                 <ReviewRow icon={Calendar} label={t('scheduled.review.availability')} value={windowText(draft, now, t('scheduled.review.today'))} onEdit={() => goTo(4)} />
                 <ReviewRow icon={FileText} label={t('scheduled.review.symptoms')} value={draft.symptoms.trim() || t('scheduled.review.noneProvided')} onEdit={() => goTo(4)} />
                 <ReviewRow icon={Camera} label={t('scheduled.review.evidence')} value={evidenceCount > 0 ? t('scheduled.review.files', { count: evidenceCount }) : t('scheduled.review.noneAttached')} onEdit={() => goTo(4)} last />

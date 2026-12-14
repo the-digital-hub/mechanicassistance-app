@@ -50,4 +50,18 @@ describe('EarningItemCard', () => {
         getByText('payments.activity.unavailable');
         getByText('payments.statusHint.pending');
     });
+    it('calls an auto parts payment by what it is, so it does not look like the service', () => {
+        const { getByText, queryByText, getByTestId } = render(<EarningItemCard row={{ ...BASE, purpose: 'parts' }} />);
+        getByText('payments.activity.partsTitle');
+        getByTestId('earning-parts-badge');
+        expect(queryByText('Immediate Assistance')).toBeNull();
+    });
+    it('keeps the service row as it was for service, scope changes and rows with no purpose', () => {
+        for (const purpose of [undefined, 'service', 'scope_change'] as const) {
+            const { getByText, queryByTestId, unmount } = render(<EarningItemCard row={{ ...BASE, purpose }} />);
+            getByText('Immediate Assistance');
+            expect(queryByTestId('earning-parts-badge')).toBeNull();
+            unmount();
+        }
+    });
 });

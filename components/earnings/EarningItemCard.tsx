@@ -28,14 +28,20 @@ export function EarningItemCard({ row }: { row: EarningRow }) {
     const { t, i18n } = useTranslation();
     const badge = BADGE[row.status] ?? BADGE.void;
     const job = row.job;
+    const parts = row.purpose === 'parts';
 
     return (
         <View className="bg-white rounded-2xl px-4 py-4 mb-3 border" style={{ borderColor: '#E1EAFB' }} testID={`earning-${row.id}`}>
             <View className="flex-row items-start" style={{ gap: 10 }}>
                 <View className="flex-1" style={{ minWidth: 0 }}>
                     <Text className="font-outfit-semibold text-gray-900" style={TYPE.body} numberOfLines={1}>
-                        {job?.title || t(`${K}.activity.fallbackTitle`)}
+                        {parts ? t(`${K}.activity.partsTitle`) : job?.title || t(`${K}.activity.fallbackTitle`)}
                     </Text>
+                    {parts ? (
+                        <View testID="earning-parts-badge" className="self-start px-2 py-0.5 rounded-full mt-1" style={{ backgroundColor: '#EEF2FF', borderWidth: 1, borderColor: '#C7D2FE' }}>
+                            <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#4338CA' }}>{t(`${K}.activity.partsBadge`)}</Text>
+                        </View>
+                    ) : null}
                     <Text className="font-outfit-medium mt-1" style={{ ...TYPE.helper, color: '#0047AB' }}>
                         {formatLocalDateTime(row.createdAt, i18n.language)}
                     </Text>

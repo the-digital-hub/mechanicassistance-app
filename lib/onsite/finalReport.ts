@@ -52,7 +52,7 @@ export interface ReportInput {
     lang: string;
 }
 
-const MAINTENANCE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+const MAINTENANCE_IDS = ['m1', 'm2', 'm3', 'm4', 'm6'];
 
 const money = (v?: string | null): string | null => {
     if (!v) return null;

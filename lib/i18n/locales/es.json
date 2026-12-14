@@ -1228,7 +1228,7 @@
   "appointments": {
     "cancelWorkingNote": "El mecánico ya está trabajando: se mantiene el monto retenido y se abre una disputa. Soporte la revisa y decide cuánto se cobra.",
     "partsRun": {"badge": "Buscando tus repuestos", "title": "{{name}} salió a comprar tus repuestos", "theTechnician": "Tu mecánico", "sub": "El trabajo está en pausa mientras está en la tienda. Vuelve pronto."},
-    "partsApproval": {"later": "Más tarde","title": "Repuestos para aprobar", "sub": "Tu mecánico quiere comprar estos repuestos en {{store}}", "total": "Total", "approve": "Aprobar y pagar ${{total}}", "decline": "Rechazar", "paymentFailed": "El pago no se pudo procesar. Revisá tu tarjeta y probá de nuevo.", "failed": "Algo salió mal. Probá de nuevo."},
+    "partsApproval": {"addCard": "Agregar o cambiar tarjeta", "later": "Más tarde","title": "Repuestos para aprobar", "sub": "Tu mecánico quiere comprar estos repuestos en {{store}}", "total": "Total", "approve": "Aprobar y pagar ${{total}}", "decline": "Rechazar", "paymentFailed": "El pago no se pudo procesar. Revisá tu tarjeta y probá de nuevo.", "failed": "Algo salió mal. Probá de nuevo."},
     "filters": {
       "searchPlaceholder": "Código, vehículo o servicio",
       "clearSearch": "Borrar búsqueda",
@@ -1753,12 +1753,8 @@
           "m3s": "Revisar profundidad del dibujo",
           "m4": "Líquido limpiaparabrisas",
           "m4s": "Revisar nivel y completar",
-          "m5": "Refrigerante",
-          "m5s": "Revisar nivel",
           "m6": "Aceite",
-          "m6s": "Revisar nivel",
-          "m7": "Prueba de carga de batería",
-          "m7s": "Hacer la prueba de carga"
+          "m6s": "Revisar nivel"
         }
       },
       "incident": {
@@ -2158,7 +2154,7 @@
         "resolved": "Resuelto ✓",
         "cannotResolve": "No se puede resolver en el lugar",
         "checklist": "Checklist de mantenimiento",
-        "checklistValue": "7/7 completados",
+        "checklistValue": "5/5 completados",
         "reason": "Motivo",
         "time": "Tiempo en el lugar",
         "timeCompleted": "38 min",
@@ -4413,6 +4409,8 @@
       "location": "Ubicación: {{address}}",
       "unavailable": "Detalles del pedido no disponibles",
       "fallbackTitle": "Asistencia",
+      "partsTitle": "Pago de repuestos",
+      "partsBadge": "REPUESTOS",
       "empty": "No hay ganancias con estos filtros.",
       "loadFailed": "No se pudieron cargar tus ganancias. Deslizá hacia abajo para reintentar.",
       "pageRange": "{{from}}–{{to}} de {{total}}",
@@ -4932,7 +4930,7 @@
       "plate": "PLACA"
     },
     "location": {
-      "eyebrow": "PASO 2 · UBICACIÓN",
+      "eyebrow": "PASO 3 · UBICACIÓN",
       "title": "¿Dónde querés recibir la asistencia?",
       "sub": "Un mecánico móvil va hasta vos: tu casa, el trabajo o donde esté tu vehículo.",
       "yourAddresses": "TUS DIRECCIONES",
@@ -4952,6 +4950,9 @@
       "phone": "TELÉFONO",
       "phonePlaceholder": "(954) 555-0100",
       "subChoose": "Un mecánico va hasta vos, o llevás tu vehículo a un taller.",
+      "needsShop": "Necesita un taller (elevador o equipos): {{services}}",
+      "needsHome": "Solo lo puede hacer un mecánico móvil: {{services}}",
+      "noCommonMode": "Algunos de los servicios que elegiste solo se pueden hacer en un taller y otros solo en tu ubicación. Volvé y pedilos por separado.",
       "modeOnsite": "Tu ubicación",
       "modeOnsiteSub": "Un mecánico móvil va hasta vos. Tu casa, el trabajo o donde esté tu vehículo.",
       "modeShop": "Taller",
@@ -4967,7 +4968,8 @@
       "shopNote_other": "Vamos a invitar a talleres a menos de {{count}} millas de esta dirección a enviarte una cotización. Vos elegís cuál reservar."
     },
     "services": {
-      "eyebrow": "PASO 3 · SERVICIOS",
+      "eyebrow": "PASO 2 · SERVICIOS",
+      "shopOnlyTag": "Solo en taller",
       "title": "¿Qué necesitás que hagan?",
       "sub": "Abrí una categoría y elegí todos los servicios que querés cotizar.",
       "loadFailed": "No pudimos cargar los servicios.",
@@ -5598,6 +5600,7 @@
     "pay": { "hour": "{{amount}}/hora", "day": "{{amount}}/día" },
     "type": { "dealership": "Dealer", "repair_shop": "Taller", "body_shop": "Taller de carrocería", "other": "Negocio" },
     "applied": "Postulado",
+    "withdraw": {"button": "Retirar postulación", "confirmTitle": "¿Retirar tu postulación?", "confirmBody": "El negocio dejará de verla. Podés volver a postularte mientras la oferta siga abierta.", "confirm": "Retirar", "keep": "Mantenerla", "failed": "No pudimos retirar tu postulación. Probá de nuevo."},
     "sent": {
       "title": "Postulación enviada",
       "body": "Si el negocio está interesado, te va a llamar, o te llegará una notificación en la app."

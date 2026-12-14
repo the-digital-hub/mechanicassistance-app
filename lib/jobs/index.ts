@@ -10,6 +10,12 @@ import { formatMoney } from '../payments/paymentSource';
  */
 export const JOBS_LIVE = true;
 
+/**
+ * Whether a technician can take back an application the business has not answered yet ("Withdraw application"). Off until
+ * the backend has `DELETE /api/job-openings/:id/applications/me` (MA-709); then flip it on.
+ */
+export const WITHDRAW_LIVE = false;
+
 /** Whether this build shows the job board at all. */
 export const JOBS_ENABLED = JOBS_LIVE || __DEV__;
 

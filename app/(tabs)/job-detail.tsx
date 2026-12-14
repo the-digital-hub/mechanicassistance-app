@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Award, CalendarClock, CalendarDays, Check, Clock, DollarSign, History, Info, Lock, MapPin, Users, Wrench, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Alert, Image, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View, type ViewStyle } from 'react-native';
 
 import { JobBadges, JC } from '@/components/jobs/JobCard';
 import { JobDisclaimer } from '@/components/jobs/JobDisclaimer';
@@ -17,7 +17,7 @@ import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import { jobOpeningDAO } from '@/lib/dao/JobOpeningDAO';
 import type { MechanicStats } from '@/lib/dao/interfaces';
 import { ApiError } from '@/lib/api/types';
-import { datesText, daysLeft, daysText, employerLabel, hoursText, payText, relativeDay, shiftHours, type JobOpening } from '@/lib/jobs';
+import { WITHDRAW_LIVE, datesText, daysLeft, daysText, employerLabel, hoursText, payText, relativeDay, shiftHours, type JobOpening } from '@/lib/jobs';
 import { formatMoney } from '@/lib/payments/paymentSource';
 import { BUTTON_RADIUS, CONFIRM_CTA, CONFIRM_GRADIENT, FLOATING_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { TYPE } from '@/lib/ui/type';
@@ -58,6 +58,7 @@ export default function JobDetailScreen() {
     const [sheet, setSheet] = useState(false);
     const [message, setMessage] = useState('');
     const [sending, setSending] = useState(false);
+    const [withdrawing, setWithdrawing] = useState(false);
     const [problem, setProblem] = useState<string | null>(null);
     // The platform's reviews go with the application: they are shown, summed up, before sending.
     const [stats, setStats] = useState<MechanicStats | null>(null);
@@ -94,6 +95,29 @@ export default function JobDetailScreen() {
         } finally {
             setSending(false);
         }
+    };
+
+    // Only while the business has not answered: its name is kept back until then (MA-706).
+    const withdraw = () => {
+        if (!job || withdrawing) return;
+        Alert.alert(t('jobs.withdraw.confirmTitle'), t('jobs.withdraw.confirmBody'), [
+            { text: t('jobs.withdraw.keep'), style: 'cancel' },
+            {
+                text: t('jobs.withdraw.confirm'),
+                style: 'destructive',
+                onPress: async () => {
+                    setWithdrawing(true);
+                    try {
+                        await jobOpeningDAO.withdraw(job.id);
+                        setJob((await jobOpeningDAO.get(job.id).catch(() => null)) ?? { ...job, applied: false });
+                    } catch {
+                        Alert.alert(t('jobs.withdraw.failed'));
+                    } finally {
+                        setWithdrawing(false);
+                    }
+                },
+            },
+        ]);
     };
 
     if (job === undefined) return <ActivityIndicator style={{ marginTop: 80 }} color={JC.blue} />;
@@ -273,9 +297,17 @@ export default function JobDetailScreen() {
 
             <View style={FLOATING_FOOTER}>
                 {job.applied ? (
-                    <View testID="job-applied" style={{ ...footerButton, backgroundColor: JC.greenSoft, gap: 8 }}>
-                        <Check size={20} color={JC.green} strokeWidth={3} />
-                        <Text className="font-outfit-bold" style={{ ...TYPE.button, color: JC.green }}>{t('jobs.applied')}</Text>
+                    <View style={{ gap: 10 }}>
+                        <View testID="job-applied" style={{ ...footerButton, backgroundColor: JC.greenSoft, gap: 8 }}>
+                            <Check size={20} color={JC.green} strokeWidth={3} />
+                            <Text className="font-outfit-bold" style={{ ...TYPE.button, color: JC.green }}>{t('jobs.applied')}</Text>
+                        </View>
+                        {WITHDRAW_LIVE && hidden ? (
+                            <TouchableOpacity onPress={withdraw} disabled={withdrawing} activeOpacity={0.85} testID="job-withdraw"
+                                style={{ ...footerButton, backgroundColor: '#E6EAF2', opacity: withdrawing ? 0.6 : 1 }}>
+                                <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t('jobs.withdraw.button')}</Text>
+                            </TouchableOpacity>
+                        ) : null}
                     </View>
                 ) : (
                     <TouchableOpacity onPress={() => setSheet(true)} activeOpacity={0.85} style={FLOATING_CTA} testID="job-apply">

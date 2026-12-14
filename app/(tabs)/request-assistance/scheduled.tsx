@@ -30,6 +30,7 @@ import {
     firstIncompleteStep,
     hasProgress,
     loadDraft,
+    modesFor,
     MAX_EVIDENCE,
     MAX_PHOTO_BYTES,
     MAX_VIDEO_BYTES,
@@ -45,7 +46,7 @@ import {
 import { appAlert } from '@/lib/ui/appAlert';
 import { vehicleLine } from '@/components/ui/VehicleTitle';
 
-const STEP_KEYS = ['vehicle', 'location', 'services', 'availability', 'review'] as const;
+const STEP_KEYS = ['vehicle', 'services', 'location', 'availability', 'review'] as const;
 
 const addressLine = (a: Address) =>
     [a.street, a.apartment, a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
@@ -197,6 +198,9 @@ export default function ScheduledRequestScreen() {
         () => draft.services.map((code) => allServices.find((s) => s.code === code)).filter((s): s is NonNullable<typeof s> => !!s),
         [draft.services, allServices],
     );
+
+    // What the picked services allow: a service that needs a lift cannot be done at the owner's place.
+    const serviceModesAllowed = useMemo(() => modesFor(selectedServices), [selectedServices]);
 
     // ── Step navigation ──
     const goTo = useCallback((step: number) => {
@@ -396,7 +400,7 @@ export default function ScheduledRequestScreen() {
             if (code === 'service_not_available') {
                 // Something in the catalog was switched off since the owner picked it: reload and review.
                 loadCatalog();
-                goTo(3);
+                goTo(2);
                 appAlert(t('scheduled.errors.serviceUnavailableTitle'), t('scheduled.errors.serviceUnavailableMessage'));
             } else if (code === 'scheduled_date_in_past' || code === 'scheduled_date_too_soon') {
                 goTo(4);
@@ -469,6 +473,9 @@ export default function ScheduledRequestScreen() {
                         <VehicleStep draft={draft} patch={patch} vehicles={vehicles} loading={vehiclesLoading} onPick={pickVehicle} onAddVehicle={() => router.push({ pathname: '/(tabs)/vehicles', params: { add: '1' } })} />
                     ) : null}
                     {step === 2 ? (
+                        <ServicesStep draft={draft} patch={patch} categories={categories} loading={catalogLoading} failed={catalogFailed} onRetry={loadCatalog} languageId={languageId} />
+                    ) : null}
+                    {step === 3 ? (
                         <LocationStep
                             draft={draft}
                             patch={patch}
@@ -478,10 +485,8 @@ export default function ScheduledRequestScreen() {
                             onAddAddress={() => router.push('/(tabs)/addresses')}
                             busy={locating}
                             error={locationError}
+                            fit={serviceModesAllowed}
                         />
-                    ) : null}
-                    {step === 3 ? (
-                        <ServicesStep draft={draft} patch={patch} categories={categories} loading={catalogLoading} failed={catalogFailed} onRetry={loadCatalog} languageId={languageId} />
                     ) : null}
                     {step === 4 ? (
                         <AvailabilityStep

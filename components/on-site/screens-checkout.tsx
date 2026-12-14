@@ -68,7 +68,7 @@ export function ScreenCloseService({ variant, partsCost, partsList, redirectReas
             : visit?.obdStatus === 'ready' || visit?.obdStatus === 'manual'
                 ? t(`${k}.obdNoCodes`)
                 : t(`${k}.obdNone`);
-    const checklistDone = Object.values(visit?.maintenanceChecklist ?? {}).filter(Boolean).length;
+    const checklistDone = MAINTENANCE_ITEMS.filter((id) => visit?.maintenanceChecklist?.[id]).length;
     const shownVin = vin || visit?.obdVin || null;
     const detailRows: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; value: string }[] = [
         vehicle ? { icon: 'car-outline' as const, label: t(`${k}.vehicle`), value: vehicle } : null,

@@ -3,7 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { AssistanceRequest, RequestAvailability } from '@/lib/dao/interfaces';
 import type { Attachment } from '@/lib/media/attachments';
 
-/** The five steps of the scheduled-assistance request, in order. */
+/** The five steps of the scheduled-assistance request, in order: vehicle, services, location, availability, review. */
 export const SCHEDULED_STEPS = 5;
 
 /** Where the technician goes: a saved address, or wherever the phone is right now. */
@@ -22,6 +22,8 @@ export interface ScheduledLocation {
 /** Everything the owner has entered so far. Local files (evidence) are kept out: they cannot be restored. */
 export interface ScheduledDraft {
     step: number;
+    /** Order of the steps this draft was saved with. 2: services come before the location (they decide where it can be). */
+    flow: number;
     vehicleId: string | null;
     vehicleName: string;
     mileage: string;
@@ -55,14 +57,50 @@ export interface ScheduledDraft {
 
 export type ServiceMode = 'onsite' | 'workshop';
 
+/**
+ * The modes a catalog service can be done in. The catalog says it with `availableModes`: `home` (a technician comes)
+ * and/or `shop` (the owner goes to a repair shop). Missing or empty means both, so an old catalog changes nothing.
+ */
+export function serviceModes(service: { availableModes?: string[] | null }): ServiceMode[] {
+    const raw = service.availableModes ?? [];
+    const modes: ServiceMode[] = [];
+    if (raw.includes('home')) modes.push('onsite');
+    if (raw.includes('shop')) modes.push('workshop');
+    return modes.length > 0 ? modes : ['onsite', 'workshop'];
+}
+
+/** The service can only be done at a repair shop (it needs a lift, a pit or machinery). */
+export function isShopOnly(service: { availableModes?: string[] | null }): boolean {
+    const modes = serviceModes(service);
+    return modes.length === 1 && modes[0] === 'workshop';
+}
+
+/** What the picked services allow: the modes every one of them admits, and the ones that rule a mode out. */
+export function modesFor(services: { name: string; availableModes?: string[] | null }[]): {
+    allowed: ServiceMode[];
+    shopOnly: string[];
+    homeOnly: string[];
+} {
+    const allowed = (['onsite', 'workshop'] as const).filter((m) => services.every((sv) => serviceModes(sv).includes(m)));
+    return {
+        allowed,
+        shopOnly: services.filter((sv) => !serviceModes(sv).includes('onsite')).map((sv) => sv.name),
+        homeOnly: services.filter((sv) => !serviceModes(sv).includes('workshop')).map((sv) => sv.name),
+    };
+}
+
 /** Default and limits of the repair-shop search radius. */
 export const DEFAULT_RADIUS_MILES = 25;
 export const MIN_RADIUS_MILES = 1;
 export const MAX_RADIUS_MILES = 100;
 
+/** Current order of the steps (see `ScheduledDraft.flow`). */
+export const FLOW_VERSION = 2;
+
 export function emptyDraft(): ScheduledDraft {
     return {
         step: 1,
+        flow: FLOW_VERSION,
         vehicleId: null,
         vehicleName: '',
         mileage: '',
@@ -159,13 +197,13 @@ export function stepIsValid(step: number, d: ScheduledDraft, now: Date = new Dat
     switch (step) {
         case 1:
             return !!d.vehicleId;
-        case 2: {
+        case 2:
+            return d.services.length > 0 && d.services.length <= MAX_SERVICES;
+        case 3: {
             // Only a mobile technician meets someone: a repair shop needs no contact at the place.
             const contactOk = d.mode === 'workshop' || d.contactIsOwner || (!!d.contactFirst.trim() && !!d.contactLast.trim() && !!d.contactPhone.trim());
             return !!d.mode && !!d.location && Number.isFinite(d.location.lat) && Number.isFinite(d.location.lng) && contactOk;
         }
-        case 3:
-            return d.services.length > 0 && d.services.length <= MAX_SERVICES;
         case 4: {
             if (!d.date || d.fromMin == null || d.toMin == null) return false;
             if (d.dateMode === 'range' && (!d.dateTo || d.dateTo < d.date)) return false;
@@ -298,7 +336,14 @@ export async function loadDraft(scope: string): Promise<ScheduledDraft | null> {
         const parsed = JSON.parse(raw) as Partial<ScheduledDraft>;
         // Merge over the empty draft so a draft saved by an older build still has every field.
         // A draft saved before repair shops existed was always a mobile technician.
-        return { ...emptyDraft(), ...parsed, mode: parsed.mode ?? (parsed.location ? 'onsite' : null) };
+        const draft = { ...emptyDraft(), ...parsed, mode: parsed.mode ?? (parsed.location ? 'onsite' : null) };
+        // A draft saved before the services moved ahead of the location has those two steps swapped.
+        if (parsed.flow !== FLOW_VERSION) {
+            draft.flow = FLOW_VERSION;
+            if (draft.step === 2) draft.step = 3;
+            else if (draft.step === 3) draft.step = 2;
+        }
+        return draft;
     } catch {
         return null;
     }
