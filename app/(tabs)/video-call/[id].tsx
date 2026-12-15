@@ -271,7 +271,7 @@ export default function VideoCallScreen() {
   const [translateOn, setTranslateOn] = useState(false);
   const myLanguage = defaultCaptionLanguage(i18n.language);
   translateCtx.current = { on: CAPTION_TRANSLATION_ENABLED && translateOn && captionLanguage !== myLanguage, from: captionLanguage, to: myLanguage };
-  const translatedNow = caption && !caption.mine && translateCtx.current.on ? translator.current.get(caption.id) : null;
+  const captionView = caption && !caption.mine && translateCtx.current.on ? translator.current.view(caption.id) : ({ kind: 'plain' } as const);
   // Turning it on asks the other person first; it starts when they accept. Turning it off takes this person's consent back.
   const toggleTranslate = (on: boolean) => {
     if (pendingTranslate.current) {
@@ -280,6 +280,7 @@ export default function VideoCallScreen() {
     }
     if (!on) {
       setTranslateOn(false);
+      translator.current.clear();
       if (appointmentId) void recordConsent(appointmentId, { kind: 'translation', role: myRole, accepted: false });
       return;
     }
@@ -333,8 +334,12 @@ export default function VideoCallScreen() {
   };
   const toggleCaptions = () => setCaptionsOpen(true);
   useEffect(() => {
-    if (!transcribing) iStartedCaptions.current = false;
+    if (!transcribing) {
+      iStartedCaptions.current = false;
+      translator.current.clear();
+    }
   }, [transcribing]);
+  useEffect(() => () => translator.current.clear(), []);
   useEffect(() => {
     if (captionsError) appAlert(t(`${K}.captionsUnavailableTitle`), t(`${K}.captionsUnavailableBody`));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -579,7 +584,7 @@ export default function VideoCallScreen() {
             />
           ) : null;
         })()}
-        {transcribing && <CaptionsBar caption={caption ?? null} translated={translatedNow && translatedNow !== 'pending' ? translatedNow : null} translating={translatedNow === 'pending'} />}
+        {transcribing && <CaptionsBar caption={caption ?? null} translated={captionView.kind === 'done' ? captionView.translated : null} translating={captionView.kind === 'pending'} previous={captionView.kind === 'previous' ? captionView : null} />}
         {askPending && (
           <View style={[styles.waiting, landscape && styles.pillBottom]} testID="captions-waiting">
             <ActivityIndicator size="small" color="#FFFFFF" />
