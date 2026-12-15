@@ -2777,7 +2777,7 @@
         "translateTitle": "Translate to {{language}}",
         "translateHint": "What the other person says is sent to a translation service. It works once you both agree.",
         "translateAskTitle": "Translate what you say?",
-        "translateAskBody": "The other person wants to read what you say translated into their language. Your words are sent to a translation service (Amazon Translate) only while it is on, and are not stored by the translation service or by us beyond the call transcript. If you decline, the call continues as it is.",
+        "translateAskBody": "The other person would like to read what you say in their language. Your words are sent to a translation service only while it’s on.",
         "translateDeclinedTitle": "They declined",
         "translateDeclinedBody": "The other person did not accept the translation. The call continues without it.",
         "translateWaitingTitle": "Waiting for their answer",

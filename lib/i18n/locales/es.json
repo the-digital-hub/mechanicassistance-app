@@ -2778,7 +2778,7 @@
         "translateTitle": "Traducir al {{language}}",
         "translateHint": "Lo que dice la otra persona se envía a un servicio de traducción. Funciona cuando los dos aceptan.",
         "translateAskTitle": "¿Traducir lo que decís?",
-        "translateAskBody": "La otra persona quiere leer lo que decís traducido a su idioma. Tus palabras se envían a un servicio de traducción (Amazon Translate) solo mientras esté activado, y ni el servicio ni nosotros las guardamos más allá de la transcripción de la llamada. Si rechazás, la llamada sigue como está.",
+        "translateAskBody": "La otra persona quiere leer lo que decís en su idioma. Tus palabras se envían a un servicio de traducción solo mientras esté activado.",
         "translateDeclinedTitle": "Rechazó",
         "translateDeclinedBody": "La otra persona no aceptó la traducción. La llamada sigue sin ella.",
         "translateWaitingTitle": "Esperando su respuesta",
