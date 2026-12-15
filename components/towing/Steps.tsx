@@ -177,6 +177,7 @@ export function TriageStep({
     onAddPhoto,
     onRemovePhoto,
     onProgressLayout,
+    onFieldFocus,
 }: {
     draft: TowingDraft;
     patch: Patch;
@@ -185,8 +186,11 @@ export function TriageStep({
     onRemovePhoto: (index: number) => void;
     /** Where the progress card ends inside this step (so the screen knows when it scrolled out of view). */
     onProgressLayout?: (bottom: number) => void;
+    /** The notes field asks the screen to scroll it above the keyboard (the screen does not scroll to focused fields by itself). */
+    onFieldFocus?: (field: View | null) => void;
 }) {
     const { t } = useTranslation();
+    const notesField = useRef<View>(null);
     const answer = (key: (typeof TRIAGE_KEYS)[number], value: boolean) => patch({ triage: { ...draft.triage, [key]: value } });
     return (
         <View style={{ gap: 18 }}>
@@ -246,7 +250,9 @@ export function TriageStep({
                         {t('towing.triage.notesTitle')} <Text className="font-outfit-semibold" style={{ color: SC.muted }}>{t('towing.optional')}</Text>
                     </Text>
                 </View>
-                <TextField multiline value={draft.notes} onChangeText={(v) => patch({ notes: v })} placeholder={t('towing.triage.notesPlaceholder')} maxLength={1000} style={{ borderRadius: 14 }} />
+                <View ref={notesField} collapsable={false}>
+                    <TextField multiline value={draft.notes} onChangeText={(v) => patch({ notes: v })} onFocus={() => onFieldFocus?.(notesField.current)} placeholder={t('towing.triage.notesPlaceholder')} maxLength={1000} style={{ borderRadius: 14 }} />
+                </View>
             </View>
 
             <View style={{ ...CARD_STYLE, padding: 16, gap: 14 }}>

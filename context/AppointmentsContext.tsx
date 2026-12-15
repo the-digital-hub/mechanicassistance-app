@@ -133,6 +133,8 @@ export interface Appointment {
     vehicleIssues?: VehicleIssueSnapshot[];
     /** How drivable the vehicle is: 'drivable' | 'unsafe_to_drive' | 'pushable_only'. */
     vehicleCondition?: string | null;
+    /** Towing: the recovery answers, the destination and the route the backend worked out. The appointment row does not carry them; the request does. */
+    towingDetails?: AssistanceRequest['towingDetails'];
     /**
      * Which table the row came from. An appointment row is only created once the
      * request is accepted, so `'assistance'` means "still only a request"
@@ -255,6 +257,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
                     locationLng: req.locationLng,
                     vehicleIssues: issuesOf(req.id),
                     vehicleCondition: req.vehicleCondition ?? null,
+                    towingDetails: req.towingDetails ?? null,
                     source: 'assistance' as const
                 }));
 
@@ -289,6 +292,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
                     photos: parseAttachments(appt.photos ?? ar?.photos),
                     vehicleIssues: issuesOf(appt.id),
                     vehicleCondition: appt.vehicleCondition ?? ar?.vehicleCondition ?? null,
+                    towingDetails: appt.towingDetails ?? ar?.towingDetails ?? null,
                     source: 'appointment' as const,
                 };
             });

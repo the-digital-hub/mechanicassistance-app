@@ -1511,7 +1511,8 @@
         "immediate": "Immediate Assistance",
         "scheduled": "Scheduled Assistance",
         "videocall": "Video Call Assistance",
-        "accident": "Accident Assistance"
+        "accident": "Accident Assistance",
+        "towing": "Towing"
       },
       "arrival": {
         "title": "When you arrive on-site",
@@ -2581,6 +2582,12 @@
         "issue": "Reported issue",
         "notes": "Notes",
         "location": "Location",
+        "pickup": "Pickup",
+        "destination": "Destination",
+        "destinationTbd": "Agreed with the driver",
+        "truckType": "Recommended truck",
+        "route": "Route",
+        "routeValue": "{{miles}} mi · about {{minutes}} min",
         "posted": "Posted",
         "rating": "Rating",
         "certification": "Certification",

@@ -93,6 +93,7 @@ import { RequestVinCheckModal } from '@/components/video/RequestVinCheckModal';
 import { useVisitObdVinCheck } from '@/hooks/useRequestObdVinCheck';
 import { parseAttachments } from '@/lib/media/attachments';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
+import { towingTrip } from '@/lib/towing/trip';
 import { usePaymentCards } from '@/lib/payments/usePaymentCards';
 import { useTranslation } from 'react-i18next';
 import { SkeletonCards } from '@/components/ui/SkeletonCards';
@@ -124,6 +125,7 @@ function assistanceTypeKey(appointment: { assistanceType?: string; type?: string
     if (appointment.assistanceType === 'witness') return 'appointments.detail.types.accident';
     if (kind === 'immediate') return 'appointments.detail.types.immediate';
     if (kind === 'videocall') return 'appointments.detail.types.videocall';
+    if (kind === 'towing') return 'appointments.detail.types.towing';
     return 'appointments.detail.types.scheduled';
 }
 
@@ -847,6 +849,7 @@ export default function AppointmentDetailScreen() {
                 const issues = appointment.vehicleIssues?.map((i) => i.name).join(', ');
                 // `date` is an ISO timestamp: the exact moment it was asked for. The ETA ("2 min") is not part of it.
                 const posted = formatLocalDateTime(appointment.date, i18n.language) || '';
+                const trip = (appointment.assistanceType ?? appointment.type) === 'towing' ? towingTrip(appointment.towingDetails) : null;
                 const rows = [
                     { icon: isVideoCall ? 'videocam-outline' as const : 'flash-outline' as const, label: t('appointments.ownerAccepted.rows.service'), value: t(assistanceTypeKey(appointment)) },
                     isVideoCall && (appointment.durationMinutes ?? videoState?.baseMinutes)
@@ -868,7 +871,11 @@ export default function AppointmentDetailScreen() {
                         : null,
                     issues ? { icon: 'construct-outline' as const, label: t('appointments.ownerAccepted.rows.issue'), value: issues } : null,
                     appointment.notes ? { icon: 'document-text-outline' as const, label: t('appointments.ownerAccepted.rows.notes'), value: formatRequestNotes(appointment.notes) } : null,
-                    appointment.address ? { icon: 'location-outline' as const, label: t('appointments.ownerAccepted.rows.location'), value: localizedAddress(appointment.address, t) } : null,
+                    appointment.address ? { icon: 'location-outline' as const, label: t(trip ? 'appointments.ownerAccepted.rows.pickup' : 'appointments.ownerAccepted.rows.location'), value: localizedAddress(appointment.address, t) } : null,
+                    // A tow also shows where it goes, the truck the backend recommended and the drive.
+                    trip?.destination ? { icon: 'flag-outline' as const, label: t('appointments.ownerAccepted.rows.destination'), value: trip.destination.kind === 'tbd' ? t('appointments.ownerAccepted.rows.destinationTbd') : trip.destination.address } : null,
+                    trip?.truckType ? { icon: 'car-outline' as const, label: t('appointments.ownerAccepted.rows.truckType'), value: trip.truckType } : null,
+                    trip && trip.miles !== null && trip.minutes !== null ? { icon: 'navigate-outline' as const, label: t('appointments.ownerAccepted.rows.route'), value: t('appointments.ownerAccepted.rows.routeValue', { miles: trip.miles, minutes: trip.minutes }) } : null,
                     posted ? { icon: 'calendar-outline' as const, label: t('appointments.ownerAccepted.rows.posted'), value: posted } : null,
                 ].filter((r): r is NonNullable<typeof r> => r !== null);
                 return (

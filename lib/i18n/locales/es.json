@@ -1512,7 +1512,8 @@
         "immediate": "Asistencia inmediata",
         "scheduled": "Asistencia programada",
         "videocall": "Asistencia por videollamada",
-        "accident": "Asistencia por accidente"
+        "accident": "Asistencia por accidente",
+        "towing": "Grúa"
       },
       "arrival": {
         "title": "Cuando llegues al lugar",
@@ -2582,6 +2583,12 @@
         "issue": "Problema",
         "notes": "Notas",
         "location": "Ubicación",
+        "pickup": "Retiro",
+        "destination": "Destino",
+        "destinationTbd": "Se acuerda con el conductor",
+        "truckType": "Camión recomendado",
+        "route": "Recorrido",
+        "routeValue": "{{miles}} mi · unos {{minutes}} min",
         "posted": "Publicado",
         "rating": "Calificación",
         "certification": "Certificación",

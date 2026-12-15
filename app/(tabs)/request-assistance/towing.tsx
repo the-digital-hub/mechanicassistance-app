@@ -355,7 +355,7 @@ export default function TowingRequestScreen() {
                     ) : null}
                     {step === 4 ? (
                         <View onLayout={(e) => { triageTop.current = e.nativeEvent.layout.y; }}>
-                            <TriageStep draft={draft} patch={patch} photos={photos} onAddPhoto={addPhoto} onRemovePhoto={(i) => setPhotos((prev) => prev.filter((_, idx) => idx !== i))} onProgressLayout={(bottom) => { progressBottom.current = bottom; }} />
+                            <TriageStep draft={draft} patch={patch} photos={photos} onAddPhoto={addPhoto} onRemovePhoto={(i) => setPhotos((prev) => prev.filter((_, idx) => idx !== i))} onProgressLayout={(bottom) => { progressBottom.current = bottom; }} onFieldFocus={onFieldFocus} />
                         </View>
                     ) : null}
                     {step === 5 ? <ReviewStep draft={draft} photoCount={photos.length} whenText={whenText} goTo={goTo} /> : null}
