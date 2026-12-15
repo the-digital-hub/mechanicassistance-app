@@ -5,18 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Text, TouchableOpacity, View } from 'react-native';
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
 
-/**
- * Statuses where a request can be called off. Cancelling is possible at every step up to the close-out (which has its own confirm / dispute):
- * once the provider has headed out or is working, the hold is kept and a cancellation dispute is opened for support to decide.
- */
-export function canCancelRequest(status?: string | null): boolean {
-    return status === 'accepted' || status === 'scheduled' || status === 'pending' || status === 'started' || status === 'in_progress';
-}
-
-/** The provider is already working: cancelling opens a dispute instead of releasing the hold. */
-export function isWorkUnderway(status?: string | null): boolean {
-    return status === 'started' || status === 'in_progress';
-}
+export { canCancelRequest, isWorkUnderway } from '@/lib/appointments/cancelPolicy';
 
 /**
  * "Cancel request" link with the same confirmation the Appointments list uses;

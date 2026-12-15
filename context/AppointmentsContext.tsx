@@ -4,6 +4,7 @@ import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import { pricingDAO } from '@/lib/dao/PricingDAO';
 import { AssistanceRequest, AssistanceType, VehicleIssueSnapshot } from '@/lib/dao/interfaces';
+import { CancelConsequence } from '@/lib/appointments/cancelPolicy';
 import { Attachment, parseAttachments } from '@/lib/media/attachments';
 import React, { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { useSocket } from './SocketContext';
@@ -90,6 +91,8 @@ export interface Appointment {
      * cancellation keeps the hold and opens a cancellation dispute.
      */
     freeCancelUntil?: string | null;
+    /** What cancelling does for the person reading (from the server, on the single appointment). Absent on a backend that does not send it. */
+    cancelConsequence?: CancelConsequence | null;
     updatedAt?: string;
     /** When the request was made (ISO); the searching timer counts from it. */
     createdAt?: string;
@@ -144,6 +147,8 @@ interface AppointmentsContextType {
     addAppointment: (appointment: Appointment) => Promise<boolean>;
     updateAppointment: (id: string, updates: Partial<Appointment>) => Promise<void>;
     cancelAppointment: (id: string, reason: string) => Promise<void>;
+    /** A technician takes back their offer on a request the owner has not answered (the request stays open for the others). */
+    withdrawOffer: (id: string) => Promise<void>;
     refresh: () => Promise<void>;
     /**
      * Puts a request the mechanic just made an offer on into the list as `offered`, right away.
@@ -387,9 +392,20 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
         }
     };
 
+    const withdrawOffer = async (id: string) => {
+        try {
+            await assistanceDAO.withdrawOffer(id);
+        } finally {
+            // Also when the server refuses (the owner answered meanwhile): the list must show how things really are.
+            await loadAppointments();
+        }
+    };
+
     const cancelAppointment = async (id: string, reason: string) => {
         try {
-            await appointmentDAO.update(id, { status: 'cancelled', cancelReason: reason });
+            // A request nobody has accepted yet is not an appointment: it is called off on its own endpoint.
+            if (appointments.find((appt) => appt.id === id)?.source === 'assistance') await assistanceDAO.updateStatus(id, '', 'cancelled');
+            else await appointmentDAO.update(id, { status: 'cancelled', cancelReason: reason });
             setAppointments((prev) =>
                 prev.map((appt) =>
                     appt.id === id ? { ...appt, status: 'cancelled', cancelReason: reason } : appt
@@ -455,6 +471,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
                 addAppointment,
                 updateAppointment,
                 cancelAppointment,
+                withdrawOffer,
                 refresh: loadAppointments,
                 markOffered,
                 getUpcoming,

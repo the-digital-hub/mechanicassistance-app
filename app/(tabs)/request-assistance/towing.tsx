@@ -7,7 +7,7 @@ import { Dimensions, Keyboard, Platform, ScrollView, View } from 'react-native';
 
 import { VehicleStep } from '@/components/scheduled/Steps';
 import { Footer, Note, SC, StepHead, WizardHeader } from '@/components/scheduled/ui';
-import { PlacesStep, ReviewStep, towEyebrow, TriageStep, WhenSection } from '@/components/towing/Steps';
+import { PlacesStep, ReviewStep, towEyebrow, TriageProgress, TriageStep, WhenSection } from '@/components/towing/Steps';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 import { Timeline } from '@/components/ui/RequestSteps';
@@ -66,6 +66,10 @@ export default function TowingRequestScreen() {
     const [uploadLabel, setUploadLabel] = useState('');
     const [cardRequired, setCardRequired] = useState(false);
     const scrollRef = useRef<ScrollView>(null);
+    // The seven questions' progress card stays pinned to the top once the page scrolls past it.
+    const triageTop = useRef(0);
+    const progressBottom = useRef<number | null>(null);
+    const [progressPinned, setProgressPinned] = useState(false);
     // Room under the content while the keyboard is up, so the address field can scroll up high enough for its suggestions to show.
     const [keyboardOpen, setKeyboardOpen] = useState(false);
     const keyboardHeight = useRef(0);
@@ -173,6 +177,7 @@ export default function TowingRequestScreen() {
     const [jumpToDestination, setJumpToDestination] = useState(false);
     const goTo = useCallback((step: number, section?: 'destination') => {
         setJumpToDestination(section === 'destination');
+        setProgressPinned(false);
         patch({ step });
         scrollRef.current?.scrollTo({ y: 0, animated: false });
     }, [patch]);
@@ -302,7 +307,19 @@ export default function TowingRequestScreen() {
             />
             <WizardHeader title={t('towing.title')} onBack={handleBack} />
             {/* The screen scrolls the address field to just above the keyboard itself (revealField); its suggestions open upward. */}
-            <KeyboardAwareScrollView ref={scrollRef} className="flex-1" keyboardShouldPersistTaps="handled" focusScroll={false} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: keyboardOpen ? 380 : 28, gap: 20 }}>
+            <View className="flex-1">
+            <KeyboardAwareScrollView
+                ref={scrollRef}
+                className="flex-1"
+                keyboardShouldPersistTaps="handled"
+                focusScroll={false}
+                scrollEventThrottle={32}
+                onScroll={(e) => {
+                    if (step !== 4 || progressBottom.current === null) return;
+                    const pinned = e.nativeEvent.contentOffset.y > triageTop.current + progressBottom.current - 8;
+                    setProgressPinned((prev) => (prev === pinned ? prev : pinned));
+                }}
+                contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: keyboardOpen ? 380 : 28, gap: 20 }}>
                     <Timeline steps={STEP_KEYS.map((key) => ({ key, label: t(`towing.steps.${key}`) }))} current={step - 1} gap={20} flush />
                     {restored ? (
                         // The whole note is the button: a big target, with a chevron.
@@ -337,10 +354,18 @@ export default function TowingRequestScreen() {
                         />
                     ) : null}
                     {step === 4 ? (
-                        <TriageStep draft={draft} patch={patch} photos={photos} onAddPhoto={addPhoto} onRemovePhoto={(i) => setPhotos((prev) => prev.filter((_, idx) => idx !== i))} />
+                        <View onLayout={(e) => { triageTop.current = e.nativeEvent.layout.y; }}>
+                            <TriageStep draft={draft} patch={patch} photos={photos} onAddPhoto={addPhoto} onRemovePhoto={(i) => setPhotos((prev) => prev.filter((_, idx) => idx !== i))} onProgressLayout={(bottom) => { progressBottom.current = bottom; }} />
+                        </View>
                     ) : null}
                     {step === 5 ? <ReviewStep draft={draft} photoCount={photos.length} whenText={whenText} goTo={goTo} /> : null}
             </KeyboardAwareScrollView>
+            {step === 4 && progressPinned ? (
+                <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, paddingHorizontal: 20, paddingTop: 14 }}>
+                    <TriageProgress triage={draft.triage} />
+                </View>
+            ) : null}
+            </View>
 
             <Footer
                 label={isReview ? (submitting ? uploadLabel || t('towing.review.sending') : t('towing.review.send')) : t('towing.next')}

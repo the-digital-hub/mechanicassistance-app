@@ -151,37 +151,50 @@ export function PlacesStep({
 /** One icon per question, so the list reads at a glance. */
 const TRIAGE_ICONS = { canMove: RotateCw, canShiftToNeutral: Cog, wheelsLocked: Lock, hasHeightRestriction: Warehouse, needsWinch: Mountain, isRolledOver: RefreshCcw, keysAvailable: KeyRound } as const;
 
+/** How far along the seven questions are: one segment per question, filled as each is answered. */
+export function TriageProgress({ triage }: { triage: TowingDraft['triage'] }) {
+    const { t } = useTranslation();
+    const done = TRIAGE_KEYS.filter((k) => triage[k] !== null).length;
+    return (
+        <View style={{ ...CARD_STYLE, padding: 14, gap: 10 }}>
+            <View className="flex-row items-center justify-between">
+                <Text className="font-outfit-bold" style={{ ...TYPE.option, color: SC.text }}>{t('towing.triage.progress', { done, total: TRIAGE_KEYS.length })}</Text>
+                {done === TRIAGE_KEYS.length ? <ShieldCheck size={20} color={SC.greenText} /> : null}
+            </View>
+            <View className="flex-row" style={{ gap: 5 }}>
+                {TRIAGE_KEYS.map((key) => (
+                    <View key={key} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: triage[key] !== null ? SC.blue : SC.blueSoft }} />
+                ))}
+            </View>
+        </View>
+    );
+}
+
 export function TriageStep({
     draft,
     patch,
     photos,
     onAddPhoto,
     onRemovePhoto,
+    onProgressLayout,
 }: {
     draft: TowingDraft;
     patch: Patch;
     photos: PendingAttachment[];
     onAddPhoto: (source: 'camera' | 'library') => void;
     onRemovePhoto: (index: number) => void;
+    /** Where the progress card ends inside this step (so the screen knows when it scrolled out of view). */
+    onProgressLayout?: (bottom: number) => void;
 }) {
     const { t } = useTranslation();
     const answer = (key: (typeof TRIAGE_KEYS)[number], value: boolean) => patch({ triage: { ...draft.triage, [key]: value } });
-    const done = TRIAGE_KEYS.filter((k) => draft.triage[k] !== null).length;
     return (
         <View style={{ gap: 18 }}>
             <StepHead eyebrow={towEyebrow(t, 4, 'triage')} title={t('towing.triage.title')} sub={t('towing.triage.sub')} />
 
-            {/* How far along: one segment per question, filled as each is answered. */}
-            <View style={{ ...CARD_STYLE, padding: 14, gap: 10 }}>
-                <View className="flex-row items-center justify-between">
-                    <Text className="font-outfit-bold" style={{ ...TYPE.option, color: SC.text }}>{t('towing.triage.progress', { done, total: TRIAGE_KEYS.length })}</Text>
-                    {done === TRIAGE_KEYS.length ? <ShieldCheck size={20} color={SC.greenText} /> : null}
-                </View>
-                <View className="flex-row" style={{ gap: 5 }}>
-                    {TRIAGE_KEYS.map((key) => (
-                        <View key={key} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: draft.triage[key] !== null ? SC.blue : SC.blueSoft }} />
-                    ))}
-                </View>
+            {/* How far along. The screen repeats it pinned to the top once this one is scrolled out of view. */}
+            <View onLayout={(e) => onProgressLayout?.(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
+                <TriageProgress triage={draft.triage} />
             </View>
 
             {TRIAGE_KEYS.map((key) => {

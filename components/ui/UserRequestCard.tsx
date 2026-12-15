@@ -152,7 +152,8 @@ export function UserRequestCard({
                 }
                 return {
                     label: t('dashboard.user.requestStatus.pending'),
-                    detail: t('dashboard.user.requestStatusDetail.pending'),
+                    // A tow is not looking for a technician: it looks for a tow provider.
+                    detail: t(assistanceType === 'towing' || type === 'towing' ? 'dashboard.user.requestStatusDetail.pendingTowing' : 'dashboard.user.requestStatusDetail.pending'),
                     bg: '#FEF3C7', color: '#B45309', dot: '#F59E0B',
                 };
         }

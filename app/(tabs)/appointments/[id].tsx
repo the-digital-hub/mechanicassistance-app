@@ -13,7 +13,7 @@ import { PartsApprovalCard } from '@/components/appointments/PartsApprovalCard';
 import { PartsRunCard } from '@/components/appointments/PartsRunCard';
 import { usePartsStage } from '@/components/appointments/usePartsStage';
 import { CancellationDisputeBanner } from '@/components/appointments/CancellationDisputeBanner';
-import { canCancelRequest, isWorkUnderway } from '@/components/appointments/CancelRequestLink';
+import { CancelConsequence, canCancel, cancelGoesToDispute } from '@/lib/appointments/cancelPolicy';
 import { CancellationModal } from '@/components/appointments/CancellationModal';
 import { MechanicAssistanceInfoTab } from '@/components/appointments/MechanicAssistanceInfoTab';
 import { HeadOutNextSteps, MechanicArrivalCard, PulseDot } from '@/components/appointments/MechanicArrivalCard';
@@ -309,6 +309,16 @@ export default function AppointmentDetailScreen() {
     // Technician: what the extra time is worth to them. The server sends the technician's total (`budget`,
     // which already includes it) and what the call alone paid (`providerBreakdown.total`, the snapshot);
     // the difference is the extension, already net of the platform fee. Nothing is computed from a rate.
+    // What cancelling does here, as the server says it (the same rules it applies): the app does not guess it from the status. A backend
+    // that does not send it leaves the status rule in charge.
+    const [cancelConsequence, setCancelConsequence] = React.useState<CancelConsequence | null>(null);
+    React.useEffect(() => {
+        if (!appointment?.id || appointment.source !== 'appointment') return;
+        let cancelled = false;
+        appointmentDAO.getCancelConsequence(appointment.id).then((c) => { if (!cancelled) setCancelConsequence(c); });
+        return () => { cancelled = true; };
+    }, [appointment?.id, appointment?.source, appointment?.status]);
+    const cancelSubject = { status: appointment?.status, cancelConsequence };
     const [callPayout, setCallPayout] = React.useState<number | null>(null);
     React.useEffect(() => {
         if (isUserRole || !isVideoCall || videoAddedMinutes <= 0 || !appointment?.id) return;
@@ -1178,7 +1188,7 @@ export default function AppointmentDetailScreen() {
                                 <RequestIdRow
                                     id={appointment.id}
                                     refCode={appointment.refCode}
-                                    onCancel={canCancelRequest(appointment.status) ? () => setShowCancelModal(true) : undefined}
+                                    onCancel={canCancel(cancelSubject) ? () => setShowCancelModal(true) : undefined}
                                 />
                             </View>
                         ) : (
@@ -1533,9 +1543,9 @@ export default function AppointmentDetailScreen() {
                                     <RequestIdRow
                                         id={appointment.id}
                                         refCode={appointment.refCode}
-                                        cancelAppointmentId={canCancelRequest(appointment.status) ? appointment.id : undefined}
+                                        cancelAppointmentId={canCancel(cancelSubject) ? appointment.id : undefined}
                                         scheduled={appointment.type === 'scheduled'}
-                                        working={isWorkUnderway(appointment.status)}
+                                        working={cancelGoesToDispute(cancelSubject)}
                                     />
                                 </View>
                             )}
@@ -1588,7 +1598,7 @@ export default function AppointmentDetailScreen() {
             <CancellationModal
                 visible={showCancelModal}
                 departedAt={departedAt}
-                freeCancelUntil={appointment?.freeCancelUntil}
+                freeCancelUntil={appointment?.freeCancelUntil ?? cancelConsequence?.freeUntil}
                 onClose={() => setShowCancelModal(false)}
                 onConfirm={() => {
                     setShowCancelModal(false);

@@ -29,6 +29,7 @@ import { useCountdown } from '@/hooks/useCountdown';
 import { chatAvailability } from '@/lib/chat/chatAvailability';
 import { InfoRows } from '@/components/ui/CardInfoRows';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
+import { cancelAction } from '@/lib/appointments/cancelPolicy';
 import { isTowingRequest } from '@/lib/towing/offers';
 import { isRemoteAddress, localizedAddress } from '@/lib/ui/remoteAddress';
 import { vehicleName } from '@/lib/vehicle';
@@ -164,6 +165,8 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
 
     const state = getCardState(appointment);
     const isPast = isPastState(state);
+    // The same rule as the detail: awaiting confirmation / disputed have their own flow; a technician's unanswered offer is withdrawn, not cancelled.
+    const cancelKind = cancelAction(appointment, user?.role === 'mechanic');
     // A canceled job has no detail screen to open: its card and CTA stay inert.
     const isCanceled = state === 'canceled';
     // The owner's scheduled request that already has quotes says so, in green: it is waiting for their answer, not for providers.
@@ -408,7 +411,10 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
                 <Text className="font-outfit-bold text-[12px] uppercase" style={{ color: status.title, letterSpacing: 0.8 }}>
                     {quotesReceived > 0
                         ? t('appointments.list.card.status.quotesReceived', { count: quotesReceived })
-                        : t(`appointments.list.card.status.${stateTextKey(state, isMechanic)}`)}
+                        // A tow is not waiting for a technician: it waits for a tow provider.
+                        : state === 'pending' && !isMechanic && isTowingRequest(appointment)
+                            ? t('appointments.list.card.status.pendingTowing')
+                            : t(`appointments.list.card.status.${stateTextKey(state, isMechanic)}`)}
                 </Text>
             </View>
                 </>
@@ -516,7 +522,7 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
 
             {/* Footer: id + cancel, the same row everywhere */}
             {/* Once the service is finished (waiting for the customer, or disputed) there is nothing left to cancel: only the code. */}
-            <RequestIdRow id={appointment.id} refCode={appointment.refCode} onCancel={!isPast && state !== 'awaitingConfirmation' && state !== 'disputed' ? guardPress(() => onCancel(appointment.id)) : undefined} style={{ marginTop: 10 }} />
+            <RequestIdRow id={appointment.id} refCode={appointment.refCode} onCancel={!isPast && cancelKind ? guardPress(() => onCancel(appointment.id)) : undefined} cancelLabel={cancelKind === 'withdraw' ? t('appointments.list.card.withdrawOffer') : undefined} style={{ marginTop: 10 }} />
         </TouchableOpacity>
     );
 }

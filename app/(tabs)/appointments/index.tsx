@@ -20,6 +20,9 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Modal, Text, TouchableOpacity, View } from 'react-native';
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
 import { TYPE } from '@/lib/ui/type';
+import { appAlert } from '@/lib/ui/appAlert';
+import { ApiError } from '@/lib/api/types';
+import { cancelAction } from '@/lib/appointments/cancelPolicy';
 
 /** How many appointments a page of the list holds. */
 const PAGE_SIZE = 15;
@@ -27,7 +30,7 @@ const PAGE_SIZE = 15;
 export default function AppointmentsScreen() {
   const tabInset = useTabBarInset();
     const { t } = useTranslation();
-    const { appointments: allAppointments, getUpcoming, getPendingApproval, getPast, refresh } = useAppointments();
+    const { appointments: allAppointments, getUpcoming, getPendingApproval, getPast, refresh, withdrawOffer } = useAppointments();
     const router = useRouter();
     const { user } = useUser();
     const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
@@ -41,6 +44,8 @@ export default function AppointmentsScreen() {
     const [filters, setFilters] = useState<AppointmentFilters>(DEFAULT_FILTERS);
     const [cancelModalVisible, setCancelModalVisible] = useState(false);
     const [selectedAppointmentId, setSelectedAppointmentId] = useState<string | null>(null);
+    // A technician's offer the owner has not answered is withdrawn (the request stays open), not cancelled.
+    const [withdrawing, setWithdrawing] = useState(false);
     const { hidden, hide } = useHiddenAppointments(user?.id);
     const [removeId, setRemoveId] = useState<string | null>(null);
 
@@ -111,12 +116,24 @@ export default function AppointmentsScreen() {
             : t('appointments.list.badgeStatus.caughtUp');
 
     const handleCancelRequest = (id: string) => {
+        const item = allAppointments.find((a) => a.id === id);
+        setWithdrawing(!!item && cancelAction(item, user?.role === 'mechanic') === 'withdraw');
         setSelectedAppointmentId(id);
         setCancelModalVisible(true);
     };
 
-    const confirmCancel = () => {
+    const confirmCancel = async () => {
         setCancelModalVisible(false);
+        if (selectedAppointmentId && withdrawing) {
+            try {
+                await withdrawOffer(selectedAppointmentId);
+            } catch (error) {
+                // The server's reason (the owner already answered, for one) tells what happened; the list is already reloaded.
+                const reason = error instanceof ApiError ? error.message : '';
+                appAlert(t('appointments.list.withdrawFailedTitle'), [t('appointments.list.withdrawFailed'), reason].filter(Boolean).join('\n\n'), undefined, { tone: 'danger' });
+            }
+            return;
+        }
         if (selectedAppointmentId) {
             router.push({
                 pathname: '/appointments/cancel-reason' as any,
@@ -272,9 +289,9 @@ export default function AppointmentsScreen() {
                             <X size={32} color="#CF6B6B" />
                         </View>
 
-                        <Text className="text-xl font-outfit-bold text-blue-900 mb-2">{t('appointments.list.cancelModalTitle')}</Text>
+                        <Text className="text-xl font-outfit-bold text-blue-900 mb-2">{t(withdrawing ? 'appointments.list.withdrawModalTitle' : 'appointments.list.cancelModalTitle')}</Text>
                         <Text className="text-gray-500 text-center font-outfit-regular mb-6">
-                            {t('appointments.list.cancelModalMessage')}
+                            {t(withdrawing ? 'appointments.list.withdrawModalMessage' : 'appointments.list.cancelModalMessage')}
                         </Text>
 
                         <View className="w-full" style={{ gap: 8 }}>
@@ -282,7 +299,7 @@ export default function AppointmentsScreen() {
                                 style={{ minHeight: 52, borderRadius: 14, backgroundColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center' }}
                                 onPress={confirmCancel}
                             >
-                                <Text className="text-center font-outfit-bold text-white" style={{ fontSize: 16 }}>{t('appointments.list.yesCancel')}</Text>
+                                <Text className="text-center font-outfit-bold text-white" style={{ fontSize: 16 }}>{t(withdrawing ? 'appointments.list.yesWithdraw' : 'appointments.list.yesCancel')}</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                                 style={{ minHeight: 52, borderRadius: 14, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}

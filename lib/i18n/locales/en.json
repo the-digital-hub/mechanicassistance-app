@@ -348,6 +348,7 @@
       },
       "requestStatusDetail": {
         "pending": "Looking for a technician",
+        "pendingTowing": "Looking for a tow provider",
         "offered": "Technician found",
         "accepted": "Technician assigned",
         "acceptedShop": "Repair shop assigned",
@@ -1304,6 +1305,11 @@
       "waitingForMechanic": "Waiting for technician",
       "mechanicOffered": "Service offered",
       "tapToViewOffer": "Tap to view offer",
+      "withdrawModalTitle": "Withdraw your offer?",
+      "withdrawModalMessage": "Your offer will be removed. The request stays open for other technicians.",
+      "yesWithdraw": "Yes, withdraw",
+      "withdrawFailedTitle": "Not withdrawn",
+      "withdrawFailed": "We could not withdraw your offer.",
       "cancelModalTitle": "Cancel Request",
       "cancelModalMessage": "Are you sure you'd like to cancel this request?",
       "no": "No",
@@ -1312,6 +1318,7 @@
         "statusLabel": "Status",
         "status": {
           "pending": "Waiting for technician",
+          "pendingTowing": "Waiting for tow provider",
           "pendingHint": "We're looking for a technician",
           "offered": "Service offered",
           "offeredHint": "Tap to view offer",
@@ -1350,7 +1357,8 @@
           "immediate": "Immediate Assistance",
           "scheduled": "Scheduled Assistance",
           "videocall": "Video Call Assistance",
-          "witness": "Accident Assistance"
+          "witness": "Accident Assistance",
+        "towing": "Towing"
         },
         "title": {
           "pending": "Pending – Pending",
@@ -1377,6 +1385,7 @@
         "budget": "Budget: {{amount}}",
         "paid": "Paid: {{amount}}",
         "message": "Message",
+        "withdrawOffer": "Withdraw offer",
         "cancelRequest": "Cancel request",
         "rows": {
           "issue": "Issue",
@@ -5133,8 +5142,8 @@
     },
     "places": {
       "eyebrow": "PLACES",
-      "title": "Where is it, and where does it go?",
-      "sub": "The exact pickup point is shared only with the provider you choose.",
+      "title": "Pickup and destination",
+      "sub": "Confirm where the vehicle is and where it should be delivered. The exact pickup point is shared only with the provider you select.",
       "pickup": "Pickup",
       "current": "Use my current location",
       "currentSub": "Where this phone is right now",

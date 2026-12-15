@@ -348,6 +348,7 @@
       },
       "requestStatusDetail": {
         "pending": "Buscando mecánico",
+        "pendingTowing": "Buscando proveedor de grúa",
         "offered": "Mecánico encontrado",
         "accepted": "Mecánico asignado",
         "acceptedShop": "Taller asignado",
@@ -1305,6 +1306,11 @@
       "waitingForMechanic": "Esperando mecánico",
       "mechanicOffered": "Servicio ofertado",
       "tapToViewOffer": "Tocá para ver la oferta",
+      "withdrawModalTitle": "¿Retirar tu oferta?",
+      "withdrawModalMessage": "Tu oferta se quitará. El pedido sigue abierto para otros técnicos.",
+      "yesWithdraw": "Sí, retirar",
+      "withdrawFailedTitle": "No se retiró",
+      "withdrawFailed": "No pudimos retirar tu oferta.",
       "cancelModalTitle": "Cancelar solicitud",
       "cancelModalMessage": "¿Estás seguro de que querés cancelar esta solicitud?",
       "no": "No",
@@ -1313,6 +1319,7 @@
         "statusLabel": "Estado",
         "status": {
           "pending": "Esperando mecánico",
+          "pendingTowing": "Esperando proveedor de grúa",
           "pendingHint": "Estamos buscando un mecánico",
           "offered": "Servicio ofertado",
           "offeredHint": "Tocá para ver la oferta",
@@ -1351,7 +1358,8 @@
           "immediate": "Asistencia inmediata",
           "scheduled": "Asistencia agendada",
           "videocall": "Asistencia por videollamada",
-          "witness": "Asistencia por accidente"
+          "witness": "Asistencia por accidente",
+        "towing": "Grúa"
         },
         "title": {
           "pending": "Pendiente – Pendiente",
@@ -1378,6 +1386,7 @@
         "budget": "Presupuesto: {{amount}}",
         "paid": "Pagado: {{amount}}",
         "message": "Mensaje",
+        "withdrawOffer": "Retirar oferta",
         "cancelRequest": "Cancelar solicitud",
         "rows": {
           "issue": "Problema",
@@ -5134,8 +5143,8 @@
     },
     "places": {
       "eyebrow": "LUGARES",
-      "title": "¿Dónde está y a dónde va?",
-      "sub": "El punto exacto de retiro se comparte solo con el proveedor que elijas.",
+      "title": "Retiro y destino",
+      "sub": "Confirmá dónde está el vehículo y adónde debe entregarse. El punto exacto de retiro se comparte únicamente con el proveedor que selecciones.",
       "pickup": "Retiro",
       "current": "Usar mi ubicación actual",
       "currentSub": "Donde está este teléfono ahora",

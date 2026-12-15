@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { TYPE } from '@/lib/ui/type';
 import { appAlert } from '@/lib/ui/appAlert';
+import { ApiError } from '@/lib/api/types';
 
 /** The technician's reasons for dropping a job. */
 const TECHNICIAN_REASON_IDS = [
@@ -73,9 +74,10 @@ export default function CancelReasonScreen() {
             // stack in React Navigation 8, so it left this screen underneath, and the next tap on the tab could show it again.
             setDone(true);
             router.dismissTo('/(tabs)/appointments');
-        } catch {
-            // Stay here: the request is still active, and the person has to know it (and can try again).
-            appAlert(t('appointments.cancelReason.failedTitle'), t('appointments.cancelReason.failed'), undefined, { tone: 'danger' });
+        } catch (error) {
+            // Stay here: the request is still active, and the person has to know it (and can try again). The server's reason goes under the message.
+            const reason = error instanceof ApiError ? error.message : '';
+            appAlert(t('appointments.cancelReason.failedTitle'), [t('appointments.cancelReason.failed'), reason].filter(Boolean).join('\n\n'), undefined, { tone: 'danger' });
         } finally {
             setSubmitting(false);
         }
