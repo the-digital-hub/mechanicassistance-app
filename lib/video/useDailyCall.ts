@@ -5,6 +5,12 @@ import Daily, {
 import { type CallMessage, parseCallMessage } from '@/lib/video/callMessages';
 import type { TranscriptLine } from '@/lib/video/transcriptStore';
 
+/**
+ * How long Deepgram waits in silence before closing a caption line (Daily passes `endpointing` straight to it; its docs
+ * do not say the default or the unit, so it is left unset). Try a lower number here to get captions sooner.
+ */
+export const TRANSCRIPTION_ENDPOINTING: number | boolean | undefined = undefined;
+
 export type CallState = 'idle' | 'joining' | 'joined' | 'error';
 
 /** Daily's reading of this phone's connection; only `warning` and `bad` are worth telling the user. */
@@ -37,9 +43,15 @@ export interface UseDailyCall {
   usingBackCamera: boolean;
 }
 
-export function useDailyCall(options?: { onTranscriptLine?: (line: TranscriptLine) => void }): UseDailyCall {
+export function useDailyCall(options?: {
+  onTranscriptLine?: (line: TranscriptLine) => void;
+  /** Each caption line the moment it arrives (before any render). */
+  onCaption?: (caption: { id: string; text: string; mine: boolean }) => void;
+}): UseDailyCall {
   const onLineRef = useRef(options?.onTranscriptLine);
   onLineRef.current = options?.onTranscriptLine;
+  const onCaptionRef = useRef(options?.onCaption);
+  onCaptionRef.current = options?.onCaption;
   const callRef = useRef<DailyCall | null>(null);
   const [callState, setCallState] = useState<CallState>('idle');
   const [localParticipant, setLocalParticipant] = useState<DailyParticipant | null>(null);
@@ -108,6 +120,8 @@ export function useDailyCall(options?: { onTranscriptLine?: (line: TranscriptLin
       const mine = e?.participantId === local;
       const id = `${e?.participantId ?? ''}:${String(e?.timestamp ?? Date.now())}`;
       setCaption({ id, text, mine });
+      // Straight to the listener (the translation asks for the line now, not after a render).
+      onCaptionRef.current?.({ id, text, mine });
       const speaker = Object.values(everyone).find((p) => p.session_id === e?.participantId);
       onLineRef.current?.({ id, speaker: mine ? 'me' : 'other', name: speaker?.user_name ?? '', text, at: Date.now(), speakerId: speaker?.user_id });
     });
@@ -176,7 +190,7 @@ export function useDailyCall(options?: { onTranscriptLine?: (line: TranscriptLin
     const call = callRef.current;
     if (!call) return false;
     setCaptionsError(false);
-    try { call.startTranscription(language ? { language } : undefined); return true; } catch { setCaptionsError(true); return false; }
+    try { call.startTranscription(language || TRANSCRIPTION_ENDPOINTING !== undefined ? { ...(language ? { language } : {}), ...(TRANSCRIPTION_ENDPOINTING !== undefined ? { endpointing: TRANSCRIPTION_ENDPOINTING } : {}) } : undefined); return true; } catch { setCaptionsError(true); return false; }
   }, []);
 
   const stopCaptions = useCallback(() => {

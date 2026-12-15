@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 
 /** The last line said, as a caption over the picture; it fades away after a few seconds of silence. */
-export function CaptionsBar({ caption, translated }: { caption: { id: string; text: string; mine: boolean } | null; /** The line in the reader's language, when translation is on and it has arrived. */ translated?: string | null }) {
+export function CaptionsBar({ caption, translated, translating }: { caption: { id: string; text: string; mine: boolean } | null; /** The line in the reader's language, when translation is on and it has arrived. */ translated?: string | null; /** Its translation is on the way: shows dots until it lands. */ translating?: boolean }) {
     const [visibleId, setVisibleId] = React.useState<string | null>(null);
     React.useEffect(() => {
         if (!caption) return;
@@ -18,6 +18,11 @@ export function CaptionsBar({ caption, translated }: { caption: { id: string; te
                     <>
                         <Text className="font-outfit-medium" style={{ fontSize: 16, lineHeight: 22, color: '#FFFFFF', textAlign: 'center' }} testID="call-caption-translated">{translated}</Text>
                         <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 19, color: '#AAB6D3', textAlign: 'center', marginTop: 2 }}>{caption.text}</Text>
+                    </>
+                ) : translating ? (
+                    <>
+                        <Text className="font-outfit-medium" style={{ fontSize: 16, lineHeight: 22, color: '#FFFFFF', textAlign: 'center' }}>{caption.text}</Text>
+                        <Text className="font-outfit-regular" style={{ fontSize: 16, lineHeight: 20, color: '#AAB6D3', textAlign: 'center', marginTop: 2 }} testID="call-caption-translating">…</Text>
                     </>
                 ) : (
                     <Text className="font-outfit-medium" style={{ fontSize: 16, lineHeight: 22, color: caption.mine ? '#BFD2FF' : '#FFFFFF', textAlign: 'center' }}>{caption.text}</Text>
