@@ -5093,6 +5093,183 @@
     },
     "cancelNote": "Cancelling before the provider heads out releases the held amount. After that, the hold stays and support decides how much is charged."
   },
+  "towing": {
+    "title": "Request a tow",
+    "requestTitle": "Towing",
+    "next": "Continue",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "(optional)",
+    "startOver": "Start over",
+    "draftRestored": "We kept what you had entered.",
+    "steps": {
+      "vehicle": "Vehicle",
+      "places": "Places",
+      "triage": "Vehicle state",
+      "review": "Review"
+    },
+    "vehicle": {
+      "eyebrow": "VEHICLE",
+      "title": "Which vehicle needs a tow?",
+      "sub": "Pick the vehicle. The mileage is optional."
+    },
+    "when": {
+      "label": "Towing Modality",
+      "now": "Immediate Tow",
+      "nowSub": "Request urgent towing quotes from available providers.",
+      "later": "Scheduled Tow",
+      "laterSub": "Request towing quotes for a scheduled date and time window.",
+      "day": "Day",
+      "time": "Start time",
+      "selectTime": "Select a time",
+      "sameDayNote": "For today, pick a time at least an hour from now.",
+      "laterNote": "Providers quote for that day and time.",
+      "today": "today",
+      "desc": "Select whether you need an immediate tow or a scheduled tow."
+    },
+    "places": {
+      "eyebrow": "PLACES",
+      "title": "Where is it, and where does it go?",
+      "sub": "The exact pickup point is shared only with the provider you choose.",
+      "pickup": "PICKUP",
+      "current": "Use my current location",
+      "currentSub": "Where this phone is right now",
+      "searchPickup": "Search another address",
+      "saveAddress": "Save an address for next time",
+      "destination": "DESTINATION",
+      "knownDestination": "I know where to take it",
+      "knownDestinationSub": "A repair shop, your home or another address.",
+      "tbd": "Decide on the scene",
+      "tbdSub": "Agree the destination with the driver when they arrive.",
+      "searchDestination": "Search the destination address",
+      "tbdNote": "With the destination decided on the scene, the quote is not final: extra miles may be charged only if you agree to them first.",
+      "noCoords": "We could not place that address on the map. Search for it instead.",
+      "permissionDenied": "Allow location to use where you are now, or search an address.",
+      "unavailable": "We could not get your location. Try again or search an address.",
+      "currentLocation": "Current location",
+      "locationFailed": "We could not read your location."
+    },
+    "triage": {
+      "eyebrow": "VEHICLE STATE",
+      "title": "Tell the driver what to expect",
+      "sub": "Seven quick questions so the right truck comes with the right equipment.",
+      "canMove": {
+        "q": "Do all 4 wheels roll freely?",
+        "hint": "If it can be pushed or rolled.",
+        "short": "Rolls freely"
+      },
+      "canShiftToNeutral": {
+        "q": "Does it shift into neutral?",
+        "hint": "The gear lever moves out of park.",
+        "short": "Shifts to neutral"
+      },
+      "wheelsLocked": {
+        "q": "Are the wheels or steering locked?",
+        "hint": "After a crash, or with a seized brake.",
+        "short": "Wheels or steering locked"
+      },
+      "hasHeightRestriction": {
+        "q": "Is it underground or under a low roof?",
+        "hint": "Less than 7 ft (2.1 m) of clearance.",
+        "short": "Low clearance"
+      },
+      "needsWinch": {
+        "q": "Is it off the road or does it need a winch?",
+        "hint": "In a ditch, mud, snow or off the pavement.",
+        "short": "Needs a winch"
+      },
+      "isRolledOver": {
+        "q": "Has the vehicle rolled over?",
+        "hint": "On its side or on its roof.",
+        "short": "Rolled over"
+      },
+      "keysAvailable": {
+        "q": "Are the keys with the vehicle?",
+        "hint": "Someone can hand them to the driver.",
+        "short": "Keys available"
+      },
+      "notesTitle": "Anything else the driver should know?",
+      "notesPlaceholder": "Access, gate code, a low bumper, a loaded trailer…",
+      "photosTitle": "Photos",
+      "photosSub": "Up to {{count}}. They help the provider bring the right truck.",
+      "takePhoto": "Take a photo",
+      "fromLibrary": "From library",
+      "removePhoto": "Remove photo"
+    },
+    "review": {
+      "eyebrow": "REVIEW",
+      "title": "Check your request",
+      "sub": "Providers near you will send their quotes.",
+      "vehicle": "VEHICLE",
+      "when": "WHEN",
+      "pickup": "PICKUP",
+      "destination": "DESTINATION",
+      "destinationTbd": "To be decided on the scene",
+      "answers": "VEHICLE STATE",
+      "notes": "NOTES",
+      "photos": "PHOTOS",
+      "photoCount_one": "{{count}} photo",
+      "photoCount_other": "{{count}} photos",
+      "none": "None",
+      "noChargeTitle": "No automatic charges.",
+      "noChargeBody": "You only authorize the payment when you pick a quote.",
+      "uploading": "Uploading photo {{current}} of {{total}}…",
+      "sending": "Sending…",
+      "send": "Request quotes"
+    },
+    "errors": {
+      "balanceTitle": "Unpaid balance",
+      "balanceMessage": "You have a balance to pay before requesting a new service.",
+      "sessionExpiredTitle": "Session expired",
+      "sessionExpiredMessage": "Sign in again to send your request.",
+      "sendFailedTitle": "We could not send it",
+      "sendFailedMessage": "Check your connection and try again."
+    },
+    "offers": {
+      "title": "Tow quotes",
+      "provider": "Tow provider",
+      "eta": "Arrival",
+      "service": "Tow",
+      "fees": "Service fee",
+      "taxes": "Taxes",
+      "total": "Total",
+      "change": "Change",
+      "verified": "Verified",
+      "fixed": "FIXED PRICE",
+      "distance": "BY DISTANCE",
+      "totalPending": "The total is not available yet",
+      "totalIncludes": "Total, fees and taxes included",
+      "select": "Select this quote",
+      "cannotSelect": "You can pick this quote once the final total is calculated.",
+      "distanceNote": "Estimated, not final: {{base}} covers {{miles}} miles, then {{perMile}} for each extra mile.",
+      "waiting": "Waiting for quotes…",
+      "waitingSub": "We are notifying tow providers near you. Their quotes show up here as they arrive.",
+      "quotesIn_one": "{{count}} quote received",
+      "quotesIn_other": "{{count}} quotes received",
+      "compareSub": "Compare them and pick the one you prefer. The cheapest total comes first.",
+      "cancelled": "Request cancelled",
+      "cancelRequest": "Cancel request",
+      "cancelTitle": "Cancel the request?",
+      "cancelMessage": "Providers will stop quoting and nothing is charged.",
+      "cancelKeep": "Keep it",
+      "cancelConfirm": "Cancel request",
+      "retry": "Retry",
+      "errors": {
+        "generic": "Something went wrong. Try again.",
+        "load": "We could not load your quotes.",
+        "priceChanged": "The total changed. Check it and confirm again.",
+        "gone": "That quote is no longer available.",
+        "funds": "There is not enough balance. Use a card or add funds."
+      },
+      "pay": {
+        "eyebrow": "CONFIRM",
+        "title": "Confirm your tow",
+        "sub": "Review what you pay before dispatching the truck.",
+        "hold": "The amount is held on your card now and charged only when you confirm the delivery.",
+        "confirm": "Confirm and dispatch · {{total}}"
+      }
+    }
+  },
   "scheduledOffers": {
     "title": "Offers",
     "eyebrow": "OFFERS",

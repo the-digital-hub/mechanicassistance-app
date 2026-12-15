@@ -1,0 +1,313 @@
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Clock, CreditCard, ShieldCheck, Star, Truck } from 'lucide-react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+
+import { CARD_STYLE, Footer, Note, SC, StepHead, WizardHeader } from '@/components/scheduled/ui';
+import { ChangeBadge } from '@/components/ui/ChangeBadge';
+import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
+import { useSocket } from '@/context/SocketContext';
+import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
+import type { AssistanceRequest, MarketplaceOffer } from '@/lib/dao/interfaces';
+import { apiErrorCode, RETURN_TO_BACK } from '@/lib/payments/cardRequired';
+import { usePaymentChoice } from '@/lib/payments/usePaymentChoice';
+import { refLabel } from '@/lib/refCode';
+import { offerErrorAction } from '@/lib/scheduled/offers';
+import { canSelectTow, distanceTerms, etaText, money, openOffersByTotal, quoteKind, totalOf } from '@/lib/towing/offers';
+import { appAlert } from '@/lib/ui/appAlert';
+import { TYPE } from '@/lib/ui/type';
+
+/** Until the backend pushes `offer_created`, the quotes are read again every 8 seconds while this screen is on. */
+const POLL_MS = 8000;
+
+/**
+ * Towing, vehicle owner: the quotes of the tow providers as they arrive, one to pick, and the payment authorization.
+ * The price shown is only the `customerTotal` the backend calculated; a quote without one cannot be picked.
+ */
+export default function TowingOffersScreen() {
+    const { t } = useTranslation();
+    const router = useRouter();
+    const { requestId } = useLocalSearchParams<{ requestId: string }>();
+
+    const [request, setRequest] = useState<AssistanceRequest | null>(null);
+    const [offers, setOffers] = useState<MarketplaceOffer[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
+    const [chosenId, setChosenId] = useState<string | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [now, setNow] = useState(() => new Date());
+    const [cardModal, setCardModal] = useState(false);
+    const [notice, setNotice] = useState<string | null>(null);
+    const { lastMessage } = useSocket();
+
+    const load = useCallback(async () => {
+        if (!requestId) return;
+        try {
+            const [req, list] = await Promise.all([assistanceDAO.getById(requestId), assistanceDAO.getOffers(requestId)]);
+            setRequest(req);
+            setOffers(list);
+            setFailed(false);
+        } catch (error) {
+            console.error('Failed to load the towing quotes:', error);
+            setFailed(true);
+        } finally {
+            setLoading(false);
+            setNow(new Date());
+        }
+    }, [requestId]);
+
+    useFocusEffect(
+        useCallback(() => {
+            load();
+            const id = setInterval(load, POLL_MS);
+            return () => clearInterval(id);
+        }, [load]),
+    );
+
+    // Live: a provider answered or the request changed.
+    useEffect(() => {
+        if (lastMessage?.type !== 'assistance_update' || !requestId) return;
+        const payload = lastMessage.payload;
+        if (payload?.id === requestId || payload?.requestId === requestId) load();
+    }, [lastMessage, requestId, load]);
+
+    // A provider was chosen (here or elsewhere): the tow continues as an appointment.
+    useEffect(() => {
+        if (request?.status === 'accepted' && requestId) router.replace(`/(tabs)/appointments/${requestId}` as never);
+    }, [request?.status, requestId, router]);
+
+    const sorted = useMemo(() => openOffersByTotal(offers), [offers]);
+    const chosen = useMemo(() => offers.find((o) => o.id === chosenId) ?? null, [offers, chosenId]);
+    const chosenTotal = chosen ? totalOf(chosen) : null;
+    const payment = usePaymentChoice(chosenTotal);
+    const cancelled = request?.status === 'cancelled' || request?.status === 'canceled';
+
+    const back = () => {
+        if (chosenId) setChosenId(null);
+        else if (router.canGoBack()) router.back();
+        else router.replace('/(tabs)/dashboard');
+    };
+
+    const cancelRequest = () => {
+        if (!requestId) return;
+        appAlert(t('towing.offers.cancelTitle'), t('towing.offers.cancelMessage'), [
+            { text: t('towing.offers.cancelKeep'), style: 'cancel' },
+            {
+                text: t('towing.offers.cancelConfirm'),
+                style: 'destructive',
+                onPress: async () => {
+                    try {
+                        await assistanceDAO.updateStatus(requestId, '', 'cancelled');
+                        router.replace('/(tabs)/dashboard');
+                    } catch (error) {
+                        console.error('Failed to cancel the towing request:', error);
+                        appAlert(t('towing.offers.errors.generic'));
+                    }
+                },
+            },
+        ]);
+    };
+
+    const confirmSelect = async () => {
+        if (!requestId || !chosen || !chosen.customerTotal || chosenTotal === null || busy) return;
+        setBusy(true);
+        setNotice(null);
+        try {
+            if (payment.selectedId && payment.selectedId !== request?.paymentMethodId) {
+                await assistanceDAO.setPaymentMethod(requestId, payment.selectedId);
+            }
+            await assistanceDAO.selectOffer(requestId, chosen.id, chosen.customerTotal.amount);
+            router.replace(`/(tabs)/appointments/${requestId}` as never);
+        } catch (error) {
+            const code = apiErrorCode(error);
+            const action = offerErrorAction(code);
+            if (action === 'card') setCardModal(true);
+            else if (action === 'reload') {
+                await load();
+                setNotice(t('towing.offers.errors.priceChanged'));
+            } else if (action === 'list') {
+                await load();
+                setChosenId(null);
+                setNotice(t('towing.offers.errors.gone'));
+            } else if (action === 'funds') setNotice(t('towing.offers.errors.funds'));
+            else setNotice(t('towing.offers.errors.generic'));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const header = <WizardHeader title={t('towing.offers.title')} onBack={back} />;
+
+    if (loading) {
+        return (
+            <View className="flex-1" style={{ backgroundColor: SC.page }}>
+                {header}
+                <View className="flex-1" style={{ padding: 20 }}><SkeletonCards count={3} /></View>
+            </View>
+        );
+    }
+
+    if (failed && !request) {
+        return (
+            <View className="flex-1" style={{ backgroundColor: SC.page }}>
+                {header}
+                <View className="flex-1 items-center justify-center px-8" style={{ gap: 12 }}>
+                    <Text className="font-outfit-regular text-center" style={{ color: SC.muted }}>{t('towing.offers.errors.load')}</Text>
+                    <TouchableOpacity onPress={load}><Text className="font-outfit-bold" style={{ color: SC.blue }}>{t('towing.offers.retry')}</Text></TouchableOpacity>
+                </View>
+            </View>
+        );
+    }
+
+    // ── The quote picked: what is paid and with what ──
+    if (chosen && chosenTotal !== null && chosen.customerTotal) {
+        const ct = chosen.customerTotal;
+        const terms = distanceTerms(chosen);
+        return (
+            <View className="flex-1" style={{ backgroundColor: SC.page }}>
+                {header}
+                <ConfirmationModal
+                    visible={cardModal}
+                    title={t('requestAssistance.cardRequired.title')}
+                    message={t('requestAssistance.cardRequired.message')}
+                    icon={CreditCard}
+                    iconColor="#0047AB"
+                    confirmText={t('requestAssistance.cardRequired.confirm')}
+                    cancelText={t('requestAssistance.cardRequired.cancel')}
+                    onConfirm={() => {
+                        setCardModal(false);
+                        router.push({ pathname: '/payment-cards', params: { returnTo: RETURN_TO_BACK } });
+                    }}
+                    onClose={() => setCardModal(false)}
+                />
+                <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingTop: 32, gap: 16 }}>
+                    <StepHead eyebrow={t('towing.offers.pay.eyebrow')} title={t('towing.offers.pay.title')} sub={t('towing.offers.pay.sub')} />
+                    <View style={{ ...CARD_STYLE, padding: 16, gap: 10 }}>
+                        <Text className="font-outfit-bold" style={{ ...TYPE.group, color: SC.text }}>{chosen.providerName || t('towing.offers.provider')}</Text>
+                        {etaText(chosen) ? <Row label={t('towing.offers.eta')} value={etaText(chosen) as string} /> : null}
+                        <Row label={t('towing.offers.service')} value={money(ct.baseAmount)} />
+                        <Row label={t('towing.offers.fees')} value={money(ct.fees)} />
+                        {parseFloat(ct.taxes) > 0 ? <Row label={t('towing.offers.taxes')} value={money(ct.taxes)} /> : null}
+                        <View style={{ height: 1, backgroundColor: SC.borderSoft }} />
+                        <Row label={t('towing.offers.total')} value={money(ct.amount)} bold />
+                    </View>
+                    {terms ? <Note tone="amber">{t('towing.offers.distanceNote', { base: money(terms.base), miles: terms.includedMiles, perMile: money(terms.perMile) })}</Note> : null}
+                    {request?.towingDetails && typeof request.towingDetails !== 'string' && request.towingDetails.destinationTBD ? <Note tone="amber">{t('towing.places.tbdNote')}</Note> : null}
+                    <TouchableOpacity onPress={() => router.push({ pathname: '/payment-cards', params: { returnTo: RETURN_TO_BACK } })} style={{ ...CARD_STYLE, padding: 14 }} className="flex-row items-center" activeOpacity={0.8}>
+                        <CreditCard size={20} color={SC.blue} />
+                        <Text className="font-outfit-semibold flex-1" style={{ marginLeft: 10, color: SC.text }}>{payment.selectedLabel}</Text>
+                        <ChangeBadge label={t('towing.offers.change')} />
+                    </TouchableOpacity>
+                    <Note tone="blue">{t('towing.offers.pay.hold')}</Note>
+                    {notice ? <Note tone="amber">{notice}</Note> : null}
+                </ScrollView>
+                <Footer label={t('towing.offers.pay.confirm', { total: money(ct.amount) })} onPress={confirmSelect} loading={busy} disabled={!payment.selectedId} tone="confirm" />
+            </View>
+        );
+    }
+
+    // ── The list ──
+    return (
+        <View className="flex-1" style={{ backgroundColor: SC.page }}>
+            {header}
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 28, gap: 14 }}>
+                <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 18, padding: 18, gap: 10 }}>
+                    <View className="flex-row items-center" style={{ gap: 12 }}>
+                        <View className="items-center justify-center" style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.18)' }}>
+                            <Truck size={22} color="#FFFFFF" />
+                        </View>
+                        <View className="flex-1">
+                            <Text className="font-outfit-bold" style={{ ...TYPE.group, color: '#FFFFFF' }}>{cancelled ? t('towing.offers.cancelled') : sorted.length > 0 ? t('towing.offers.quotesIn', { count: sorted.length }) : t('towing.offers.waiting')}</Text>
+                            {request ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: '#DCE6FF' }}>{refLabel(request.refCode, request.id)}</Text> : null}
+                        </View>
+                    </View>
+                    {!cancelled ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: '#DCE6FF' }}>{sorted.length > 0 ? t('towing.offers.compareSub') : t('towing.offers.waitingSub')}</Text> : null}
+                </LinearGradient>
+
+                {notice ? <Note tone="amber">{notice}</Note> : null}
+
+                {sorted.map((offer) => (
+                    <OfferCard key={offer.id} offer={offer} selectable={canSelectTow(offer, now)} onSelect={() => { setNotice(null); setChosenId(offer.id); }} />
+                ))}
+
+                {!cancelled ? (
+                    <TouchableOpacity onPress={cancelRequest} activeOpacity={0.85} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 14, borderRadius: 14, backgroundColor: '#E6EAF2', marginTop: 6 }}>
+                        <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t('towing.offers.cancelRequest')}</Text>
+                    </TouchableOpacity>
+                ) : null}
+            </ScrollView>
+        </View>
+    );
+}
+
+function OfferCard({ offer, selectable, onSelect }: { offer: MarketplaceOffer; selectable: boolean; onSelect: () => void }) {
+    const { t } = useTranslation();
+    const total = totalOf(offer);
+    const terms = distanceTerms(offer);
+    const kind = quoteKind(offer);
+    const eta = etaText(offer);
+    return (
+        <View style={{ ...CARD_STYLE, padding: 16, gap: 10 }} testID={`tow-offer-${offer.id}`}>
+            <View className="flex-row items-center justify-between" style={{ gap: 8 }}>
+                <View className="flex-1" style={{ gap: 4 }}>
+                    <Text className="font-outfit-bold" style={{ ...TYPE.group, color: SC.text }} numberOfLines={1}>{offer.providerName || t('towing.offers.provider')}</Text>
+                    <View className="flex-row items-center" style={{ gap: 8 }}>
+                        {offer.providerVerified ? (
+                            <View className="flex-row items-center" style={{ gap: 4 }}>
+                                <ShieldCheck size={14} color={SC.greenText} />
+                                <Text className="font-outfit-semibold" style={{ ...TYPE.caption, color: SC.greenText }}>{t('towing.offers.verified')}</Text>
+                            </View>
+                        ) : null}
+                        {offer.providerRating ? (
+                            <View className="flex-row items-center" style={{ gap: 3 }}>
+                                <Star size={13} color="#F5A623" fill="#F5A623" />
+                                <Text className="font-outfit-semibold" style={{ ...TYPE.caption, color: SC.muted }}>{offer.providerRating.toFixed(1)}</Text>
+                            </View>
+                        ) : null}
+                    </View>
+                </View>
+                {kind !== 'other' ? (
+                    <View className="rounded-full" style={{ paddingHorizontal: 10, paddingVertical: 4, backgroundColor: SC.blueSoft }}>
+                        <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.6, color: SC.blue }}>{t(kind === 'fixed' ? 'towing.offers.fixed' : 'towing.offers.distance')}</Text>
+                    </View>
+                ) : null}
+            </View>
+
+            <View className="flex-row items-end justify-between">
+                <View>
+                    <Text className="font-outfit-bold" style={{ fontSize: 28, letterSpacing: -0.6, color: total === null ? SC.mutedLight : SC.text }}>{total === null ? '—' : money(total)}</Text>
+                    <Text className="font-outfit-regular" style={{ ...TYPE.caption, color: SC.muted }}>{total === null ? t('towing.offers.totalPending') : t('towing.offers.totalIncludes')}</Text>
+                </View>
+                {eta ? (
+                    <View className="flex-row items-center" style={{ gap: 6 }}>
+                        <Clock size={16} color={SC.blue} />
+                        <Text className="font-outfit-bold" style={{ ...TYPE.option, color: SC.text }}>{eta}</Text>
+                    </View>
+                ) : null}
+            </View>
+
+            {terms ? (
+                <Note tone="amber">{t('towing.offers.distanceNote', { base: money(terms.base), miles: terms.includedMiles, perMile: money(terms.perMile) })}</Note>
+            ) : null}
+            {total === null ? <Note tone="amber">{t('towing.offers.cannotSelect')}</Note> : null}
+
+            <TouchableOpacity onPress={onSelect} disabled={!selectable} activeOpacity={0.85} accessibilityRole="button" accessibilityState={{ disabled: !selectable }} style={{ opacity: selectable ? 1 : 0.5 }} testID={`tow-select-${offer.id}`}>
+                <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 14, alignItems: 'center' }}>
+                    <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#FFFFFF' }}>{t('towing.offers.select')}</Text>
+                </LinearGradient>
+            </TouchableOpacity>
+        </View>
+    );
+}
+
+function Row({ label, value, bold }: { label: string; value: string; bold?: boolean }) {
+    return (
+        <View className="flex-row items-center justify-between">
+            <Text className={bold ? 'font-outfit-bold' : 'font-outfit-regular'} style={{ ...TYPE.body, color: bold ? SC.text : SC.muted }}>{label}</Text>
+            <Text className={bold ? 'font-outfit-bold' : 'font-outfit-semibold'} style={{ ...TYPE.body, color: SC.text }}>{value}</Text>
+        </View>
+    );
+}

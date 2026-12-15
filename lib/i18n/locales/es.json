@@ -5094,6 +5094,183 @@
     },
     "cancelNote": "Si cancelas antes de que el proveedor salga, se libera el monto retenido. Después, la retención se mantiene y soporte decide cuánto se cobra."
   },
+  "towing": {
+    "title": "Pedir una grúa",
+    "requestTitle": "Grúa",
+    "next": "Continuar",
+    "yes": "Sí",
+    "no": "No",
+    "optional": "(opcional)",
+    "startOver": "Empezar de nuevo",
+    "draftRestored": "Guardamos lo que habías cargado.",
+    "steps": {
+      "vehicle": "Vehículo",
+      "places": "Lugares",
+      "triage": "Estado",
+      "review": "Revisión"
+    },
+    "vehicle": {
+      "eyebrow": "VEHÍCULO",
+      "title": "¿Qué vehículo necesita grúa?",
+      "sub": "Elegí el vehículo. El kilometraje es opcional."
+    },
+    "when": {
+      "label": "Modalidad de grúa",
+      "now": "Grúa inmediata",
+      "nowSub": "Solicita cotizaciones urgentes de los prestadores de grúa disponibles.",
+      "later": "Grúa programada",
+      "laterSub": "Solicita cotizaciones de grúa para una fecha y franja horaria programada.",
+      "day": "Día",
+      "time": "Hora de inicio",
+      "selectTime": "Elegí una hora",
+      "sameDayNote": "Para hoy, elegí una hora al menos una hora a partir de ahora.",
+      "laterNote": "Los proveedores cotizan para ese día y esa hora.",
+      "today": "hoy",
+      "desc": "Selecciona si necesitas una grúa inmediata o programada."
+    },
+    "places": {
+      "eyebrow": "LUGARES",
+      "title": "¿Dónde está y a dónde va?",
+      "sub": "El punto exacto de retiro se comparte solo con el proveedor que elijas.",
+      "pickup": "RETIRO",
+      "current": "Usar mi ubicación actual",
+      "currentSub": "Donde está este teléfono ahora",
+      "searchPickup": "Buscar otra dirección",
+      "saveAddress": "Guardar una dirección para la próxima",
+      "destination": "DESTINO",
+      "knownDestination": "Sé a dónde llevarlo",
+      "knownDestinationSub": "Un taller, tu casa u otra dirección.",
+      "tbd": "Definirlo en el lugar",
+      "tbdSub": "Acordás el destino con el conductor cuando llegue.",
+      "searchDestination": "Buscar la dirección de destino",
+      "tbdNote": "Con el destino a definir en el lugar, la cotización no es final: solo se pueden cobrar millas extra si las aceptás antes.",
+      "noCoords": "No pudimos ubicar esa dirección en el mapa. Buscala.",
+      "permissionDenied": "Permití la ubicación para usar donde estás ahora, o buscá una dirección.",
+      "unavailable": "No pudimos obtener tu ubicación. Probá de nuevo o buscá una dirección.",
+      "currentLocation": "Ubicación actual",
+      "locationFailed": "No pudimos leer tu ubicación."
+    },
+    "triage": {
+      "eyebrow": "ESTADO DEL VEHÍCULO",
+      "title": "Contale al conductor qué esperar",
+      "sub": "Siete preguntas rápidas para que venga la grúa con el equipo correcto.",
+      "canMove": {
+        "q": "¿Las 4 ruedas giran libremente?",
+        "hint": "Si se lo puede empujar o hacer rodar.",
+        "short": "Rueda libremente"
+      },
+      "canShiftToNeutral": {
+        "q": "¿Pasa a neutro?",
+        "hint": "La palanca sale de estacionamiento.",
+        "short": "Pasa a neutro"
+      },
+      "wheelsLocked": {
+        "q": "¿Las ruedas o la dirección están trabadas?",
+        "hint": "Tras un choque, o con un freno agarrotado.",
+        "short": "Ruedas o dirección trabadas"
+      },
+      "hasHeightRestriction": {
+        "q": "¿Está en un subsuelo o bajo un techo bajo?",
+        "hint": "Menos de 2,1 m (7 pies) de altura libre.",
+        "short": "Techo bajo"
+      },
+      "needsWinch": {
+        "q": "¿Está fuera de la ruta o necesita un malacate?",
+        "hint": "En una zanja, barro, nieve o fuera del asfalto.",
+        "short": "Necesita malacate"
+      },
+      "isRolledOver": {
+        "q": "¿El vehículo volcó?",
+        "hint": "De costado o sobre el techo.",
+        "short": "Volcado"
+      },
+      "keysAvailable": {
+        "q": "¿Las llaves están con el vehículo?",
+        "hint": "Alguien puede dárselas al conductor.",
+        "short": "Llaves disponibles"
+      },
+      "notesTitle": "¿Algo más que deba saber el conductor?",
+      "notesPlaceholder": "Acceso, código del portón, un paragolpes bajo, un acoplado cargado…",
+      "photosTitle": "Fotos",
+      "photosSub": "Hasta {{count}}. Ayudan al proveedor a traer la grúa correcta.",
+      "takePhoto": "Sacar una foto",
+      "fromLibrary": "De la galería",
+      "removePhoto": "Quitar la foto"
+    },
+    "review": {
+      "eyebrow": "REVISIÓN",
+      "title": "Revisá tu pedido",
+      "sub": "Los proveedores cerca tuyo te van a mandar sus cotizaciones.",
+      "vehicle": "VEHÍCULO",
+      "when": "CUÁNDO",
+      "pickup": "RETIRO",
+      "destination": "DESTINO",
+      "destinationTbd": "A definir en el lugar",
+      "answers": "ESTADO DEL VEHÍCULO",
+      "notes": "NOTAS",
+      "photos": "FOTOS",
+      "photoCount_one": "{{count}} foto",
+      "photoCount_other": "{{count}} fotos",
+      "none": "Ninguna",
+      "noChargeTitle": "Sin cargos automáticos.",
+      "noChargeBody": "Solo autorizás el pago cuando elegís una cotización.",
+      "uploading": "Subiendo la foto {{current}} de {{total}}…",
+      "sending": "Enviando…",
+      "send": "Pedir cotizaciones"
+    },
+    "errors": {
+      "balanceTitle": "Saldo pendiente",
+      "balanceMessage": "Tenés un saldo por pagar antes de pedir un nuevo servicio.",
+      "sessionExpiredTitle": "Sesión vencida",
+      "sessionExpiredMessage": "Volvé a iniciar sesión para enviar tu pedido.",
+      "sendFailedTitle": "No pudimos enviarlo",
+      "sendFailedMessage": "Revisá tu conexión y probá de nuevo."
+    },
+    "offers": {
+      "title": "Cotizaciones de grúa",
+      "provider": "Proveedor de grúa",
+      "eta": "Llegada",
+      "service": "Grúa",
+      "fees": "Tarifa de servicio",
+      "taxes": "Impuestos",
+      "total": "Total",
+      "change": "Cambiar",
+      "verified": "Verificado",
+      "fixed": "PRECIO CERRADO",
+      "distance": "POR DISTANCIA",
+      "totalPending": "El total todavía no está disponible",
+      "totalIncludes": "Total, con tarifas e impuestos",
+      "select": "Elegir esta cotización",
+      "cannotSelect": "Vas a poder elegirla cuando se calcule el total final.",
+      "distanceNote": "Estimado, no final: {{base}} cubre {{miles}} millas, y después {{perMile}} por cada milla extra.",
+      "waiting": "Esperando cotizaciones…",
+      "waitingSub": "Estamos avisando a los proveedores de grúa cerca tuyo. Sus cotizaciones aparecen acá a medida que llegan.",
+      "quotesIn_one": "{{count}} cotización recibida",
+      "quotesIn_other": "{{count}} cotizaciones recibidas",
+      "compareSub": "Compará y elegí la que prefieras. El total más bajo va primero.",
+      "cancelled": "Pedido cancelado",
+      "cancelRequest": "Cancelar el pedido",
+      "cancelTitle": "¿Cancelar el pedido?",
+      "cancelMessage": "Los proveedores dejan de cotizar y no se cobra nada.",
+      "cancelKeep": "Mantenerlo",
+      "cancelConfirm": "Cancelar pedido",
+      "retry": "Reintentar",
+      "errors": {
+        "generic": "Algo salió mal. Probá de nuevo.",
+        "load": "No pudimos cargar tus cotizaciones.",
+        "priceChanged": "El total cambió. Revisalo y confirmá de nuevo.",
+        "gone": "Esa cotización ya no está disponible.",
+        "funds": "No alcanza el saldo. Usá una tarjeta o cargá fondos."
+      },
+      "pay": {
+        "eyebrow": "CONFIRMAR",
+        "title": "Confirmá tu grúa",
+        "sub": "Revisá lo que pagás antes de despachar la grúa.",
+        "hold": "El monto se retiene ahora en tu tarjeta y se cobra solo cuando confirmás la entrega.",
+        "confirm": "Confirmar y despachar · {{total}}"
+      }
+    }
+  },
   "scheduledOffers": {
     "title": "Ofertas",
     "eyebrow": "OFERTAS",

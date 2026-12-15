@@ -103,18 +103,22 @@ export function VehicleStep({
     loading,
     onPick,
     onAddVehicle,
+    head,
 }: {
-    draft: ScheduledDraft;
-    patch: Patch;
+    /** Only what this step reads and writes: the towing request shares it. */
+    draft: { vehicleId: string | null; mileage: string };
+    patch: (p: { vehicleId?: string | null; vehicleName?: string; mileage?: string }) => void;
     vehicles: Vehicle[];
     loading: boolean;
     onPick: (v: Vehicle) => void;
     onAddVehicle: () => void;
+    /** Another request flow's own heading. */
+    head?: { eyebrow: string; title: string; sub: string };
 }) {
     const { t } = useTranslation();
     return (
         <View style={{ gap: 20 }}>
-            <StepHead eyebrow={t('scheduled.vehicle.eyebrow')} title={t('scheduled.vehicle.title')} sub={t('scheduled.vehicle.sub')} />
+            <StepHead eyebrow={head?.eyebrow ?? t('scheduled.vehicle.eyebrow')} title={head?.title ?? t('scheduled.vehicle.title')} sub={head?.sub ?? t('scheduled.vehicle.sub')} />
             {loading ? (
                 <ActivityIndicator color={SC.blue} style={{ marginTop: 24 }} />
             ) : vehicles.length === 0 ? (
@@ -691,7 +695,7 @@ export function AvailabilityStep({
 
 // ───────────── Step 5 · Review ─────────────
 
-function ReviewRow({ icon: Icon, label, value, onEdit, last }: { icon: LucideIcon; label: string; value: string; onEdit?: () => void; last?: boolean }) {
+export function ReviewRow({ icon: Icon, label, value, onEdit, last }: { icon: LucideIcon; label: string; value: string; onEdit?: () => void; last?: boolean }) {
     const { t } = useTranslation();
     return (
         <View className="flex-row items-start" style={{ gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: SC.borderSoft }}>

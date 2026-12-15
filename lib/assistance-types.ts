@@ -109,6 +109,10 @@ export const assistanceTypeRoute = (item: AssistanceTypeCatalogItem) => {
     if (code === 'scheduled') {
         return { pathname: '/request-assistance/scheduled' as never, params: { type: code, entry: String(Date.now()) } };
     }
+    // Towing has its own wizard (pickup, destination, the seven recovery questions) and a quotes screen.
+    if (code === 'towing') {
+        return { pathname: '/request-assistance/towing' as never, params: { type: code, entry: String(Date.now()) } };
+    }
     return code
         ? {
               pathname: (item.path ?? '/request-assistance/select-vehicle') as never,

@@ -10,6 +10,29 @@ export type AssistanceType =
     | 'witness'
     | 'towing';
 
+/** The `towingDetails` of a towing request: the official keys, nothing else is sent. */
+export interface TowingDetails {
+    canMove: boolean;
+    canShiftToNeutral: boolean;
+    wheelsLocked: boolean;
+    hasHeightRestriction: boolean;
+    needsWinch: boolean;
+    isRolledOver: boolean;
+    keysAvailable: boolean;
+    /** The destination is agreed on the scene: no destination fields, no estimated price. */
+    destinationTBD?: boolean;
+    destinationAddress?: string;
+    destinationCity?: string;
+    destinationState?: string;
+    destinationZip?: string;
+    destinationLat?: number;
+    destinationLng?: number;
+    /** Read-only, from the backend. */
+    recommendedTruckType?: string;
+    routeDistanceKm?: number;
+    routeEtaMinutes?: number;
+}
+
 /** What a mechanic earns for a job, as 2-decimal strings ("149.00"). */
 export interface ProviderBreakdown {
     base: string;
@@ -162,6 +185,8 @@ export interface AssistanceRequest {
     myQuote?: { price?: string | null; status?: string | null; validUntil?: string | null; /** When the quote was sent (ISO). */ createdAt?: string | null } | null;
     vehicleId?: string;
     zip?: string;
+    /** Towing requests only: the seven recovery answers, the destination and what the backend worked out (truck type, route). */
+    towingDetails?: TowingDetails | string | null;
     /** Odometer reading when the request was created. Snapshot: `Vehicle.mileage` gets overwritten, this doesn't. */
     mileage?: number;
     /** True when the account holder is the one in the vehicle; the driver fields below are then left empty. */
@@ -939,8 +964,18 @@ export interface MarketplaceOffer {
     id: string;
     /** `submitted` is the only one that can be selected; the others must be tolerated when listing. */
     status: 'submitted' | 'accepted' | 'not_selected' | 'withdrawn' | 'expired' | (string & {});
-    quoteType: 'final' | 'diagnostic_then_quote';
+    quoteType: 'final' | 'diagnostic_then_quote' | 'fixed' | 'distance_terms' | (string & {});
     price?: string | null;
+    /** Towing: the provider's arrival estimate ("18 min"). */
+    eta?: string | null;
+    /** Towing, distance terms: the base fee, the miles it covers and the charge per extra mile. */
+    basePrice?: string | null;
+    includedMiles?: number | string | null;
+    pricePerAdditionalMile?: string | null;
+    /** Towing: who quoted, when the backend sends it. */
+    providerName?: string | null;
+    providerRating?: number | null;
+    providerVerified?: boolean | null;
     diagnosticFee?: string | null;
     description?: string | null;
     parts?: { name: string; quantity?: number | null; price?: string | null }[] | null;
