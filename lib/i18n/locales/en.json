@@ -5991,5 +5991,14 @@
     "failedTitle": "Couldn't send the report",
     "failedMessage": "Check your connection and try again.",
     "referenceLine": "Reference (please keep): conversation {{ref}}, with {{who}}"
+  },
+  "liveActivity": {
+    "en_route": "Your technician is on the way",
+    "arrived": "Your technician has arrived",
+    "started": "Work in progress",
+    "completed": "Service completed",
+    "canceled": "Service canceled",
+    "redirected": "Visit closed",
+    "step": "Step %1$d of %2$d"
   }
 }

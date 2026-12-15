@@ -29,7 +29,7 @@ const PICKER_TYPES = ['application/pdf', 'image/*'];
  * legal-document category, media-service's is "which reader handles this".
  */
 export function uploadTypeFor(type: LegalDocumentType): string | undefined {
-  return type === 'LIABILITY_INSURANCE' ? 'insurance' : undefined;
+  return type === 'LIABILITY_INSURANCE' ? 'insurance' : 'license';
 }
 
 export type PickLegalDocumentResult =

@@ -22,11 +22,10 @@ describe('uploadTypeFor', () => {
         expect(uploadTypeFor('LIABILITY_INSURANCE')).toBe('insurance');
     });
 
-    // Not an oversight. Nothing reads a business licence today, and
-    // media-service answers 400 for a type it does not recognise rather than
-    // filing it plain — so the right value here is no value.
-    it('sends no type for a business licence, which nothing reads', () => {
-        expect(uploadTypeFor('BUSINESS_LICENSE')).toBeUndefined();
+    // A business licence is filed as `license` (MA-715): stored behind a signed
+    // link and never read. Sending no type would leave the file public.
+    it('sends license for a business licence, which nothing reads', () => {
+        expect(uploadTypeFor('BUSINESS_LICENSE')).toBe('license');
     });
 
     // The value has to match DOCUMENT_TYPES in media-service verbatim. It is

@@ -5991,5 +5991,14 @@
     "failedTitle": "No pudimos enviar el reporte",
     "failedMessage": "Revisá tu conexión y probá de nuevo.",
     "referenceLine": "Referencia (no la borres): conversación {{ref}}, con {{who}}"
+  },
+  "liveActivity": {
+    "en_route": "Tu técnico va en camino",
+    "arrived": "Tu técnico llegó",
+    "started": "Trabajo en curso",
+    "completed": "Servicio completado",
+    "canceled": "Servicio cancelado",
+    "redirected": "Visita cerrada",
+    "step": "Paso %1$d de %2$d"
   }
 }
