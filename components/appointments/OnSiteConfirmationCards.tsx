@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTowTranslation } from './owner/towContext';
 import { Text, View } from 'react-native';
 import { AO } from '@/components/offer/OfferSections';
 import { ConfirmOrDisputeRow, InfoCard } from '@/components/appointments/VideoCallSections';
@@ -27,7 +27,7 @@ const URGENT_MS = 3 * 3_600_000;
  * then it becomes the orange block above them. The technician, who can only wait, always sees the block.
  */
 function AutoConfirmLine({ deadline, who, mode = 'block', shop = false }: { deadline: string | null | undefined; who: 'owner' | 'mechanic'; mode?: 'block' | 'quiet' | 'urgent'; shop?: boolean }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useTowTranslation();
     const [now, setNow] = React.useState(() => Date.now());
     React.useEffect(() => {
         if (!deadline) return;
@@ -81,7 +81,7 @@ export function OwnerOnSiteConfirmCard({ status, visit, busy, onConfirm, onDispu
     onConfirm: () => void;
     onDispute: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     const k = `${K}.owner`;
     if (status === 'awaiting_confirmation') {
         return (
@@ -110,7 +110,7 @@ export function OwnerOnSiteConfirmCard({ status, visit, busy, onConfirm, onDispu
 
 /** Mechanic of an on-site job closed as resolved: waiting for the owner, disputed, or released by support. */
 export function MechanicOnSiteConfirmCard({ status, visit }: { status: string | undefined; visit: OnSiteVisit | null }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     const k = `${K}.mechanic`;
     if (status === 'awaiting_confirmation') {
         return (

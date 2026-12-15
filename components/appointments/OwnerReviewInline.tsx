@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTowTranslation } from './owner/towContext';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
 import { OS, PrimaryButton, cardShadow } from '@/components/on-site/ui';
@@ -44,7 +44,7 @@ export function useOwnerReviewPending(appointmentId: string | undefined, enabled
 
 /** The reminder over the sub-navbar: the review is completed in the Status tab. */
 export function OwnerReviewPrompt({ onPress }: { onPress: () => void }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     return (
         <TouchableOpacity
             onPress={onPress}
@@ -74,7 +74,7 @@ export function OwnerReviewInline({ appointmentId, onSent, onDismissed }: {
     /** A moment after "Thanks": the whole block can go away. */
     onDismissed?: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     const { notify, dialog } = useMessageDialog();
     const [rating, setRating] = React.useState(0);
     const [tags, setTags] = React.useState<string[]>([]);

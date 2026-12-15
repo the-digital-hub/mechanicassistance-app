@@ -3,7 +3,7 @@ import { MAP_PROVIDER } from '@/lib/maps/provider';
 import { decodePolyline, googleDirectionsUrl, LatLng } from '@/lib/maps/polyline';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTowTranslation } from './towContext';
 import { Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +17,8 @@ export interface OwnerRouteMapProps {
     height?: number;
     /** "Open in Maps" inside the expanded map. Off for the mechanic, whose address row already opens directions. */
     showOpenInMaps?: boolean;
+    /** On the way, but the server has sent no position yet: the map says so instead of looking broken. */
+    waitingPosition?: boolean;
 }
 
 /** Frames the customer pin, the mechanic and the road route between them. */
@@ -59,7 +61,7 @@ const floating = { backgroundColor: 'rgba(255,255,255,0.95)', shadowColor: '#0E2
  * It keeps refitting as the mechanic moves until the owner pans; recenter resumes that.
  */
 function RouteMapSheet({ destination, mechanic, route, onClose, showOpenInMaps }: { destination: LatLng; mechanic: LatLng | null; route: LatLng[]; onClose: () => void; showOpenInMaps: boolean }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     const insets = useSafeAreaInsets();
     const mapRef = React.useRef<MapView | null>(null);
     const followRef = React.useRef(true);
@@ -149,8 +151,8 @@ function RouteMapSheet({ destination, mechanic, route, onClose, showOpenInMaps }
  * the backend's Directions call, live mechanic dot, red pin for the customer.
  * Static inside the scroll view; a tap opens it full screen.
  */
-export function OwnerRouteMap({ destination, mechanic, polyline, height = 190, showOpenInMaps = true }: OwnerRouteMapProps) {
-    const { t } = useTranslation();
+export function OwnerRouteMap({ destination, mechanic, polyline, height = 190, showOpenInMaps = true, waitingPosition = false }: OwnerRouteMapProps) {
+    const { t } = useTowTranslation();
     const [expanded, setExpanded] = React.useState(false);
     const mapRef = React.useRef<MapView | null>(null);
     const route = React.useMemo(() => (polyline ? decodePolyline(polyline) : []), [polyline]);
@@ -199,6 +201,16 @@ export function OwnerRouteMap({ destination, mechanic, polyline, height = 190, s
                         <RouteLayers destination={destination} mechanic={mechanic} route={route} />
                     </MapView>
                 </View>
+                {waitingPosition && !mechanic ? (
+                    <View
+                        pointerEvents="none"
+                        style={{ position: 'absolute', left: 12, top: 12, right: 12, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.96)' }}
+                        testID="owner-route-map-waiting"
+                    >
+                        <Ionicons name="time-outline" size={16} color={AO.blue} />
+                        <Text className="font-outfit-medium" style={{ ...TYPE.helper, color: AO.text, flexShrink: 1 }}>{t('appointments.ownerAccepted.waitingPosition')}</Text>
+                    </View>
+                ) : null}
                 <View style={{ position: 'absolute', right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, paddingHorizontal: 16, borderRadius: 100, backgroundColor: 'rgba(255,255,255,0.96)', shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.18, shadowRadius: 8, elevation: 3 }}>
                     <Ionicons name="expand-outline" size={20} color={AO.blue} />
                     <Text className="font-outfit-bold" style={{ fontSize: 16, color: AO.blue }}>{t('appointments.ownerAccepted.expandMap')}</Text>

@@ -139,7 +139,10 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
     const appointment = useMemo(() => (slot ? { ...base, date: slot.start } : base), [base, slot]);
     const router = useRouter();
     const guardPress = useContext(ScrollPressGuardContext);
-    const { t, i18n } = useTranslation();
+    const { t: baseT, i18n } = useTranslation();
+    // A tow says tow truck and tow provider where the card would say technician: its texts ask for the `_towing` variant of a key.
+    const isTow = isTowingRequest(appointment);
+    const t = useMemo<typeof baseT>(() => (isTow ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { ...options, context: 'towing' } as never)) as unknown as typeof baseT) : baseT), [baseT, isTow]);
     const { user } = useUser();
     const isMechanic = user?.role === 'mechanic';
     // What is wrong, read from the catalog in this person's language (the stored title keeps the customer's).

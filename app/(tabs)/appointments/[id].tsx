@@ -94,6 +94,7 @@ import { useVisitObdVinCheck } from '@/hooks/useRequestObdVinCheck';
 import { parseAttachments } from '@/lib/media/attachments';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 import { towingTrip } from '@/lib/towing/trip';
+import { TowProvider } from '@/components/appointments/owner/towContext';
 import { usePaymentCards } from '@/lib/payments/usePaymentCards';
 import { useTranslation } from 'react-i18next';
 import { SkeletonCards } from '@/components/ui/SkeletonCards';
@@ -139,7 +140,7 @@ export default function AppointmentDetailScreen() {
         if (router.canDismiss()) router.dismissAll();
         router.navigate('/(tabs)/dashboard');
     };
-    const { t, i18n } = useTranslation();
+    const { t: baseT, i18n } = useTranslation();
     const { getAppointmentById, refresh: refreshAppointments, isLoading: appointmentsLoading } = useAppointments();
 
     // The global params are those of whichever screen is focused, and they come empty for a moment while navigating
@@ -153,6 +154,10 @@ export default function AppointmentDetailScreen() {
     // A scheduled service is booked for the time the provider offered, not the window the owner asked for.
     const acceptedSlotTime = useAcceptedSlot(baseAppointment?.id, (baseAppointment?.assistanceType ?? baseAppointment?.type) === 'scheduled' && baseAppointment?.source === 'appointment');
     const appointment = React.useMemo(() => (baseAppointment && acceptedSlotTime ? { ...baseAppointment, date: acceptedSlotTime.start } : baseAppointment), [baseAppointment, acceptedSlotTime]);
+
+    // A tow says tow provider and tow truck wherever the screen would say technician: its texts ask for the `_towing` variant of a key.
+    const isTowing = (appointment?.assistanceType ?? appointment?.type) === 'towing';
+    const t = React.useMemo<typeof baseT>(() => (isTowing ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { ...options, context: 'towing' } as never)) as unknown as typeof baseT) : baseT), [baseT, isTowing]);
 
     const { user } = useUser();
     const isUserRole = user?.role === 'user';
@@ -1046,6 +1051,7 @@ export default function AppointmentDetailScreen() {
     };
 
     return (
+        <TowProvider tow={isTowing}>
         <View
             className="flex-1"
             style={{ backgroundColor: MECH.page }}
@@ -1628,5 +1634,6 @@ export default function AppointmentDetailScreen() {
                 />
             ) : null}
         </View>
+        </TowProvider>
     );
 }

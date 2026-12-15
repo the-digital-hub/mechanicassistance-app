@@ -38,3 +38,39 @@ export function etaText(offer: Pick<MarketplaceOffer, 'eta'>): string | null {
     const eta = (offer.eta ?? '').trim();
     return eta ? eta : null;
 }
+
+export interface ProviderReputation {
+    rating: number | null;
+    reviews: number;
+    tows: number;
+    /** When the provider joined the platform. */
+    memberSince: Date | null;
+    verified: boolean;
+}
+
+/**
+ * What the owner may know about who quoted before choosing: the aggregate (rating, how many reviews, tows done, since when, verified),
+ * never the exact identity. Null when the backend sent none of it: a quote without data is not "new on the platform".
+ */
+export function providerReputation(offer: Pick<MarketplaceOffer, 'providerRating' | 'providerReviewCount' | 'providerCompletedTows' | 'providerMemberSince' | 'providerVerified'>): ProviderReputation | null {
+    const rating = typeof offer.providerRating === 'number' && offer.providerRating > 0 ? offer.providerRating : null;
+    const reviews = typeof offer.providerReviewCount === 'number' && offer.providerReviewCount > 0 ? Math.round(offer.providerReviewCount) : 0;
+    const tows = typeof offer.providerCompletedTows === 'number' && offer.providerCompletedTows > 0 ? Math.round(offer.providerCompletedTows) : 0;
+    const since = offer.providerMemberSince ? new Date(offer.providerMemberSince) : null;
+    const memberSince = since && !Number.isNaN(since.getTime()) ? since : null;
+    const verified = offer.providerVerified === true;
+    if (rating === null && reviews === 0 && tows === 0 && memberSince === null && !verified) return null;
+    return { rating, reviews, tows, memberSince, verified };
+}
+
+/**
+ * What the owner sees as the tow's price: the provider's price with the platform fee folded in, so the fee never shows as a line of its own.
+ * Taxes stay apart and the total is untouched. Cents, so 150.10 + 25.20 is exactly 175.30.
+ */
+export function towValue(customerTotal: Pick<NonNullable<MarketplaceOffer['customerTotal']>, 'baseAmount' | 'fees'>): number | null {
+    const base = parseFloat(customerTotal.baseAmount);
+    if (!Number.isFinite(base)) return null;
+    const fees = parseFloat(customerTotal.fees);
+    return Math.round((base + (Number.isFinite(fees) ? fees : 0)) * 100) / 100;
+}
+

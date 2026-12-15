@@ -1,6 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Clock, CreditCard, ShieldCheck, Star, Truck } from 'lucide-react-native';
+import { CalendarDays, Clock, CreditCard, Lock, ShieldCheck, Star, Truck } from 'lucide-react-native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -19,7 +19,7 @@ import { refLabel } from '@/lib/refCode';
 import { offerErrorAction } from '@/lib/scheduled/offers';
 import { parseTowingDetails } from '@/lib/towing/draft';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
-import { canSelectTow, distanceTerms, etaText, money, openOffersByTotal, quoteKind, totalOf } from '@/lib/towing/offers';
+import { canSelectTow, distanceTerms, etaText, money, openOffersByTotal, providerReputation, quoteKind, totalOf, towValue } from '@/lib/towing/offers';
 import { appAlert } from '@/lib/ui/appAlert';
 import { TYPE } from '@/lib/ui/type';
 
@@ -211,8 +211,8 @@ export default function TowingOffersScreen() {
                     <View style={{ ...CARD_STYLE, padding: 16, gap: 10 }}>
                         <Text className="font-outfit-bold" style={{ ...TYPE.group, color: SC.text }}>{chosen.providerName || t('towing.offers.provider')}</Text>
                         {etaText(chosen) ? <Row label={t('towing.offers.eta')} value={etaText(chosen) as string} /> : null}
-                        <Row label={t('towing.offers.service')} value={money(ct.baseAmount)} />
-                        <Row label={t('towing.offers.fees')} value={money(ct.fees)} />
+                        {/* The platform fee is part of the tow's price: it is never shown as a line of its own. */}
+                        <Row label={t('towing.offers.service')} value={money(towValue(ct))} />
                         {parseFloat(ct.taxes) > 0 ? <Row label={t('towing.offers.taxes')} value={money(ct.taxes)} /> : null}
                         <View style={{ height: 1, backgroundColor: SC.borderSoft }} />
                         <Row label={t('towing.offers.total')} value={money(ct.amount)} bold />
@@ -322,30 +322,22 @@ export default function TowingOffersScreen() {
 }
 
 function OfferCard({ offer, selectable, onSelect }: { offer: MarketplaceOffer; selectable: boolean; onSelect: () => void }) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const reputation = providerReputation(offer);
     const total = totalOf(offer);
     const terms = distanceTerms(offer);
     const kind = quoteKind(offer);
     const eta = etaText(offer);
     return (
         <View style={{ ...CARD_STYLE, padding: 16, gap: 10 }} testID={`tow-offer-${offer.id}`}>
-            <View className="flex-row items-center justify-between" style={{ gap: 8 }}>
-                <View className="flex-1" style={{ gap: 4 }}>
+            <View className="flex-row items-center" style={{ gap: 12 }}>
+                {/* Who it is stays reserved until the owner picks the quote (as with technicians): a lock tile, no photo and no exact data. */}
+                <View className="items-center justify-center" style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: SC.blueSoft }} testID={`tow-offer-lock-${offer.id}`}>
+                    <Lock size={20} color={SC.blue} />
+                </View>
+                <View className="flex-1" style={{ gap: 2 }}>
                     <Text className="font-outfit-bold" style={{ ...TYPE.group, color: SC.text }} numberOfLines={1}>{offer.providerName || t('towing.offers.provider')}</Text>
-                    <View className="flex-row items-center" style={{ gap: 8 }}>
-                        {offer.providerVerified ? (
-                            <View className="flex-row items-center" style={{ gap: 4 }}>
-                                <ShieldCheck size={14} color={SC.greenText} />
-                                <Text className="font-outfit-semibold" style={{ ...TYPE.caption, color: SC.greenText }}>{t('towing.offers.verified')}</Text>
-                            </View>
-                        ) : null}
-                        {offer.providerRating ? (
-                            <View className="flex-row items-center" style={{ gap: 3 }}>
-                                <Star size={13} color="#F5A623" fill="#F5A623" />
-                                <Text className="font-outfit-semibold" style={{ ...TYPE.caption, color: SC.muted }}>{offer.providerRating.toFixed(1)}</Text>
-                            </View>
-                        ) : null}
-                    </View>
+                    <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted }} numberOfLines={1}>{t('towing.offers.revealedOnSelect')}</Text>
                 </View>
                 {kind !== 'other' ? (
                     <View className="rounded-full" style={{ paddingHorizontal: 10, paddingVertical: 4, backgroundColor: SC.blueSoft }}>
@@ -353,6 +345,40 @@ function OfferCard({ offer, selectable, onSelect }: { offer: MarketplaceOffer; s
                     </View>
                 ) : null}
             </View>
+
+            {reputation ? (
+                <View style={{ gap: 8 }} testID={`tow-offer-reputation-${offer.id}`}>
+                    {reputation.rating !== null || reputation.reviews > 0 || reputation.tows > 0 ? (
+                        <View className="flex-row flex-wrap items-center" style={{ columnGap: 8, rowGap: 2 }}>
+                            {reputation.rating !== null ? (
+                                <View className="flex-row items-center" style={{ gap: 4 }}>
+                                    <Star size={14} color="#F5A623" fill="#F5A623" />
+                                    <Text className="font-outfit-bold" style={{ ...TYPE.body, color: SC.text }}>{reputation.rating.toFixed(1)}</Text>
+                                </View>
+                            ) : null}
+                            {reputation.reviews > 0 ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted }}>{t('towing.offers.reviews', { count: reputation.reviews })}</Text> : null}
+                            {reputation.reviews > 0 && reputation.tows > 0 ? <Text style={{ ...TYPE.helper, color: SC.mutedLight }}>·</Text> : null}
+                            {reputation.tows > 0 ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted }}>{t('towing.offers.tows', { count: reputation.tows })}</Text> : null}
+                        </View>
+                    ) : null}
+                    {reputation.verified || reputation.memberSince ? (
+                        <View className="flex-row flex-wrap" style={{ gap: 6 }}>
+                            {reputation.verified ? (
+                                <View className="flex-row items-center rounded-full" style={{ gap: 4, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: SC.greenSoft }}>
+                                    <ShieldCheck size={13} color={SC.greenText} />
+                                    <Text className="font-outfit-bold" style={{ ...TYPE.caption, color: SC.greenText }}>{t('towing.offers.verified')}</Text>
+                                </View>
+                            ) : null}
+                            {reputation.memberSince ? (
+                                <View className="flex-row items-center rounded-full" style={{ gap: 4, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: '#EEF1F6' }}>
+                                    <CalendarDays size={13} color={SC.muted} />
+                                    <Text className="font-outfit-semibold" style={{ ...TYPE.caption, color: SC.muted }}>{t('towing.offers.memberSince', { date: reputation.memberSince.toLocaleDateString(i18n.language, { month: 'short', year: 'numeric' }) })}</Text>
+                                </View>
+                            ) : null}
+                        </View>
+                    ) : null}
+                </View>
+            ) : null}
 
             <View className="flex-row items-end justify-between">
                 <View>

@@ -7,11 +7,11 @@
  */
 export const TOWING_FLAGS = {
     /** The role sheet lists "Towing" and a person can enroll as `towing_manager` (`POST /api/roles/self/towing_manager`). */
-    ROLE_ENROLLMENT: false,
+    ROLE_ENROLLMENT: true,
     /** The enrolled provider can make towing the active role (`POST /api/roles/self/active-role`): backend GAP-TOW-P0-06 / ONB-TOW-P0-2. */
     ROLE_SWITCH: false,
     /** Business profile, insurance policy data and the compliance centre, from the live organization endpoints. */
-    ONBOARDING_LIVE: false,
+    ONBOARDING_LIVE: true,
     /** Stripe Connect payout account (optional until the first withdrawal, MA-GLOBAL-PROVIDER-WALLET-001). */
     PAYOUT_SETUP: false,
     /** The tow provider's own dashboard: feed of requests, quoting and availability (MA-719). */

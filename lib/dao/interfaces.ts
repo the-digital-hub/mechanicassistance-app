@@ -977,6 +977,10 @@ export interface MarketplaceOffer {
     providerName?: string | null;
     providerRating?: number | null;
     providerVerified?: boolean | null;
+    /** Towing, optional like the three above: how many reviews the rating comes from, tows done through the platform, and when the provider joined (ISO). */
+    providerReviewCount?: number | null;
+    providerCompletedTows?: number | null;
+    providerMemberSince?: string | null;
     diagnosticFee?: string | null;
     description?: string | null;
     parts?: { name: string; quantity?: number | null; price?: string | null }[] | null;
