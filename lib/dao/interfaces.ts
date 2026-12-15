@@ -259,11 +259,12 @@ export interface Address {
 export type AppRole = 'user' | 'mechanic';
 
 /**
- * Roles the profile's role sheet can add. Towing and locksmith go through the
- * mechanic wizard and are registered on the account, but never become the
- * active role: the app has no screens for them yet.
+ * Roles the profile's role sheet can add. Locksmith goes through the mechanic
+ * wizard and is registered on the account, but never becomes the active role.
+ * `towing_manager` is the only tow role in use (MA-714, 15-dic): it enrolls
+ * with its own endpoint, not the wizard.
  */
-export type AddableRole = AppRole | 'towing_driver' | 'locksmith_technician';
+export type AddableRole = AppRole | 'towing_manager' | 'locksmith_technician';
 
 /**
  * Answer of POST /api/roles/self/add-role and /api/roles/self/active-role.

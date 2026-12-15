@@ -1,7 +1,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Clock, CreditCard, ShieldCheck, Star, Truck } from 'lucide-react-native';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
@@ -23,8 +23,11 @@ import { canSelectTow, distanceTerms, etaText, money, openOffersByTotal, quoteKi
 import { appAlert } from '@/lib/ui/appAlert';
 import { TYPE } from '@/lib/ui/type';
 
-/** Until the backend pushes `offer_created`, the quotes are read again every 8 seconds while this screen is on. */
-const POLL_MS = 8000;
+/**
+ * A new quote arrives as an `offer_created` event, and the quotes are read again then. Events are not resent when the socket was down, so they
+ * are also read when it reconnects, and slowly (a backup) while this screen is on.
+ */
+const BACKUP_POLL_MS = 30000;
 
 /**
  * Towing, vehicle owner: the quotes of the tow providers as they arrive, one to pick, and the payment authorization.
@@ -46,7 +49,7 @@ export default function TowingOffersScreen() {
     const [notice, setNotice] = useState<string | null>(null);
     // The waiting hub is the landing view (like the scheduled request); the list of quotes opens from it.
     const [view, setView] = useState<'hub' | 'list'>('hub');
-    const { lastMessage } = useSocket();
+    const { lastMessage, isConnected } = useSocket();
 
     const load = useCallback(async () => {
         if (!requestId) return;
@@ -67,7 +70,7 @@ export default function TowingOffersScreen() {
     useFocusEffect(
         useCallback(() => {
             load();
-            const id = setInterval(load, POLL_MS);
+            const id = setInterval(load, BACKUP_POLL_MS);
             return () => clearInterval(id);
         }, [load]),
     );
@@ -78,6 +81,20 @@ export default function TowingOffersScreen() {
         const payload = lastMessage.payload;
         if (payload?.id === requestId || payload?.requestId === requestId) load();
     }, [lastMessage, requestId, load]);
+
+    // A provider quoted: only ids come, so the quotes are read again.
+    useEffect(() => {
+        if (lastMessage?.type !== 'offer_created' || !requestId) return;
+        const payload = lastMessage.payload;
+        if (payload?.id === requestId || payload?.requestId === requestId || payload?.assistanceId === requestId) load();
+    }, [lastMessage, requestId, load]);
+
+    // Quotes that arrived while the socket was down are not resent: read them when it is back.
+    const wasConnected = useRef(isConnected);
+    useEffect(() => {
+        if (isConnected && !wasConnected.current) load();
+        wasConnected.current = isConnected;
+    }, [isConnected, load]);
 
     // A provider was chosen (here or elsewhere): the tow continues as an appointment.
     useEffect(() => {

@@ -81,7 +81,7 @@ export function alertOpenWork(openWork: OpenWork | undefined, t: TFunction, loca
             ? t('profile.switchRole.ownerRequestsWait', { count: openWork.ownerRequestsOpen })
             : t('profile.switchRole.ownerRequestsOpen', { count: openWork.ownerRequestsOpen }));
     }
-    let highlight: { label: string; value: string; sub?: string; icon?: string; rows?: { label: string; value: string }[] } | undefined;
+    let highlight: { label: string; value: string; sub?: string; stat?: string; icon?: string; rows?: { label: string; value: string }[] } | undefined;
     if (next) {
         const when = next.date ? new Date(next.date) : null;
         if (when && !Number.isNaN(when.getTime())) {
@@ -110,10 +110,12 @@ export function alertOpenWork(openWork: OpenWork | undefined, t: TFunction, loca
     if (ownerOnly) {
         highlight = {
             label: t('profile.switchRole.ownerLabel'),
-            value: String(openWork.ownerRequestsOpen),
+            value: t('profile.switchRole.ownerRowOpen'),
+            stat: String(openWork.ownerRequestsOpen),
             icon: 'clipboard-outline',
-            rows: [{ label: t('profile.switchRole.ownerRowOpen'), value: String(openWork.ownerRequestsOpen) }],
         };
     }
-    if (lines.length > 0) appAlert(t('profile.switchRole.openWorkTitle'), lines.join('\n\n'), undefined, highlight ? { highlight } : undefined);
+    // Open requests alone are not a warning: they say who is waiting for the owner, with a "swap" glyph for the role they live in.
+    const options = highlight ? { highlight, ...(ownerOnly ? { icon: 'swap-horizontal-outline' } : {}) } : undefined;
+    if (lines.length > 0) appAlert(t(ownerOnly ? 'profile.switchRole.ownerWaitTitle' : 'profile.switchRole.openWorkTitle'), lines.join('\n\n'), undefined, options);
 }

@@ -9,6 +9,7 @@ import type { EarningRow } from '@/lib/payments/useEarnings';
 import { TYPE } from '@/lib/ui/type';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
+import { useRequestAddress } from '@/lib/ui/readableAddress';
 
 const K = 'payments';
 
@@ -29,6 +30,8 @@ export function EarningItemCard({ row }: { row: EarningRow }) {
     const badge = BADGE[row.status] ?? BADGE.void;
     const job = row.job;
     const parts = row.purpose === 'parts';
+    // "My Current Location" is only what the wizard stored when the phone could not name the street: show the real one.
+    const jobAddress = useRequestAddress(row.assistanceRequestId, job?.address);
 
     return (
         <View className="bg-white rounded-2xl px-4 py-4 mb-3 border" style={{ borderColor: '#E1EAFB' }} testID={`earning-${row.id}`}>
@@ -45,9 +48,9 @@ export function EarningItemCard({ row }: { row: EarningRow }) {
                     <Text className="font-outfit-medium mt-1" style={{ ...TYPE.helper, color: '#0047AB' }}>
                         {formatLocalDateTime(row.createdAt, i18n.language)}
                     </Text>
-                    {(!job || job.address) && (
+                    {(!job || jobAddress) && (
                         <Text className="font-outfit-medium mt-0.5" style={{ ...TYPE.helper, color: job ? '#0047AB' : '#9CA3AF' }} numberOfLines={2}>
-                            {job ? t(`${K}.activity.location`, { address: localizedAddress(job.address, t) }) : t(`${K}.activity.unavailable`)}
+                            {job ? t(`${K}.activity.location`, { address: localizedAddress(jobAddress, t) }) : t(`${K}.activity.unavailable`)}
                         </Text>
                     )}
                     <Text className="text-[#6B7490] font-outfit-regular mt-1" style={{ fontSize: 13, lineHeight: 16 }} numberOfLines={1} selectable>

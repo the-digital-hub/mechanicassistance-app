@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Calendar, Car, ClipboardList, Clock, MapPin, ShieldCheck, Store } from 'lucide-react-native';
+import { Calendar, Car, ClipboardList, Clock, MapPin, ShieldCheck, Store, Truck } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -73,10 +73,13 @@ export function UserRequestCard({
     const radiusMatch = inShop ? notes?.match(/within (\d+) mile/)?.[1] : undefined;
     const shopRadius = radiusMatch ? parseInt(radiusMatch, 10) : null;
     const isWitness = assistanceType === 'witness' || type === 'witness';
+    const isTowing = assistanceType === 'towing' || type === 'towing';
     const canCancel = !!onCancel && (status === 'pending' || status === 'offered');
 
     const getTypeTitle = () => {
         if (isWitness) return t('assistanceCard.headerAccident');
+        // Same label as the Appointments card, so the same tow reads the same on both.
+        if (isTowing) return t('appointments.list.card.type.towing');
         switch (type) {
             case 'immediate': return t('assistanceCard.headerImmediate');
             case 'scheduled': return t('assistanceCard.headerScheduled');
@@ -87,6 +90,7 @@ export function UserRequestCard({
 
     const getTypeIcon = () => {
         if (isWitness) return <ShieldCheck size={20} color="#1E56E3" />;
+        if (isTowing) return <Truck size={20} color="#1E56E3" />;
         switch (type) {
             case 'scheduled': return <ClipboardList size={20} color="#1E56E3" />;
             default: return <Clock size={20} color="#1E56E3" />;
@@ -150,10 +154,18 @@ export function UserRequestCard({
                         bg: '#EAF1FF', color: '#1E56E3', dot: '#1E56E3',
                     };
                 }
+                // A tow is not looking for a technician: it waits for a tow provider. Same pill and words as the Appointments card, and the pill
+                // already says it, so there is no second line.
+                if (isTowing) {
+                    return {
+                        label: t('appointments.list.card.status.pendingTowing'),
+                        detail: '',
+                        bg: '#EAF1FF', color: '#1E56E3', dot: '#1E56E3',
+                    };
+                }
                 return {
                     label: t('dashboard.user.requestStatus.pending'),
-                    // A tow is not looking for a technician: it looks for a tow provider.
-                    detail: t(assistanceType === 'towing' || type === 'towing' ? 'dashboard.user.requestStatusDetail.pendingTowing' : 'dashboard.user.requestStatusDetail.pending'),
+                    detail: t('dashboard.user.requestStatusDetail.pending'),
                     bg: '#FEF3C7', color: '#B45309', dot: '#F59E0B',
                 };
         }
@@ -236,9 +248,11 @@ export function UserRequestCard({
                         {badge.label.toUpperCase()}
                     </Text>
                 </View>
-                <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#4A5470' }}>
-                    {badge.detail}
-                </Text>
+                {badge.detail ? (
+                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#4A5470' }}>
+                        {badge.detail}
+                    </Text>
+                ) : null}
             </View>
 
             {/* The offer is held only for a while: the time left stays visible here when the person comes back from elsewhere. */}

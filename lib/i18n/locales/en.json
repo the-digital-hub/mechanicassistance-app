@@ -207,8 +207,9 @@
       "ownerRequestsOpen_other": "You have {{count}} open requests as a vehicle owner. Their updates wait in that role; switch back to see them.",
       "ownerLabel": "As a vehicle owner",
       "ownerRowOpen": "Open requests",
-      "ownerRequestsWait_one": "Its updates wait in that role; switch back to see them.",
-      "ownerRequestsWait_other": "Their updates wait in that role; switch back to see them.",
+      "ownerWaitTitle": "Requests waiting for you",
+      "ownerRequestsWait_one": "You will see its updates when you switch back to the vehicle owner role.",
+      "ownerRequestsWait_other": "You will see their updates when you switch back to the vehicle owner role.",
       "upcomingMechanicJob": "You have a service on {{date}}. Switch back to the technician role before then to attend it.",
       "upcomingNoDateValue": "As a technician",
       "upcomingMechanicJobNoDate": "You accepted a scheduled assistance as a technician and the customer is expecting you. Switch back to the technician role before it starts to attend it; if you don't, the customer is left waiting.",
@@ -228,7 +229,7 @@
           "label": "Technician",
           "desc": "Repairs, diagnostics and video calls"
         },
-        "towing_driver": {
+        "towing_manager": {
           "label": "Towing",
           "desc": "Tow vehicles to shops or home"
         },
@@ -5166,8 +5167,8 @@
     },
     "triage": {
       "eyebrow": "VEHICLE STATE",
-      "title": "Tell the driver what to expect",
-      "sub": "Seven quick questions so the right truck comes with the right equipment.",
+      "title": "What condition is the vehicle in?",
+      "sub": "Seven quick questions so the tow provider arrives with the right equipment.",
       "progress": "{{done}} of {{total}} answered",
       "canMove": {
         "q": "Do all 4 wheels roll freely?",
@@ -5266,7 +5267,7 @@
         "quotesReceived_other": "quotes received",
         "noQuotes": "No quotes yet",
         "reviewing": "Tow providers are reviewing your request",
-        "pill": "SEARCHING NEARBY",
+        "pill": "FINDING NEARBY TOW PROVIDERS",
         "clockTitle": "Your request is out to nearby tow providers",
         "clockNote": "Each quote appears here the moment a provider answers.",
         "compare": "View & compare quotes",
@@ -6000,5 +6001,98 @@
     "canceled": "Service canceled",
     "redirected": "Visit closed",
     "step": "Step %1$d of %2$d"
+  },
+  "towingOnboarding": {
+    "title": "Tow provider setup",
+    "eyebrow": "TOW PROVIDER",
+    "loadFailed": "We could not load part of your setup. What you see may be incomplete.",
+    "retry": "Try again",
+    "stage": {
+      "registered": "Registered",
+      "onboarding_incomplete": "Setup incomplete",
+      "submitted_for_review": "Submitted for review",
+      "compliance_verified": "Compliance verified",
+      "subscription_active": "Subscription active",
+      "operationally_eligible": "Ready to operate"
+    },
+    "stageSub": {
+      "registered": "Your account can now be a tow provider. Finish the steps below to be reviewed.",
+      "onboarding_incomplete": "A few steps are still missing before we can review your business.",
+      "submitted_for_review": "Our team is reviewing your information. We will notify you when it is done.",
+      "compliance_verified": "Your identity and insurance are verified. Receiving requests opens in a later phase."
+    },
+      "steps": {
+      "identity": {
+        "title": "Verify your identity",
+        "sub": "A quick photo check of your ID."
+      },
+      "business": {
+        "title": "Your business",
+        "sub": "Name and contact of your towing business."
+      },
+      "insurance": {
+        "title": "Insurance",
+        "sub": "Your commercial policy details."
+      },
+      "legal": {
+        "title": "Terms and policies",
+        "sub": "Read and accept them to continue."
+      },
+      "base": {
+        "title": "Operating base",
+        "sub": "Where your trucks are based."
+      },
+      "payout": {
+        "title": "Payout account",
+        "sub": "Optional for now. Needed to withdraw your earnings."
+      },
+      "review": {
+        "title": "Send for review",
+        "sub": "Our team checks your information."
+      }
+    },
+    "state": {
+      "done": "Done",
+      "todo": "To do",
+      "optional": "Optional",
+      "rejected": "Needs changes",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "pending": "In review",
+      "later": "Later"
+    },
+    "submit": "Send for review",
+    "submitted": "Sent for review",
+    "submitFailedTitle": "We could not send it",
+    "submitFailed": "Check your connection and try again.",
+    "business": {
+      "title": "Your business",
+      "name": "Business name",
+      "legalName": "Legal name",
+      "legalNameHint": "As it appears on your tax records. Optional.",
+      "contactName": "Contact person",
+      "contactPhone": "Contact phone",
+      "complete": "Your business and its operating base are saved. To change them, contact support.",
+      "baseTitle": "Operating base",
+      "baseHint": "The address where your trucks are based.",
+      "baseAddress": "Address",
+      "save": "Save and continue",
+      "saveFailedTitle": "We could not save it",
+      "saveFailed": "Check the data and try again."
+    },
+    "insurance": {
+      "title": "Insurance",
+      "intro": "Enter your commercial policy. Our team verifies it; you do not need to upload anything now.",
+      "insuredName": "Insured name",
+      "carrierName": "Insurance company",
+      "policyNumber": "Policy number",
+      "effectiveDate": "Starts (YYYY-MM-DD)",
+      "expirationDate": "Expires (YYYY-MM-DD)",
+      "save": "Save policy",
+      "invalidDates": "Use the format YYYY-MM-DD, and an expiry after the start.",
+      "saveFailedTitle": "We could not save it",
+      "saveFailed": "Check the data and try again."
+    },
+    "enrolled": "You are now registered as a tow provider."
   }
 }

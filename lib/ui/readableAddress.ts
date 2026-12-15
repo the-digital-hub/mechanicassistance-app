@@ -1,6 +1,8 @@
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 
+import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
+
 /** What the request wizard stores as the address when the phone could not name the street ("My Current Location" / "Mi ubicación actual"). */
 const PLACEHOLDER = /^\s*(my current location|mi ubicaci[oó]n actual)\s*$/i;
 
@@ -32,6 +34,40 @@ export function useReadableAddress(address: string | undefined, lat?: number, ln
         addressFromCoords(lat as number, lng as number).then((v) => { if (live) setResolved(v); });
         return () => { live = false; };
     }, [needs, lat, lng]);
+    return needs && resolved ? resolved : address;
+}
+
+/** The street already worked out for a request, by its id: a list of earnings does not ask twice for the same job. */
+const requestAddressCache = new Map<string, string | null>();
+
+/**
+ * The address to show for a job in a list that only holds its summary (earnings): the summary has no coordinates, so when the stored address is the
+ * placeholder ("My Current Location") the request itself is read for its coordinates and the street is looked up from them. The placeholder stays
+ * until the street arrives, or if nothing can be found.
+ */
+export function useRequestAddress(requestId: string | undefined, address: string | null | undefined): string | null | undefined {
+    const needs = !!requestId && isPlaceholderAddress(address);
+    const [resolved, setResolved] = useState<string | null>(() => (needs && requestId ? requestAddressCache.get(requestId) ?? null : null));
+    useEffect(() => {
+        if (!needs || !requestId) return;
+        if (requestAddressCache.has(requestId)) {
+            setResolved(requestAddressCache.get(requestId) ?? null);
+            return;
+        }
+        let live = true;
+        (async () => {
+            let text: string | null = null;
+            try {
+                const req = await assistanceDAO.getById(requestId);
+                if (req && typeof req.locationLat === 'number' && typeof req.locationLng === 'number') text = await addressFromCoords(req.locationLat, req.locationLng);
+            } catch {
+                text = null;
+            }
+            requestAddressCache.set(requestId, text);
+            if (live) setResolved(text);
+        })();
+        return () => { live = false; };
+    }, [needs, requestId]);
     return needs && resolved ? resolved : address;
 }
 

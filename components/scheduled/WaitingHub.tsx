@@ -107,7 +107,7 @@ export function WaitingHub({
                         <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.1, color: '#FFFFFF' }}>{onExtend ? (closed ? t('scheduledOffers.hub.closedPill') : t('scheduledOffers.hub.openPill')) : copy?.pill}</Text>
                     </View>
                     <View className="flex-row items-baseline" style={{ gap: 6, marginTop: 14 }} accessibilityLabel={onExtend ? t('scheduledOffers.windowLeft', { hours: h, minutes: m }) : `${pad(h)}:${pad(m)}:${pad(s)}`}>
-                        <Text className="font-outfit-bold" style={{ fontSize: 46, letterSpacing: -1.5, lineHeight: 52, color: '#FFFFFF', fontVariant: ['tabular-nums'] }}>{onExtend ? `${pad(h)}:${pad(m)}` : `${pad(h * 60 + m)}:${pad(s)}`}</Text>
+                        <Text className="font-outfit-bold" style={{ fontSize: 46, letterSpacing: -1.5, lineHeight: 52, color: '#FFFFFF', fontVariant: ['tabular-nums'] }}>{onExtend ? `${pad(h)}:${pad(m)}` : h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`}</Text>
                         {onExtend ? <Text className="font-outfit-bold" style={{ fontSize: 20, color: 'rgba(255,255,255,0.85)', fontVariant: ['tabular-nums'] }}>:{pad(s)}</Text> : null}
                     </View>
                     {onExtend ? (

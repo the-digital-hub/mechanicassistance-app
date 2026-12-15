@@ -350,11 +350,14 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
     const allRows = [...rows, { icon: Wallet, label: amountLabel, value: amount }];
     const infoRows = compactOffer ? allRows.filter((r) => r.icon === Car || r.icon === Route || r.icon === Wallet) : allRows;
 
+    // A tow still waiting for a provider opens its quotes: "View request", as on the dashboard card of the same request.
     const ctaLabel = state === 'offered' && !isMechanic
         ? t('appointments.list.card.viewOffer')
         : state === 'completed'
             ? t('appointments.list.card.viewReceipt')
-            : t('appointments.list.card.viewDetails');
+            : state === 'pending' && !isMechanic && isTowingRequest(appointment)
+                ? t('dashboard.user.viewRequest')
+                : t('appointments.list.card.viewDetails');
 
     // Past jobs: the chat button is greyed and blocked.
     const canMessage = appointment.source === 'appointment';

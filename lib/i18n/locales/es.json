@@ -207,8 +207,9 @@
       "ownerRequestsOpen_other": "Tenés {{count}} solicitudes abiertas como dueño. Sus avisos te esperan en ese rol; volvé para verlos.",
       "ownerLabel": "Como dueño",
       "ownerRowOpen": "Solicitudes abiertas",
-      "ownerRequestsWait_one": "Sus avisos te esperan en ese rol; volvé para verlos.",
-      "ownerRequestsWait_other": "Sus avisos te esperan en ese rol; volvé para verlos.",
+      "ownerWaitTitle": "Tenés solicitudes esperándote",
+      "ownerRequestsWait_one": "Vas a ver sus avisos cuando vuelvas al rol de dueño.",
+      "ownerRequestsWait_other": "Vas a ver sus avisos cuando vuelvas al rol de dueño.",
       "upcomingMechanicJob": "Tenés un servicio el {{date}}. Volvé a mecánico antes para atenderlo.",
       "upcomingNoDateValue": "Como mecánico",
       "upcomingMechanicJobNoDate": "Aceptaste una asistencia agendada como mecánico y el cliente te espera. Volvé al rol de mecánico antes de que empiece para atenderla; si no, el cliente queda esperando.",
@@ -228,7 +229,7 @@
           "label": "Mecánico",
           "desc": "Reparaciones, diagnóstico y videollamadas"
         },
-        "towing_driver": {
+        "towing_manager": {
           "label": "Grúa",
           "desc": "Remolcá vehículos a talleres o domicilios"
         },
@@ -5167,8 +5168,8 @@
     },
     "triage": {
       "eyebrow": "ESTADO DEL VEHÍCULO",
-      "title": "Contale al conductor qué esperar",
-      "sub": "Siete preguntas rápidas para que venga la grúa con el equipo correcto.",
+      "title": "¿En qué condiciones está el vehículo?",
+      "sub": "Siete preguntas rápidas para que la grúa llegue con el equipo adecuado.",
       "progress": "{{done}} de {{total}} respondidas",
       "canMove": {
         "q": "¿Las 4 ruedas giran libremente?",
@@ -5267,7 +5268,7 @@
         "quotesReceived_other": "cotizaciones recibidas",
         "noQuotes": "Todavía no hay cotizaciones",
         "reviewing": "Los proveedores de grúa están revisando tu pedido",
-        "pill": "BUSCANDO CERCA",
+        "pill": "BUSCANDO GRÚAS CERCANAS",
         "clockTitle": "Tu pedido ya está con los proveedores de grúa cercanos",
         "clockNote": "Cada cotización aparece acá apenas un proveedor responda.",
         "compare": "Ver y comparar cotizaciones",
@@ -6000,5 +6001,98 @@
     "canceled": "Servicio cancelado",
     "redirected": "Visita cerrada",
     "step": "Paso %1$d de %2$d"
+  },
+  "towingOnboarding": {
+    "title": "Alta de proveedor de grúa",
+    "eyebrow": "PROVEEDOR DE GRÚA",
+    "loadFailed": "No pudimos cargar una parte de tu alta. Lo que ves puede estar incompleto.",
+    "retry": "Reintentar",
+    "stage": {
+      "registered": "Registrado",
+      "onboarding_incomplete": "Alta incompleta",
+      "submitted_for_review": "Enviado a revisión",
+      "compliance_verified": "Cumplimiento verificado",
+      "subscription_active": "Suscripción activa",
+      "operationally_eligible": "Habilitado para operar"
+    },
+    "stageSub": {
+      "registered": "Tu cuenta ya puede ser proveedor de grúa. Completá los pasos de abajo para que te revisemos.",
+      "onboarding_incomplete": "Todavía faltan algunos pasos para poder revisar tu negocio.",
+      "submitted_for_review": "Nuestro equipo está revisando tu información. Te avisamos cuando termine.",
+      "compliance_verified": "Tu identidad y tu seguro están verificados. Recibir pedidos se habilita en una próxima etapa."
+    },
+      "steps": {
+      "identity": {
+        "title": "Verificá tu identidad",
+        "sub": "Una verificación rápida con foto de tu documento."
+      },
+      "business": {
+        "title": "Tu negocio",
+        "sub": "Nombre y contacto de tu negocio de grúas."
+      },
+      "insurance": {
+        "title": "Seguro",
+        "sub": "Los datos de tu póliza comercial."
+      },
+      "legal": {
+        "title": "Términos y políticas",
+        "sub": "Leelos y aceptalos para continuar."
+      },
+      "base": {
+        "title": "Base de operación",
+        "sub": "Dónde están tus camiones."
+      },
+      "payout": {
+        "title": "Cuenta de cobro",
+        "sub": "Opcional por ahora. Hace falta para retirar tus ganancias."
+      },
+      "review": {
+        "title": "Enviar a revisión",
+        "sub": "Nuestro equipo revisa tu información."
+      }
+    },
+    "state": {
+      "done": "Listo",
+      "todo": "Pendiente",
+      "optional": "Opcional",
+      "rejected": "Requiere cambios",
+      "expired": "Vencido",
+      "expiringSoon": "Vence pronto",
+      "pending": "En revisión",
+      "later": "Más adelante"
+    },
+    "submit": "Enviar a revisión",
+    "submitted": "Enviado a revisión",
+    "submitFailedTitle": "No pudimos enviarlo",
+    "submitFailed": "Revisá tu conexión e intentá de nuevo.",
+    "business": {
+      "title": "Tu negocio",
+      "name": "Nombre del negocio",
+      "legalName": "Razón social",
+      "legalNameHint": "Como figura en tus registros fiscales. Opcional.",
+      "contactName": "Persona de contacto",
+      "contactPhone": "Teléfono de contacto",
+      "complete": "Tu negocio y su base de operación están guardados. Para cambiarlos, escribí a soporte.",
+      "baseTitle": "Base de operación",
+      "baseHint": "La dirección donde están tus camiones.",
+      "baseAddress": "Dirección",
+      "save": "Guardar y continuar",
+      "saveFailedTitle": "No pudimos guardarlo",
+      "saveFailed": "Revisá los datos e intentá de nuevo."
+    },
+    "insurance": {
+      "title": "Seguro",
+      "intro": "Cargá tu póliza comercial. Nuestro equipo la verifica; por ahora no hace falta subir ningún archivo.",
+      "insuredName": "Nombre del asegurado",
+      "carrierName": "Compañía de seguros",
+      "policyNumber": "Número de póliza",
+      "effectiveDate": "Inicio (AAAA-MM-DD)",
+      "expirationDate": "Vencimiento (AAAA-MM-DD)",
+      "save": "Guardar póliza",
+      "invalidDates": "Usá el formato AAAA-MM-DD, y un vencimiento posterior al inicio.",
+      "saveFailedTitle": "No pudimos guardarla",
+      "saveFailed": "Revisá los datos e intentá de nuevo."
+    },
+    "enrolled": "Ya estás registrado como proveedor de grúa."
   }
 }
