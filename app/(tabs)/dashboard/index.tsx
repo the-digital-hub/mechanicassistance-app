@@ -37,6 +37,7 @@ import { useMechanicStatus } from '@/context/MechanicStatusContext';
 import type { MechanicStatus } from '@/lib/dao/interfaces';
 import { useSocket } from '@/context/SocketContext';
 import { assistanceTypeRoute, codeFor, i18nKeyFor, iconFor, useAssistanceTypeCatalog } from '@/lib/assistance-types';
+import { isTowingRequest } from '@/lib/towing/offers';
 import { useUser } from '@/context/UserContext';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
@@ -1142,6 +1143,10 @@ export default function DashboardScreen() {
         if (req.status === 'pending' || req.status === 'offered') {
             if (req.type === 'scheduled') {
                 router.push({ pathname: '/(tabs)/request-assistance/scheduled-offers', params: { requestId: req.id } });
+                return;
+            }
+            if (isTowingRequest(req)) {
+                router.push({ pathname: '/(tabs)/request-assistance/towing-offers', params: { requestId: req.id } });
                 return;
             }
             router.push({

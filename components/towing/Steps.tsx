@@ -1,13 +1,15 @@
-import { Calendar, Camera, Car, CircleHelp, Clock, FileText, Flag, ImageIcon, MapPin, Navigation, ShieldCheck, Truck, X, Zap } from 'lucide-react-native';
-import { useState } from 'react';
+import { Calendar, Camera, Car, Check, CircleHelp, Clock, Cog, FileText, Flag, ImageIcon, KeyRound, Lock, MapPin, Mountain, RefreshCcw, RotateCw, ShieldCheck, Truck, Warehouse, X, Zap } from 'lucide-react-native';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Platform, Text, TouchableOpacity, View } from 'react-native';
 
 import { DateField, SelectField, type SelectOption } from '@/components/scheduled/DateTime';
 import { PickReveal } from '@/components/scheduled/picker';
 import { ReviewRow } from '@/components/scheduled/Steps';
 import { CARD_STYLE, ChoiceCard, Chip, FieldLabel, Note, SC, StepHead, TextField } from '@/components/scheduled/ui';
 import { AddressAutocomplete } from '@/components/ui/AddressAutocomplete';
+import { LocationMapPicker } from '@/components/location/LocationMapPicker';
+import { ChangeBadge } from '@/components/ui/ChangeBadge';
 import type { Address } from '@/lib/dao/interfaces';
 import type { PendingAttachment } from '@/lib/media/attachments';
 import type { ParsedAddress } from '@/lib/places';
@@ -16,6 +18,11 @@ import { MAX_TOW_PHOTOS, TRIAGE_KEYS, type TowPlace, type TowingDraft } from '@/
 import { TYPE } from '@/lib/ui/type';
 
 type Patch = (p: Partial<TowingDraft>) => void;
+
+/** "STEP 3 · PLACES", like the badges of the immediate request. */
+export function towEyebrow(t: (key: string, options?: Record<string, unknown>) => string, n: number, key: 'vehicle' | 'when' | 'places' | 'triage' | 'review'): string {
+    return t('requestSteps.eyebrow', { n, name: t(`towing.${key}.eyebrow`) }).toUpperCase();
+}
 
 /** A place from a Places suggestion. */
 export function placeFromSearch(a: ParsedAddress): TowPlace | null {
@@ -72,93 +79,67 @@ export function PlacesStep({
     draft,
     patch,
     addresses,
-    onPickSaved,
-    onUseCurrent,
-    onAddAddress,
-    busy,
-    error,
+    onFieldFocus,
+    jumpToDestination,
+    onJump,
 }: {
     draft: TowingDraft;
     patch: Patch;
     addresses: Address[];
-    onPickSaved: (a: Address) => void;
-    onUseCurrent: () => void;
-    onAddAddress: () => void;
-    busy: boolean;
-    error: string | null;
+    /** Opened from "Edit" on the destination: the screen brings the destination block to the top instead of showing the pickup. */
+    jumpToDestination?: boolean;
+    onJump?: (section: View | null) => void;
+    /** An address field was focused: the screen brings it to just above the keyboard (its suggestions open upward). */
+    onFieldFocus?: (field: View | null) => void;
 }) {
     const { t } = useTranslation();
-    const [pickupQuery, setPickupQuery] = useState('');
+    const destField = useRef<View>(null);
+    const destSection = useRef<View>(null);
+    useEffect(() => {
+        if (!jumpToDestination) return;
+        const id = setTimeout(() => onJump?.(destSection.current), 80);
+        return () => clearTimeout(id);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [jumpToDestination]);
     const [destQuery, setDestQuery] = useState('');
-    const pickup = draft.pickup;
-    const addrLine = (a: Address) => [a.street, a.apartment, a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     return (
         <View style={{ gap: 22 }}>
-            <StepHead eyebrow={t('towing.places.eyebrow')} title={t('towing.places.title')} sub={t('towing.places.sub')} />
+            <StepHead eyebrow={towEyebrow(t, 3, 'places')} title={t('towing.places.title')} sub={t('towing.places.sub')} />
 
             <View style={{ gap: 10 }}>
-                <FieldLabel>{t('towing.places.pickup')}</FieldLabel>
-                <ChoiceCard
-                    on={pickup?.source === 'current'}
-                    onPress={onUseCurrent}
-                    icon={Navigation}
-                    title={t('towing.places.current')}
-                    sub={pickup?.source === 'current' ? pickup.line : t('towing.places.currentSub')}
-                    disabled={busy}
-                />
-                {addresses.map((a) => {
-                    const line = addrLine(a);
-                    return <ChoiceCard key={a.id} on={pickup?.source === 'saved' && pickup.line === line} onPress={() => onPickSaved(a)} icon={MapPin} title={line} compact disabled={busy} />;
-                })}
-                {pickup?.source === 'search' ? (
-                    <ChoiceCard on onPress={() => patch({ pickup: null })} icon={MapPin} title={pickup.line} compact />
-                ) : (
-                    <AddressAutocomplete
-                        value={pickupQuery}
-                        onChangeText={setPickupQuery}
-                        onSelect={(a) => {
-                            const place = placeFromSearch(a);
-                            if (place) {
-                                patch({ pickup: place });
-                                setPickupQuery('');
-                            }
-                        }}
-                        placeholder={t('towing.places.searchPickup')}
-                    />
-                )}
-                {busy ? <ActivityIndicator color={SC.blue} /> : null}
-                {error ? <Note tone="amber">{error}</Note> : null}
-                {addresses.length === 0 ? (
-                    <TouchableOpacity onPress={onAddAddress} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start' }}>
-                        <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: SC.blue }}>{t('towing.places.saveAddress')}</Text>
-                    </TouchableOpacity>
-                ) : null}
+                <Text className="font-outfit-bold" style={{ ...TYPE.group, color: SC.text }} accessibilityRole="header">{t('towing.places.pickup')}</Text>
+                {/* The same picker as the immediate request: search, map with a pin, and the saved addresses behind "Change". */}
+                <LocationMapPicker value={draft.pickup} onChange={(pickup) => patch({ pickup })} addresses={addresses} onSearchFocus={onFieldFocus} />
             </View>
 
-            <View style={{ gap: 10 }}>
-                <FieldLabel>{t('towing.places.destination')}</FieldLabel>
-                <ChoiceCard on={draft.destinationTBD === false} onPress={() => patch({ destinationTBD: false })} icon={Flag} title={t('towing.places.knownDestination')} sub={t('towing.places.knownDestinationSub')} />
-                <ChoiceCard on={draft.destinationTBD === true} onPress={() => patch({ destinationTBD: true, destination: null })} icon={CircleHelp} title={t('towing.places.tbd')} sub={t('towing.places.tbdSub')} />
-                {draft.destinationTBD === false ? (
-                    <PickReveal>
-                        {draft.destination ? (
-                            <ChoiceCard on onPress={() => patch({ destination: null })} icon={Flag} title={draft.destination.line} compact />
-                        ) : (
+            <View ref={destSection} collapsable={false} style={{ gap: 10 }}>
+                <Text className="font-outfit-bold" style={{ ...TYPE.group, color: SC.text }} accessibilityRole="header">{t('towing.places.destination')}</Text>
+                {draft.destinationTBD === true ? (
+                    <ChoiceCard on onPress={() => patch({ destinationTBD: null, destination: null })} icon={CircleHelp} title={t('towing.places.tbd')} sub={t('towing.places.tbdSub')} action={<ChangeBadge label={t('towing.places.change')} />} />
+                ) : draft.destination ? (
+                    <ChoiceCard on onPress={() => patch({ destinationTBD: null, destination: null })} icon={Flag} title={draft.destination.line} compact action={<ChangeBadge label={t('towing.places.change')} />} />
+                ) : (
+                    // Nothing chosen: type the address right here, or leave it for the scene. One tap or one search, no detour.
+                    <>
+                        <View ref={destField} collapsable={false}>
                             <AddressAutocomplete
+                                dropUp={Platform.OS === 'ios'}
+                                onFocus={() => onFieldFocus?.(destField.current)}
                                 value={destQuery}
                                 onChangeText={setDestQuery}
                                 onSelect={(a) => {
                                     const place = placeFromSearch(a);
                                     if (place) {
-                                        patch({ destination: place });
+                                        patch({ destination: place, destinationTBD: false });
                                         setDestQuery('');
                                     }
                                 }}
                                 placeholder={t('towing.places.searchDestination')}
                             />
-                        )}
-                    </PickReveal>
-                ) : null}
+                        </View>
+                        <ChoiceCard on={false} onPress={() => patch({ destinationTBD: true, destination: null })} icon={CircleHelp} title={t('towing.places.tbd')} sub={t('towing.places.tbdSub')} />
+                    </>
+                )}
                 {draft.destinationTBD === true ? <Note tone="amber">{t('towing.places.tbdNote')}</Note> : null}
             </View>
         </View>
@@ -166,6 +147,9 @@ export function PlacesStep({
 }
 
 // ───────────── Step 3 · the seven questions, notes and photos ─────────────
+
+/** One icon per question, so the list reads at a glance. */
+const TRIAGE_ICONS = { canMove: RotateCw, canShiftToNeutral: Cog, wheelsLocked: Lock, hasHeightRestriction: Warehouse, needsWinch: Mountain, isRolledOver: RefreshCcw, keysAvailable: KeyRound } as const;
 
 export function TriageStep({
     draft,
@@ -182,40 +166,85 @@ export function TriageStep({
 }) {
     const { t } = useTranslation();
     const answer = (key: (typeof TRIAGE_KEYS)[number], value: boolean) => patch({ triage: { ...draft.triage, [key]: value } });
+    const done = TRIAGE_KEYS.filter((k) => draft.triage[k] !== null).length;
     return (
         <View style={{ gap: 18 }}>
-            <StepHead eyebrow={t('towing.triage.eyebrow')} title={t('towing.triage.title')} sub={t('towing.triage.sub')} />
-            <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
-                {TRIAGE_KEYS.map((key, i) => {
-                    const value = draft.triage[key];
-                    return (
-                        <View key={key} style={{ padding: 14, gap: 10, borderBottomWidth: i < TRIAGE_KEYS.length - 1 ? 1 : 0, borderBottomColor: SC.borderSoft }}>
-                            <View>
-                                <Text className="font-outfit-bold" style={{ ...TYPE.body, color: SC.text }}>{t(`towing.triage.${key}.q`)} *</Text>
-                                <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 2 }}>{t(`towing.triage.${key}.hint`)}</Text>
-                            </View>
-                            <View className="flex-row" style={{ gap: 8 }}>
-                                <Chip on={value === true} onPress={() => answer(key, true)}>{t('towing.yes')}</Chip>
-                                <Chip on={value === false} onPress={() => answer(key, false)}>{t('towing.no')}</Chip>
-                            </View>
-                        </View>
-                    );
-                })}
+            <StepHead eyebrow={towEyebrow(t, 4, 'triage')} title={t('towing.triage.title')} sub={t('towing.triage.sub')} />
+
+            {/* How far along: one segment per question, filled as each is answered. */}
+            <View style={{ ...CARD_STYLE, padding: 14, gap: 10 }}>
+                <View className="flex-row items-center justify-between">
+                    <Text className="font-outfit-bold" style={{ ...TYPE.option, color: SC.text }}>{t('towing.triage.progress', { done, total: TRIAGE_KEYS.length })}</Text>
+                    {done === TRIAGE_KEYS.length ? <ShieldCheck size={20} color={SC.greenText} /> : null}
+                </View>
+                <View className="flex-row" style={{ gap: 5 }}>
+                    {TRIAGE_KEYS.map((key) => (
+                        <View key={key} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: draft.triage[key] !== null ? SC.blue : SC.blueSoft }} />
+                    ))}
+                </View>
             </View>
 
-            <View style={{ ...CARD_STYLE, padding: 14, gap: 10 }}>
-                <Text className="font-outfit-bold" style={{ ...TYPE.group, color: SC.text }}>
-                    {t('towing.triage.notesTitle')} <Text className="font-outfit-semibold" style={{ color: SC.muted }}>{t('towing.optional')}</Text>
-                </Text>
+            {TRIAGE_KEYS.map((key) => {
+                const value = draft.triage[key];
+                const Icon = TRIAGE_ICONS[key];
+                const answered = value !== null;
+                return (
+                    <View key={key} style={{ ...CARD_STYLE, padding: 16, gap: 14, borderWidth: 1.5, borderColor: answered ? '#BFD2FF' : SC.borderSoft }}>
+                        <View className="flex-row items-center" style={{ gap: 12 }}>
+                            <View className="items-center justify-center" style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: SC.blueSoft }}>
+                                <Icon size={22} color={SC.blue} />
+                            </View>
+                            <View className="flex-1">
+                                <Text className="font-outfit-bold" style={{ ...TYPE.option, color: SC.text }}>{t(`towing.triage.${key}.q`)}</Text>
+                                <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 2 }}>{t(`towing.triage.${key}.hint`)}</Text>
+                            </View>
+                            {answered ? (
+                                <View className="items-center justify-center" style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: SC.greenSoft }}>
+                                    <Check size={15} color={SC.greenText} strokeWidth={3} />
+                                </View>
+                            ) : null}
+                        </View>
+                        <View className="flex-row" style={{ gap: 10 }}>
+                            {([[true, t('towing.yes')], [false, t('towing.no')]] as const).map(([option, label]) => {
+                                const on = value === option;
+                                return (
+                                    <TouchableOpacity
+                                        key={String(option)}
+                                        onPress={() => answer(key, option)}
+                                        activeOpacity={0.85}
+                                        accessibilityRole="button"
+                                        accessibilityState={{ selected: on }}
+                                        className="flex-1 items-center justify-center"
+                                        style={{ minHeight: 48, borderRadius: 14, backgroundColor: on ? SC.blue : '#E6EAF2' }}
+                                    >
+                                        <Text className="font-outfit-bold" style={{ ...TYPE.option, color: on ? '#FFFFFF' : '#4A5470' }}>{label}</Text>
+                                    </TouchableOpacity>
+                                );
+                            })}
+                        </View>
+                    </View>
+                );
+            })}
+
+            <View style={{ ...CARD_STYLE, padding: 16, gap: 12 }}>
+                <View className="flex-row items-center" style={{ gap: 12 }}>
+                    <View className="items-center justify-center" style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: SC.blueSoft }}><FileText size={22} color={SC.blue} /></View>
+                    <Text className="font-outfit-bold flex-1" style={{ ...TYPE.option, color: SC.text }}>
+                        {t('towing.triage.notesTitle')} <Text className="font-outfit-semibold" style={{ color: SC.muted }}>{t('towing.optional')}</Text>
+                    </Text>
+                </View>
                 <TextField multiline value={draft.notes} onChangeText={(v) => patch({ notes: v })} placeholder={t('towing.triage.notesPlaceholder')} maxLength={1000} style={{ borderRadius: 14 }} />
             </View>
 
-            <View style={{ ...CARD_STYLE, padding: 14, gap: 12 }}>
-                <View>
-                    <Text className="font-outfit-bold" style={{ ...TYPE.group, color: SC.text }}>
-                        {t('towing.triage.photosTitle')} <Text className="font-outfit-semibold" style={{ color: SC.muted }}>{t('towing.optional')}</Text>
-                    </Text>
-                    <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 2 }}>{t('towing.triage.photosSub', { count: MAX_TOW_PHOTOS })}</Text>
+            <View style={{ ...CARD_STYLE, padding: 16, gap: 14 }}>
+                <View className="flex-row items-center" style={{ gap: 12 }}>
+                    <View className="items-center justify-center" style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: SC.blueSoft }}><Camera size={22} color={SC.blue} /></View>
+                    <View className="flex-1">
+                        <Text className="font-outfit-bold" style={{ ...TYPE.option, color: SC.text }}>
+                            {t('towing.triage.photosTitle')} <Text className="font-outfit-semibold" style={{ color: SC.muted }}>{t('towing.optional')}</Text>
+                        </Text>
+                        <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 2 }}>{t('towing.triage.photosSub', { count: MAX_TOW_PHOTOS })}</Text>
+                    </View>
                 </View>
                 {photos.length > 0 ? (
                     <View className="flex-row" style={{ gap: 10 }}>
@@ -246,20 +275,20 @@ export function TriageStep({
 
 // ───────────── Step 4 · review ─────────────
 
-export function ReviewStep({ draft, photoCount, whenText, goTo }: { draft: TowingDraft; photoCount: number; whenText: string; goTo: (step: number) => void }) {
+export function ReviewStep({ draft, photoCount, whenText, goTo }: { draft: TowingDraft; photoCount: number; whenText: string; goTo: (step: number, section?: 'destination') => void }) {
     const { t } = useTranslation();
     const answers = TRIAGE_KEYS.map((k) => `${t(`towing.triage.${k}.short`)}: ${draft.triage[k] ? t('towing.yes') : t('towing.no')}`).join('\n');
     return (
         <View style={{ gap: 16 }}>
-            <StepHead eyebrow={t('towing.review.eyebrow')} title={t('towing.review.title')} sub={t('towing.review.sub')} />
+            <StepHead eyebrow={towEyebrow(t, 5, 'review')} title={t('towing.review.title')} sub={t('towing.review.sub')} />
             <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
                 <ReviewRow icon={Car} label={t('towing.review.vehicle')} value={draft.vehicleName || '—'} onEdit={() => goTo(1)} />
-                <ReviewRow icon={draft.modality === 'immediate' ? Zap : Clock} label={t('towing.review.when')} value={whenText} onEdit={() => goTo(1)} />
-                <ReviewRow icon={MapPin} label={t('towing.review.pickup')} value={draft.pickup?.line ?? '—'} onEdit={() => goTo(2)} />
-                <ReviewRow icon={Flag} label={t('towing.review.destination')} value={draft.destinationTBD ? t('towing.review.destinationTbd') : draft.destination?.line ?? '—'} onEdit={() => goTo(2)} />
-                <ReviewRow icon={Truck} label={t('towing.review.answers')} value={answers} onEdit={() => goTo(3)} />
-                <ReviewRow icon={FileText} label={t('towing.review.notes')} value={draft.notes.trim() || t('towing.review.none')} onEdit={() => goTo(3)} />
-                <ReviewRow icon={Camera} label={t('towing.review.photos')} value={photoCount > 0 ? t('towing.review.photoCount', { count: photoCount }) : t('towing.review.none')} onEdit={() => goTo(3)} last />
+                <ReviewRow icon={draft.modality === 'immediate' ? Zap : Clock} label={t('towing.review.when')} value={whenText} onEdit={() => goTo(2)} />
+                <ReviewRow icon={MapPin} label={t('towing.review.pickup')} value={draft.pickup?.line ?? '—'} onEdit={() => goTo(3)} />
+                <ReviewRow icon={Flag} label={t('towing.review.destination')} value={draft.destinationTBD ? t('towing.review.destinationTbd') : draft.destination?.line ?? '—'} onEdit={() => goTo(3, 'destination')} />
+                <ReviewRow icon={Truck} label={t('towing.review.answers')} value={answers} onEdit={() => goTo(4)} />
+                <ReviewRow icon={FileText} label={t('towing.review.notes')} value={draft.notes.trim() || t('towing.review.none')} onEdit={() => goTo(4)} />
+                <ReviewRow icon={Camera} label={t('towing.review.photos')} value={photoCount > 0 ? t('towing.review.photoCount', { count: photoCount }) : t('towing.review.none')} onEdit={() => goTo(4)} last />
             </View>
             {draft.destinationTBD ? <Note tone="amber">{t('towing.places.tbdNote')}</Note> : null}
             <View className="flex-row" style={{ gap: 10, padding: 12, borderRadius: 12, backgroundColor: SC.blueSofter, borderWidth: 1, borderColor: SC.blueSoft }}>

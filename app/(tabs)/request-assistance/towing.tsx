@@ -1,15 +1,15 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import * as Location from 'expo-location';
 import { CreditCard } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Keyboard, Platform, ScrollView, View } from 'react-native';
 
 import { VehicleStep } from '@/components/scheduled/Steps';
-import { Footer, Note, SC, WizardHeader } from '@/components/scheduled/ui';
-import { PlacesStep, ReviewStep, TriageStep, WhenSection } from '@/components/towing/Steps';
+import { Footer, Note, SC, StepHead, WizardHeader } from '@/components/scheduled/ui';
+import { PlacesStep, ReviewStep, towEyebrow, TriageStep, WhenSection } from '@/components/towing/Steps';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
+import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 import { Timeline } from '@/components/ui/RequestSteps';
 import { vehicleLine } from '@/components/ui/VehicleTitle';
 import { useAppointments } from '@/context/AppointmentsContext';
@@ -18,8 +18,7 @@ import { addressesForRole } from '@/lib/address';
 import { ApiError } from '@/lib/api/types';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
-import type { Address, Vehicle } from '@/lib/dao/interfaces';
-import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
+import type { Vehicle } from '@/lib/dao/interfaces';
 import type { Attachment, PendingAttachment } from '@/lib/media/attachments';
 import { apiErrorCode, isPaymentMethodRequired, RETURN_TO_BACK } from '@/lib/payments/cardRequired';
 import { usePaymentChoice } from '@/lib/payments/usePaymentChoice';
@@ -36,11 +35,10 @@ import {
     stepIsValid,
     TOWING_STEPS,
     type TowingDraft,
-    type TowPlace,
 } from '@/lib/towing/draft';
 import { appAlert } from '@/lib/ui/appAlert';
 
-const STEP_KEYS = ['vehicle', 'places', 'triage', 'review'] as const;
+const STEP_KEYS = ['vehicle', 'when', 'places', 'triage', 'review'] as const;
 
 /**
  * Towing, vehicle owner: one screen, four steps (vehicle and when, pickup and destination, the seven recovery
@@ -64,12 +62,55 @@ export default function TowingRequestScreen() {
     const [photos, setPhotos] = useState<PendingAttachment[]>([]);
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [vehiclesLoading, setVehiclesLoading] = useState(true);
-    const [locating, setLocating] = useState(false);
-    const [locationError, setLocationError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
     const [uploadLabel, setUploadLabel] = useState('');
     const [cardRequired, setCardRequired] = useState(false);
     const scrollRef = useRef<ScrollView>(null);
+    // Room under the content while the keyboard is up, so the address field can scroll up high enough for its suggestions to show.
+    const [keyboardOpen, setKeyboardOpen] = useState(false);
+    const keyboardHeight = useRef(0);
+    const pendingField = useRef<View | null>(null);
+
+    // Scrolls so the address field being typed in sits just above the keyboard: its suggestions open upward over the content above,
+    // so nothing else has to scroll out of the way.
+    const revealField = useCallback(() => {
+        const field = pendingField.current;
+        const scroll = scrollRef.current as unknown as { measureInWindow?: (cb: (x: number, y: number, w: number, h: number) => void) => void; getInnerViewRef?: () => unknown } | null;
+        const inner = scroll?.getInnerViewRef?.();
+        if (!field || !scroll?.measureInWindow || !inner || keyboardHeight.current <= 0) return;
+        scroll.measureInWindow((_x, sy, _w, sh) => {
+            const visibleBottom = Math.min(sy + sh, Dimensions.get('window').height - keyboardHeight.current);
+            field.measureLayout(
+                inner as never,
+                (_lx, ly, _lw, lh) => scrollRef.current?.scrollTo({ y: Math.max(0, ly + lh + 12 - (visibleBottom - sy)), animated: true }),
+                () => {},
+            );
+        });
+    }, []);
+    const onFieldFocus = useCallback(
+        (field: View | null) => {
+            pendingField.current = field;
+            setTimeout(revealField, 120);
+        },
+        [revealField],
+    );
+
+    useEffect(() => {
+        const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {
+            keyboardHeight.current = e.endCoordinates.height;
+            setKeyboardOpen(true);
+            setTimeout(revealField, 250);
+        });
+        const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => {
+            keyboardHeight.current = 0;
+            pendingField.current = null;
+            setKeyboardOpen(false);
+        });
+        return () => {
+            show.remove();
+            hide.remove();
+        };
+    }, [revealField]);
     const now = new Date();
 
     const patch = useCallback((p: Partial<TowingDraft>) => setDraft((d) => ({ ...d, ...p })), []);
@@ -128,10 +169,19 @@ export default function TowingRequestScreen() {
 
     const addresses = addressesForRole(user?.addresses, user?.role);
 
-    const goTo = useCallback((step: number) => {
+    // "Edit" on the destination opens the places step already at the destination, not at the pickup.
+    const [jumpToDestination, setJumpToDestination] = useState(false);
+    const goTo = useCallback((step: number, section?: 'destination') => {
+        setJumpToDestination(section === 'destination');
         patch({ step });
         scrollRef.current?.scrollTo({ y: 0, animated: false });
     }, [patch]);
+    const scrollToSection = useCallback((section: View | null) => {
+        const scroll = scrollRef.current as unknown as { getInnerViewRef?: () => unknown } | null;
+        const inner = scroll?.getInnerViewRef?.();
+        if (!section || !inner) return;
+        section.measureLayout(inner as never, (_x, y) => scrollRef.current?.scrollTo({ y: Math.max(0, y - 16), animated: true }), () => {});
+    }, []);
 
     const handleBack = () => {
         if (draft.step > 1) goTo(draft.step - 1);
@@ -150,74 +200,6 @@ export default function TowingRequestScreen() {
         draft.vehicleId && draft.vehicleId === v.id
             ? patch({ vehicleId: null, vehicleName: '', mileage: '' })
             : patch({ vehicleId: v.id ?? null, vehicleName: vehicleLine(v), mileage: v.mileage != null ? String(v.mileage) : '' });
-
-    // ── Step 2 ──
-    const pickSavedAddress = async (a: Address) => {
-        setLocationError(null);
-        let lat = a.locationLat;
-        let lng = a.locationLng;
-        const line = [a.street, a.apartment, a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-        if (lat === undefined || lng === undefined) {
-            setLocating(true);
-            try {
-                const results = await Location.geocodeAsync([a.street, a.city, a.state, a.zip].filter(Boolean).join(', '));
-                if (results[0]) {
-                    lat = results[0].latitude;
-                    lng = results[0].longitude;
-                }
-            } catch (error) {
-                console.warn('Geocoding a saved address failed', error);
-            } finally {
-                setLocating(false);
-            }
-        }
-        if (lat === undefined || lng === undefined) {
-            setLocationError(t('towing.places.noCoords'));
-            return;
-        }
-        const pickup: TowPlace = { source: 'saved', line, lat, lng, zip: a.zip ?? '', city: a.city ?? '', state: a.state ?? '' };
-        patch({ pickup });
-    };
-
-    const useCurrentLocation = async () => {
-        setLocationError(null);
-        setLocating(true);
-        try {
-            const permission = await Location.requestForegroundPermissionsAsync();
-            if (permission.status !== 'granted') {
-                setLocationError(t('towing.places.permissionDenied'));
-                return;
-            }
-            const position = await getCurrentPositionOrNull();
-            if (!position) {
-                setLocationError(t('towing.places.unavailable'));
-                return;
-            }
-            const { latitude, longitude } = position.coords;
-            let line = t('towing.places.currentLocation');
-            let zip = '';
-            let city = '';
-            let state = '';
-            try {
-                const [a] = await Location.reverseGeocodeAsync({ latitude, longitude });
-                if (a) {
-                    const street = `${a.streetNumber || ''} ${a.street || ''}`.trim();
-                    line = [street, a.city, a.region].filter(Boolean).join(', ') || line;
-                    zip = a.postalCode || '';
-                    city = a.city || '';
-                    state = a.region || '';
-                }
-            } catch {
-                // The coordinates are what matters; the label falls back to the generic one.
-            }
-            patch({ pickup: { source: 'current', line, lat: latitude, lng: longitude, zip, city, state } });
-        } catch (error) {
-            console.warn('Could not get the current location', error);
-            setLocationError(t('towing.places.locationFailed'));
-        } finally {
-            setLocating(false);
-        }
-    };
 
     // ── Step 3: photos ──
     const addPhoto = async (source: 'camera' | 'library') => {
@@ -319,50 +301,46 @@ export default function TowingRequestScreen() {
                 onClose={() => setCardRequired(false)}
             />
             <WizardHeader title={t('towing.title')} onBack={handleBack} />
-            <KeyboardAvoidingView className="flex-1" behavior="padding">
-                <ScrollView ref={scrollRef} className="flex-1" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28, gap: 20 }}>
+            {/* The screen scrolls the address field to just above the keyboard itself (revealField); its suggestions open upward. */}
+            <KeyboardAwareScrollView ref={scrollRef} className="flex-1" keyboardShouldPersistTaps="handled" focusScroll={false} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: keyboardOpen ? 380 : 28, gap: 20 }}>
                     <Timeline steps={STEP_KEYS.map((key) => ({ key, label: t(`towing.steps.${key}`) }))} current={step - 1} gap={20} flush />
                     {restored ? (
-                        <View style={{ gap: 10 }}>
-                            <Note tone="blue">{t('towing.draftRestored')}</Note>
-                            <TouchableOpacity onPress={startOver} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-end' }}>
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.blue }}>{t('towing.startOver')}</Text>
-                            </TouchableOpacity>
-                        </View>
+                        // The whole note is the button: a big target, with a chevron.
+                        <Note tone="blue" title={t('towing.draftRestored')} onPress={startOver} testID="towing-start-over">{t('towing.startOverHint')}</Note>
                     ) : null}
 
                     {step === 1 ? (
-                        <View style={{ gap: 22 }}>
-                            <VehicleStep
+                        <VehicleStep
                                 draft={draft}
                                 patch={patch}
                                 vehicles={vehicles}
                                 loading={vehiclesLoading}
                                 onPick={pickVehicle}
                                 onAddVehicle={() => router.push({ pathname: '/(tabs)/vehicles', params: { add: '1' } })}
-                                head={{ eyebrow: t('towing.vehicle.eyebrow'), title: t('towing.vehicle.title'), sub: t('towing.vehicle.sub') }}
+                                head={{ eyebrow: towEyebrow(t, 1, 'vehicle'), title: t('towing.vehicle.title'), sub: t('towing.vehicle.sub') }}
                             />
+                    ) : null}
+                    {step === 2 ? (
+                        <View style={{ gap: 20 }}>
+                            <StepHead eyebrow={towEyebrow(t, 2, 'when')} title={t('towing.when.title')} />
                             <WhenSection draft={draft} patch={patch} now={now} />
                         </View>
                     ) : null}
-                    {step === 2 ? (
+                    {step === 3 ? (
                         <PlacesStep
                             draft={draft}
                             patch={patch}
                             addresses={addresses}
-                            onPickSaved={pickSavedAddress}
-                            onUseCurrent={useCurrentLocation}
-                            onAddAddress={() => router.push('/(tabs)/addresses')}
-                            busy={locating}
-                            error={locationError}
+                            onFieldFocus={onFieldFocus}
+                            jumpToDestination={jumpToDestination}
+                            onJump={scrollToSection}
                         />
                     ) : null}
-                    {step === 3 ? (
+                    {step === 4 ? (
                         <TriageStep draft={draft} patch={patch} photos={photos} onAddPhoto={addPhoto} onRemovePhoto={(i) => setPhotos((prev) => prev.filter((_, idx) => idx !== i))} />
                     ) : null}
-                    {step === 4 ? <ReviewStep draft={draft} photoCount={photos.length} whenText={whenText} goTo={goTo} /> : null}
-                </ScrollView>
-            </KeyboardAvoidingView>
+                    {step === 5 ? <ReviewStep draft={draft} photoCount={photos.length} whenText={whenText} goTo={goTo} /> : null}
+            </KeyboardAwareScrollView>
 
             <Footer
                 label={isReview ? (submitting ? uploadLabel || t('towing.review.sending') : t('towing.review.send')) : t('towing.next')}

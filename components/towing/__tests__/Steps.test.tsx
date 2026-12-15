@@ -9,6 +9,7 @@ jest.mock('react-i18next', () => ({
     useTranslation: () => ({ i18n: { language: 'en' }, t: (key: string, o?: Record<string, unknown>) => (o ? `${key}:${JSON.stringify(o)}` : key) }),
 }));
 jest.mock('@/components/ui/AddressAutocomplete', () => ({ AddressAutocomplete: () => null }));
+jest.mock('@/components/location/LocationMapPicker', () => ({ LocationMapPicker: () => null }));
 jest.mock('@/components/scheduled/Steps', () => {
     const { Text } = require('react-native');
     return { ReviewRow: ({ value }: { value: string }) => <Text>{value}</Text> };
@@ -23,17 +24,18 @@ describe('towing steps', () => {
         const patch = jest.fn();
         const draft: TowingDraft = emptyDraft();
         const tree = render(<TriageStep draft={draft} patch={patch} photos={[]} onAddPhoto={noop} onRemovePhoto={noop} />);
-        for (const key of TRIAGE_KEYS) expect(tree.getByText(`towing.triage.${key}.q *`)).toBeTruthy();
+        for (const key of TRIAGE_KEYS) expect(tree.getByText(`towing.triage.${key}.q`)).toBeTruthy();
         fireEvent.press(tree.getAllByText('towing.yes')[0]);
         expect(patch).toHaveBeenCalledWith({ triage: expect.objectContaining({ canMove: true, keysAvailable: null }) });
     });
 
-    it('shows the destination search only once "I know where" is chosen, and a note when it is decided on the scene', () => {
+    it('offers the destination search and "decide on the scene" at once, with no extra step', () => {
         const patch = jest.fn();
-        const tree = render(<PlacesStep draft={emptyDraft()} patch={patch} addresses={[]} onPickSaved={noop} onUseCurrent={noop} onAddAddress={noop} busy={false} error={null} />);
+        const tree = render(<PlacesStep draft={emptyDraft()} patch={patch} addresses={[]} />);
+        expect(tree.getByText('towing.places.tbd')).toBeTruthy();
         fireEvent.press(tree.getByText('towing.places.tbd'));
         expect(patch).toHaveBeenCalledWith({ destinationTBD: true, destination: null });
-        const tbd = render(<PlacesStep draft={{ ...emptyDraft(), destinationTBD: true }} patch={patch} addresses={[]} onPickSaved={noop} onUseCurrent={noop} onAddAddress={noop} busy={false} error={null} />);
+        const tbd = render(<PlacesStep draft={{ ...emptyDraft(), destinationTBD: true }} patch={patch} addresses={[]} />);
         expect(tbd.getAllByText('towing.places.tbdNote').length).toBe(1);
     });
 

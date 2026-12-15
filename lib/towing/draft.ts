@@ -5,7 +5,7 @@ import type { Attachment } from '@/lib/media/attachments';
 import { dateFromKey, earliestMinutes, parseMileage } from '@/lib/scheduled/draft';
 
 /** The four steps of the towing request, in order: vehicle and when, places, the seven questions, review. */
-export const TOWING_STEPS = 4;
+export const TOWING_STEPS = 5;
 
 export const MAX_TOW_PHOTOS = 3;
 
@@ -89,16 +89,16 @@ export function towDateISO(d: Pick<TowingDraft, 'date' | 'timeMin'>): string | u
 /** Whether the step's required inputs are filled in. */
 export function stepIsValid(step: number, d: TowingDraft, now: Date = new Date()): boolean {
     switch (step) {
-        case 1: {
-            if (!d.vehicleId) return false;
+        case 1:
+            return !!d.vehicleId;
+        case 2:
             if (d.modality === 'immediate') return true;
             return !!d.date && d.timeMin != null && d.timeMin >= earliestMinutes(d.date, now);
-        }
-        case 2:
+        case 3:
             if (!hasCoords(d.pickup)) return false;
             if (d.destinationTBD === null) return false;
             return d.destinationTBD || hasCoords(d.destination);
-        case 3:
+        case 4:
             return TRIAGE_KEYS.every((k) => d.triage[k] !== null);
         default:
             return true;
@@ -168,7 +168,7 @@ export function buildTowingPayload(args: {
 
 // ── Draft storage ─────────────────────────────────────────────────────────────
 
-const KEY = 'towing.draft.v1';
+const KEY = 'towing.draft.v2';
 
 export async function loadDraft(scope: string): Promise<TowingDraft | null> {
     try {

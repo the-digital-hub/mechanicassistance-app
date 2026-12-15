@@ -3,6 +3,11 @@ import { canSelect, money, openOffersByTotal, totalOf } from '@/lib/scheduled/of
 
 export { money, openOffersByTotal, totalOf };
 
+/** A towing request, from its list row (`assistanceType`) or its `type`: its quotes screen is the one that waits for it, not the immediate search. */
+export function isTowingRequest(r: { type?: string | null; assistanceType?: string | null } | null | undefined): boolean {
+    return r?.assistanceType === 'towing' || r?.type === 'towing';
+}
+
 /** How a tow provider priced it: one closed price, or a base fee with miles included and a charge per extra mile. */
 export type TowQuoteKind = 'fixed' | 'distance' | 'other';
 

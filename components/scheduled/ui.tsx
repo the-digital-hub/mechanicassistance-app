@@ -170,6 +170,7 @@ export function ChoiceCard({
     detail,
     compact,
     disabled,
+    action,
 }: {
     on: boolean;
     onPress: () => void;
@@ -183,6 +184,8 @@ export function ChoiceCard({
     detail?: ReactNode;
     /** Title in the body size, medium weight: for a long text such as an address, which should not outweigh the options around it. */
     compact?: boolean;
+    /** Replaces the check circle (e.g. a "Change" badge on a choice that is already made and collapsed). */
+    action?: ReactNode;
 }) {
     return (
         <TouchableOpacity
@@ -210,9 +213,11 @@ export function ChoiceCard({
                 {sub ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 2 }}>{sub}</Text> : null}
                 {detail}
             </View>
-            <View className="items-center justify-center" style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: on ? SC.blue : SC.border, backgroundColor: on ? SC.blue : '#FFFFFF' }}>
-                {on ? <Check size={13} color="#FFFFFF" strokeWidth={3} /> : null}
-            </View>
+            {action ?? (
+                <View className="items-center justify-center" style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: on ? SC.blue : SC.border, backgroundColor: on ? SC.blue : '#FFFFFF' }}>
+                    {on ? <Check size={13} color="#FFFFFF" strokeWidth={3} /> : null}
+                </View>
+            )}
         </TouchableOpacity>
     );
 }

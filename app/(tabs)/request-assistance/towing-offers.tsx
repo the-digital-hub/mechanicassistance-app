@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { CARD_STYLE, Footer, Note, SC, StepHead, WizardHeader } from '@/components/scheduled/ui';
+import { WaitingHub, type HubRow } from '@/components/scheduled/WaitingHub';
 import { ChangeBadge } from '@/components/ui/ChangeBadge';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { SkeletonCards } from '@/components/ui/SkeletonCards';
@@ -16,6 +17,8 @@ import { apiErrorCode, RETURN_TO_BACK } from '@/lib/payments/cardRequired';
 import { usePaymentChoice } from '@/lib/payments/usePaymentChoice';
 import { refLabel } from '@/lib/refCode';
 import { offerErrorAction } from '@/lib/scheduled/offers';
+import { parseTowingDetails } from '@/lib/towing/draft';
+import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import { canSelectTow, distanceTerms, etaText, money, openOffersByTotal, quoteKind, totalOf } from '@/lib/towing/offers';
 import { appAlert } from '@/lib/ui/appAlert';
 import { TYPE } from '@/lib/ui/type';
@@ -28,7 +31,7 @@ const POLL_MS = 8000;
  * The price shown is only the `customerTotal` the backend calculated; a quote without one cannot be picked.
  */
 export default function TowingOffersScreen() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const router = useRouter();
     const { requestId } = useLocalSearchParams<{ requestId: string }>();
 
@@ -41,6 +44,8 @@ export default function TowingOffersScreen() {
     const [now, setNow] = useState(() => new Date());
     const [cardModal, setCardModal] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
+    // The waiting hub is the landing view (like the scheduled request); the list of quotes opens from it.
+    const [view, setView] = useState<'hub' | 'list'>('hub');
     const { lastMessage } = useSocket();
 
     const load = useCallback(async () => {
@@ -87,6 +92,7 @@ export default function TowingOffersScreen() {
 
     const back = () => {
         if (chosenId) setChosenId(null);
+        else if (view === 'list' && !cancelled) setView('hub');
         else if (router.canGoBack()) router.back();
         else router.replace('/(tabs)/dashboard');
     };
@@ -139,7 +145,7 @@ export default function TowingOffersScreen() {
         }
     };
 
-    const header = <WizardHeader title={t('towing.offers.title')} onBack={back} />;
+    const header = <WizardHeader title={view === 'list' && !cancelled ? t('towing.offers.compareTitle') : t('towing.offers.title')} onBack={back} />;
 
     if (loading) {
         return (
@@ -205,6 +211,61 @@ export default function TowingOffersScreen() {
                     {notice ? <Note tone="amber">{notice}</Note> : null}
                 </ScrollView>
                 <Footer label={t('towing.offers.pay.confirm', { total: money(ct.amount) })} onPress={confirmSelect} loading={busy} disabled={!payment.selectedId} tone="confirm" />
+            </View>
+        );
+    }
+
+    // ── The waiting hub: what was asked and how many quotes came in ──
+    if (view === 'hub' && !cancelled) {
+        const details = parseTowingDetails(request?.towingDetails);
+        const newest = [...offers].sort((x, y) => Date.parse(y.createdAt ?? '') - Date.parse(x.createdAt ?? ''))[0];
+        const agoLabel = (iso?: string | null) => {
+            const at = iso ? Date.parse(iso) : NaN;
+            if (!Number.isFinite(at)) return '';
+            const mins = Math.max(0, Math.floor((now.getTime() - at) / 60000));
+            if (mins < 1) return t('dashboard.timeAgo.justNow');
+            if (mins < 60) return t('dashboard.timeAgo.minutes', { count: mins });
+            if (mins < 1440) return t('dashboard.timeAgo.hours', { count: Math.floor(mins / 60) });
+            return t('dashboard.timeAgo.days', { count: Math.floor(mins / 1440) });
+        };
+        const rows: HubRow[] = [
+            { key: 'vehicle', kind: 'vehicle', label: t('towing.offers.hub.vehicle'), value: request?.car || '—' },
+            { key: 'pickup', kind: 'pickup', label: t('towing.offers.hub.pickup'), value: request?.address || '—' },
+            { key: 'destination', kind: 'destination', label: t('towing.offers.hub.destination'), value: details?.destinationTBD ? t('towing.offers.hub.destinationTbd') : details?.destinationAddress || '—' },
+            { key: 'when', kind: 'when', label: t('towing.offers.hub.when'), value: formatLocalDateTime(request?.date, i18n.language) || t('towing.offers.hub.now') },
+        ];
+        return (
+            <View className="flex-1" style={{ backgroundColor: SC.page }}>
+                {header}
+                {notice ? <View style={{ paddingHorizontal: 20, paddingTop: 12 }}><Note tone="amber">{notice}</Note></View> : null}
+                <WaitingHub
+                    closeAt={null}
+                    closed={false}
+                    offerCount={sorted.length}
+                    latestAgo={agoLabel(newest?.createdAt)}
+                    refCode={refLabel(request?.refCode, String(requestId))}
+                    elapsedFrom={request?.createdAt}
+                    rows={rows}
+                    services={[]}
+                    onCompare={() => { setNotice(null); setView('list'); }}
+                    onCancel={cancelRequest}
+                    onHome={() => router.replace('/(tabs)/dashboard')}
+                    cancelLabel={t('towing.offers.cancelRequest')}
+                    copy={{
+                        eyebrow: t('towing.offers.hub.eyebrow'),
+                        title: t('towing.offers.hub.title'),
+                        sub: t('towing.offers.hub.sub'),
+                        privacy: t('towing.offers.hub.privacy'),
+                        requestTitle: t('towing.offers.hub.requestTitle'),
+                        compare: t('towing.offers.hub.compare'),
+                        offersReceived: (count) => t('towing.offers.hub.quotesReceived', { count }),
+                        noOffers: t('towing.offers.hub.noQuotes'),
+                        reviewing: t('towing.offers.hub.reviewing'),
+                        pill: t('towing.offers.hub.pill'),
+                        clockTitle: t('towing.offers.hub.clockTitle'),
+                        clockNote: t('towing.offers.hub.clockNote'),
+                    }}
+                />
             </View>
         );
     }

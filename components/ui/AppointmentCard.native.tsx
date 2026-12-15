@@ -29,6 +29,7 @@ import { useCountdown } from '@/hooks/useCountdown';
 import { chatAvailability } from '@/lib/chat/chatAvailability';
 import { InfoRows } from '@/components/ui/CardInfoRows';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
+import { isTowingRequest } from '@/lib/towing/offers';
 import { isRemoteAddress, localizedAddress } from '@/lib/ui/remoteAddress';
 import { vehicleName } from '@/lib/vehicle';
 
@@ -209,6 +210,10 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
                     pathname: '/request-assistance/scheduled-offers' as any,
                     params: { requestId: appointment.id },
                 });
+                return;
+            }
+            if (isTowingRequest(appointment)) {
+                router.push({ pathname: '/request-assistance/towing-offers' as any, params: { requestId: appointment.id } });
                 return;
             }
             if (appointment.status === 'offered') {

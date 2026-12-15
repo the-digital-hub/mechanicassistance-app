@@ -15,28 +15,29 @@ const complete = (over: Partial<TowingDraft> = {}): TowingDraft => ({
 });
 
 describe('towing draft', () => {
-    it('needs a vehicle, and a future time when scheduled', () => {
+    it('needs a vehicle first, then a future time only when scheduled', () => {
         const now = new Date(2026, 11, 14, 10, 0);
         expect(stepIsValid(1, emptyDraft(), now)).toBe(false);
         expect(stepIsValid(1, { ...emptyDraft(), vehicleId: 'v1' }, now)).toBe(true);
+        expect(stepIsValid(2, emptyDraft(), now)).toBe(true); // immediate needs nothing more
         const scheduled = { ...emptyDraft(), vehicleId: 'v1', modality: 'scheduled' as const, date: '2026-12-14' };
-        expect(stepIsValid(1, scheduled, now)).toBe(false);
-        expect(stepIsValid(1, { ...scheduled, timeMin: 10 * 60 }, now)).toBe(false); // inside the lead time
-        expect(stepIsValid(1, { ...scheduled, timeMin: 13 * 60 }, now)).toBe(true);
+        expect(stepIsValid(2, scheduled, now)).toBe(false);
+        expect(stepIsValid(2, { ...scheduled, timeMin: 10 * 60 }, now)).toBe(false); // inside the lead time
+        expect(stepIsValid(2, { ...scheduled, timeMin: 13 * 60 }, now)).toBe(true);
     });
 
     it('needs the pickup, and the destination unless it is decided on scene', () => {
-        expect(stepIsValid(2, complete({ pickup: null }))).toBe(false);
-        expect(stepIsValid(2, complete({ destinationTBD: null }))).toBe(false);
-        expect(stepIsValid(2, complete({ destinationTBD: false, destination: null }))).toBe(false);
-        expect(stepIsValid(2, complete({ destinationTBD: false, destination: place('9500 NW 41st St') }))).toBe(true);
-        expect(stepIsValid(2, complete({ destinationTBD: true }))).toBe(true);
+        expect(stepIsValid(3, complete({ pickup: null }))).toBe(false);
+        expect(stepIsValid(3, complete({ destinationTBD: null }))).toBe(false);
+        expect(stepIsValid(3, complete({ destinationTBD: false, destination: null }))).toBe(false);
+        expect(stepIsValid(3, complete({ destinationTBD: false, destination: place('9500 NW 41st St') }))).toBe(true);
+        expect(stepIsValid(3, complete({ destinationTBD: true }))).toBe(true);
     });
 
     it('needs every one of the seven questions answered, never a default', () => {
         const half = { ...answered(true), keysAvailable: null };
-        expect(stepIsValid(3, complete({ triage: half }))).toBe(false);
-        expect(firstIncompleteStep(complete({ triage: half }))).toBe(3);
+        expect(stepIsValid(4, complete({ triage: half }))).toBe(false);
+        expect(firstIncompleteStep(complete({ triage: half }))).toBe(4);
         expect(firstIncompleteStep(complete())).toBeNull();
     });
 
