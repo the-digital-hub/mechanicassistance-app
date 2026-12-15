@@ -62,6 +62,7 @@ import {
 import { categoryIcon } from '@/lib/ui/categoryIcon';
 import { PickCard, PickChildren, PickGroup, PickItem, PickList, PickReveal, PickedChips, SearchField } from './picker';
 import { AddVehicleButton, SeeAllVehiclesBadge, CARD_STYLE, Checkbox, ChoiceCard, Chip, FieldLabel, Note, SC, StepHead, TextField, VehicleIdsRow } from './ui';
+import { ChangeBadge } from '@/components/ui/ChangeBadge';
 import { VehicleTitle } from '@/components/ui/VehicleTitle';
 
 const SLOT_MIN = 6 * 60;
@@ -198,6 +199,10 @@ export function LocationStep({
     const loc = draft.location;
     const mode = draft.mode;
     const { allowed, shopOnly, homeOnly } = fit;
+    // Once a place is chosen the list folds into that one card (with "Change"): the long list of addresses is for choosing, not for looking at.
+    const [picking, setPicking] = useState(false);
+    const foldedAddress = loc?.source === 'saved' ? addresses.find((a) => a.id === loc.addressId) : undefined;
+    const folded = !!loc && !picking;
     // The services decide where the work can happen: a mode they rule out is dropped, and a single option is chosen for the owner.
     useEffect(() => {
         if (mode && !allowed.includes(mode)) patch({ mode: allowed.length === 1 ? allowed[0] : null });
@@ -242,27 +247,41 @@ export function LocationStep({
                 <View>
                     <FieldLabel>{mode === 'workshop' ? t('scheduled.location.searchNear') : t('scheduled.location.yourAddresses')}</FieldLabel>
                     <View style={{ gap: 10 }}>
-                        {addresses.map((a) => {
-                            const line = [a.street, a.apartment, a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-                            return (
+                        {folded && loc ? (
+                            <ChoiceCard
+                                on
+                                onPress={() => setPicking(true)}
+                                icon={loc.source === 'current' ? Crosshair : MapPin}
+                                badge={foldedAddress ? addressDisplayName(foldedAddress, t) : loc.source === 'current' ? t('scheduled.location.currentLocation') : loc.label || undefined}
+                                title={loc.line}
+                                compact
+                                action={<ChangeBadge label={t('scheduled.location.change')} />}
+                            />
+                        ) : (
+                            <>
+                                {addresses.map((a) => {
+                                    const line = [a.street, a.apartment, a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+                                    return (
+                                        <ChoiceCard
+                                            key={a.id}
+                                            on={loc?.source === 'saved' && loc.addressId === a.id}
+                                            onPress={() => { onPickSaved(a); setPicking(false); }}
+                                            icon={MapPin}
+                                            badge={addressDisplayName(a, t)}
+                                            title={line}
+                                            compact
+                                        />
+                                    );
+                                })}
                                 <ChoiceCard
-                                    key={a.id}
-                                    on={loc?.source === 'saved' && loc.addressId === a.id}
-                                    onPress={() => onPickSaved(a)}
-                                    icon={MapPin}
-                                    badge={addressDisplayName(a, t)}
-                                    title={line}
-                                    compact
+                                    on={loc?.source === 'current'}
+                                    onPress={() => { onUseCurrent(); setPicking(false); }}
+                                    icon={Crosshair}
+                                    title={t('scheduled.location.currentLocation')}
+                                    sub={busy ? t('scheduled.location.locating') : loc?.source === 'current' ? loc.line : t('scheduled.location.currentLocationSub')}
                                 />
-                            );
-                        })}
-                        <ChoiceCard
-                            on={loc?.source === 'current'}
-                            onPress={onUseCurrent}
-                            icon={Crosshair}
-                            title={t('scheduled.location.currentLocation')}
-                            sub={busy ? t('scheduled.location.locating') : loc?.source === 'current' ? loc.line : t('scheduled.location.currentLocationSub')}
-                        />
+                            </>
+                        )}
                         {addresses.length === 0 ? (
                             <TouchableOpacity onPress={onAddAddress} accessibilityRole="button" className="flex-row items-center" style={{ gap: 6, paddingVertical: 4 }}>
                                 <Plus size={16} color={SC.blue} />

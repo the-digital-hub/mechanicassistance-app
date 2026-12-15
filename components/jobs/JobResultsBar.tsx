@@ -15,6 +15,7 @@ export function JobResultsBar({ count, filtering, filters, onChange }: { count: 
     const { t } = useTranslation();
     const chips: { key: string; label: string; clear: Partial<JobFilters> }[] = [];
     if (filters.applied) chips.push({ key: 'applied', label: t(filters.applied === 'yes' ? 'jobs.filters.appliedTo' : 'jobs.filters.notApplied'), clear: { applied: null } });
+    if (filters.dismissed) chips.push({ key: 'dismissed', label: t('jobs.filters.dismissed'), clear: { dismissed: null } });
     if (filters.type) chips.push({ key: 'type', label: t(`jobs.type.${filters.type}`), clear: { type: null } });
     if (filters.unit) chips.push({ key: 'unit', label: t(`jobs.filters.by_${filters.unit}`), clear: { unit: null } });
     if (filters.maxMiles !== null) chips.push({ key: 'miles', label: t('jobs.filters.miles', { count: filters.maxMiles }), clear: { maxMiles: null } });

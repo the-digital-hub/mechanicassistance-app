@@ -13,7 +13,7 @@ import { JobsSearchRow } from '@/components/jobs/JobsSearchRow';
 import { ScreenHeading } from '@/components/ui/ScreenHeading';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { JOBS_ENABLED, NO_JOB_FILTERS, countJobFilters, filterOpenings, specialtiesOf, type JobFilters } from '@/lib/jobs';
-import { alertsAsked, markAlertsAsked, useJobAlerts, useJobOpenings } from '@/lib/jobs/hooks';
+import { alertsAsked, markAlertsAsked, useDismissedJobs, useJobAlerts, useJobOpenings } from '@/lib/jobs/hooks';
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import { TYPE } from '@/lib/ui/type';
 
@@ -103,7 +103,10 @@ export default function JobsScreen() {
         if (turnOn) void alerts.set(true);
     };
     const showPrompt = !asked && alerts.on === false;
-    const shown = useMemo(() => filterOpenings(items, query, filters), [items, query, filters]);
+    const { dismissed, dismiss, restore } = useDismissedJobs();
+    // The ones crossed out stay out of the list; the "Dismissed" filter shows only those, so they can be brought back.
+    const available = useMemo(() => items.filter((o) => dismissed.includes(o.id) === (filters.dismissed === 'yes')), [items, dismissed, filters.dismissed]);
+    const shown = useMemo(() => filterOpenings(available, query, filters), [available, query, filters]);
     const specialties = useMemo(() => specialtiesOf(items), [items]);
     const filtering = countJobFilters(filters) > 0 || query.trim().length > 0;
 
@@ -150,16 +153,26 @@ export default function JobsScreen() {
                         <BoardPerks />
                     </BoardEmpty>
                 ) : shown.length === 0 ? (
-                    <BoardEmpty testID="jobs-none" icon={SearchX} title={t('jobs.noMatch')}>
+                    // Nothing left because every opening was dismissed (no search, no filter on): say so and offer the way back.
+                    !filtering && dismissed.length > 0 ? (
+                        <BoardEmpty testID="jobs-all-dismissed" icon={SearchX} title={t('jobs.allDismissed')} hint={t('jobs.allDismissedHint')}>
+                            <TouchableOpacity onPress={() => setFilters({ ...NO_JOB_FILTERS, dismissed: 'yes' })} activeOpacity={0.85} style={{ minHeight: 48, paddingHorizontal: 24, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
+                                <Text className="font-outfit-bold" style={{ ...TYPE.body, color: '#4A5470' }}>{t('jobs.seeDismissed')}</Text>
+                            </TouchableOpacity>
+                        </BoardEmpty>
+                    ) : (
+                    <BoardEmpty testID="jobs-none" icon={SearchX} title={filters.dismissed === 'yes' && !query.trim() ? t('jobs.noneDismissed') : t('jobs.noMatch')}>
                         <TouchableOpacity onPress={() => { setQuery(''); setFilters(NO_JOB_FILTERS); }} activeOpacity={0.85} style={{ minHeight: 48, paddingHorizontal: 24, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
                             <Text className="font-outfit-bold" style={{ ...TYPE.body, color: '#4A5470' }}>{t('jobs.filters.clear')}</Text>
                         </TouchableOpacity>
                     </BoardEmpty>
+                    )
                 ) : (
                     <>
                         <JobResultsBar count={shown.length} filtering={filtering} filters={filters} onChange={setFilters} />
                         {shown.map((job) => (
-                            <JobCard key={job.id} job={job} onPress={() => router.push({ pathname: '/job-detail' as never, params: { id: job.id } })} />
+                            <JobCard key={job.id} job={job} dismissed={filters.dismissed === 'yes'} onDismiss={() => (filters.dismissed === 'yes' ? restore(job.id) : dismiss(job.id))}
+                                onPress={() => router.push({ pathname: '/job-detail' as never, params: { id: job.id } })} />
                         ))}
                     </>
                 )}

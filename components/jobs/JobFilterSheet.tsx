@@ -58,6 +58,8 @@ export function JobFilterSheet({ visible, filters, specialties, onClose, onApply
                 <ScrollView style={{ maxHeight: height * 0.55 }} contentContainerStyle={{ gap: 20 }} showsVerticalScrollIndicator={false}>
                     <Group<'yes' | 'no'> testID="jobs-f-applied" label={t('jobs.filters.application')} value={draft.applied} onChange={(applied) => setDraft((d) => ({ ...d, applied }))}
                         options={[{ value: null, label: all }, { value: 'no', label: t('jobs.filters.notApplied') }, { value: 'yes', label: t('jobs.filters.appliedTo') }]} />
+                    <Group<'yes'> testID="jobs-f-dismissed" label={t('jobs.filters.interest')} value={draft.dismissed} onChange={(dismissed) => setDraft((d) => ({ ...d, dismissed }))}
+                        options={[{ value: null, label: t('jobs.filters.active') }, { value: 'yes', label: t('jobs.filters.dismissed') }]} />
                     <Group<JobEmployerType> testID="jobs-f-type" label={t('jobs.filters.business')} value={draft.type} onChange={(type) => setDraft((d) => ({ ...d, type }))}
                         options={[{ value: null, label: all }, ...types.map((v) => ({ value: v, label: t(`jobs.type.${v}`) }))]} />
                     <Group<JobPayUnit> testID="jobs-f-unit" label={t('jobs.filters.paid')} value={draft.unit} onChange={(unit) => setDraft((d) => ({ ...d, unit }))}

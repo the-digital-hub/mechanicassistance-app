@@ -1,5 +1,5 @@
 import { countNew } from '../hooks';
-import { NO_JOB_FILTERS, applicationAnswered, specialtiesOf, daysLeft, employerLabel, countJobFilters, daysText, filterOpenings, hoursText, payText, placeText, relativeDay, shiftHours, sortByDistance, timeText, whenText, type JobOpening } from '../index';
+import { NO_JOB_FILTERS, applicationAnswered, applicationAccepted, applicationDeclined, specialtiesOf, daysLeft, employerLabel, countJobFilters, daysText, filterOpenings, hoursText, payText, placeText, relativeDay, shiftHours, sortByDistance, timeText, whenText, type JobOpening } from '../index';
 
 const t = (key: string, o?: Record<string, unknown>) => `${key}|${o?.amount ?? ''}`;
 
@@ -163,5 +163,24 @@ describe('applicationAnswered', () => {
         expect(applicationAnswered({ applied: true, applicationStatus: 'pending' })).toBe(false);
         expect(applicationAnswered({ applied: true })).toBe(false);
         expect(applicationAnswered({ applied: false, applicationStatus: 'contacted' })).toBe(false);
+    });
+});
+
+describe('applicationAccepted', () => {
+    it('is only the accepted state of an application that was sent', () => {
+        expect(applicationAccepted({ applied: true, applicationStatus: 'accepted' })).toBe(true);
+        expect(applicationAccepted({ applied: true, applicationStatus: 'interested' })).toBe(false);
+        expect(applicationAccepted({ applied: false, applicationStatus: 'accepted' })).toBe(false);
+        expect(applicationAccepted({ applied: true })).toBe(false);
+    });
+});
+
+describe('applicationDeclined', () => {
+    it('is only when the technician applied and the business passed', () => {
+        expect(applicationDeclined({ applied: true, applicationStatus: 'rejected' })).toBe(true);
+        expect(applicationDeclined({ applied: true, applicationStatus: 'pending' })).toBe(false);
+        expect(applicationDeclined({ applied: true, applicationStatus: 'contacted' })).toBe(false);
+        expect(applicationDeclined({ applied: true })).toBe(false);
+        expect(applicationDeclined({ applied: false, applicationStatus: 'rejected' })).toBe(false);
     });
 });

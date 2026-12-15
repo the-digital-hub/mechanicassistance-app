@@ -11,10 +11,10 @@ import { formatMoney } from '../payments/paymentSource';
 export const JOBS_LIVE = true;
 
 /**
- * Whether a technician can take back an application the business has not answered yet ("Withdraw application"). Off until
- * the backend has `DELETE /api/job-openings/:id/applications/me` (MA-709); then flip it on.
+ * Whether a technician can take back an application the business has not answered yet ("Withdraw application").
+ * The backend has `DELETE /api/job-openings/:id/applications/me` in production since 15-dic (MA-709).
  */
-export const WITHDRAW_LIVE = false;
+export const WITHDRAW_LIVE = true;
 
 /** Whether this build shows the job board at all. */
 export const JOBS_ENABLED = JOBS_LIVE || __DEV__;
@@ -74,12 +74,27 @@ export interface JobOpening {
      * when it has (the same moment the name is revealed and the `job_application_update` push goes out). Optional: until the
      * backend sends it (MA-706) the app only knows `applied`.
      */
-    applicationStatus?: 'pending' | 'contacted' | 'interested' | 'rejected' | 'withdrawn';
+    applicationStatus?: 'pending' | 'contacted' | 'interested' | 'accepted' | 'rejected' | 'withdrawn';
+    /** Only once the business accepted the technician (MA-712): the exact address of the branch; `null` in every other state. */
+    address?: string | null;
+    /** Only once accepted: how to reach the business (from its business data, never a personal account). */
+    workshopContact?: { contactName?: string | null; phone?: string | null; email?: string | null } | null;
+    acceptedAt?: string | null;
 }
 
 /** The business has answered this technician's application: it will get in touch. */
 export function applicationAnswered(o: Pick<JobOpening, 'applied' | 'applicationStatus'>): boolean {
     return !!o.applied && (o.applicationStatus === 'contacted' || o.applicationStatus === 'interested');
+}
+
+/** The business picked this technician (final: it cannot be withdrawn). Its name, exact address and contact are shown. */
+export function applicationAccepted(o: Pick<JobOpening, 'applied' | 'applicationStatus'>): boolean {
+    return !!o.applied && o.applicationStatus === 'accepted';
+}
+
+/** The business looked at the application and is not moving forward with it (the name stays hidden). */
+export function applicationDeclined(o: Pick<JobOpening, 'applied' | 'applicationStatus'>): boolean {
+    return !!o.applied && o.applicationStatus === 'rejected';
 }
 
 type T = (key: string, options?: Record<string, unknown>) => string;
@@ -211,13 +226,15 @@ export interface JobFilters {
     certs: 'none' | null;
     /** Whether the technician already applied: `no` hides the ones applied to, `yes` shows only those. */
     applied: 'yes' | 'no' | null;
+    /** `yes`: only the openings the technician dismissed ("not interested"), kept apart so they can be brought back; otherwise those are left out. */
+    dismissed: 'yes' | null;
 }
 export type JobWhen = 'today' | 'week' | 'month';
-export const NO_JOB_FILTERS: JobFilters = { type: null, unit: null, maxMiles: null, specialty: null, when: null, maxExperience: null, certs: null, applied: null };
+export const NO_JOB_FILTERS: JobFilters = { type: null, unit: null, maxMiles: null, specialty: null, when: null, maxExperience: null, certs: null, applied: null, dismissed: null };
 
 /** How many filters are on (the search words do not count: they show in the field). */
 export function countJobFilters(f: JobFilters): number {
-    return [f.type, f.unit, f.maxMiles, f.specialty, f.when, f.maxExperience, f.certs, f.applied].filter((x) => x !== null).length;
+    return [f.type, f.unit, f.maxMiles, f.specialty, f.when, f.maxExperience, f.certs, f.applied, f.dismissed].filter((x) => x !== null).length;
 }
 
 /** The distinct specialties of the openings, A to Z: the choices of the specialty filter. */
