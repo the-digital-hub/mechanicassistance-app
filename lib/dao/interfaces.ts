@@ -888,9 +888,11 @@ export interface OfferCustomerTotal {
     basis: 'price' | 'diagnostic_fee';
     /** The total to pay. Exactly this goes back as `expectedTotal` when the offer is selected. */
     amount: string;
-    /** The provider's own price (what the provider is paid). */
-    baseAmount: string;
-    fees: string;
+    /** The service and the platform's fees closed into one figure: the fees are never shown apart (MA-727). Tax is charged on all of it. */
+    serviceAmount?: string;
+    /** Old shape, still sent by a backend that has not moved yet. Read through `serviceAmountOf`, never shown on its own. */
+    baseAmount?: string;
+    fees?: string;
     taxes: string;
     state?: string | null;
     county?: string | null;
