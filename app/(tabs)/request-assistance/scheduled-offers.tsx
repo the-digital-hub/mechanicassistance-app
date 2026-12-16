@@ -34,6 +34,7 @@ import { replyDeadline } from '@/lib/scheduled/quotes';
 import { appAlert } from '@/lib/ui/appAlert';
 import { ChangeBadge } from '@/components/ui/ChangeBadge';
 import { refLabel } from '@/lib/refCode';
+import { serviceAmountOf } from '@/lib/customer-total';
 
 type View_ = 'list' | 'compare' | 'detail' | 'pay' | 'done';
 /** Charges a quote carries next to its services (the parts, and the travel fee of older quotes): not services, so they do not count as coverage. */
@@ -287,8 +288,7 @@ export default function ScheduledOffersScreen() {
                 <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingTop: 32, gap: 16 }}>
                     <StepHead eyebrow={t('scheduledOffers.pay.eyebrow')} title={t('scheduledOffers.pay.title')} />
                     <View style={{ ...CARD_STYLE, padding: 16, gap: 10 }}>
-                        <Row label={ct.basis === 'diagnostic_fee' ? t('scheduledOffers.diagnosticFee') : t('scheduledOffers.service')} value={money(ct.baseAmount)} />
-                        <Row label={t('scheduledOffers.fees')} value={money(ct.fees)} />
+                        <Row label={ct.basis === 'diagnostic_fee' ? t('scheduledOffers.diagnosticFee') : t('scheduledOffers.service')} value={money(serviceAmountOf(ct))} />
                         {parseFloat(ct.taxes) > 0 ? <Row label={t('scheduledOffers.taxes')} value={money(ct.taxes)} /> : null}
                         <View style={{ height: 1, backgroundColor: SC.borderSoft }} />
                         <Row label={t('scheduledOffers.total')} value={money(ct.amount)} bold />
@@ -342,8 +342,7 @@ export default function ScheduledOffersScreen() {
                     ) : null}
                     {chosen.customerTotal ? (
                         <View style={{ ...CARD_STYLE, padding: 16, gap: 10 }}>
-                            <Row label={t('scheduledOffers.service')} value={money(chosen.customerTotal.baseAmount)} />
-                            <Row label={t('scheduledOffers.fees')} value={money(chosen.customerTotal.fees)} />
+                            <Row label={t('scheduledOffers.service')} value={money(serviceAmountOf(chosen.customerTotal))} />
                             {parseFloat(chosen.customerTotal.taxes) > 0 ? <Row label={t('scheduledOffers.taxes')} value={money(chosen.customerTotal.taxes)} /> : null}
                             <View style={{ height: 1, backgroundColor: SC.borderSoft }} />
                             <Row label={t('scheduledOffers.total')} value={money(chosen.customerTotal.amount)} bold />
