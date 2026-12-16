@@ -1,14 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Radar } from 'lucide-react-native';
+import { BellOff, Radar } from 'lucide-react-native';
 import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { RequestTypeTabs } from '@/components/dashboard/MechanicHomeBlocks';
 import { ShowHiddenPill } from '@/components/dashboard/RequestDismiss';
 import { UndoToast } from '@/components/dashboard/UndoToast';
 import { LocksmithQuoteCard } from '@/components/locksmith/LocksmithQuoteCard';
 import { LocksmithRequestCard } from '@/components/locksmith/LocksmithRequestCard';
+import { ListeningChip } from '@/components/towing/ListeningChip';
 import { RequestsFilterSheet } from '@/components/scheduled/RequestsFilterSheet';
 import { FilterChip, SearchRow } from '@/components/scheduled/RequestsSearchRow';
 import { Note, SC } from '@/components/scheduled/ui';
@@ -18,6 +19,7 @@ import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useUser } from '@/context/UserContext';
 import { useScrollPressGuard } from '@/hooks/useScrollPressGuard';
 import { locksmithDetailsOf } from '@/lib/locksmith/request';
+import { useLocksmithAvailability } from '@/lib/locksmith/useLocksmithAvailability';
 import { useLocksmithFeed } from '@/lib/locksmith/useLocksmithFeed';
 import { useLocksmithQuoteGate } from '@/lib/locksmith/useLocksmithQuoteGate';
 import { ProviderVerticalProvider } from '@/lib/providers/vertical';
@@ -61,6 +63,7 @@ function Requests() {
     const feed = useLocksmithFeed(true);
     const { loading, failed, reload } = feed;
     const gate = useLocksmithQuoteGate();
+    const { status, updating, change } = useLocksmithAvailability();
     const dismissed = useDismissedRequests();
     const [hideUndo, setHideUndo] = useState<{ id: string; reqId: string } | null>(null);
     const [query, setQuery] = useState('');
@@ -134,6 +137,27 @@ function Requests() {
                     </View>
                 ) : null}
 
+                {/* Not available: the list still shows what nobody has taken, but no new request reaches them. */}
+                {status !== 'available' ? (
+                    <View className="rounded-2xl p-4 mb-4 flex-row items-start" style={{ backgroundColor: '#F4F8FF', borderWidth: 1, borderColor: '#E1EAFB' }} testID="locksmith-requests-status-banner">
+                        <BellOff size={20} color="#0047AB" style={{ marginTop: 2 }} />
+                        <View className="flex-1 ml-3">
+                            <Text className="text-gray-900 font-outfit-semibold text-sm">{t(status === 'busy' ? 'locksmithDashboard.goOnline.busyTitle' : 'locksmithDashboard.goOnline.offlineTitle')}</Text>
+                            <Text className="text-gray-600 font-outfit-regular text-sm mt-1">{t('locksmithDashboard.goOnline.message')}</Text>
+                            <TouchableOpacity
+                                onPress={() => { void change('available'); }}
+                                disabled={updating}
+                                className="mt-3 self-start px-3 py-2 rounded-lg"
+                                style={{ backgroundColor: '#0047AB', opacity: updating ? 0.6 : 1 }}
+                                accessibilityRole="button"
+                                testID="locksmith-requests-go-available"
+                            >
+                                {updating ? <ActivityIndicator size="small" color="#fff" /> : <Text className="text-white font-outfit-bold text-sm">{t('locksmithDashboard.nudge.goAvailableCta')}</Text>}
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+                ) : null}
+
                 {/* What keeps them from quoting is something to fix right here: the note takes them to the first thing missing. */}
                 {blockers.length > 0 ? (
                     <View className="mb-6">
@@ -190,8 +214,11 @@ function Requests() {
                             {t(visible.length > 0 ? 'appointments.filters.noMatches' : 'locksmithDashboard.list.empty')}
                         </Text>
                         {visible.length === 0 ? (
-                            <Text className="font-outfit-regular text-center" style={{ ...TYPE.helper, color: '#6B7490', marginTop: 8, maxWidth: 300 }}>{t('locksmithDashboard.list.emptySub')}</Text>
+                            <Text className="font-outfit-regular text-center" style={{ ...TYPE.helper, color: '#6B7490', marginTop: 8, maxWidth: 300 }}>
+                                {t(status === 'available' ? 'locksmithDashboard.list.emptySub' : 'locksmithDashboard.requests.emptyOffline')}
+                            </Text>
                         ) : null}
+                        {visible.length === 0 && status === 'available' ? <ListeningChip label={t('dashboard.mechanic.emptyFeedListening')} /> : null}
                     </View>
                 ) : section === 'new' ? (
                     <View className="gap-4">

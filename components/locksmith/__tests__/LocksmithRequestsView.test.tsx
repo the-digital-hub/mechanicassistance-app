@@ -10,6 +10,8 @@ const mockGoTo = jest.fn();
 let mockTodo: { key: string; kind: string; route: { pathname: string } }[] = [];
 let mockParams: { filter?: string } = {};
 let mockFeed: { items: unknown[]; loading: boolean; failed: boolean; reload: () => Promise<void> };
+let mockStatus: 'available' | 'busy' | 'offline' = 'available';
+const mockChange = jest.fn();
 const mockDismissed = new Set<string>();
 const mockDismiss = jest.fn((id: string) => { mockDismissed.add(id); });
 
@@ -30,6 +32,7 @@ jest.mock('expo-router', () => ({
     useFocusEffect: jest.fn(),
 }));
 jest.mock('@/lib/locksmith/useLocksmithFeed', () => ({ useLocksmithFeed: () => mockFeed }));
+jest.mock('@/lib/locksmith/useLocksmithAvailability', () => ({ useLocksmithAvailability: () => ({ status: mockStatus, updating: false, change: mockChange }) }));
 jest.mock('@/lib/locksmith/useLocksmithQuoteGate', () => ({
     useLocksmithQuoteGate: () => ({ todo: mockTodo, tips: mockTodo, ready: mockTodo.length === 0, goTo: mockGoTo, openRequest: mockOpenRequest, summary: {} }),
 }));
@@ -59,6 +62,7 @@ beforeEach(() => {
     jest.clearAllMocks();
     mockDismissed.clear();
     mockTodo = [];
+    mockStatus = 'available';
     mockParams = {};
     mockFeed = { items: [], loading: false, failed: false, reload: mockReload };
 });
@@ -73,6 +77,32 @@ describe('locksmith requests tab', () => {
         expect(tree.getByText('locksmithDashboard.list.empty')).toBeTruthy();
         // Nothing to search or sort while the list is empty.
         expect(tree.queryByTestId('locksmith-requests-filters-button')).toBeNull();
+    });
+
+    it('says it is listening while the provider is available and nothing is open', () => {
+        const tree = render(<LocksmithRequestsView />);
+        expect(tree.getByText('locksmithDashboard.list.emptySub')).toBeTruthy();
+        expect(tree.getByText('dashboard.mechanic.emptyFeedListening')).toBeTruthy();
+        expect(tree.queryByTestId('locksmith-requests-status-banner')).toBeNull();
+    });
+
+    it('offers to go available when the provider is offline, and says nothing will reach them meanwhile', () => {
+        mockStatus = 'offline';
+        const tree = render(<LocksmithRequestsView />);
+        expect(tree.getByTestId('locksmith-requests-status-banner')).toBeTruthy();
+        expect(tree.getByText('locksmithDashboard.goOnline.offlineTitle')).toBeTruthy();
+        expect(tree.getByText('locksmithDashboard.requests.emptyOffline')).toBeTruthy();
+        expect(tree.queryByText('dashboard.mechanic.emptyFeedListening')).toBeNull();
+        fireEvent.press(tree.getByTestId('locksmith-requests-go-available'));
+        expect(mockChange).toHaveBeenCalledWith('available');
+    });
+
+    it('says the provider is busy when so, and still lists the open requests', () => {
+        mockStatus = 'busy';
+        mockFeed = { items: [REQUEST], loading: false, failed: false, reload: mockReload };
+        const tree = render(<LocksmithRequestsView />);
+        expect(tree.getByText('locksmithDashboard.goOnline.busyTitle')).toBeTruthy();
+        expect(tree.getByText('2019 Kia Sportage')).toBeTruthy();
     });
 
     it('lists every open request as a card, tagging the provider\'s own and flagging someone who may be inside', () => {
