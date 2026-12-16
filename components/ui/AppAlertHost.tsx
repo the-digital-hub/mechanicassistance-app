@@ -119,6 +119,7 @@ export function AppAlertHost() {
                             label={shown.options.highlight.label}
                             value={shown.options.highlight.value}
                             sub={shown.options.highlight.sub}
+                            stat={shown.options.highlight.stat}
                             rows={shown.options.highlight.rows}
                         />
                     ) : null}

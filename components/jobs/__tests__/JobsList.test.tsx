@@ -1,4 +1,4 @@
-import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import React from 'react';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -20,6 +20,8 @@ jest.mock('@/components/ui/RoundedTabBar', () => ({ useTabBarInset: () => 0 }));
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 
 describe('Job board list', () => {
+    beforeEach(async () => { await AsyncStorage.removeItem('jobs:dismissedIds'); });
+
     it('lists the openings, searches them, and opens one', async () => {
         const view = render(<JobsScreen />);
         await waitFor(() => expect(view.getByTestId('job-card-sample-1')).toBeTruthy());
@@ -38,6 +40,24 @@ describe('Job board list', () => {
         await act(async () => { fireEvent.changeText(view.getByTestId('jobs-search'), ''); });
         fireEvent.press(view.getByTestId('job-card-sample-1'));
         expect(mockPush).toHaveBeenCalledWith({ pathname: '/job-detail', params: { id: 'sample-1' } });
+    });
+
+    it('crosses an opening out of the list, keeps it under "Dismissed" and brings it back', async () => {
+        const view = render(<JobsScreen />);
+        await waitFor(() => expect(view.getByTestId('job-card-sample-1')).toBeTruthy());
+        await act(async () => { fireEvent.press(within(view.getByTestId('job-card-sample-1')).getByTestId('job-card-dismiss')); });
+        expect(view.queryByTestId('job-card-sample-1')).toBeNull();
+        expect(view.getByTestId('jobs-count').props.children).toBe('jobs.results:2');
+        expect(JSON.parse((await AsyncStorage.getItem('jobs:dismissedIds')) ?? '[]')).toEqual(['sample-1']);
+
+        // The "Dismissed" filter shows only that one, with "restore" instead of the cross.
+        await act(async () => { fireEvent.press(view.getByTestId('jobs-filters')); });
+        await act(async () => { fireEvent.press(view.getByTestId('jobs-f-dismissed-yes')); });
+        await act(async () => { fireEvent.press(view.getByTestId('jobs-filters-apply')); });
+        await waitFor(() => expect(view.getByTestId('job-card-sample-1')).toBeTruthy());
+        expect(view.queryByTestId('job-card-sample-2')).toBeNull();
+        await act(async () => { fireEvent.press(view.getByTestId('job-card-restore')); });
+        expect(JSON.parse((await AsyncStorage.getItem('jobs:dismissedIds')) ?? '[]')).toEqual([]);
     });
 
     it('filters by how it is paid from the sheet, and shows the count on the button', async () => {

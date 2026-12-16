@@ -16,6 +16,8 @@ const FIT = {
  * it is filled, to search again): it asks for the numbers that fit this vehicle and lists the candidates under the row. The technician
  * taps "Use" on one (it fills the part number and, if empty, the price, and the list closes): nothing is filled in on its own.
  */
+const PAGE_SIZE = 5;
+
 export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChange, onUse }: {
     vin?: string | null;
     part: string;
@@ -30,6 +32,10 @@ export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChang
     const f = `${k}.finder`;
     const [state, setState] = React.useState<'idle' | 'loading' | 'done' | 'error'>('idle');
     const [candidates, setCandidates] = React.useState<PartCandidate[]>([]);
+    // Up to 10 candidates, five at a time.
+    const [page, setPage] = React.useState(0);
+    const pages = Math.ceil(candidates.length / PAGE_SIZE);
+    const visible = candidates.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
     // The number taken from a candidate: while the field still holds it, the search is done and the magnifier is off.
     const [picked, setPicked] = React.useState<string | null>(null);
     const done = picked !== null && sku === picked;
@@ -47,7 +53,8 @@ export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChang
         setState('loading');
         try {
             const res = await partsSearchDAO.search({ vin, part });
-            setCandidates(res.candidates.slice(0, 5));
+            setCandidates(res.candidates.slice(0, 10));
+            setPage(0);
             setState('done');
         } catch {
             setState('error');
@@ -95,7 +102,7 @@ export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChang
             {state === 'done' && candidates.length === 0 ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: OS.muted }} testID="find-sku-empty">{t(`${f}.none`)}</Text> : null}
             {state === 'done' && candidates.length > 0 ? (
                 <View style={{ gap: 8 }}>
-                    {candidates.map((c, i) => {
+                    {visible.map((c, i) => {
                         const fit = FIT[c.fitment];
                         return (
                             <View key={`${c.partNumber ?? 'x'}-${i}`} className="flex-row items-center" style={{ gap: 10, padding: 10, borderRadius: 12, backgroundColor: OS.page }} testID={`sku-candidate-${i}`}>
@@ -118,6 +125,17 @@ export function PartNumberRow({ vin, part, sku, price, onSkuChange, onPriceChang
                             </View>
                         );
                     })}
+                    {pages > 1 ? (
+                        <View className="flex-row items-center justify-between" testID="sku-pager">
+                            <TouchableOpacity onPress={() => setPage((n) => n - 1)} disabled={page === 0} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#E6EAF2', opacity: page === 0 ? 0.4 : 1 }} testID="sku-prev">
+                                <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#4A5470' }}>{t(`${f}.prev`)}</Text>
+                            </TouchableOpacity>
+                            <Text className="font-outfit-medium" style={{ fontSize: 13, color: OS.muted }}>{t(`${f}.range`, { from: page * PAGE_SIZE + 1, to: Math.min(candidates.length, (page + 1) * PAGE_SIZE), total: candidates.length })}</Text>
+                            <TouchableOpacity onPress={() => setPage((n) => n + 1)} disabled={page >= pages - 1} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#E6EAF2', opacity: page >= pages - 1 ? 0.4 : 1 }} testID="sku-next">
+                                <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#4A5470' }}>{t(`${f}.next`)}</Text>
+                            </TouchableOpacity>
+                        </View>
+                    ) : null}
                     <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: OS.mutedLight }}>{t(`${f}.check`)}</Text>
                 </View>
             ) : null}

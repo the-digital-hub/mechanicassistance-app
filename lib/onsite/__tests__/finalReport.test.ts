@@ -17,7 +17,7 @@ describe('buildFinalReport', () => {
         expect(r.sections.map((s) => s.key)).toEqual(['service', 'vehicle', 'timeline', 'diagnosis', 'checklist', 'work', 'payment']);
     });
     it('counts the checklist and the time on site', () => {
-        expect(find('checklist')?.title).toContain('2/7');
+        expect(find('checklist')?.title).toContain('2/5');
         expect(find('timeline')?.rows.find((x) => x.label.endsWith('timeOnSite'))?.value).toBe('appointments.report.minutes:61');
     });
     it('uses the captured VIN and photo count', () => {

@@ -7,7 +7,8 @@ jest.mock('@/lib/ui/fonts', () => ({ FONT: { bold: 'x', medium: 'x', regular: 'x
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({ i18n: { language: 'en' }, t: (key: string, o?: Record<string, unknown>) => (o ? `${key}:${JSON.stringify(o)}` : key) }),
 }));
-jest.mock('expo-router', () => ({ useFocusEffect: (cb: () => void) => { require('react').useEffect(cb, [cb]); } }));
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useFocusEffect: (cb: () => void) => { require('react').useEffect(cb, [cb]); }, useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/context/SocketContext', () => ({ useSocket: () => ({ lastMessage: null }) }));
 
 const pending = {
@@ -48,5 +49,17 @@ describe('PartsApprovalCard', () => {
         await act(async () => { fireEvent.press(tree.getAllByText('appointments.partsApproval.decline')[0]); });
         expect(mockDao.reject).toHaveBeenCalledWith('a1', 'r1');
         expect(tree.queryByTestId('parts-approval-card')).toBeNull();
+    });
+
+    it('offers to add another card when the payment does not go through', async () => {
+        const { ApiError } = require('@/lib/api/types');
+        mockDao.getCurrent.mockResolvedValue(pending);
+        mockDao.approve.mockRejectedValue(new ApiError(402, 'declined', null));
+        const tree = render(<PartsApprovalCard appointmentId="a1" enabled live />);
+        await tree.findAllByText('Front brake pads');
+        expect(tree.queryByTestId('parts-modal-add-card')).toBeNull(); // only after a failed payment
+        await act(async () => { fireEvent.press(tree.getByTestId('parts-modal-approve')); });
+        await act(async () => { fireEvent.press(tree.getByTestId('parts-add-card')); });
+        expect(mockPush).toHaveBeenCalledWith({ pathname: '/payment-cards', params: { returnTo: 'back' } });
     });
 });

@@ -8,6 +8,7 @@ import { sortByDistance, type JobOpening } from './index';
 
 const SEEN_KEY = 'jobs:seenIds';
 const ASKED_KEY = 'jobs:alertsAsked';
+const DISMISSED_KEY = 'jobs:dismissedIds';
 
 async function loadSeen(): Promise<string[]> {
     try {
@@ -22,6 +23,29 @@ async function loadSeen(): Promise<string[]> {
 /** How many openings were not seen yet (and not applied to): the profile row's "New". */
 export function countNew(items: Pick<JobOpening, 'id' | 'applied'>[], seen: string[]): number {
     return items.filter((o) => !o.applied && !seen.includes(o.id)).length;
+}
+
+/**
+ * The openings the technician crossed out ("not interested"): kept on this phone, out of the list until they are brought back from
+ * the "Dismissed" filter. Read again whenever the board comes into view.
+ */
+export function useDismissedJobs(): { dismissed: string[]; dismiss: (id: string) => void; restore: (id: string) => void } {
+    const [dismissed, setDismissed] = useState<string[]>([]);
+    useFocusEffect(useCallback(() => {
+        let alive = true;
+        AsyncStorage.getItem(DISMISSED_KEY).then((raw) => {
+            const list = raw ? JSON.parse(raw) : [];
+            if (alive && Array.isArray(list)) setDismissed(list.filter((x): x is string => typeof x === 'string'));
+        }).catch(() => undefined);
+        return () => { alive = false; };
+    }, []));
+    const save = useCallback((next: string[]) => {
+        setDismissed(next);
+        AsyncStorage.setItem(DISMISSED_KEY, JSON.stringify(next)).catch(() => undefined);
+    }, []);
+    const dismiss = useCallback((id: string) => save([...new Set([...dismissed, id])]), [dismissed, save]);
+    const restore = useCallback((id: string) => save(dismissed.filter((x) => x !== id)), [dismissed, save]);
+    return { dismissed, dismiss, restore };
 }
 
 export interface JobOpenings {

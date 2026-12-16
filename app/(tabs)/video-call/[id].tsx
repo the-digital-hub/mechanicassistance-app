@@ -30,6 +30,7 @@ import { useUser } from '@/context/UserContext';
 import { useDailyCall } from '@/lib/video/useDailyCall';
 import { addTranscriptLine } from '@/lib/video/transcriptStore';
 import { recordConsent } from '@/lib/video/consent';
+import { createCaptionTranslator } from '@/lib/video/captionTranslator';
 import { CAPTION_TRANSLATION_ENABLED, translateCaption } from '@/lib/video/translateCaption';
 import { syncTranscript } from '@/lib/video/transcriptSync';
 import { goBackOr } from '@/lib/navigation/goBackOr';
@@ -75,6 +76,16 @@ export default function VideoCallScreen() {
   const iStartedCaptions = useRef(false);
   // Captions need the other person's yes: the request waiting for the answer.
   const myRole: 'owner' | 'mechanic' = isOwner ? 'owner' : 'mechanic';
+  // Translation of the lines of the other person: asked the moment a caption arrives, and every answer is kept by line id.
+  const translateCtx = useRef<{ on: boolean; from: string; to: string }>({ on: false, from: 'en', to: 'es' });
+  const [, bumpTranslations] = useState(0);
+  const translator = useRef(createCaptionTranslator(
+    translateCaption,
+    () => bumpTranslations((n) => n + 1),
+    Date.now,
+    __DEV__ ? (m) => console.log(m) : undefined,
+  ));
+  const pendingTranslate = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingAsk = useRef<{ language: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   const [askPending, setAskPending] = useState(false);
   // Bumped after the owner asks for extra time, so the "waiting for the technician" panel loads it.
@@ -96,7 +107,14 @@ export default function VideoCallScreen() {
     callState, localParticipant, remoteParticipant, isAudioMuted, isCameraOff, errorMessage, networkState, usingBackCamera,
     sendMessage, onMessage, transcribing, caption, startCaptions, stopCaptions, captionsError,
     join, leave, toggleAudio, toggleCamera, switchCamera,
-  } = useDailyCall({ onTranscriptLine: (line) => { if (appointmentId) void addTranscriptLine(appointmentId, line); } });
+  } = useDailyCall({
+    onTranscriptLine: (line) => { if (appointmentId) void addTranscriptLine(appointmentId, line); },
+    onCaption: (c) => {
+      const ctx = translateCtx.current;
+      if (!ctx.on || c.mine || !appointmentId) return;
+      translator.current.request(appointmentId, { id: c.id, text: c.text, from: ctx.from, to: ctx.to });
+    },
+  });
 
   // The flashlight of the rear camera. The button is always there (the call starts on the front camera, and a button that
   // only shows on the rear one is never found): tapped on the front camera it switches to the rear one and lights it.
@@ -179,6 +197,37 @@ export default function VideoCallScreen() {
             },
           },
         ], { cancelable: false });
+      } else if (message.t === 'tr-ask') {
+        // The other person wants to translate what this person says: it is sent to a translation service, so it needs a yes.
+        appAlert(t(`${K}.translateAskTitle`), t(`${K}.translateAskBody`), [
+          {
+            text: t(`${K}.captionsDecline`),
+            style: 'cancel',
+            onPress: () => {
+              sendMessage?.({ t: 'tr-answer', accepted: false });
+              void recordConsent(appointmentId, { kind: 'translation', role: myRole, accepted: false });
+            },
+          },
+          {
+            text: t(`${K}.captionsAccept`),
+            onPress: () => {
+              // The consent goes to the server before the answer, so the first translated line does not meet a 409.
+              void recordConsent(appointmentId, { kind: 'translation', role: myRole, accepted: true }).then(() => {
+                sendMessage?.({ t: 'tr-answer', accepted: true });
+              });
+            },
+          },
+        ], { cancelable: false });
+      } else if (message.t === 'tr-answer') {
+        const asked = pendingTranslate.current;
+        if (!asked) return;
+        clearTimeout(asked);
+        pendingTranslate.current = null;
+        if (message.accepted) {
+          setTranslateOn(true);
+        } else {
+          appAlert(t(`${K}.translateDeclinedTitle`), t(`${K}.translateDeclinedBody`));
+        }
       } else if (message.t === 'cc-answer') {
         const asked = pendingAsk.current;
         if (!asked) return;
@@ -220,19 +269,32 @@ export default function VideoCallScreen() {
   // However the call ends (hang up, timer, screen closed) this phone's transcript goes to the server.
   // Translation of the other person's captions into this person's language (off while the backend has no endpoint).
   const [translateOn, setTranslateOn] = useState(false);
-  const [translation, setTranslation] = useState<{ id: string; text: string } | null>(null);
   const myLanguage = defaultCaptionLanguage(i18n.language);
-  useEffect(() => {
-    if (!CAPTION_TRANSLATION_ENABLED || !translateOn || !caption || caption.mine || !appointmentId || captionLanguage === myLanguage) return;
-    let alive = true;
-    void translateCaption(appointmentId, { id: caption.id, text: caption.text, from: captionLanguage, to: myLanguage }).then((r) => {
-      if (alive && 'text' in r) setTranslation({ id: caption.id, text: r.text });
-    });
-    return () => { alive = false; };
-  }, [caption, translateOn, captionLanguage, myLanguage, appointmentId]);
+  translateCtx.current = { on: CAPTION_TRANSLATION_ENABLED && translateOn && captionLanguage !== myLanguage, from: captionLanguage, to: myLanguage };
+  const captionView = caption && !caption.mine && translateCtx.current.on ? translator.current.view(caption.id) : ({ kind: 'plain' } as const);
+  // Turning it on asks the other person first; it starts when they accept. Turning it off takes this person's consent back.
   const toggleTranslate = (on: boolean) => {
-    setTranslateOn(on);
-    if (on && appointmentId) void recordConsent(appointmentId, { kind: 'translation', role: myRole, accepted: true });
+    if (pendingTranslate.current) {
+      clearTimeout(pendingTranslate.current);
+      pendingTranslate.current = null;
+    }
+    if (!on) {
+      setTranslateOn(false);
+      translator.current.clear();
+      if (appointmentId) void recordConsent(appointmentId, { kind: 'translation', role: myRole, accepted: false });
+      return;
+    }
+    if (!remoteParticipant) {
+      appAlert(t(`${K}.captionsNeedOtherTitle`), t(`${K}.captionsNeedOtherBody`));
+      return;
+    }
+    if (appointmentId) void recordConsent(appointmentId, { kind: 'translation', role: myRole, accepted: true });
+    sendMessage?.({ t: 'tr-ask' });
+    pendingTranslate.current = setTimeout(() => {
+      pendingTranslate.current = null;
+      appAlert(t(`${K}.captionsNoAnswerTitle`), t(`${K}.captionsNoAnswerBody`));
+    }, 30_000);
+    appAlert(t(`${K}.translateWaitingTitle`), t(`${K}.translateWaitingBody`));
   };
   const captionLanguageRef = useRef(captionLanguage);
   captionLanguageRef.current = captionLanguage;
@@ -272,8 +334,12 @@ export default function VideoCallScreen() {
   };
   const toggleCaptions = () => setCaptionsOpen(true);
   useEffect(() => {
-    if (!transcribing) iStartedCaptions.current = false;
+    if (!transcribing) {
+      iStartedCaptions.current = false;
+      translator.current.clear();
+    }
   }, [transcribing]);
+  useEffect(() => () => translator.current.clear(), []);
   useEffect(() => {
     if (captionsError) appAlert(t(`${K}.captionsUnavailableTitle`), t(`${K}.captionsUnavailableBody`));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -518,7 +584,7 @@ export default function VideoCallScreen() {
             />
           ) : null;
         })()}
-        {transcribing && <CaptionsBar caption={caption ?? null} translated={translateOn && translation && caption && translation.id === caption.id ? translation.text : null} />}
+        {transcribing && <CaptionsBar caption={caption ?? null} translated={captionView.kind === 'done' ? captionView.translated : null} translating={captionView.kind === 'pending'} previous={captionView.kind === 'previous' ? captionView : null} />}
         {askPending && (
           <View style={[styles.waiting, landscape && styles.pillBottom]} testID="captions-waiting">
             <ActivityIndicator size="small" color="#FFFFFF" />

@@ -24,7 +24,7 @@ export interface ServiceReportInput {
     lang: string;
 }
 
-const MAINTENANCE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+const MAINTENANCE_IDS = ['m1', 'm2', 'm3', 'm4', 'm6'];
 const PHOTO_KINDS = ['plate', 'dashboard', 'walkaround_in', 'extra_in', 'proof', 'walkaround_out', 'exit_photo'];
 
 const money = (n: number) => `$${(Number.isFinite(n) ? n : 0).toFixed(2)}`;

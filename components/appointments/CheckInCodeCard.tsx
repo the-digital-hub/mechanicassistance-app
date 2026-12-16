@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTowTranslation } from './owner/towContext';
 import { ActivityIndicator, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { CheckInCode, onSiteDAO } from '@/lib/dao/OnSiteDAO';
@@ -12,7 +12,7 @@ import { TYPE } from '@/lib/ui/type';
  * and the mechanic has not checked in yet; renders nothing otherwise.
  */
 export function CheckInCodeCard({ appointmentId, status }: { appointmentId: string; status?: string }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     const [code, setCode] = React.useState<CheckInCode | null>(null);
     const [state, setState] = React.useState<'loading' | 'ready' | 'error' | 'hidden'>('loading');
 

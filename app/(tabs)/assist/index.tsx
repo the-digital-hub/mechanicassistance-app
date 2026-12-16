@@ -16,7 +16,7 @@ import { VideoCallCardRows } from '@/components/dashboard/VideoCallCardRows';
 import { ImmediateCardRows } from '@/components/dashboard/ImmediateCardRows';
 import { ScheduledOfferPanel } from '@/components/scheduled/ScheduledOfferPanel';
 import { requestWhenParts } from '@/lib/scheduled/provider';
-import { buildMechanicFeedFilters } from '@/lib/mechanic-feed';
+import { buildMechanicFeedFilters, feedCache } from '@/lib/mechanic-feed';
 import { pricingDAO } from '@/lib/dao/PricingDAO';
 import { AssistanceRequest, type VehicleIssueSnapshot } from '@/lib/dao/interfaces';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -61,8 +61,6 @@ function ListeningChip({ label }: { label: string }) {
 const QUOTE_SORTS = ['closing', 'closingLate', 'sentNew', 'sentOld', 'highest', 'lowest'] as const;
 type QuoteSort = (typeof QUOTE_SORTS)[number];
 
-// The last feed this technician loaded, kept while the app runs: another account never sees it (it is keyed by the user).
-const feedCache: { userId: string | null; items: AssistanceRequest[] } = { userId: null, items: [] };
 
 export default function AssistanceRequestsScreen() {
   const tabInset = useTabBarInset();
@@ -75,7 +73,7 @@ export default function AssistanceRequestsScreen() {
   const { mechanicStatus } = useMechanicStatus();
   // The feed of the last visit: coming back to the tab shows it at once while it refreshes (no spinner, no empty screen).
   const [requests, setRequests] = useState<AssistanceRequest[]>(feedCache.userId === user?.id ? feedCache.items : []);
-  const marketplaceFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage);
+  const marketplaceFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage, user?.id);
   // Only its first load holds the screen back: a later (failed) reload must not bring the spinner back.
   const marketplaceReady = useRef(false);
   if (!marketplaceFeed.loading) marketplaceReady.current = true;

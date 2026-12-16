@@ -225,8 +225,10 @@ export function PickGroup({ icon: Icon, title, count, open, onPress, first, dept
 }
 
 /** One thing to pick: a round check and its name. Picked: the name turns blue and the check fills; the row's background stays. */
-export function PickItem({ label, details, on, onPress, depth = 0, first, tone = 'white', icon: Icon }: {
+export function PickItem({ label, details, tag, on, onPress, depth = 0, first, tone = 'white', icon: Icon }: {
     label: string;
+    /** A small pill under the name ("Repair shop only"). */
+    tag?: string;
     /** An icon for the row: it goes in a tile before the name, and the check moves to the right. */
     icon?: LucideIcon;
     details?: string | null;
@@ -255,6 +257,11 @@ export function PickItem({ label, details, on, onPress, depth = 0, first, tone =
             <View className="flex-1">
                 <Text className="font-outfit-semibold" style={{ ...TYPE.option, color: on ? SC.blue : SC.text }}>{label}</Text>
                 {details ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 2 }} numberOfLines={3}>{details}</Text> : null}
+                {tag ? (
+                    <View className="self-start rounded-full" style={{ paddingHorizontal: 8, paddingVertical: 2, backgroundColor: SC.amberSoft, marginTop: 6 }}>
+                        <Text className="font-outfit-bold" style={{ ...TYPE.caption, color: SC.amberText }}>{tag}</Text>
+                    </View>
+                ) : null}
             </View>
             {Icon ? <PickCheck on={on} /> : null}
         </TouchableOpacity>

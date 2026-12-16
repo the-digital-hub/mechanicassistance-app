@@ -8,7 +8,7 @@ import type { LatLng } from '@/lib/maps/polyline';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTowTranslation } from './towContext';
 import { Image, LayoutAnimation, Linking, Platform, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { OwnerRouteMap } from './OwnerRouteMap';
@@ -33,7 +33,7 @@ export type OwnerTab = 'status' | 'checkin' | 'info' | 'obd' | 'mechanic' | 'bud
 
 /** `title`/`icon`/`color` override the default "Assistance accepted" (a video call reflects its close-out state). */
 export function AcceptedHeader({ title, icon = 'checkmark', color = AO.green }: { title?: string; icon?: IconName; color?: string }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     return (
         <View className="flex-row items-center" style={{ gap: 12 }}>
             <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: color, alignItems: 'center', justifyContent: 'center', shadowColor: color, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.45, shadowRadius: 8, elevation: 4 }}>
@@ -68,7 +68,7 @@ function ChatButton({ onPress, availability, label, testID }: { onPress: () => v
 
 /** The assigned technician, with a chat button: contact goes through the in-app chat, there is no call button. */
 export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open', shop = false, shopInfo = null }: { mechanic: Mechanic | null; onMessage: () => void; chat?: ChatAvailability; /** The work is done at the provider's shop: it is the repair shop that was assigned. */ shop?: boolean; shopInfo?: Shop | null }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     return (
         <View style={[card, { borderRadius: 16, padding: 10, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }]} testID="owner-mechanic-card">
             {mechanic?.profileImage ? (
@@ -121,7 +121,7 @@ const TABS: { id: OwnerTab; icon: IconName }[] = [
  * mechanic's "mechanic" tab is the client).
  */
 export function OwnerTabs({ active, onChange, checkInDot, hideCheckIn = false, showObd = false, obdDot = false, labels }: { active: OwnerTab; onChange: (tab: OwnerTab) => void; checkInDot: boolean; hideCheckIn?: boolean; showObd?: boolean; obdDot?: boolean; labels?: Partial<Record<OwnerTab, string>> }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     return (
         <View className="flex-row" style={{ gap: 4, padding: 4, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: AO.border }}>
             {TABS.filter((tab) => !(hideCheckIn && tab.id === 'checkin') && (showObd || tab.id !== 'obd')).map((tab) => {
@@ -148,7 +148,7 @@ export function OwnerTabs({ active, onChange, checkInDot, hideCheckIn = false, s
 }
 
 export function CheckInBanner({ onPress, shop = false }: { onPress: () => void; shop?: boolean }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     return (
         <TouchableOpacity onPress={onPress} className="flex-row items-center" style={{ gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14, backgroundColor: AO.blueSofter, borderWidth: 1, borderColor: AO.blueSoft }} testID="owner-checkin-banner">
             <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
@@ -195,7 +195,7 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
     mechanicCoords: LatLng | null;
     polyline: string | null;
 }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useTowTranslation();
     // The ring fills as the mechanic gets closer: measured against the longest ETA seen on this screen.
     const startRef = React.useRef<number | null>(null);
     if (minutesAway !== null && (startRef.current === null || minutesAway > startRef.current)) startRef.current = minutesAway;
@@ -304,7 +304,7 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
             </View>
             {status === 'accepted' ? (<>
             <View style={{ marginTop: 14 }}>
-                <OwnerRouteMap destination={destination} mechanic={preparing || upcoming ? null : mechanicCoords} polyline={preparing || upcoming ? null : polyline} />
+                <OwnerRouteMap destination={destination} mechanic={preparing || upcoming ? null : mechanicCoords} polyline={preparing || upcoming ? null : polyline} waitingPosition={enRoute && !mechanicCoords && !loading} />
             </View>
             <View className="flex-row items-center" style={{ gap: 10, marginTop: 10 }}>
                 <View className="flex-row items-center" style={{ gap: 6 }}>
@@ -341,7 +341,7 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
     minutesAway: number | null;
     arrivedAt?: string | null;
 }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useTowTranslation();
     const P = `${K}.timeline`;
     const S = shop ? `${P}Shop` : P;
     const onSite = status === 'in_progress' || status === 'started';
@@ -444,7 +444,7 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
 }
 
 export function OwnerTechnicianPanel({ mechanic }: { mechanic: Mechanic | null }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useTowTranslation();
     if (!mechanic) return null;
 
     const firstName = mechanic.displayName?.split(' ')[0] ?? '';
@@ -523,7 +523,7 @@ export function OwnerBudgetPanel({ total, payment, totalLabel, video, extendedMi
     /** The "Additional parts" row, a rule and not a fact: its text (omitted = the owner's wording) or `null` to leave it out, e.g. once the assistance is over. */
     partsNote?: string | null;
 }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     // What adds up (service, extra time) comes first; the total closes it under a line; how it is paid is last.
     const lines: (SummaryRow | null)[] = [
         // With extra time the first row is, by name, the service as it started: the extra time is told apart below it.
@@ -583,7 +583,7 @@ type ClientLike = (Partial<Client> & Pick<Client, 'displayName'>) | null;
  * shown above the sub-navbar. Chat only: no call button.
  */
 export function MechanicClientCard({ client, onMessage, chat = 'open' }: { client: ClientLike; onMessage: () => void; chat?: ChatAvailability }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     if (!client) return null;
     return (
         <View style={[card, { borderRadius: 16, padding: 10, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }]} testID="mechanic-client-card">
@@ -617,7 +617,7 @@ export function MechanicClientCard({ client, onMessage, chat = 'open' }: { clien
  * `client` may hold only name/photo (public-profile fallback): the stat rows then stay hidden.
  */
 export function ClientInfoPanel({ client }: { client: ClientLike }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useTowTranslation();
     if (!client) return null;
 
     const memberSince = client.memberSince

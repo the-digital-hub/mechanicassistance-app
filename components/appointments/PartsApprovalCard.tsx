@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Modal, Text, View } from 'react-native';
@@ -6,6 +6,7 @@ import { ActivityIndicator, Modal, Text, View } from 'react-native';
 import { useSocket } from '@/context/SocketContext';
 import { ApiError } from '@/lib/api/types';
 import { PartsRequest, partsRequestDAO } from '@/lib/dao/PartsRequestDAO';
+import { RETURN_TO_BACK } from '@/lib/payments/cardRequired';
 import { PARTS_APPROVAL_LIVE } from '@/lib/parts';
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
 import { GhostButton, OS, PrimaryButton } from '@/components/on-site/ui';
@@ -17,6 +18,7 @@ import { GhostButton, OS, PrimaryButton } from '@/components/on-site/ui';
  */
 export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }: { appointmentId: string; enabled: boolean; /** Tests only. */ live?: boolean }) {
     const { t } = useTranslation();
+    const router = useRouter();
     const k = 'appointments.partsApproval';
     const { lastMessage } = useSocket();
     const live = (liveOverride ?? PARTS_APPROVAL_LIVE) && enabled;
@@ -56,6 +58,12 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
         }
     };
 
+    // The card was declined: add another one right here. Saving it brings the owner back to this screen to approve again.
+    const addCard = () => {
+        setDismissedId(request.id);
+        router.push({ pathname: '/payment-cards' as never, params: { returnTo: RETURN_TO_BACK } });
+    };
+
     const body = (
         <View testID="parts-approval-card" style={{ borderRadius: 16, backgroundColor: '#fff', padding: 16, gap: 10, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
             <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{t(`${k}.title`)}</Text>
@@ -77,6 +85,7 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
             {busy ? <ActivityIndicator color={OS.blue} /> : (
                 <View style={{ gap: 8 }}>
                     <PrimaryButton tone="green" label={t(`${k}.approve`, { total: request.total })} onPress={() => void answer('approve')} testID="parts-approve" />
+                    {error === 'payment' ? <GhostButton label={t(`${k}.addCard`)} onPress={addCard} testID="parts-add-card" /> : null}
                     <GhostButton label={t(`${k}.decline`)} onPress={() => void answer('reject')} />
                 </View>
             )}
@@ -104,6 +113,7 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
                         {busy ? <ActivityIndicator color={OS.blue} /> : (
                             <View style={{ gap: 8 }}>
                                 <PrimaryButton tone="green" label={t(`${k}.approve`, { total: request.total })} onPress={() => void answer('approve')} testID="parts-modal-approve" />
+                                {error === 'payment' ? <GhostButton label={t(`${k}.addCard`)} onPress={addCard} testID="parts-modal-add-card" /> : null}
                                 <GhostButton label={t(`${k}.decline`)} onPress={() => void answer('reject')} />
                                 <GhostButton label={t(`${k}.later`)} onPress={() => setDismissedId(request.id)} />
                             </View>

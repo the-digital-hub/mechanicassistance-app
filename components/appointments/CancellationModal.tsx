@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTowTranslation } from './owner/towContext';
 import { Modal, Text, TouchableOpacity, View } from 'react-native';
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
 
@@ -39,7 +39,7 @@ function formatRemaining(ms: number): string {
 }
 
 export function CancellationModal({ visible, onClose, onConfirm, departedAt, freeCancelUntil }: CancellationModalProps) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     const [now, setNow] = React.useState(() => Date.now());
 
     // Tick while the free window is counting down, so the time left (and the

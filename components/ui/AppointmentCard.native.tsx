@@ -29,6 +29,8 @@ import { useCountdown } from '@/hooks/useCountdown';
 import { chatAvailability } from '@/lib/chat/chatAvailability';
 import { InfoRows } from '@/components/ui/CardInfoRows';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
+import { cancelAction } from '@/lib/appointments/cancelPolicy';
+import { isTowingRequest } from '@/lib/towing/offers';
 import { isRemoteAddress, localizedAddress } from '@/lib/ui/remoteAddress';
 import { vehicleName } from '@/lib/vehicle';
 
@@ -137,7 +139,10 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
     const appointment = useMemo(() => (slot ? { ...base, date: slot.start } : base), [base, slot]);
     const router = useRouter();
     const guardPress = useContext(ScrollPressGuardContext);
-    const { t, i18n } = useTranslation();
+    const { t: baseT, i18n } = useTranslation();
+    // A tow says tow truck and tow provider where the card would say technician: its texts ask for the `_towing` variant of a key.
+    const isTow = isTowingRequest(appointment);
+    const t = useMemo<typeof baseT>(() => (isTow ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { ...options, context: 'towing' } as never)) as unknown as typeof baseT) : baseT), [baseT, isTow]);
     const { user } = useUser();
     const isMechanic = user?.role === 'mechanic';
     // What is wrong, read from the catalog in this person's language (the stored title keeps the customer's).
@@ -163,6 +168,8 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
 
     const state = getCardState(appointment);
     const isPast = isPastState(state);
+    // The same rule as the detail: awaiting confirmation / disputed have their own flow; a technician's unanswered offer is withdrawn, not cancelled.
+    const cancelKind = cancelAction(appointment, user?.role === 'mechanic');
     // A canceled job has no detail screen to open: its card and CTA stay inert.
     const isCanceled = state === 'canceled';
     // The owner's scheduled request that already has quotes says so, in green: it is waiting for their answer, not for providers.
@@ -209,6 +216,10 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
                     pathname: '/request-assistance/scheduled-offers' as any,
                     params: { requestId: appointment.id },
                 });
+                return;
+            }
+            if (isTowingRequest(appointment)) {
+                router.push({ pathname: '/request-assistance/towing-offers' as any, params: { requestId: appointment.id } });
                 return;
             }
             if (appointment.status === 'offered') {
@@ -342,11 +353,14 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
     const allRows = [...rows, { icon: Wallet, label: amountLabel, value: amount }];
     const infoRows = compactOffer ? allRows.filter((r) => r.icon === Car || r.icon === Route || r.icon === Wallet) : allRows;
 
+    // A tow still waiting for a provider opens its quotes: "View request", as on the dashboard card of the same request.
     const ctaLabel = state === 'offered' && !isMechanic
         ? t('appointments.list.card.viewOffer')
         : state === 'completed'
             ? t('appointments.list.card.viewReceipt')
-            : t('appointments.list.card.viewDetails');
+            : state === 'pending' && !isMechanic && isTowingRequest(appointment)
+                ? t('dashboard.user.viewRequest')
+                : t('appointments.list.card.viewDetails');
 
     // Past jobs: the chat button is greyed and blocked.
     const canMessage = appointment.source === 'appointment';
@@ -403,7 +417,10 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
                 <Text className="font-outfit-bold text-[12px] uppercase" style={{ color: status.title, letterSpacing: 0.8 }}>
                     {quotesReceived > 0
                         ? t('appointments.list.card.status.quotesReceived', { count: quotesReceived })
-                        : t(`appointments.list.card.status.${stateTextKey(state, isMechanic)}`)}
+                        // A tow is not waiting for a technician: it waits for a tow provider.
+                        : state === 'pending' && !isMechanic && isTowingRequest(appointment)
+                            ? t('appointments.list.card.status.pendingTowing')
+                            : t(`appointments.list.card.status.${stateTextKey(state, isMechanic)}`)}
                 </Text>
             </View>
                 </>
@@ -511,7 +528,7 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
 
             {/* Footer: id + cancel, the same row everywhere */}
             {/* Once the service is finished (waiting for the customer, or disputed) there is nothing left to cancel: only the code. */}
-            <RequestIdRow id={appointment.id} refCode={appointment.refCode} onCancel={!isPast && state !== 'awaitingConfirmation' && state !== 'disputed' ? guardPress(() => onCancel(appointment.id)) : undefined} style={{ marginTop: 10 }} />
+            <RequestIdRow id={appointment.id} refCode={appointment.refCode} onCancel={!isPast && cancelKind ? guardPress(() => onCancel(appointment.id)) : undefined} cancelLabel={cancelKind === 'withdraw' ? t('appointments.list.card.withdrawOffer') : undefined} style={{ marginTop: 10 }} />
         </TouchableOpacity>
     );
 }

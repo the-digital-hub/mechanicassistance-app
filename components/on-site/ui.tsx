@@ -274,9 +274,10 @@ export function PrimaryButton({ label, onPress, disabled, tone = 'blue', testID 
     );
 }
 
-export function GhostButton({ label, onPress, flex }: { label: string; onPress: () => void; flex?: boolean }) {
+export function GhostButton({ label, onPress, flex, testID }: { label: string; onPress: () => void; flex?: boolean; testID?: string }) {
     return (
         <TouchableOpacity
+            testID={testID}
             onPress={onPress}
             activeOpacity={0.7}
             className="items-center justify-center px-3"
@@ -326,7 +327,8 @@ export function Spinner({ color = OS.blue }: { color?: string }) {
     return <ActivityIndicator size="large" color={color} />;
 }
 
-export const MAINTENANCE_ITEMS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+// Ids stay as they were (m5 coolant and m7 battery test were taken out, not renumbered): saved visits keep their keys.
+export const MAINTENANCE_ITEMS = ['m1', 'm2', 'm3', 'm4', 'm6'];
 
 /**
  * Checklist state. `initial` restores what the visit already saved; `onChange`
@@ -383,7 +385,7 @@ export function MaintenanceChecklist({ state, withHeader = true, compact = true,
                         <Text className="font-outfit-bold uppercase" style={{ fontSize: 12, letterSpacing: 1, color: OS.greenDark }}>{t('appointments.onSite.common.included')}</Text>
                     </View>
                     <Text className="font-outfit-regular mt-1.5" style={{ fontSize: 14, lineHeight: 20, color: OS.muted }}>
-                        {t('appointments.onSite.maintenance.sub')} · {Object.values(state.checked).filter(Boolean).length}/{MAINTENANCE_ITEMS.length}
+                        {t('appointments.onSite.maintenance.sub')} · {MAINTENANCE_ITEMS.filter((id) => state.checked[id]).length}/{MAINTENANCE_ITEMS.length}
                     </Text>
                 </View>
             ) : null}

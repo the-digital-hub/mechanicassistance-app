@@ -1,0 +1,192 @@
+import { apiClient } from '../api/apiClient';
+import type { OnboardingSnapshot, OrganizationSnapshot } from '../towing/onboardingEngine';
+import { connectDAO } from './ConnectDAO';
+import { legalDAO } from './LegalDAO';
+import { verificationDAO } from './VerificationDAO';
+import type { RoleChangeResult } from './interfaces';
+import { saveTokens } from '../auth/session';
+
+/**
+ * The tow provider's side of the account: enrolling as `towing_manager`, the business ("organization" of type `towing`), its
+ * operating base, the insurance policy's data, and the single read that tells where the provider stands.
+ *
+ * Contracts are those of the 2-dic handoff (MA-TOWING-003/004), checked against the 15-dic changes: `towing_driver` is gone
+ * (MA-714), tax documents are Stripe's (MA-GLOBAL-TAX-DOCUMENTATION-001) and nothing sent here is a file. Never sent from the
+ * app: `insuranceVerified` (staff decides), `channel` or `role` on the identity session.
+ */
+
+type Obj = Record<string, unknown>;
+
+const asArray = (value: unknown): Obj[] => {
+    if (Array.isArray(value)) return value as Obj[];
+    if (value && typeof value === 'object') {
+        const wrapped = value as { items?: unknown; data?: unknown; results?: unknown };
+        for (const inner of [wrapped.items, wrapped.data, wrapped.results]) if (Array.isArray(inner)) return inner as Obj[];
+    }
+    return [];
+};
+const str = (value: unknown): string | null => (typeof value === 'string' && value.trim() ? value : null);
+
+export interface BusinessInput {
+    name: string;
+    legalName?: string;
+    dba?: string;
+    taxId?: string;
+    fiscalAddress?: string;
+    contactPersonName?: string;
+    contactPersonPhone?: string;
+}
+
+export interface InsuranceInput {
+    insuredName: string;
+    carrierName: string;
+    policyNumber: string;
+    effectiveDate: string;
+    expirationDate: string;
+    coverageOccurrenceLimit?: number;
+    garagekeepersLimit?: number;
+}
+
+/** Why a read came back empty, so the screen can tell "none yet" from "could not load". */
+export interface SnapshotResult {
+    snapshot: OnboardingSnapshot;
+    /** Names of the reads that failed (the rest is trustworthy). Empty when everything answered. */
+    failed: string[];
+}
+
+export class TowingProviderDAO {
+    /**
+     * Makes the signed-in account a tow provider. Nothing is created with it (no business): that is the next step. The server
+     * returns a fresh session because permissions travel in the token; it replaces the stored one.
+     */
+    async enroll(): Promise<RoleChangeResult> {
+        const result = await apiClient.post<RoleChangeResult>('/api/roles/self/towing_manager', {});
+        if (result?.session) {
+            await saveTokens({ accessToken: result.session.accessToken, refreshToken: result.session.refreshToken });
+        }
+        return result;
+    }
+
+    /** The provider's towing business, or null. A business of another type (fleet) is never shown. */
+    async getOrganization(userId: string): Promise<OrganizationSnapshot | null> {
+        const memberships = asArray(await apiClient.get<unknown>('/api/organization-memberships', { userId }));
+        for (const membership of memberships) {
+            const orgId = str(membership.organizationId) ?? str(membership.orgId);
+            if (!orgId) continue;
+            const org = await apiClient.get<Obj>(`/api/organizations/${orgId}`);
+            if (org && org.type === 'towing') {
+                return {
+                    id: String(org.id ?? orgId),
+                    name: str(org.name) ?? '',
+                    type: 'towing',
+                    onboardingCompletedAt: str(org.onboardingCompletedAt),
+                    membershipRole: str(membership.role) ?? str(org.membershipRole),
+                };
+            }
+        }
+        return null;
+    }
+
+    createOrganization(input: BusinessInput): Promise<Obj> {
+        return apiClient.post<Obj>('/api/organizations', { type: 'towing', ...input });
+    }
+
+    updateOrganization(id: string, input: Partial<BusinessInput>): Promise<Obj> {
+        return apiClient.patch<Obj>(`/api/organizations/${id}`, input);
+    }
+
+    /** Sends the enrollment to review. The server decides what it still needs; a 4xx says it. */
+    completeOnboarding(id: string): Promise<Obj> {
+        return apiClient.post<Obj>(`/api/organizations/${id}/onboarding-complete`, {});
+    }
+
+    /** The operating base. `address` is the written address; coordinates are not sent until the backend accepts them. */
+    createBranch(input: { name: string; address: string; contactPhone?: string }): Promise<Obj> {
+        return apiClient.post<Obj>('/api/organization-branches', input);
+    }
+
+    /** Insurance data only: no file leaves the phone while `PRIVATE_DOC_UPLOAD` is off. */
+    saveInsurance(input: InsuranceInput): Promise<Obj> {
+        return apiClient.post<Obj>('/api/insurance-policies', input);
+    }
+
+    /**
+     * Everything the compliance centre needs, in parallel. A read that fails (network, 403) leaves that part empty and is
+     * named in `failed`: the screen must not claim "nothing done" for what it could not read.
+     */
+    async loadSnapshot(userId: string): Promise<SnapshotResult> {
+        const failed: string[] = [];
+        const settle = async <T>(name: string, run: () => Promise<T>, fallback: T): Promise<T> => {
+            try {
+                return await run();
+            } catch {
+                failed.push(name);
+                return fallback;
+            }
+        };
+
+        const [kyc, organization, insurance, documents, legal, connect] = await Promise.all([
+            settle('identity', () => verificationDAO.getStatus(), null),
+            settle('business', () => this.getOrganization(userId), null),
+            settle('insurance', async () => asArray(await apiClient.get<unknown>('/api/insurance-policies')), [] as Obj[]),
+            settle('documents', async () => asArray(await apiClient.get<unknown>('/api/mechanic-documents')), [] as Obj[]),
+            settle('legal', () => legalDAO.policies(), null),
+            settle('payout', () => connectDAO.status(), null),
+        ]);
+
+        const orgId = organization?.id ?? null;
+        const [branches, members] = orgId
+            ? await Promise.all([
+                settle('base', async () => asArray(await apiClient.get<unknown>('/api/organization-branches', { organizationId: orgId })), [] as Obj[]),
+                settle('team', async () => asArray(await apiClient.get<unknown>(`/api/organizations/${orgId}/members`)), [] as Obj[]),
+            ])
+            : [[] as Obj[], [] as Obj[]];
+
+        const kycStatus = (kyc as { status?: string } | null)?.status ?? 'Not Started';
+        const kycObj = kyc as { identityVerified?: boolean; requiresReverification?: boolean; declineReason?: string | null } | null;
+
+        return {
+            failed,
+            snapshot: {
+                userId,
+                kyc: {
+                    status: kycStatus,
+                    identityVerified: kycObj?.identityVerified === true || kycStatus === 'Approved',
+                    requiresReverification: kycObj?.requiresReverification,
+                    declineReason: kycObj?.declineReason ?? null,
+                },
+                organization,
+                branchCount: branches.length,
+                membersCount: members.length,
+                insurancePolicies: insurance.map((p) => ({
+                    id: String(p.id ?? ''),
+                    carrierName: str(p.carrierName) ?? '',
+                    policyNumber: str(p.policyNumber) ?? '',
+                    expirationDate: str(p.expirationDate),
+                    insuranceVerified: p.insuranceVerified === true,
+                    declineReason: str(p.declineReason),
+                })),
+                registeredDocuments: documents.map((d) => ({
+                    id: String(d.id ?? ''),
+                    type: str(d.type) ?? '',
+                    status: d.status === 'approved' || d.status === 'declined' ? (d.status as 'approved' | 'declined') : 'pending',
+                })),
+                legalPolicies: {
+                    available: !!legal,
+                    itemCount: legal?.policies.length ?? 0,
+                    hasPending: legal?.hasPending ?? false,
+                },
+                connect: connect
+                    ? {
+                        connected: connect.connected,
+                        detailsSubmitted: connect.detailsSubmitted,
+                        payoutsEnabled: connect.payoutsEnabled,
+                        canReceiveTransfers: connect.canReceiveTransfers,
+                    }
+                    : null,
+            },
+        };
+    }
+}
+
+export const towingProviderDAO = new TowingProviderDAO();

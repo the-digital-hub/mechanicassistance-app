@@ -49,6 +49,7 @@ import {
     earliestMinutes,
     formatMinutes,
     isSameDay,
+    isShopOnly,
     vehicleText,
     windowText,
     MAX_EVIDENCE,
@@ -61,6 +62,7 @@ import {
 import { categoryIcon } from '@/lib/ui/categoryIcon';
 import { PickCard, PickChildren, PickGroup, PickItem, PickList, PickReveal, PickedChips, SearchField } from './picker';
 import { AddVehicleButton, SeeAllVehiclesBadge, CARD_STYLE, Checkbox, ChoiceCard, Chip, FieldLabel, Note, SC, StepHead, TextField, VehicleIdsRow } from './ui';
+import { ChangeBadge } from '@/components/ui/ChangeBadge';
 import { VehicleTitle } from '@/components/ui/VehicleTitle';
 
 const SLOT_MIN = 6 * 60;
@@ -102,18 +104,22 @@ export function VehicleStep({
     loading,
     onPick,
     onAddVehicle,
+    head,
 }: {
-    draft: ScheduledDraft;
-    patch: Patch;
+    /** Only what this step reads and writes: the towing request shares it. */
+    draft: { vehicleId: string | null; mileage: string };
+    patch: (p: { vehicleId?: string | null; vehicleName?: string; mileage?: string }) => void;
     vehicles: Vehicle[];
     loading: boolean;
     onPick: (v: Vehicle) => void;
     onAddVehicle: () => void;
+    /** Another request flow's own heading. */
+    head?: { eyebrow: string; title: string; sub: string };
 }) {
     const { t } = useTranslation();
     return (
         <View style={{ gap: 20 }}>
-            <StepHead eyebrow={t('scheduled.vehicle.eyebrow')} title={t('scheduled.vehicle.title')} sub={t('scheduled.vehicle.sub')} />
+            <StepHead eyebrow={head?.eyebrow ?? t('scheduled.vehicle.eyebrow')} title={head?.title ?? t('scheduled.vehicle.title')} sub={head?.sub ?? t('scheduled.vehicle.sub')} />
             {loading ? (
                 <ActivityIndicator color={SC.blue} style={{ marginTop: 24 }} />
             ) : vehicles.length === 0 ? (
@@ -165,7 +171,7 @@ export function VehicleStep({
     );
 }
 
-// ───────────── Step 2 · Location ─────────────
+// ───────────── Step 3 · Location ─────────────
 
 export function LocationStep({
     draft,
@@ -176,6 +182,7 @@ export function LocationStep({
     onAddAddress,
     busy,
     error,
+    fit,
 }: {
     draft: ScheduledDraft;
     patch: Patch;
@@ -185,10 +192,27 @@ export function LocationStep({
     onAddAddress: () => void;
     busy: boolean;
     error: string | null;
+    /** What the picked services allow (decided in the step before). */
+    fit: { allowed: ServiceMode[]; shopOnly: string[]; homeOnly: string[] };
 }) {
     const { t } = useTranslation();
     const loc = draft.location;
     const mode = draft.mode;
+    const { allowed, shopOnly, homeOnly } = fit;
+    // Once a place is chosen the list folds into that one card (with "Change"): the long list of addresses is for choosing, not for looking at.
+    const [picking, setPicking] = useState(false);
+    const foldedAddress = loc?.source === 'saved' ? addresses.find((a) => a.id === loc.addressId) : undefined;
+    const folded = !!loc && !picking;
+    // The services decide where the work can happen: a mode they rule out is dropped, and a single option is chosen for the owner.
+    useEffect(() => {
+        if (mode && !allowed.includes(mode)) patch({ mode: allowed.length === 1 ? allowed[0] : null });
+        else if (!mode && allowed.length === 1) patch({ mode: allowed[0] });
+    }, [mode, allowed.join(','), patch]);
+    const lockNote = (id: ServiceMode): string | undefined => {
+        if (allowed.includes(id)) return undefined;
+        const names = (id === 'onsite' ? shopOnly : homeOnly).join(', ');
+        return t(id === 'onsite' ? 'scheduled.location.needsShop' : 'scheduled.location.needsHome', { services: names });
+    };
     const modes: { id: ServiceMode; icon: LucideIcon; title: string; sub: string }[] = [
         { id: 'onsite', icon: Home, title: t('scheduled.location.modeOnsite'), sub: t('scheduled.location.modeOnsiteSub') },
         { id: 'workshop', icon: Store, title: t('scheduled.location.modeShop'), sub: t('scheduled.location.modeShopSub') },
@@ -198,49 +222,66 @@ export function LocationStep({
         <View style={{ gap: 20 }}>
             <StepHead eyebrow={t('scheduled.location.eyebrow')} title={t('scheduled.location.title')} sub={t('scheduled.location.subChoose')} />
 
-            {!chosen ? (
-                <View style={{ gap: 10 }} accessibilityRole="radiogroup">
-                    {modes.map((m) => (
-                        <ChoiceCard key={m.id} on={false} onPress={() => patch({ mode: m.id })} icon={m.icon} title={m.title} sub={m.sub} />
-                    ))}
-                </View>
-            ) : (
-                <View style={{ gap: 8 }}>
-                    <View className="flex-row items-center justify-between">
-                        <FieldLabel>{t('scheduled.location.yourChoice')}</FieldLabel>
-                        <TouchableOpacity onPress={() => patch({ mode: null })} accessibilityRole="button" hitSlop={8}>
-                            <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: SC.blue }}>{t('scheduled.location.change')}</Text>
-                        </TouchableOpacity>
-                    </View>
-                    <ChoiceCard on onPress={() => undefined} icon={chosen.icon} title={chosen.title} sub={chosen.sub} />
-                </View>
-            )}
+            {/* Both options stay on screen and tappable: switching is one tap, no "Change" detour. */}
+            <View style={{ gap: 10 }} accessibilityRole="radiogroup">
+                {modes.map((m) => (
+                    <ChoiceCard
+                        key={m.id}
+                        on={mode === m.id}
+                        onPress={() => patch({ mode: m.id })}
+                        icon={m.icon}
+                        title={m.title}
+                        sub={m.sub}
+                        disabled={!allowed.includes(m.id)}
+                        detail={
+                            lockNote(m.id) ? (
+                                <Text className="font-outfit-medium" style={{ ...TYPE.helper, color: SC.amberText, marginTop: 4 }}>{lockNote(m.id)}</Text>
+                            ) : undefined
+                        }
+                    />
+                ))}
+            </View>
+            {allowed.length === 0 ? <Note tone="amber">{t('scheduled.location.noCommonMode')}</Note> : null}
 
             {chosen ? (
                 <View>
                     <FieldLabel>{mode === 'workshop' ? t('scheduled.location.searchNear') : t('scheduled.location.yourAddresses')}</FieldLabel>
                     <View style={{ gap: 10 }}>
-                        {addresses.map((a) => {
-                            const line = [a.street, a.apartment, a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-                            return (
+                        {folded && loc ? (
+                            <ChoiceCard
+                                on
+                                onPress={() => setPicking(true)}
+                                icon={loc.source === 'current' ? Crosshair : MapPin}
+                                badge={foldedAddress ? addressDisplayName(foldedAddress, t) : loc.source === 'current' ? t('scheduled.location.currentLocation') : loc.label || undefined}
+                                title={loc.line}
+                                compact
+                                action={<ChangeBadge label={t('scheduled.location.change')} />}
+                            />
+                        ) : (
+                            <>
+                                {addresses.map((a) => {
+                                    const line = [a.street, a.apartment, a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+                                    return (
+                                        <ChoiceCard
+                                            key={a.id}
+                                            on={loc?.source === 'saved' && loc.addressId === a.id}
+                                            onPress={() => { onPickSaved(a); setPicking(false); }}
+                                            icon={MapPin}
+                                            badge={addressDisplayName(a, t)}
+                                            title={line}
+                                            compact
+                                        />
+                                    );
+                                })}
                                 <ChoiceCard
-                                    key={a.id}
-                                    on={loc?.source === 'saved' && loc.addressId === a.id}
-                                    onPress={() => onPickSaved(a)}
-                                    icon={MapPin}
-                                    badge={addressDisplayName(a, t)}
-                                    title={line}
-                                    compact
+                                    on={loc?.source === 'current'}
+                                    onPress={() => { onUseCurrent(); setPicking(false); }}
+                                    icon={Crosshair}
+                                    title={t('scheduled.location.currentLocation')}
+                                    sub={busy ? t('scheduled.location.locating') : loc?.source === 'current' ? loc.line : t('scheduled.location.currentLocationSub')}
                                 />
-                            );
-                        })}
-                        <ChoiceCard
-                            on={loc?.source === 'current'}
-                            onPress={onUseCurrent}
-                            icon={Crosshair}
-                            title={t('scheduled.location.currentLocation')}
-                            sub={busy ? t('scheduled.location.locating') : loc?.source === 'current' ? loc.line : t('scheduled.location.currentLocationSub')}
-                        />
+                            </>
+                        )}
                         {addresses.length === 0 ? (
                             <TouchableOpacity onPress={onAddAddress} accessibilityRole="button" className="flex-row items-center" style={{ gap: 6, paddingVertical: 4 }}>
                                 <Plus size={16} color={SC.blue} />
@@ -293,7 +334,7 @@ export function LocationStep({
     );
 }
 
-// ───────────── Step 3 · Services ─────────────
+// ───────────── Step 2 · Services ─────────────
 
 export function ServicesStep({
     draft,
@@ -414,6 +455,7 @@ export function ServicesStep({
                                                 key={sv.code}
                                                 label={itemName(sv, languageId)}
                                                 details={itemDetails(sv, languageId)}
+                                                tag={isShopOnly(sv) ? t('scheduled.services.shopOnlyTag') : undefined}
                                                 on={draft.services.includes(sv.code)}
                                                 tone="tint"
                                                 first={si === 0}
@@ -672,7 +714,7 @@ export function AvailabilityStep({
 
 // ───────────── Step 5 · Review ─────────────
 
-function ReviewRow({ icon: Icon, label, value, onEdit, last }: { icon: LucideIcon; label: string; value: string; onEdit?: () => void; last?: boolean }) {
+export function ReviewRow({ icon: Icon, label, value, onEdit, last }: { icon: LucideIcon; label: string; value: string; onEdit?: () => void; last?: boolean }) {
     const { t } = useTranslation();
     return (
         <View className="flex-row items-start" style={{ gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: SC.borderSoft }}>
@@ -728,9 +770,9 @@ export function ReviewStep({
             <StepHead eyebrow={t('scheduled.review.eyebrow')} title={t('scheduled.review.title')} sub={t('scheduled.review.sub')} />
             <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
                 <ReviewRow icon={Car} label={t('scheduled.review.vehicle')} value={vehicleText(draft.vehicleName, draft.mileage)} onEdit={() => goTo(1)} />
-                <ReviewRow icon={MapPin} label={t('scheduled.review.location')} value={locationLabel} onEdit={() => goTo(2)} />
-                {shop ? null : <ReviewRow icon={User} label={t('scheduled.review.contact')} value={contact} onEdit={() => goTo(2)} />}
-                <ReviewRow icon={Wrench} label={t('scheduled.review.services')} value={serviceLines || '—'} onEdit={() => goTo(3)} />
+                <ReviewRow icon={MapPin} label={t('scheduled.review.location')} value={locationLabel} onEdit={() => goTo(3)} />
+                {shop ? null : <ReviewRow icon={User} label={t('scheduled.review.contact')} value={contact} onEdit={() => goTo(3)} />}
+                <ReviewRow icon={Wrench} label={t('scheduled.review.services')} value={serviceLines || '—'} onEdit={() => goTo(2)} />
                 <ReviewRow icon={Calendar} label={t('scheduled.review.availability')} value={windowText(draft, now, t('scheduled.review.today'))} onEdit={() => goTo(4)} />
                 <ReviewRow icon={FileText} label={t('scheduled.review.symptoms')} value={draft.symptoms.trim() || t('scheduled.review.noneProvided')} onEdit={() => goTo(4)} />
                 <ReviewRow icon={Camera} label={t('scheduled.review.evidence')} value={evidenceCount > 0 ? t('scheduled.review.files', { count: evidenceCount }) : t('scheduled.review.noneAttached')} onEdit={() => goTo(4)} last />

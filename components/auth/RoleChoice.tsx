@@ -1,4 +1,4 @@
-import { SHEET_ROLES } from "@/components/profile/SwitchRoleSheet";
+import { visibleSheetRoles } from "@/components/profile/SwitchRoleSheet";
 import { GradientLayout } from "@/components/ui/GradientLayout";
 import type { AppRole } from "@/lib/dao/interfaces";
 import { TYPE } from "@/lib/ui/type";
@@ -40,7 +40,7 @@ export function RoleChoice({ roles, lastUsed, busy, onPick, onSignOut }: {
         </View>
 
         <View style={{ gap: 12 }}>
-          {SHEET_ROLES.filter((r) => roles.includes(r.id as AppRole)).map(({ id, icon: Icon }) => {
+          {visibleSheetRoles().filter((r) => roles.includes(r.id as AppRole)).map(({ id, icon: Icon }) => {
             const role = id as AppRole;
             const loading = busy === role;
             return (

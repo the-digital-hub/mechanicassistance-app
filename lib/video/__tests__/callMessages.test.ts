@@ -1,6 +1,12 @@
 import { applyDraw, parseCallMessage } from '../callMessages';
 
 describe('parseCallMessage', () => {
+    it('reads the translation ask and its answer, and drops a malformed answer', () => {
+        expect(parseCallMessage({ t: 'tr-ask' })).toEqual({ t: 'tr-ask' });
+        expect(parseCallMessage({ t: 'tr-answer', accepted: true })).toEqual({ t: 'tr-answer', accepted: true });
+        expect(parseCallMessage({ t: 'tr-answer', accepted: 'yes' })).toBeNull();
+    });
+
     it('accepts the three kinds of message', () => {
         expect(parseCallMessage({ t: 'clear' })).toEqual({ t: 'clear' });
         expect(parseCallMessage({ t: 'chat', id: 'a', text: 'P0301' })).toEqual({ t: 'chat', id: 'a', text: 'P0301' });

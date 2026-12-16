@@ -37,13 +37,14 @@ import { useMechanicStatus } from '@/context/MechanicStatusContext';
 import type { MechanicStatus } from '@/lib/dao/interfaces';
 import { useSocket } from '@/context/SocketContext';
 import { assistanceTypeRoute, codeFor, i18nKeyFor, iconFor, useAssistanceTypeCatalog } from '@/lib/assistance-types';
+import { isTowingRequest } from '@/lib/towing/offers';
 import { useUser } from '@/context/UserContext';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { AssistanceRequest, type AssistanceTypeCatalogItem, type Vehicle } from '@/lib/dao/interfaces';
 import { translatedName } from '@/lib/i18n/catalogTranslations';
 import { RequestIssueText } from '@/components/ui/RequestIssueText';
-import { buildMechanicFeedFilters } from '@/lib/mechanic-feed';
+import { buildMechanicFeedFilters, feedCache } from '@/lib/mechanic-feed';
 import { countCompletedToday } from '@/lib/dashboard/mechanicKpis';
 import { useMechanicKpis } from '@/lib/dashboard/useMechanicKpis';
 import { formatMoney } from '@/lib/payments/paymentSource';
@@ -217,7 +218,7 @@ export default function DashboardScreen() {
         }, [user?.role]),
     );
     const { lastMessage } = useSocket();
-    const marketplaceFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage);
+    const marketplaceFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage, user?.id);
     // Job openings near the technician: only for those who asked for the alerts (Settings → Notifications).
     const jobsOn = JOBS_ENABLED && user?.role === 'mechanic';
     const jobAlerts = useJobAlerts(jobsOn);
@@ -302,6 +303,7 @@ export default function DashboardScreen() {
             // permission is denied.
             const data = await assistanceDAO.getAll(await buildMechanicFeedFilters());
             setRequests(data);
+            if (user?.id) { feedCache.userId = user.id; feedCache.items = data; }
             hasLoadedRequests.current = true;
         } catch (error) {
             console.error('Failed to load assistance requests', error);
@@ -1141,6 +1143,10 @@ export default function DashboardScreen() {
         if (req.status === 'pending' || req.status === 'offered') {
             if (req.type === 'scheduled') {
                 router.push({ pathname: '/(tabs)/request-assistance/scheduled-offers', params: { requestId: req.id } });
+                return;
+            }
+            if (isTowingRequest(req)) {
+                router.push({ pathname: '/(tabs)/request-assistance/towing-offers', params: { requestId: req.id } });
                 return;
             }
             router.push({

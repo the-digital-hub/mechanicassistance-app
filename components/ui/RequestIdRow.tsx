@@ -15,12 +15,16 @@ const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
  * Cancel either calls `onCancel` (the caller confirms) or, with `cancelAppointmentId`, runs the standard
  * confirmation and cancel-reason flow itself.
  */
-export function RequestIdRow({ id, refCode, onCancel, cancelAppointmentId, scheduled, style }: {
+export function RequestIdRow({ id, refCode, onCancel, cancelAppointmentId, scheduled, working, cancelLabel, style }: {
     id: string;
     refCode?: string | null;
     onCancel?: () => void;
     cancelAppointmentId?: string;
     scheduled?: boolean;
+    /** The provider is already working: the confirmation says a dispute will be opened. */
+    working?: boolean;
+    /** Replaces "Cancel request" (a technician's offer is "withdrawn"). */
+    cancelLabel?: string;
     style?: React.ComponentProps<typeof View>['style'];
 }) {
     const { t } = useTranslation();
@@ -37,12 +41,12 @@ export function RequestIdRow({ id, refCode, onCancel, cancelAppointmentId, sched
                     testID="request-cancel"
                     style={{ minHeight: 48, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}
                 >
-                    <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#CF6B6B' }}>{t('appointments.list.card.cancelRequest')}</Text>
+                    <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#CF6B6B' }}>{cancelLabel ?? t('appointments.list.card.cancelRequest')}</Text>
                 </TouchableOpacity>
             ) : null}
             <Text style={{ fontFamily: MONO, fontSize: 13, letterSpacing: 0.4, color: '#8C96AE', textAlign: canCancel ? 'center' : 'left' }} selectable>{refLabel(refCode, id)}</Text>
             {cancelAppointmentId ? (
-                <CancelRequestLink appointmentId={cancelAppointmentId} scheduled={scheduled} open={confirming} onClose={() => setConfirming(false)} />
+                <CancelRequestLink appointmentId={cancelAppointmentId} scheduled={scheduled} working={working} open={confirming} onClose={() => setConfirming(false)} />
             ) : null}
         </View>
     );

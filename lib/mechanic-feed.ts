@@ -1,6 +1,13 @@
 import * as Location from 'expo-location';
 import { ensureForegroundLocationPermission } from '@/lib/location/foregroundPermission';
 
+/**
+ * The last feeds this technician loaded, kept while the app runs and keyed by user (another account never sees them). The dashboard
+ * fills them; the Requests tab starts from them, so opening it shows the cards at once while it refreshes, not a placeholder.
+ */
+export const feedCache: { userId: string | null; items: import('@/lib/dao/interfaces').AssistanceRequest[] } = { userId: null, items: [] };
+export const marketplaceCache: { userId: string | null; items: import('@/lib/dao/interfaces').AssistanceRequest[] } = { userId: null, items: [] };
+
 /** Mechanics see requests within this radius of their current location. */
 export const MECHANIC_RADIUS_KM = 1000;
 

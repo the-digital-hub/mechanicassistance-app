@@ -10,7 +10,7 @@ import { apiClient } from '@/lib/api/apiClient';
  *
  * Bump `CONSENT_VERSION` whenever the wording shown to people changes.
  */
-export const CONSENT_VERSION = '2026-11-18';
+export const CONSENT_VERSION = '2026-12-14';
 
 export type ConsentKind = 'precall' | 'captions-request' | 'captions-answer' | 'translation';
 

@@ -169,9 +169,13 @@ export function ChoiceCard({
     badge,
     detail,
     compact,
+    disabled,
+    action,
 }: {
     on: boolean;
     onPress: () => void;
+    /** Not an option right now: dimmed and not tappable (say why in `detail`). */
+    disabled?: boolean;
     icon?: LucideIcon;
     title: ReactNode;
     sub?: string;
@@ -180,15 +184,18 @@ export function ChoiceCard({
     detail?: ReactNode;
     /** Title in the body size, medium weight: for a long text such as an address, which should not outweigh the options around it. */
     compact?: boolean;
+    /** Replaces the check circle (e.g. a "Change" badge on a choice that is already made and collapsed). */
+    action?: ReactNode;
 }) {
     return (
         <TouchableOpacity
             onPress={onPress}
+            disabled={disabled}
             activeOpacity={0.8}
             accessibilityRole="radio"
-            accessibilityState={{ selected: on }}
+            accessibilityState={{ selected: on, disabled: !!disabled }}
             className="flex-row items-center"
-            style={{ ...CARD_STYLE, padding: 14, gap: 12, borderWidth: on ? 1.5 : 1, borderColor: on ? SC.blue : SC.borderSoft, backgroundColor: on ? SC.blueSofter : '#FFFFFF' }}
+            style={{ ...CARD_STYLE, opacity: disabled ? 0.55 : 1, padding: 14, gap: 12, borderWidth: on ? 1.5 : 1, borderColor: on ? SC.blue : SC.borderSoft, backgroundColor: on ? SC.blueSofter : '#FFFFFF' }}
         >
             {Icon ? (
                 <View className="items-center justify-center" style={{ width: 42, height: 42, borderRadius: 12, backgroundColor: on ? '#FFFFFF' : SC.blueSoft }}>
@@ -206,9 +213,11 @@ export function ChoiceCard({
                 {sub ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 2 }}>{sub}</Text> : null}
                 {detail}
             </View>
-            <View className="items-center justify-center" style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: on ? SC.blue : SC.border, backgroundColor: on ? SC.blue : '#FFFFFF' }}>
-                {on ? <Check size={13} color="#FFFFFF" strokeWidth={3} /> : null}
-            </View>
+            {action ?? (
+                <View className="items-center justify-center" style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: on ? SC.blue : SC.border, backgroundColor: on ? SC.blue : '#FFFFFF' }}>
+                    {on ? <Check size={13} color="#FFFFFF" strokeWidth={3} /> : null}
+                </View>
+            )}
         </TouchableOpacity>
     );
 }

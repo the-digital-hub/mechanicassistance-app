@@ -1,11 +1,12 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useLocalSearchParams } from 'expo-router';
-import { Award, CalendarClock, CalendarDays, Check, Clock, DollarSign, History, Info, Lock, MapPin, Users, Wrench, type LucideIcon } from 'lucide-react-native';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Award, CalendarClock, CalendarDays, Check, Clock, DollarSign, History, Info, Lock, Mail, MapPin, Phone, Users, Wrench, X, type LucideIcon } from 'lucide-react-native';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Image, Linking, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View, type ViewStyle } from 'react-native';
 
 import { JobBadges, JC } from '@/components/jobs/JobCard';
+import { JobDisclaimer } from '@/components/jobs/JobDisclaimer';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 import { SheetHandle } from '@/components/ui/SheetHandle';
 import { Stars } from '@/components/offer/OfferSections';
@@ -16,7 +17,7 @@ import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import { jobOpeningDAO } from '@/lib/dao/JobOpeningDAO';
 import type { MechanicStats } from '@/lib/dao/interfaces';
 import { ApiError } from '@/lib/api/types';
-import { datesText, daysLeft, daysText, employerLabel, hoursText, payText, relativeDay, shiftHours, type JobOpening } from '@/lib/jobs';
+import { WITHDRAW_LIVE, applicationAccepted, applicationAnswered, applicationDeclined, datesText, daysLeft, daysText, employerLabel, hoursText, payText, relativeDay, shiftHours, type JobOpening } from '@/lib/jobs';
 import { formatMoney } from '@/lib/payments/paymentSource';
 import { BUTTON_RADIUS, CONFIRM_CTA, CONFIRM_GRADIENT, FLOATING_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { TYPE } from '@/lib/ui/type';
@@ -57,6 +58,7 @@ export default function JobDetailScreen() {
     const [sheet, setSheet] = useState(false);
     const [message, setMessage] = useState('');
     const [sending, setSending] = useState(false);
+    const [withdrawing, setWithdrawing] = useState(false);
     const [problem, setProblem] = useState<string | null>(null);
     // The platform's reviews go with the application: they are shown, summed up, before sending.
     const [stats, setStats] = useState<MechanicStats | null>(null);
@@ -67,6 +69,17 @@ export default function JobDetailScreen() {
         jobOpeningDAO.get(String(id)).then((j) => { if (alive) setJob(j); }).catch(() => { if (alive) setJob(null); });
         return () => { alive = false; };
     }, [id]);
+
+    // The business answers (or passes) while this screen sits open: ask again when the technician comes back to it or to the app,
+    // so what is shown is what the business decided. A failed refresh keeps what is on screen.
+    const refresh = useCallback(() => {
+        jobOpeningDAO.get(String(id)).then((j) => { if (j) setJob(j); }).catch(() => undefined);
+    }, [id]);
+    useFocusEffect(refresh);
+    useEffect(() => {
+        const sub = AppState.addEventListener('change', (s) => { if (s === 'active') refresh(); });
+        return () => sub.remove();
+    }, [refresh]);
 
     useEffect(() => {
         if (!sheet || stats) return;
@@ -95,12 +108,42 @@ export default function JobDetailScreen() {
         }
     };
 
+    // Only while the business has not answered: its name is kept back until then (MA-706).
+    const withdraw = () => {
+        if (!job || withdrawing) return;
+        Alert.alert(t('jobs.withdraw.confirmTitle'), t('jobs.withdraw.confirmBody'), [
+            { text: t('jobs.withdraw.keep'), style: 'cancel' },
+            {
+                text: t('jobs.withdraw.confirm'),
+                style: 'destructive',
+                onPress: async () => {
+                    setWithdrawing(true);
+                    try {
+                        await jobOpeningDAO.withdraw(job.id);
+                        setJob((await jobOpeningDAO.get(job.id).catch(() => null)) ?? { ...job, applied: false });
+                    } catch {
+                        Alert.alert(t('jobs.withdraw.failed'));
+                    } finally {
+                        setWithdrawing(false);
+                    }
+                },
+            },
+        ]);
+    };
+
     if (job === undefined) return <ActivityIndicator style={{ marginTop: 80 }} color={JC.blue} />;
     if (job === null) {
         return <Text className="font-outfit-regular" style={{ ...TYPE.body, color: JC.muted, textAlign: 'center', marginTop: 80, paddingHorizontal: 24 }}>{t('jobs.gone')}</Text>;
     }
 
     const hidden = !job.employerName?.trim();
+    // The business answered (the push "Respondieron a tu postulación"): say so here too, not the "if it is interested" line.
+    const answered = applicationAnswered(job);
+    const declined = applicationDeclined(job);
+    const accepted = applicationAccepted(job);
+    const contact = job.workshopContact;
+    // Withdrawing only while it is still unanswered: by the status when the backend sends it, else by the name still being kept back.
+    const canWithdraw = WITHDRAW_LIVE && !!job.applied && (job.applicationStatus ? job.applicationStatus === 'pending' : hidden);
     const label = employerLabel(job, t);
     const byDay = job.payUnit === 'day';
     const hours = hoursText(job, lang);
@@ -152,15 +195,54 @@ export default function JobDetailScreen() {
                 </View>
 
                 {/* Once applied: what happens next, without naming anyone. */}
-                {job.applied ? (
-                    <View testID="job-sent" className="flex-row" style={{ ...CARD, flexDirection: 'row', gap: 14, backgroundColor: JC.greenSoft, borderColor: '#BDEBD7' }}>
+                {declined ? (
+                    <View testID="job-declined" className="flex-row" style={{ ...CARD, flexDirection: 'row', gap: 14, backgroundColor: '#F1F4F9', borderColor: '#E1E6F0' }}>
+                        <View className="items-center justify-center" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#8A93AB' }}>
+                            <X size={28} color="#FFFFFF" strokeWidth={3} />
+                        </View>
+                        <View style={{ flex: 1, gap: 2 }}>
+                            <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: '#4A5470' }}>{t('jobs.declined.title')}</Text>
+                            <Text className="font-outfit-regular" style={{ ...TYPE.body, color: '#4A5470' }}>{t('jobs.declined.body')}</Text>
+                        </View>
+                    </View>
+                ) : accepted ? (
+                    <View testID="job-accepted" className="flex-row" style={{ ...CARD, flexDirection: 'row', gap: 14, backgroundColor: JC.greenSoft, borderColor: '#BDEBD7' }}>
                         <View className="items-center justify-center" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: JC.green }}>
                             <Check size={28} color="#FFFFFF" strokeWidth={3} />
                         </View>
                         <View style={{ flex: 1, gap: 2 }}>
-                            <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: JC.green }}>{t('jobs.sent.title')}</Text>
-                            <Text className="font-outfit-regular" style={{ ...TYPE.body, color: '#065F46' }}>{t('jobs.sent.body')}</Text>
+                            <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: JC.green }}>{t('jobs.accepted.title')}</Text>
+                            <Text className="font-outfit-regular" style={{ ...TYPE.body, color: '#065F46' }}>{t('jobs.accepted.body')}</Text>
                         </View>
+                    </View>
+                ) : job.applied ? (
+                    <View testID={answered ? 'job-answered' : 'job-sent'} className="flex-row" style={{ ...CARD, flexDirection: 'row', gap: 14, backgroundColor: JC.greenSoft, borderColor: '#BDEBD7' }}>
+                        <View className="items-center justify-center" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: JC.green }}>
+                            <Check size={28} color="#FFFFFF" strokeWidth={3} />
+                        </View>
+                        <View style={{ flex: 1, gap: 2 }}>
+                            <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: JC.green }}>{t(answered ? 'jobs.answered.title' : 'jobs.sent.title')}</Text>
+                            <Text className="font-outfit-regular" style={{ ...TYPE.body, color: '#065F46' }}>{t(answered ? 'jobs.answered.body' : 'jobs.sent.body')}</Text>
+                        </View>
+                    </View>
+                ) : null}
+
+                {/* Only for the accepted technician: the exact address and who to call (MA-712). Nobody else receives these. */}
+                {accepted && (job.address || contact?.contactName || contact?.phone || contact?.email) ? (
+                    <View testID="job-contact" style={{ ...CARD, gap: 14 }}>
+                        <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: JC.text }}>{t('jobs.accepted.contactTitle')}</Text>
+                        {job.address ? <InfoRow icon={MapPin} label={t('jobs.accepted.address')} value={job.address} /> : null}
+                        {contact?.contactName ? <InfoRow icon={Users} label={t('jobs.accepted.contact')} value={contact.contactName} /> : null}
+                        {contact?.phone ? (
+                            <TouchableOpacity onPress={() => Linking.openURL(`tel:${contact.phone}`)} accessibilityRole="link" activeOpacity={0.7} testID="job-contact-phone">
+                                <InfoRow icon={Phone} label={t('jobs.accepted.phone')} value={contact.phone} />
+                            </TouchableOpacity>
+                        ) : null}
+                        {contact?.email ? (
+                            <TouchableOpacity onPress={() => Linking.openURL(`mailto:${contact.email}`)} accessibilityRole="link" activeOpacity={0.7} testID="job-contact-email">
+                                <InfoRow icon={Mail} label={t('jobs.accepted.email')} value={contact.email} />
+                            </TouchableOpacity>
+                        ) : null}
                     </View>
                 ) : null}
 
@@ -267,15 +349,28 @@ export default function JobDetailScreen() {
                     </View>
                 )}
 
-                <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: JC.muted }}>{t('jobs.disclaimer')}</Text>
+                <JobDisclaimer />
             </KeyboardAwareScrollView>
 
             <View style={FLOATING_FOOTER}>
-                {job.applied ? (
-                    <View testID="job-applied" style={{ ...footerButton, backgroundColor: JC.greenSoft, gap: 8 }}>
-                        <Check size={20} color={JC.green} strokeWidth={3} />
-                        <Text className="font-outfit-bold" style={{ ...TYPE.button, color: JC.green }}>{t('jobs.applied')}</Text>
+                {declined ? (
+                    <View testID="job-not-selected" style={{ ...footerButton, backgroundColor: '#E6EAF2' }}>
+                        <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t('jobs.declined.button')}</Text>
                     </View>
+                ) : job.applied ? (
+                    // "Application sent" already says it above: while it can still be withdrawn the footer is just that button;
+                    // once the business answered there is nothing to withdraw, so the "Applied" mark stays.
+                    canWithdraw ? (
+                        <TouchableOpacity onPress={withdraw} disabled={withdrawing} activeOpacity={0.85} testID="job-withdraw"
+                            style={{ ...footerButton, backgroundColor: '#E6EAF2', opacity: withdrawing ? 0.6 : 1 }}>
+                            <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t('jobs.withdraw.button')}</Text>
+                        </TouchableOpacity>
+                    ) : (
+                        <View testID="job-applied" style={{ ...footerButton, backgroundColor: JC.greenSoft, gap: 8 }}>
+                            <Check size={20} color={JC.green} strokeWidth={3} />
+                            <Text className="font-outfit-bold" style={{ ...TYPE.button, color: JC.green }}>{t(accepted ? 'jobs.accepted.button' : 'jobs.applied')}</Text>
+                        </View>
+                    )
                 ) : (
                     <TouchableOpacity onPress={() => setSheet(true)} activeOpacity={0.85} style={FLOATING_CTA} testID="job-apply">
                         <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={footerButton}>

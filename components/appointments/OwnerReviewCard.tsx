@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from 'expo-router';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTowTranslation } from './owner/towContext';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { OwnerReviewInline } from '@/components/appointments/OwnerReviewInline';
 import { PendingRatings } from '@/components/dashboard/PendingRatings';
@@ -28,7 +28,7 @@ export function OwnerReviewCard({ appointmentId, appointment, status, enabled = 
     /** A moment after "Thanks": the card is gone. */
     onDismissed?: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     const k = 'appointments.ownerReview';
     const [show, setShow] = React.useState(false);
     const [sheet, setSheet] = React.useState(false);

@@ -18,7 +18,11 @@ export type CallMessage =
     /** Asks the other person to accept live captions and the transcript, in `language`. */
     | { t: 'cc-ask'; language: string }
     /** The answer to `cc-ask`. */
-    | { t: 'cc-answer'; accepted: boolean };
+    | { t: 'cc-answer'; accepted: boolean }
+    /** Asks the other person to accept that what they say is sent to a translation service. */
+    | { t: 'tr-ask' }
+    /** The answer to `tr-ask`. */
+    | { t: 'tr-answer'; accepted: boolean };
 
 export interface Stroke {
     id: string;
@@ -40,6 +44,8 @@ export function parseCallMessage(data: unknown): CallMessage | null {
     if (m.t === 'clear') return { t: 'clear' };
     if (m.t === 'cc-ask' && typeof m.language === 'string') return { t: 'cc-ask', language: m.language.slice(0, 12) };
     if (m.t === 'cc-answer' && typeof m.accepted === 'boolean') return { t: 'cc-answer', accepted: m.accepted };
+    if (m.t === 'tr-ask') return { t: 'tr-ask' };
+    if (m.t === 'tr-answer' && typeof m.accepted === 'boolean') return { t: 'tr-answer', accepted: m.accepted };
     if (m.t === 'chat' && typeof m.id === 'string' && typeof m.text === 'string') {
         return { t: 'chat', id: m.id, text: m.text.slice(0, 500) };
     }

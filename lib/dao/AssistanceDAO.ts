@@ -33,6 +33,14 @@ export class AssistanceDAO implements IAssistanceDAO {
         return apiClient.get(`/api/assistance/${id}/client-summary`);
     }
 
+    /**
+     * A technician takes back their offer on an immediate or video request the owner has not answered. Only their offer goes: the request stays
+     * open for the others. 404 when it is not their offer, 409 `offer_not_withdrawable` when the owner already answered.
+     */
+    async withdrawOffer(id: string): Promise<void> {
+        await apiClient.post(`/api/assistance/${id}/withdraw-offer`, {});
+    }
+
     async updateStatus(id: string, mechanicId: string, status: string, extra?: { eta?: string; price?: string }): Promise<void> {
         return apiClient.patch(`/api/assistance/${id}`, { mechanicId, status, ...extra });
     }

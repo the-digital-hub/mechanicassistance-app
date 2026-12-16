@@ -1,7 +1,8 @@
 import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { FONT } from '@/lib/ui/fonts';
-import { SwitchRoleSheet } from '@/components/profile/SwitchRoleSheet';
+import { isActivatable, SwitchRoleSheet } from '@/components/profile/SwitchRoleSheet';
+import { towingProviderDAO } from '@/lib/dao/TowingProviderDAO';
 import { AseStatusBadge } from '@/components/ui/AseStatusBadge';
 import { useNewPayment } from '@/hooks/useNewPayment';
 import { JOBS_ENABLED } from '@/lib/jobs';
@@ -181,6 +182,18 @@ export default function ProfileScreen() {
     setShowRoleSheet(false);
     setIsSwitchingRole(true);
     try {
+      // Towing enrolls with its own endpoint (no wizard): the account gets the role and lands on the compliance centre.
+      if (role === 'towing_manager' && !isHeld) {
+        const enrolled = await towingProviderDAO.enroll();
+        await updateUser({ roles: enrolled.roles, permissions: enrolled.permissions }, false);
+        router.push('/towing-onboarding' as any);
+        return;
+      }
+      // A held tow role that cannot be run yet goes to its centre instead of switching.
+      if (role === 'towing_manager' && isHeld && !isActivatable(role)) {
+        router.push('/towing-onboarding' as any);
+        return;
+      }
       if (!isHeld) {
         router.push((await startAddRoleFromProfile(user, role)) as any);
         return;

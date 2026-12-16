@@ -14,7 +14,7 @@ export class JobOpeningDAO {
         if (!this.sample) this.sample = sampleOpenings();
         return this.sample;
     }
-    // Like the backend: the name is only sent once the technician applied.
+    // Development samples only: the real backend sends the name once the business answers the application, not on applying.
     private seen(o: JobOpening): JobOpening {
         return o.applied ? o : { ...o, employerName: null };
     }
@@ -48,6 +48,18 @@ export class JobOpeningDAO {
             return;
         }
         await apiClient.post(`/api/job-openings/${id}/applications`, { ...input, consent: true });
+    }
+
+    /**
+     * Takes the application back while the business has not answered it. The opening goes back to "not applied" and the
+     * technician can apply again. Backend: `DELETE /api/job-openings/:id/applications/me` (MA-709).
+     */
+    async withdraw(id: string): Promise<void> {
+        if (!JOBS_LIVE) {
+            this.samples().forEach((o) => { if (o.id === id) o.applied = false; });
+            return;
+        }
+        await apiClient.delete(`/api/job-openings/${id}/applications/me`);
     }
 
     /** Whether the technician wants an alert (push and dashboard card) for new openings near them. Off until they say so. */
