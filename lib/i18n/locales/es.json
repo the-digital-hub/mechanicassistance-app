@@ -2853,6 +2853,16 @@
         "arrivedSub": "Mostrá tu QR o PIN cuando llegues",
         "fixingLater": "Viene después del check-in"
       },
+      "timelineTow": {
+        "hook": "Enganchando tu vehículo",
+        "hookNow": "El proveedor lo está asegurando en la grúa.",
+        "hookDone": "Enganchado",
+        "hookLater": "Sigue cuando llegue el proveedor",
+        "dropoff": "En camino al destino",
+        "dropoffNow": "Tu vehículo va camino al destino.",
+        "dropoffDone": "Entregado en el destino",
+        "dropoffLater": "Sigue cuando esté enganchado"
+      },
       "timeline": {
         "title": "Cronología de la asistencia",
         "accepted": "Asistencia aceptada",

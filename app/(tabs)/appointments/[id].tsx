@@ -12,6 +12,7 @@ import { FinalQuoteBanner } from '@/components/scheduled/FinalQuoteBanner';
 import { PartsApprovalCard } from '@/components/appointments/PartsApprovalCard';
 import { PartsRunCard } from '@/components/appointments/PartsRunCard';
 import { usePartsStage } from '@/components/appointments/usePartsStage';
+import { useTowStage } from '@/components/appointments/useTowStage';
 import { CancellationDisputeBanner } from '@/components/appointments/CancellationDisputeBanner';
 import { CancelConsequence, canCancel, cancelGoesToDispute } from '@/lib/appointments/cancelPolicy';
 import { CancellationModal } from '@/components/appointments/CancellationModal';
@@ -239,6 +240,8 @@ export default function AppointmentDetailScreen() {
     );
 
     const partsStage = usePartsStage(appointment?.id, isUserRole && !isVideoCall, appointment?.status);
+    // Where a tow is after the check-in (hooked, on the road to the destination, delivered), for the owner's timeline.
+    const towStage = useTowStage(appointment?.id, isUserRole && isTowing && !isVideoCall, appointment?.status);
 
     const headOut = () => {
         if (appointment) departNow(appointment.id);
@@ -843,6 +846,7 @@ export default function AppointmentDetailScreen() {
                                 arrivedAt={ownerVisit?.checkedInAt ?? appointment.startedAt ?? null}
                                 shop={isShop}
                                 parts={partsStage}
+                                towStage={towStage}
                             />
                         )}
                         {appointment.status === 'completed' && <BackToDashboardButton onPress={backToDashboard} />}

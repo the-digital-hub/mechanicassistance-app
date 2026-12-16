@@ -1013,6 +1013,8 @@ export interface MarketplaceOffer {
     /** Towing, optional like the three above: how many reviews the rating comes from, tows done through the platform, and when the provider joined (ISO). */
     providerReviewCount?: number | null;
     providerCompletedTows?: number | null;
+    /** The same count for every kind of service (tows, locksmith jobs…): the one to read first (MA-728). In a tow offer it equals `providerCompletedTows`. */
+    providerCompletedJobs?: number | null;
     providerMemberSince?: string | null;
     diagnosticFee?: string | null;
     description?: string | null;

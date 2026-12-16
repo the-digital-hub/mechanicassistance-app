@@ -366,7 +366,8 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
         ) return;
 
         const payload = lastMessage.payload || {};
-        const key = `${lastMessage.type}-${payload.id || payload.requestId || ''}-${payload.status || ''}`;
+        // A tow's stages all keep the same status: the stage is part of the key, so two in a row are not taken as one.
+        const key = `${lastMessage.type}-${payload.id || payload.requestId || ''}-${payload.status || ''}-${payload.towStage || ''}`;
         const now = Date.now();
 
         if (key === lastRefreshKey.current && now - lastRefreshAt.current < REFRESH_MIN_INTERVAL_MS) return;

@@ -9,6 +9,8 @@ import { OnSiteCaptureProvider } from '@/components/on-site/MediaSlot';
 import { ScreenDiagnosticsVin } from '@/components/on-site/screens-vin';
 import { getVinCapture, saveVinCapture, type VinCapture } from '@/lib/onsite/vin';
 import { isTowingRequest } from '@/lib/towing/offers';
+import { towStageDAO } from '@/lib/dao/TowStageDAO';
+import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 import { isLocksmithRequest } from '@/lib/locksmith/draft';
 import { reportedIssue, ScreenArrived, ScreenCheckIn, ScreenCheckinDone, ScreenCheckoutStart, ScreenDiagnosticsObd, ScreenDiagnosticsPhotos, ScreenFeasibility, ScreenRetry } from '@/components/on-site/screens-checkin';
 import { DoneVariant, ScreenCloseService } from '@/components/on-site/screens-checkout';
@@ -107,6 +109,19 @@ export default function OnSiteFlowScreen() {
         AsyncStorage.getItem(towLegKey).then((raw) => { if (alive && raw) setTowDepartedAt((cur) => cur ?? raw); }).catch(() => undefined);
         return () => { alive = false; };
     }, [towLegKey]);
+    // On the road with the vehicle: the owner is told it is hooked up and heading to the destination. The server takes each stage once and in order,
+    // and answers the same time to one it already has, so asking again (a reopened screen, a failed first try) is safe.
+    React.useEffect(() => {
+        if (screen !== 'tow-route' || !isTow || !id) return;
+        let alive = true;
+        (async () => {
+            try {
+                await towStageDAO.mark(id, 'hooked');
+                if (alive) await towStageDAO.mark(id, 'en_route_dropoff');
+            } catch { /* the job goes on; the owner sees the next stage that does arrive */ }
+        })();
+        return () => { alive = false; };
+    }, [screen, isTow, id]);
     // The job's address as coordinates: the parts stores are looked up around it.
     const jobLat = Number(appointment?.locationLat);
     const jobLng = Number(appointment?.locationLng);
@@ -409,7 +424,17 @@ export default function OnSiteFlowScreen() {
                     destinationAddress={trip?.destination?.kind === 'address' ? trip.destination.address : null}
                     destinationTbd={trip?.destination?.kind === 'tbd'}
                     seed={id}
-                    onDelivered={() => setScreen('resolve-outcome')}
+                    onDelivered={() => {
+                        // Delivered: when the destination was left "to be agreed" the server needs to know where the vehicle was left, so the position goes with it.
+                        void (async () => {
+                            try {
+                                const tbd = trip?.destination?.kind === 'tbd';
+                                const pos = tbd ? await getCurrentPositionOrNull(5000) : null;
+                                await towStageDAO.mark(id, 'delivered', pos ? { deliveryLat: pos.coords.latitude, deliveryLng: pos.coords.longitude } : undefined);
+                            } catch { /* the close-out does not wait for it */ }
+                        })();
+                        setScreen('resolve-outcome');
+                    }}
                 />
             );
             break;
