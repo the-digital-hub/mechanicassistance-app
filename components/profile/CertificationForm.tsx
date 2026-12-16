@@ -111,7 +111,7 @@ export function CertificationForm({ initial, onSaved }: { initial: Certification
         }
         setUploading(true);
         try {
-            const up = await mediaDAO.uploadDocument(asset.uri, { name: asset.name, mimeType: asset.mimeType });
+            const up = await mediaDAO.uploadDocument(asset.uri, { name: asset.name, mimeType: asset.mimeType, documentType: 'license' });
             setFile({ key: up.key, url: up.url, name: asset.name });
         } catch {
             setError(t(`${K}.fileFailed`));

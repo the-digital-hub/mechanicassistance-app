@@ -11,6 +11,14 @@ export interface RegisterDeviceInput {
     appVersion?: string;
 }
 
+export interface RegisterLiveActivityInput {
+    requestId: string;
+    /** The activity's own token (`Activity.pushToken`, lowercase hex) — not the FCM one. */
+    pushToken: string;
+    /** `development` for dev-client builds (sandbox APNs), `production` otherwise. */
+    environment?: 'development' | 'production';
+}
+
 /** The phone as the backend saved it. The token is deliberately not echoed. */
 export interface RegisteredDevice {
     id: string;
@@ -31,6 +39,8 @@ export interface InboxItem {
     requestId?: string;
     appointmentId?: string;
     status?: string;
+    /** Only on the notices of a confirmed request (MA-634); validate with `parseCard`. */
+    card?: { stage: string; tone: string; step?: number; steps?: number };
     /** UTC, ISO 8601. */
     createdAt: string;
     read: boolean;
@@ -68,6 +78,20 @@ class NotificationDAO {
             '/api/notifications/devices',
             { token },
         );
+        return result.removed;
+    }
+
+    /**
+     * Tells the backend which Live Activity token follows a request, so the lock screen card is updated with the
+     * app closed. Call it on start and on every new token; repeating the same one is harmless.
+     */
+    async registerLiveActivity(input: RegisterLiveActivityInput): Promise<void> {
+        await apiClient.post('/api/notifications/live-activities', input);
+    }
+
+    /** Stops updating one Live Activity (it ended or was dismissed). The token goes in the body, not the URL. */
+    async unregisterLiveActivity(pushToken: string): Promise<boolean> {
+        const result = await apiClient.delete<{ removed: boolean }>('/api/notifications/live-activities', { pushToken });
         return result.removed;
     }
 

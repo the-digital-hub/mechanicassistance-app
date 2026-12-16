@@ -158,6 +158,11 @@ export interface PushData {
     jobId?: string;
     /** chat_message_created: the chat to open (its appointment id). */
     conversationId?: string;
+    /** Card of a confirmed request (MA-634); read them with `cardFromPushData`. */
+    cardStage?: string;
+    cardTone?: string;
+    cardStep?: string;
+    cardSteps?: string;
 }
 
 /** Who is signed in when a push is tapped. */
@@ -179,6 +184,8 @@ const ROLE_OF_KIND: Partial<Record<string, PushViewer['role']>> = {
     offer_not_selected: 'mechanic',
     final_quote_approved: 'mechanic',
     final_quote_rejected: 'mechanic',
+    parts_request_approved: 'mechanic',
+    parts_request_rejected: 'mechanic',
     obd_reminder: 'mechanic',
     parts_request_approved: 'mechanic',
     parts_request_rejected: 'mechanic',
@@ -190,6 +197,7 @@ const ROLE_OF_KIND: Partial<Record<string, PushViewer['role']>> = {
     parts_request_created: 'user',
     request_reopened: 'user',
     final_quote_proposed: 'user',
+    parts_request_created: 'user',
     request_status: 'user',
     service_redirected: 'user',
     review_requested: 'user',
@@ -243,6 +251,16 @@ export function routeForPush(data: PushData | undefined, viewer: PushViewer): Hr
         case 'offer_accepted':
         case 'request_status':
         case 'service_redirected':
+            return appointmentId
+                ? { pathname: '/appointments/[id]', params: { id: appointmentId } }
+                : '/appointments';
+        case 'final_quote_proposed':
+        case 'final_quote_approved':
+        case 'final_quote_rejected':
+        case 'parts_request_created':
+        case 'parts_request_approved':
+        case 'parts_request_rejected':
+            // Quote and parts decisions live on the visit's detail screen.
             return appointmentId
                 ? { pathname: '/appointments/[id]', params: { id: appointmentId } }
                 : '/appointments';

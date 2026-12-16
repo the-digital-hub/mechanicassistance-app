@@ -3,6 +3,7 @@ import React, { createContext, ReactNode, useCallback, useContext, useEffect, us
 import { AppState } from 'react-native';
 import { useUser } from '@/context/UserContext';
 import { notificationDAO, type InboxItem } from '@/lib/dao/NotificationDAO';
+import { parseCard, type NotificationCard } from '@/lib/notifications/card';
 import i18next from '@/lib/i18n';
 import { syncPushRegistration } from '@/lib/notifications/push';
 import { clearAppBadge } from '@/modules/app-badge';
@@ -27,6 +28,8 @@ export interface AppNotification {
     requestId?: string;
     appointmentId?: string;
     status?: string;
+    /** Present only on the notices of a confirmed request; absent means draw it as always. */
+    card?: NotificationCard;
     createdAt: number; // timestamp
 }
 
@@ -105,6 +108,7 @@ function toAppNotification(item: InboxItem): AppNotification {
         requestId: item.requestId,
         appointmentId: item.appointmentId,
         status: item.status,
+        card: parseCard(item.card),
         createdAt,
     };
 }

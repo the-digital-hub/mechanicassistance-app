@@ -3406,6 +3406,7 @@
     "empty": "Todavía no hay notificaciones",
     "emptyHint": "Cuando un mecánico responda a tu solicitud, va a aparecer acá.",
     "tapToView": "Tocá para ver detalles →",
+    "step": "Paso {{step}} de {{steps}}",
     "offerEnded": "Esta oferta ya no está disponible",
     "offerEndedTitle": "Esta oferta terminó",
     "offerEndedMessage": "La oferta del mecánico ya se respondió, venció o la solicitud se canceló, así que no hay nada para abrir. Puedes borrar esta notificación.",
@@ -5726,5 +5727,14 @@
     "failedTitle": "No pudimos enviar el reporte",
     "failedMessage": "Revisá tu conexión y probá de nuevo.",
     "referenceLine": "Referencia (no la borres): conversación {{ref}}, con {{who}}"
+  },
+  "liveActivity": {
+    "en_route": "Tu técnico va en camino",
+    "arrived": "Tu técnico llegó",
+    "started": "Trabajo en curso",
+    "completed": "Servicio completado",
+    "canceled": "Servicio cancelado",
+    "redirected": "Visita cerrada",
+    "step": "Paso %1$d de %2$d"
   }
 }
