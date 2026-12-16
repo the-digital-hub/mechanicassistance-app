@@ -3,16 +3,22 @@ import { GradientLayout } from "@/components/ui/GradientLayout";
 import { useUser } from "@/context/UserContext";
 import { ApiError } from "@/lib/api/types";
 import { userDAO } from "@/lib/dao/UserDAO";
-import type { AppRole } from "@/lib/dao/interfaces";
 import { useRouter } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, View } from 'react-native';
 import { appAlert } from '@/lib/ui/appAlert';
 import { alertOpenWork, alertRoleSwitchBlocked } from '@/lib/roles/roleSwitchMessages';
+import type { ActiveRole } from '@/lib/roles/activeRole';
+import { isTowProvider } from '@/lib/roles/activeRole';
+import { TOWING_FLAGS } from '@/lib/config/towingOnboardingFlags';
+import { TOWING_OPERATION_ON } from '@/lib/towing/operation';
 
-/** Roles the app can actually run as. Towing / locksmith are registered but never activated. */
-const ACTIVATABLE: AppRole[] = ["user", "mechanic"];
+/**
+ * Roles the app can actually run as. Locksmith is registered but never activated. Towing is offered once the tow operation is on: while
+ * the server does not take it as an active role (`ROLE_SWITCH` off) it runs as a local mode of the account (`towMode`).
+ */
+const activatable = (): ActiveRole[] => (TOWING_FLAGS.ROLE_SWITCH || TOWING_OPERATION_ON ? ["user", "mechanic", "towing_manager"] : ["user", "mechanic"]);
 
 /**
  * Shown right after the credentials are accepted, only when the account holds
@@ -23,8 +29,8 @@ const ACTIVATABLE: AppRole[] = ["user", "mechanic"];
 export default function ChooseRoleScreen() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
-  const { user, isLoading, switchRole, logout } = useUser();
-  const [busy, setBusy] = useState<AppRole | null>(null);
+  const { user, isLoading, switchRole, logout, updateUser } = useUser();
+  const [busy, setBusy] = useState<ActiveRole | null>(null);
 
   // The sign-in response does not always carry every role (the full profile is merged in
   // the background), so read them here before deciding whether there is anything to ask.
@@ -45,7 +51,7 @@ export default function ChooseRoleScreen() {
   const held = useMemo(() => {
     const roles = new Set<string>([...(user?.roles ?? []), ...(loadedRoles ?? [])]);
     if (user) roles.add(user.role);
-    return ACTIVATABLE.filter((r) => roles.has(r));
+    return activatable().filter((r) => roles.has(r));
   }, [user, loadedRoles]);
 
   useEffect(() => {
@@ -57,12 +63,19 @@ export default function ChooseRoleScreen() {
     }
   }, [isLoading, user, loadedRoles, held.length, router]);
 
-  const enter = async (role: AppRole) => {
+  const enter = async (role: ActiveRole) => {
     if (busy || !user) return;
     setBusy(role);
     try {
       // Already the active role: nothing to switch, just go in.
-      const openWork = role !== user.role ? await switchRole(role) : undefined;
+      let openWork: Awaited<ReturnType<typeof switchRole>> | undefined;
+      if (role === "towing_manager" && !TOWING_FLAGS.ROLE_SWITCH) {
+        await updateUser({ towMode: true }, false);
+      } else if (role !== "towing_manager" && user.towMode && role === user.role) {
+        await updateUser({ towMode: false }, false);
+      } else if (role !== user.role || user.towMode) {
+        openWork = await switchRole(role);
+      }
       router.replace("/(tabs)/dashboard");
       alertOpenWork(openWork, t, i18n.language);
     } catch (err) {
@@ -98,5 +111,5 @@ export default function ChooseRoleScreen() {
     );
   }
 
-  return <RoleChoice roles={held} lastUsed={user.role} busy={busy} onPick={enter} onSignOut={signOut} />;
+  return <RoleChoice roles={held} lastUsed={isTowProvider(user) ? "towing_manager" : user.role} busy={busy} onPick={enter} onSignOut={signOut} />;
 }

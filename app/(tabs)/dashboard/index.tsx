@@ -1,4 +1,5 @@
 import { SkeletonCards } from '@/components/ui/SkeletonCards';
+import { EmptyRequestsCard } from '@/components/ui/EmptyRequestsCard';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { HorizontalCards, MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, RequestFilterChips, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
@@ -73,6 +74,8 @@ import { MechanicStatusSheet } from '@/components/profile/MechanicStatusSheet';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 import { mechanicStatusChip, mechanicStatusColor } from '@/lib/mechanicStatusUi';
+import { TowingDashboardView } from '@/components/towing/TowingDashboardView';
+import { isTowProvider } from '@/lib/roles/activeRole';
 
 /** Returns a translation key for the current time of day — resolve with t() at the call site. */
 const getTimeGreetingKey = (): string => {
@@ -89,7 +92,7 @@ const DASHBOARD_PADDING_X = 20;
 // Each request is a full-width page: the gap equals the side padding so the next card stays out of sight until swiped.
 const REQUEST_CARD_GAP = 24;
 
-export default function DashboardScreen() {
+function StandardDashboardScreen() {
   const tabInset = useTabBarInset();
     const router = useRouter();
     const { scrollProps, guard } = useScrollPressGuard();
@@ -397,12 +400,12 @@ export default function DashboardScreen() {
             ? requestTab
             : requestTabs.find((x) => x.count > 0)?.id ?? requestTab;
         const visibleRequests = openRequests.filter((r) => tabOf(r) === activeTab);
-        // Nothing to show (or still loading the first time): hide the whole section.
+        // Still loading the first time: hide the whole section (with nothing to show it holds the empty card).
         const multiRequests = visibleRequests.length > 1;
         const requestPageIdx = Math.min(requestPage, Math.max(0, visibleRequests.length - 1));
         // Same width as a single request: screen minus the 20px side margins.
         const requestCardWidth = screenWidth - 40;
-        const showRequests = !isLoadingRequests && requestCandidates.length > 0;
+        const showRequests = !isLoadingRequests;
 
         const attentionItems: AttentionItem[] = [];
         if (payoutsReady === false) {
@@ -638,9 +641,11 @@ export default function DashboardScreen() {
                                         ) : null}
                                         {requestsCollapsed ? <ChevronRight size={18} color="#8C96AE" /> : <ChevronDown size={18} color="#8C96AE" />}
                                     </View>
-                                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490' }}>
-                                        {openRequests.length === 0 && hiddenRequestCount > 0 ? t('dashboard.mechanic.allHiddenCaption') : requestTabs.length > 1 ? t('dashboard.mechanic.typeCaption') : t('dashboard.mechanic.waitingCaption', { count: openRequests.length })}
-                                    </Text>
+                                    {openRequests.length === 0 && hiddenRequestCount === 0 ? null : (
+                                        <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490' }}>
+                                            {openRequests.length === 0 && hiddenRequestCount > 0 ? t('dashboard.mechanic.allHiddenCaption') : requestTabs.length > 1 ? t('dashboard.mechanic.typeCaption') : t('dashboard.mechanic.waitingCaption', { count: openRequests.length })}
+                                        </Text>
+                                    )}
                                 </TouchableOpacity>
                                 <ShowHiddenPill count={hiddenRequestCount} onPress={dismissed.restoreAll} />
                             </View>
@@ -651,6 +656,16 @@ export default function DashboardScreen() {
                                     chips={requestTabs}
                                     selected={activeTab}
                                     onSelect={(id) => { setRequestTab(id); setRequestPage(0); }}
+                                />
+                            ) : null}
+
+                            {/* Nothing open and nothing hidden: the empty card (the same as the tow provider's). */}
+                            {openRequests.length === 0 && hiddenRequestCount === 0 ? (
+                                <EmptyRequestsCard
+                                    testID="requests-empty"
+                                    title={t('dashboard.mechanic.emptyFeedTitle')}
+                                    body={t(mechanicStatus === 'available' ? 'dashboard.mechanic.emptyFeedHint' : 'dashboard.mechanic.emptyFeedOffline')}
+                                    listeningLabel={mechanicStatus === 'available' ? t('dashboard.mechanic.emptyFeedListening') : null}
                                 />
                             ) : null}
 
@@ -1613,4 +1628,10 @@ export default function DashboardScreen() {
             </OwnerSheet>
         </View>
     );
+}
+
+/** The account running as a tow provider has its own dashboard (requests and availability); technician and owner keep theirs. */
+export default function DashboardScreen() {
+    const { user } = useUser();
+    return isTowProvider(user) ? <TowingDashboardView /> : <StandardDashboardScreen />;
 }

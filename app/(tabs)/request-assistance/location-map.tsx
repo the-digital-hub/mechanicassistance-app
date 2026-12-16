@@ -18,6 +18,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Keyboard, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { appAlert } from '@/lib/ui/appAlert';
+import { asAppRole } from '@/lib/roles/activeRole';
 
 /** Whole-country view used when there is no position to centre on. */
 const FALLBACK_REGION: Region = { latitude: 39.8, longitude: -98.6, latitudeDelta: 30, longitudeDelta: 30 };
@@ -33,7 +34,7 @@ export default function LocationMapScreen() {
 
     // Helper to find address by type from the addresses array. Only the active
     // role's addresses and the shared ones count.
-    const roleAddresses = addressesForRole(user?.addresses, user?.role);
+    const roleAddresses = addressesForRole(user?.addresses, asAppRole(user?.role));
     const homeAddress = roleAddresses.find(a => a.type === 'home') ?? roleAddresses[0];
     const workAddress = roleAddresses.find(a => a.type === 'work') ?? roleAddresses.find(a => a !== homeAddress);
 

@@ -1,7 +1,9 @@
 import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { FONT } from '@/lib/ui/fonts';
-import { isActivatable, SwitchRoleSheet } from '@/components/profile/SwitchRoleSheet';
+import { SwitchRoleSheet } from '@/components/profile/SwitchRoleSheet';
+import { TOWING_FLAGS } from '@/lib/config/towingOnboardingFlags';
+import { TOWING_OPERATION_ON } from '@/lib/towing/operation';
 import { towingProviderDAO } from '@/lib/dao/TowingProviderDAO';
 import { AseStatusBadge } from '@/components/ui/AseStatusBadge';
 import { useNewPayment } from '@/hooks/useNewPayment';
@@ -19,7 +21,11 @@ import { ratingsFromAppointments } from '@/lib/reviews/fromAppointments';
 import { ApiError } from '@/lib/api/types';
 import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import type { MechanicStats } from '@/lib/dao/interfaces';
-import type { AddableRole, AppRole } from '@/lib/dao/interfaces';
+import type { AddableRole } from '@/lib/dao/interfaces';
+import { TowTruckIcon } from '@/components/icons/TowTruck';
+import { type ActiveRole, isTowProvider } from '@/lib/roles/activeRole';
+import { MANAGE_PARAM } from '@/lib/towing/manageMode';
+import { type SetupRowState, type SetupStepKey } from '@/lib/towing/setupSteps';
 import { addressDAO } from '@/lib/dao/AddressDAO';
 import { mediaDAO } from '@/lib/dao/MediaDAO';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
@@ -30,7 +36,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useRouter } from 'expo-router';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { RotatingChevron } from '@/components/ui/RotatingChevron';
-import { ArrowLeftRight, Award, Globe, BadgeCheck, BadgePercent, Briefcase, BriefcaseBusiness, Camera, Car, Check, ChevronLeft, ChevronRight, Circle, Clock, CreditCard, Crown, FileText, HelpCircle, Lock, LogOut, MapPin, Settings, User, Wallet, ShieldCheck } from 'lucide-react-native';
+import { ArrowLeftRight, Award, Globe, BadgeCheck, BadgePercent, Briefcase, BriefcaseBusiness, Camera, Car, Check, ChevronLeft, ChevronRight, Circle, Clock, CreditCard, Crown, FileText, HelpCircle, Lock, LogOut, MapPin, Settings, Truck, User, Wallet, ShieldCheck, ClipboardCheck, Building2, ScrollText } from 'lucide-react-native';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -43,15 +49,29 @@ import { mechanicStatusColor } from '@/lib/mechanicStatusUi';
 /** The dropdowns' motion, the same as the issue pickers: soft and short. */
 const MENU_GLIDE = LinearTransition.duration(220);
 
+/** The rows of the tow setup group in the profile: each step's icon and the screen that settles it (the same ones the setup centre opens). */
+const TOW_STEP_ICON: Record<SetupStepKey, typeof User> = { identity: ShieldCheck, business: Building2, base: MapPin, insurance: FileText, legal: ScrollText, payout: CreditCard };
+const TOW_STEP_ROUTE: Record<SetupStepKey, string> = {
+  // Inside the tow mode the steps open as plain screens (no timeline, no "STEP n"): that belongs to the first-time setup only.
+  identity: '/verify-identity',
+  business: `/towing-onboarding/business?${MANAGE_PARAM}`,
+  base: `/towing-onboarding/base?${MANAGE_PARAM}`,
+  insurance: `/towing-onboarding/insurance?${MANAGE_PARAM}`,
+  legal: '/(tabs)/privacy',
+  payout: '/towing-onboarding',
+};
+
 export default function ProfileScreen() {
   const tabInset = useTabBarInset();
   const router = useRouter();
   const { user, isLoading, updateUser, logout, switchRole } = useUser();
   const { mechanicStatus, setMechanicStatus, isUpdatingStatus } = useMechanicStatus();
   const pending = useProfilePending(user);
-  const newPayment = useNewPayment(user?.id, user?.role === 'mechanic');
+  // The technician's own rows and data; the tow mode of a technician's account is not that.
+  const asTechnician = user?.role === 'mechanic' && !isTowProvider(user);
+  const newPayment = useNewPayment(user?.id, asTechnician);
   // The job board (technician only): its row says how many openings are new.
-  const jobBoard = useJobOpenings(JOBS_ENABLED && user?.role === 'mechanic');
+  const jobBoard = useJobOpenings(JOBS_ENABLED && asTechnician);
   const { t, i18n } = useTranslation();
 
   // Technician menu groups that are currently open (Account, Professional profile).
@@ -66,7 +86,7 @@ export default function ProfileScreen() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // The rating under the name; a failed load simply shows nothing.
-  const isTechnician = user?.role === 'mechanic';
+  const isTechnician = asTechnician;
   const [ratingStats, setRatingStats] = useState<MechanicStats | null>(null);
   useFocusEffect(
     useCallback(() => {
@@ -95,12 +115,13 @@ export default function ProfileScreen() {
     const avg = given.length ? Math.round((given.reduce((sum, r) => sum + r, 0) / given.length) * 10) / 10 : null;
     return { avgRating: avg, ratingCount: given.length, completedCount: 0 };
   }, [appointments, isTechnician]);
-  const profileRating = isTechnician ? ratingStats : ownerRating;
+  // No rating of a tow provider exists yet: the technician's and the owner's belong to other roles.
+  const profileRating = isTowProvider(user) ? null : isTechnician ? ratingStats : ownerRating;
   // Tapping the stars opens the ratings behind them, with dates and comments.
   const [reviewsOpen, setReviewsOpen] = useState(false);
   const profileReviews = useProfileReviews(reviewsOpen, ratingsFromAppointments(appointments, isTechnician));
 
-  const currentRole: AppRole = user?.role === 'mechanic' ? 'mechanic' : 'user';
+  const currentRole: AddableRole = isTowProvider(user) ? 'towing_manager' : user?.role === 'mechanic' ? 'mechanic' : 'user';
   const roleName = (role: AddableRole) => t(`profile.switchRole.roles.${role}.label`);
 
   useEffect(() => () => {
@@ -177,6 +198,11 @@ export default function ProfileScreen() {
 
   // A held role is switched to; one the account lacks opens its sign-up, on
   // this same session (lib/setup-add-role.ts).
+  const showSwitchedToast = (role: AddableRole) => {
+    setToast(t('profile.switchRole.toastSwitched', { role: roleName(role) }));
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2400);
+  };
   const handlePickRole = async (role: AddableRole, isHeld: boolean) => {
     if (isSwitchingRole || !user) return;
     setShowRoleSheet(false);
@@ -189,19 +215,31 @@ export default function ProfileScreen() {
         router.push('/towing-onboarding' as any);
         return;
       }
-      // A held tow role that cannot be run yet goes to its centre instead of switching.
-      if (role === 'towing_manager' && isHeld && !isActivatable(role)) {
-        router.push('/towing-onboarding' as any);
+      // The server does not take the tow role as an active one yet (GAP-TOW-P0-06), so while `ROLE_SWITCH` is off the tow mode is local:
+      // the dashboard, the requests and the profile work, and the account keeps its real role. Without the operation on, it goes to the setup.
+      if (role === 'towing_manager' && isHeld && !TOWING_FLAGS.ROLE_SWITCH) {
+        if (!TOWING_OPERATION_ON) {
+          router.push('/towing-onboarding' as any);
+          return;
+        }
+        await updateUser({ towMode: true }, false);
+        showSwitchedToast(role);
+        router.replace('/(tabs)/dashboard');
+        return;
+      }
+      // Leaving the local tow mode for the role the account really has is just that: no call to the server.
+      if (role !== 'towing_manager' && isTowProvider(user) && user.towMode && role === user.role) {
+        await updateUser({ towMode: false }, false);
+        showSwitchedToast(role);
+        router.replace('/(tabs)/dashboard');
         return;
       }
       if (!isHeld) {
         router.push((await startAddRoleFromProfile(user, role)) as any);
         return;
       }
-      const openWork = await switchRole(role as AppRole);
-      setToast(t('profile.switchRole.toastSwitched', { role: roleName(role) }));
-      if (toastTimer.current) clearTimeout(toastTimer.current);
-      toastTimer.current = setTimeout(() => setToast(null), 2400);
+      const openWork = await switchRole(role as ActiveRole);
+      showSwitchedToast(role);
       router.replace('/(tabs)/dashboard');
       alertOpenWork(openWork, t, i18n.language);
     } catch (err) {
@@ -291,9 +329,15 @@ export default function ProfileScreen() {
 
           <View style={{ flex: 1, gap: 6 }}>
             {/* Name */}
-            <Text className="font-outfit-bold" style={{ fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: '#0B1530' }} numberOfLines={2}>
-              {user.name} {user.surname}
+            {/* A tow provider is a company before it is a person: the company heads the card and the person is who operates it. */}
+            <Text className="font-outfit-bold" style={{ fontSize: 22, lineHeight: 28, letterSpacing: -0.3, color: '#0B1530' }} numberOfLines={2} testID="profile-name">
+              {pending.towCompany ?? `${user.name} ${user.surname}`}
             </Text>
+            {pending.towCompany ? (
+              <Text className="font-outfit-medium" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490', marginTop: -2 }} numberOfLines={1} testID="profile-operated-by">
+                {t('profile.operatedBy', { name: `${user.name} ${user.surname}`.trim() })}
+              </Text>
+            ) : null}
 
             {/* Rating: the technician's own stats, or what technicians gave the owner */}
             {profileRating && (
@@ -322,11 +366,11 @@ export default function ProfileScreen() {
             <View className="flex-row flex-wrap items-center" style={{ gap: 6 }}>
               <View className="px-3 py-1.5 rounded-full" style={{ backgroundColor: '#E9F1FF' }}>
                 <Text className="text-blue-600 font-outfit-semibold capitalize" style={{ fontSize: 13 }}>
-                  {user.role === 'mechanic' ? t('profile.roleMechanic') : t('profile.roleOwner')}
+                  {isTowProvider(user) ? t('profile.roleTowing') : user.role === 'mechanic' ? t('profile.roleMechanic') : t('profile.roleOwner')}
                 </Text>
               </View>
               <VerificationBadge />
-              <AseStatusBadge />
+              {isTowProvider(user) ? null : <AseStatusBadge />}
             </View>
           </View>
         </View>
@@ -358,8 +402,8 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* Status Block - Only for Mechanics */}
-        {user?.role === 'mechanic' && (
+        {/* Status Block - Only for Mechanics (a tow provider sets its own availability in the tow dashboard) */}
+        {user?.role === 'mechanic' && !isTowProvider(user) && (
           <View className="bg-white rounded-3xl p-6 mb-8" style={{
             shadowColor: '#0E2F8A',
             shadowOffset: { width: 0, height: 2 },
@@ -441,6 +485,8 @@ export default function ProfileScreen() {
             children?: MenuItem[];
             /** Something to do inside this row: a small amber label ("Verify", "Missing", "Pay"); its group counts them. */
             badge?: string;
+            /** The badge is about something on the platform's side (a review): shown like the others, but the group does not count it as pending. */
+            waiting?: boolean;
           };
           const switchRole: MenuItem = {
             key: 'switchRole',
@@ -503,15 +549,58 @@ export default function ProfileScreen() {
             switchRole,
             logout,
           ];
+          // The tow provider: its account, the sign-up it can come back to (insurance, business, base), and the common rows.
+          const towingMenu: MenuItem[] = [
+            {
+              key: 'account',
+              icon: User,
+              label: t('profile.groups.account'),
+              children: [
+                { key: 'personalInfo', icon: User, label: t('profile.menu.personalInfo'), route: '/personal-info' },
+                { key: 'membership', icon: Crown, label: t('profile.menu.membership'), route: '/membership', badge: pending.membership ? t('profile.pending.pay') : undefined },
+                { key: 'privacy', icon: Lock, label: t('profile.menu.privacy'), route: '/privacy', badge: pending.privacy ? t('profile.pending.update') : undefined },
+              ],
+            },
+            // The setup as a group, like the technician's Professional one: each step is a row with what it still needs ("Missing", "Update"),
+            // or "In review" when it is on the platform's side, and the group counts what is the provider's to do.
+            {
+              key: 'towingSetup',
+              icon: ClipboardCheck,
+              label: t('profile.menu.towingSetup'),
+              children: [
+                ...(Object.entries(pending.towSteps) as [SetupStepKey, SetupRowState][]).map(([key, state]): MenuItem => {
+                  const todo = state === 'todo' ? (key === 'identity' ? t('profile.pending.verify') : t('profile.pending.missing'))
+                    : state === 'rejected' || state === 'expired' || state === 'expiringSoon' ? t('profile.pending.update')
+                    : undefined;
+                  return {
+                    key: `towingStep-${key}`,
+                    icon: TOW_STEP_ICON[key],
+                    label: t(`towingOnboarding.steps.${key}.title`),
+                    route: TOW_STEP_ROUTE[key],
+                    badge: todo ?? (state === 'pending' ? t('profile.pending.inReview') : undefined),
+                    waiting: state === 'pending',
+                  };
+                }),
+              ],
+            },
+            { key: 'trucks', icon: TowTruckIcon, label: t('profile.menu.trucks'), route: '/trucks' },
+            { key: 'wallet', icon: CreditCard, label: t('profile.menu.wallet'), route: '/payments' },
+            { key: 'help', icon: HelpCircle, label: t('profile.menu.help'), route: '/help' },
+            { key: 'settings', icon: Settings, label: t('profile.menu.settings'), route: '/settings' },
+            switchRole,
+            logout,
+          ];
           const isTechnicianMenu = user.role === 'mechanic';
-          const menuItems = isTechnicianMenu ? technicianMenu : ownerMenu;
+          const menuItems = isTowProvider(user) ? towingMenu : isTechnicianMenu ? technicianMenu : ownerMenu;
 
           const renderRow = (item: MenuItem, opts: { last: boolean; nested?: boolean }) => {
             const isGroup = !!item.children;
             const open = !!openGroups[item.key];
             // A group says how many things inside it are pending (even closed); a row says which one it is.
-            const pendingCount = item.children ? item.children.filter((c) => !!c.badge).length : 0;
-            const pendingLabel = pendingCount > 0 ? t('profile.pending.count', { count: pendingCount }) : item.badge;
+            const pendingCount = item.children ? item.children.filter((c) => !!c.badge && !c.waiting).length : 0;
+            // With nothing for the provider to do but something waiting on the platform ("In review"), the group says that instead.
+            const waitingLabel = item.children?.find((c) => !!c.badge && c.waiting)?.badge;
+            const pendingLabel = pendingCount > 0 ? t('profile.pending.count', { count: pendingCount }) : item.badge ?? waitingLabel;
             return (
               <TouchableOpacity
                 key={item.key}

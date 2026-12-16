@@ -1,4 +1,5 @@
 import type { Attachment } from '../media/attachments';
+import type { ActiveRole } from '../roles/activeRole';
 
 // Mirrors the `code` column of the assistance type catalog (GET /api/assistance-types).
 // 'towing' exists in the catalog but has no dedicated handling in the request flow yet:
@@ -276,7 +277,7 @@ export type AddableRole = AppRole | 'towing_manager' | 'locksmith_technician';
  */
 export interface RoleChangeResult {
     userId: string;
-    primaryRole: AppRole;
+    primaryRole: ActiveRole;
     roles: string[];
     permissions: string[];
     session: { accessToken: string; refreshToken: string; expiresIn: number } | null;
@@ -411,10 +412,15 @@ export interface UserData {
     dob: string;
     profileImage?: string;
     /**
-     * Primary role. Kept as the narrow union because every screen branches on
-     * it — the backend guarantees it stays one of these two for an app user.
+     * Primary role. Kept as a narrow union because every screen branches on it: technician and owner, plus the tow provider once the
+     * account can run as that role (`isTowProvider`).
      */
-    role: 'mechanic' | 'user';
+    role: ActiveRole;
+    /**
+     * The account is using the app as a tow provider on this phone (`isTowProvider`). The server does not accept `towing_manager` as an active
+     * role yet (GAP-TOW-P0-06), so the mode is local: the account keeps its real role and leaves the mode from the role sheet.
+     */
+    towMode?: boolean;
     /**
      * Every role held, when the backend sent them. A person can be both a
      * mechanic and a fleet_manager, which `role` alone cannot express, so this
@@ -429,6 +435,8 @@ export interface UserData {
     isOnline?: boolean;
     /** Live status of a mechanic. `isOnline` is derived from it. */
     mechanicStatus?: MechanicStatus;
+    /** The tow provider's availability, apart from the technician's (MA-719). */
+    towingStatus?: MechanicStatus;
     addresses?: Address[];
     vehicles?: Vehicle[];
     mechanicDetails?: MechanicDetail;
@@ -637,10 +645,13 @@ export interface IUserDAO {
     /** Adds a second role to the signed-in account, with the wizard's data. */
     addOwnRole(setupData: Record<string, unknown>): Promise<RoleChangeResult>;
     /** Makes another role the account already holds the active one. */
-    switchActiveRole(role: AppRole): Promise<RoleChangeResult>;
+    switchActiveRole(role: ActiveRole): Promise<RoleChangeResult>;
     update(id: string, updates: Partial<UserData>): Promise<void>;
-    /** Sets a mechanic's live status; returns the status the backend applied. */
-    setPresence(id: string, status: MechanicStatus): Promise<{ status: MechanicStatus; isOnline: boolean }>;
+    /**
+     * Sets a live status; returns the status the backend applied. `role` picks whose availability it is: omitted is the technician's, as always;
+     * `towing_manager` is the tow provider's own (MA-719), kept apart.
+     */
+    setPresence(id: string, status: MechanicStatus, role?: 'mechanic' | 'towing_manager'): Promise<{ status: MechanicStatus; isOnline: boolean }>;
 }
 
 /** What the owner sees before confirming a mechanic's offer (GET /api/assistance/:id/offer-summary). */

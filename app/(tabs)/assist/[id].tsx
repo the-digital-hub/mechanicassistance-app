@@ -27,6 +27,9 @@ import { ApiError } from '@/lib/api/types';
 import { apiErrorCode } from '@/lib/payments/cardRequired';
 import { useSocket } from '@/context/SocketContext';
 import { useRequestRoute } from '@/hooks/useRequestRoute';
+import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
+import { TowingQuoteForm } from '@/components/towing/TowingQuoteForm';
+import { towingOffer } from '@/lib/towing/quote';
 
 // Distance / ETA (and video-call time) card: a quiet white card, with the brand blue only on the icons.
 const HERO_CARD = { backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#EEF2FA', marginBottom: 16, overflow: 'hidden' as const, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 2 };
@@ -117,6 +120,10 @@ export default function RequestDetailScreen() {
     // Opened from an old push, the request may have been taken or canceled since.
     const noLongerAvailableByStatus = !!status && status !== 'pending' && status !== 'offered';
 
+    // A towing request: the provider looks at it here. Sending a quote from the app is not built yet, so the technician's offer buttons
+    // (which would only pretend to send one) give way to a note.
+    const isTowing = assistanceType === 'towing';
+    const Scroller = isTowing ? KeyboardAwareScrollView : ScrollView;
     const isImmediate = type === 'immediate' || type === 'videocall' || type === 'witness' || assistanceType === 'witness';
     const isVideo = type === 'videocall';
     const isUrgent = type === 'immediate' || type === 'witness' || assistanceType === 'witness';
@@ -136,7 +143,9 @@ export default function RequestDetailScreen() {
     };
     const timeAgo = formatTimeAgo(typeof date === 'string' ? date : undefined);
 
-    const serviceLabel = assistanceType === 'witness'
+    const serviceLabel = isTowing
+        ? t('towingDashboard.requests.kind')
+        : assistanceType === 'witness'
         ? t('requestAssistance.header.accident')
         : isVideo
             ? t('requestAssistance.header.videoCall')
@@ -147,7 +156,11 @@ export default function RequestDetailScreen() {
     // Split full address into a hidden street line and a public city/state line.
     const addressParts = String(address || '').split(',').map((p) => p.trim()).filter(Boolean);
     const cityLine = addressParts.length > 1
-        ? `${addressParts.slice(1).join(', ')}${zip ? ` · ${zip}` : ''}`
+        ? (() => {
+            const rest = addressParts.slice(1).join(', ');
+            // The zip is added only when the address does not already end with it.
+            return `${rest}${zip && !rest.includes(String(zip)) ? ` · ${zip}` : ''}`;
+        })()
         : String(address || '');
 
     const reqLat = parseFloat(locationLat as string);
@@ -155,6 +168,10 @@ export default function RequestDetailScreen() {
     const hasLocation = !isNaN(reqLat) && !isNaN(reqLng);
 
     const [showConfirm, setShowConfirm] = useState(false);
+    // A towing quote: the total price (as typed) and the minutes to arrive.
+    const [towPrice, setTowPrice] = useState('');
+    const [towEta, setTowEta] = useState<number | null>(null);
+    const towQuote = towingOffer(towPrice, towEta);
     // How long the call lasts: what the owner chose (`durationMinutes` on the request), else the
     // hub's default; the fallback covers older requests, older backends and offline.
     const [loadedMinutes, setLoadedMinutes] = useState<number | null>(null);
@@ -259,6 +276,12 @@ export default function RequestDetailScreen() {
     // This only opens the confirmation modal: nothing reaches the backend until
     // the mechanic confirms, and no timer resolves the modal on its own.
     const handleAccept = gate('offer', async () => {
+        if (isTowing) {
+            if (!towQuote) return;
+            if (!(await checkStillOpen())) return;
+            setShowConfirm(true);
+            return;
+        }
         if (!isImmediate && (!selectedDate || !selectedTime)) {
             appAlert(t('requestDetail.selectDateTimeAlert'));
             return;
@@ -275,6 +298,33 @@ export default function RequestDetailScreen() {
         setSubmitting(true);
 
         try {
+            if (isTowing) {
+                if (!towQuote) return;
+                await assistanceDAO.submitTowingOffer(appointmentId, towQuote);
+                setShowConfirm(false);
+                const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+                markOffered({
+                    id: appointmentId,
+                    type: (first(type) ?? 'immediate') as Appointment['type'],
+                    assistanceType: 'towing',
+                    title: first(title) ?? '',
+                    date: String(date ?? ''),
+                    time: towQuote.eta,
+                    car: first(car) ?? '',
+                    address: first(address) ?? '',
+                    notes: first(notes),
+                    budget: towQuote.price,
+                    status: 'offered',
+                    zip: first(zip),
+                    mechanicId: user?.id,
+                    eta: towQuote.eta,
+                    locationLat: locationLat ? Number(first(locationLat)) : undefined,
+                    locationLng: locationLng ? Number(first(locationLng)) : undefined,
+                });
+                router.replace({ pathname: '/(tabs)/appointments', params: { tab: 'pending' } });
+                navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'index' }] }));
+                return;
+            }
             if (user?.role === 'mechanic' && user?.id) {
                 // A video call has no arrival time: the backend ignores `eta` on one anyway.
                 await assistanceDAO.updateStatus(appointmentId, user.id, 'offered', etaText && !isVideo ? { eta: etaText } : undefined);
@@ -317,6 +367,10 @@ export default function RequestDetailScreen() {
                 return;
             }
             if (error instanceof ApiError && [403, 404, 409].includes(error.statusCode) && !(await checkStillOpen())) return;
+            if (isTowing && error instanceof ApiError && error.statusCode === 403) {
+                appAlert(t('towingDashboard.requests.quote.forbidden'));
+                return;
+            }
             appAlert(t('requestDetail.acceptFailed', { error: error.message || 'Unknown error' }));
         } finally {
             setSubmitting(false);
@@ -349,7 +403,7 @@ export default function RequestDetailScreen() {
 
     return (
         <View className="flex-1" style={{ backgroundColor: '#F4F6FC' }}>
-            <ScrollView className="flex-1">
+            <Scroller className="flex-1" keyboardShouldPersistTaps={isTowing ? 'handled' : undefined}>
                 <View className="p-6">
                     {/* Section Badge */}
                     <View style={{ marginTop: 11 }}>
@@ -409,7 +463,8 @@ export default function RequestDetailScreen() {
                         className="bg-white rounded-2xl mb-4"
                         style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 }}
                     >
-                        {/* Budget */}
+                        {/* Budget: a towing request has none until the provider quotes. */}
+                        {!isTowing || budget ? (
                         <View className="flex-row items-center px-5 py-4 border-b border-gray-100">
                             <View className="w-11 h-11 rounded-xl justify-center items-center mr-4" style={{ backgroundColor: '#E9F1FF' }}>
                                 <DollarSign size={20} color="#0047AB" />
@@ -423,6 +478,7 @@ export default function RequestDetailScreen() {
                                 </Text>
                             </View>
                         </View>
+                        ) : null}
 
                         {/* Video call: how long it lasts, the length the owner chose */}
                         {isVideo ? (
@@ -563,7 +619,7 @@ export default function RequestDetailScreen() {
                     )}
 
                     {/* Date Selector */}
-                    {!isImmediate && (
+                    {!isImmediate && !isTowing && (
                         <>
                             <View className="mb-6 z-20">
                                 <Text className="font-outfit-bold text-gray-900 mb-2">{t('requestDetail.dayAvailability')}</Text>
@@ -622,7 +678,20 @@ export default function RequestDetailScreen() {
                         </>
                     )}
 
-                    {noLongerAvailable ? (
+                    {isTowing && !noLongerAvailable && !alreadyOffered ? (
+                        <TowingQuoteForm
+                            price={towPrice}
+                            onPrice={setTowPrice}
+                            eta={towEta}
+                            onEta={setTowEta}
+                            canSend={!!towQuote}
+                            busy={submitting}
+                            onSend={handleAccept}
+                            onDecline={handleDecline}
+                            declining={declining}
+                            own={!!user?.id && String(params.userId ?? fetched?.userId ?? '') === user.id}
+                        />
+                    ) : noLongerAvailable ? (
                         <View className="w-full py-4 rounded-xl items-center bg-gray-100 border border-gray-200">
                             <Text className="text-gray-500 font-outfit-bold text-base">{t('requestDetail.noLongerAvailable')}</Text>
                         </View>
@@ -695,7 +764,7 @@ export default function RequestDetailScreen() {
                         </View>
                     ) : null}
                 </View>
-            </ScrollView>
+            </Scroller>
 
             <ConfirmationModal
                 visible={showConfirm}
@@ -706,7 +775,13 @@ export default function RequestDetailScreen() {
                 confirmTone="success"
                 title={t(isVideo ? 'requestDetail.confirmVideoTitle' : 'requestDetail.confirmOfferTitle')}
                 message={t('requestDetail.confirmOfferPending')}
-                highlight={isVideo
+                highlight={isTowing && towQuote
+                    ? { label: t('towingDashboard.requests.kind'), value: `$${towQuote.price}`, icon: 'car-outline', rows: [
+                        { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(car ?? '').trim() },
+                        { label: t('towingDashboard.requests.quote.rowPrice'), value: `$${towQuote.price}` },
+                        { label: t('towingDashboard.requests.quote.rowEta'), value: towQuote.eta },
+                    ].filter((row) => row.value) }
+                    : isVideo
                     ? { label: t('requestDetail.offerHighlight.video'), value: '', icon: 'videocam-outline', rows: [
                         { label: t('requestDetail.offerHighlight.rowService'), value: jobName },
                         { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(car ?? '').trim() },

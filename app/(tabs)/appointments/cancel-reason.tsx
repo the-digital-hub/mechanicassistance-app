@@ -1,6 +1,7 @@
 import { useAppointments } from '@/context/AppointmentsContext';
 import { useSocket } from '@/context/SocketContext';
 import { useUser } from '@/context/UserContext';
+import { isProviderUser } from '@/lib/roles/activeRole';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { goBackOr } from '@/lib/navigation/goBackOr';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -43,7 +44,7 @@ export default function CancelReasonScreen() {
     const { user } = useUser();
     // The same screen serves both sides, but the reasons, the wording and the consequence are not the same: the owner cancels a request they
     // made (free until the technician is on the way, then the charge goes to review); the technician drops a job (their acceptance rate).
-    const isTechnician = user?.role === 'mechanic';
+    const isTechnician = isProviderUser(user);
     const scope = isTechnician ? 'appointments.cancelReason' : 'appointments.cancelReason.owner';
     const REASON_IDS = isTechnician ? TECHNICIAN_REASON_IDS : OWNER_REASON_IDS;
     const [selectedReason, setSelectedReason] = useState<string | null>(null);

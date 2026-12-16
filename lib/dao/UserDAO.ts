@@ -15,6 +15,7 @@ import {
     RoleChangeResult,
     UserData,
 } from './interfaces';
+import type { ActiveRole } from '../roles/activeRole';
 import { deviceTimeZone } from './VideoCallDAO';
 
 export class UserDAO implements IUserDAO {
@@ -236,7 +237,7 @@ export class UserDAO implements IUserDAO {
      * `ROLE_SWITCH_BLOCKED_BY_ACTIVE_JOB`: leaving mechanic while a service is
      * under way (`error.details` names it). Neither changes anything.
      */
-    async switchActiveRole(role: AppRole): Promise<RoleChangeResult> {
+    async switchActiveRole(role: ActiveRole): Promise<RoleChangeResult> {
         const result = await apiClient.post<RoleChangeResult>('/api/roles/self/active-role', { role });
         await this.storeRoleChangeSession(result);
         return result;
@@ -382,8 +383,10 @@ export class UserDAO implements IUserDAO {
     async setPresence(
         id: string,
         status: MechanicStatus,
+        role?: 'mechanic' | 'towing_manager',
     ): Promise<{ status: MechanicStatus; isOnline: boolean }> {
-        return apiClient.patch(`/api/users/${id}/presence`, { status });
+        // `role` is sent only for the tow provider: without it the call is exactly the technician's, so the existing app does not change.
+        return apiClient.patch(`/api/users/${id}/presence`, role ? { status, role } : { status });
     }
 
     /**

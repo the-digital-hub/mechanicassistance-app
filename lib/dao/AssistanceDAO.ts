@@ -67,6 +67,22 @@ export class AssistanceDAO implements IAssistanceDAO {
         await apiClient.post(`/api/assistance/${id}/reject`, {});
     }
 
+    /**
+     * The tow provider's feed (MA-719): open towing requests, which are born without a price and are quoted with offers, so the plain feed
+     * leaves them out. Position and radius are optional: without a position the server does not narrow by distance.
+     */
+    async getTowingFeed(position?: { lat: number; lng: number; radiusMiles?: number }): Promise<AssistanceRequest[]> {
+        const params = new URLSearchParams({ status: 'pending', assistanceType: 'towing' });
+        if (position) {
+            params.set('lat', String(position.lat));
+            params.set('lng', String(position.lng));
+            if (position.radiusMiles) params.set('radiusMiles', String(position.radiusMiles));
+        }
+        const result = await apiClient.get<AssistanceRequest[] | { requests?: AssistanceRequest[]; items?: AssistanceRequest[] }>(`/api/assistance?${params.toString()}`);
+        if (Array.isArray(result)) return result;
+        return result?.requests ?? result?.items ?? [];
+    }
+
     /** Provider side: open scheduled requests inside the provider's services and reach, nearest first. */
     async getMarketplaceRequests(): Promise<MarketplaceRequest[]> {
         const result = await apiClient.get<MarketplaceRequest[] | { requests?: MarketplaceRequest[]; items?: MarketplaceRequest[] }>(
@@ -89,6 +105,11 @@ export class AssistanceDAO implements IAssistanceDAO {
     /** Sends (or replaces) the provider's quote. */
     async submitOffer(id: string, offer: OfferInput): Promise<void> {
         await apiClient.post(`/api/assistance/${id}/offers`, offer);
+    }
+
+    /** A tow provider's quote: one total price and when they can arrive. The towing offers endpoint takes nothing else yet. */
+    async submitTowingOffer(id: string, offer: { price: string; eta: string }): Promise<void> {
+        await apiClient.post(`/api/assistance/${id}/offers`, { price: offer.price, eta: offer.eta });
     }
 
     /**

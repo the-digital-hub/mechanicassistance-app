@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Car, Check, KeyRound, Truck, Wrench, type LucideIcon } from 'lucide-react-native';
+import { Car, Check, KeyRound, Wrench, type LucideIcon } from 'lucide-react-native';
+import { TowTruckIcon } from '@/components/icons/TowTruck';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -25,7 +26,7 @@ const C = {
 export const SHEET_ROLES: { id: AddableRole; icon: LucideIcon }[] = [
     { id: 'user', icon: Car },
     { id: 'mechanic', icon: Wrench },
-    { id: 'towing_manager', icon: Truck },
+    { id: 'towing_manager', icon: TowTruckIcon },
     { id: 'locksmith_technician', icon: KeyRound },
 ];
 

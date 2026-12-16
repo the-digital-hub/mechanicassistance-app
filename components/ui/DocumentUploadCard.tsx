@@ -1,4 +1,4 @@
-import { FileText, Info, Trash2, Upload } from 'lucide-react-native';
+import { Camera, FileText, Info, Trash2, Upload } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
@@ -11,6 +11,8 @@ interface DocumentUploadCardProps {
   /** The document already on file, if any */
   document?: LegalDocument | null;
   onPick: () => void;
+  /** When given, a second way in: photograph the paper. Below the main button, as a soft secondary one. */
+  onTakePhoto?: () => void;
   onRemove: () => void;
   uploading?: boolean;
   /** Per-card error, so one failed pick does not disturb the other card */
@@ -57,6 +59,7 @@ export function DocumentUploadCard({
   label,
   document,
   onPick,
+  onTakePhoto,
   onRemove,
   uploading = false,
   error = null,
@@ -185,6 +188,22 @@ export function DocumentUploadCard({
               {uploading ? t('setup.legalDocs.uploading') : t('setup.legalDocs.uploadButton')}
             </Text>
           </TouchableOpacity>
+          {onTakePhoto ? (
+            <TouchableOpacity
+              onPress={onTakePhoto}
+              disabled={uploading}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              className="flex-row items-center justify-center"
+              style={{ gap: 8, minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2', opacity: uploading ? 0.7 : 1 }}
+              testID="legal-doc-take-photo"
+            >
+              <Camera size={20} color="#4A5470" />
+              <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#4A5470' }}>
+                {t('setup.legalDocs.takePhoto')}
+              </Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       )}
 

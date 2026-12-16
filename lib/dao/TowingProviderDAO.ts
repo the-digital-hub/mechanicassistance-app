@@ -81,6 +81,9 @@ export class TowingProviderDAO {
                     type: 'towing',
                     onboardingCompletedAt: str(org.onboardingCompletedAt),
                     membershipRole: str(membership.role) ?? str(org.membershipRole),
+                    legalName: str(org.legalName),
+                    contactName: str(org.contactPersonName) ?? str(org.contactName),
+                    contactPhone: str(org.contactPersonPhone) ?? str(org.contactPhone),
                 };
             }
         }
@@ -103,6 +106,11 @@ export class TowingProviderDAO {
     /** The operating base. `address` is the written address; coordinates are not sent until the backend accepts them. */
     createBranch(input: { name: string; address: string; contactPhone?: string }): Promise<Obj> {
         return apiClient.post<Obj>('/api/organization-branches', input);
+    }
+
+    /** Changes the operating base (`PATCH /api/organization-branches/:id`): only what is sent changes. */
+    updateBranch(id: string, input: { name?: string; address?: string; contactPhone?: string }): Promise<Obj> {
+        return apiClient.patch<Obj>(`/api/organization-branches/${id}`, input);
     }
 
     /** Insurance data only: no file leaves the phone while `PRIVATE_DOC_UPLOAD` is off. */
@@ -143,7 +151,7 @@ export class TowingProviderDAO {
             : [[] as Obj[], [] as Obj[]];
 
         const kycStatus = (kyc as { status?: string } | null)?.status ?? 'Not Started';
-        const kycObj = kyc as { identityVerified?: boolean; requiresReverification?: boolean; declineReason?: string | null } | null;
+        const kycObj = kyc as { identityVerified?: boolean; requiresReverification?: boolean; declineReason?: string | null; verifiedAt?: string | null } | null;
 
         return {
             failed,
@@ -154,9 +162,16 @@ export class TowingProviderDAO {
                     identityVerified: kycObj?.identityVerified === true || kycStatus === 'Approved',
                     requiresReverification: kycObj?.requiresReverification,
                     declineReason: kycObj?.declineReason ?? null,
+                    verifiedAt: kycObj?.verifiedAt ?? null,
                 },
                 organization,
                 branchCount: branches.length,
+                branches: branches.map((b) => ({
+                    id: String(b.id ?? ''),
+                    name: str(b.name) ?? '',
+                    address: str(b.address) ?? str(b.addressLine) ?? str(b.fullAddress),
+                    phone: str(b.contactPhone) ?? str(b.phone),
+                })),
                 membersCount: members.length,
                 insurancePolicies: insurance.map((p) => ({
                     id: String(p.id ?? ''),

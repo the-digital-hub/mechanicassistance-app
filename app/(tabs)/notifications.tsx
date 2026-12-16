@@ -37,6 +37,7 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { appAlert } from '@/lib/ui/appAlert';
 import { isTowingRequest } from '@/lib/towing/offers';
 import { groupOfKind, NotificationsActionsSheet, NotificationsToolbar, type NotificationGroup } from '@/components/notifications/NotificationsToolbar';
+import { asAppRole } from '@/lib/roles/activeRole';
 
 // Tile palette from the Notification Center design: icon color + soft tint.
 const TONES = {
@@ -318,7 +319,7 @@ export default function NotificationsScreen() {
                 appointmentId: notif.appointmentId,
                 status: notif.status,
             },
-            { id: user.id, role: user.role },
+            { id: user.id, role: asAppRole(user.role) },
         );
         if (route) router.push(route, { withAnchor: true });
     };

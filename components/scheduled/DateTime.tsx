@@ -162,6 +162,7 @@ export function CalendarPanel({
     locale,
     onChange,
     onClose,
+    initial,
 }: {
     value: string;
     min: Date;
@@ -169,8 +170,10 @@ export function CalendarPanel({
     locale: string;
     onChange: (key: string) => void;
     onClose: () => void;
+    /** The day the calendar opens on while nothing is picked yet (default: the earliest day). */
+    initial?: Date;
 }) {
-    const current = value ? dateFromKey(value) : min;
+    const current = value ? dateFromKey(value) : (initial ?? min);
     const handle = (e: DateTimePickerEvent, d?: Date) => {
         if (e.type === 'set' && d) onChange(toDateKey(d));
         // Android reports a dismissal too; on iOS the inline calendar closes only after a day is picked.

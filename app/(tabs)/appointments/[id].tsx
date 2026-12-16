@@ -94,6 +94,7 @@ import { useVisitObdVinCheck } from '@/hooks/useRequestObdVinCheck';
 import { parseAttachments } from '@/lib/media/attachments';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 import { towingTrip } from '@/lib/towing/trip';
+import { isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
 import { TowProvider } from '@/components/appointments/owner/towContext';
 import { usePaymentCards } from '@/lib/payments/usePaymentCards';
 import { useTranslation } from 'react-i18next';
@@ -160,7 +161,11 @@ export default function AppointmentDetailScreen() {
     const t = React.useMemo<typeof baseT>(() => (isTowing ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { ...options, context: 'towing' } as never)) as unknown as typeof baseT) : baseT), [baseT, isTowing]);
 
     const { user } = useUser();
-    const isUserRole = user?.role === 'user';
+    // The owner's view or the provider's. A tow provider runs the app in a local tow mode while the account role can still be the owner's, so
+    // the role alone would show them the owner's screen (no "Head out", no check-in): there the job is theirs to do unless they asked for it.
+    const isUserRole = isTowProvider(user)
+        ? !!appointment?.userId && appointment.userId === user?.id && appointment.mechanicId !== user?.id
+        : user?.role === 'user';
     const { resolve: resolvePaymentCard } = usePaymentCards(isUserRole);
     // A video call is remote: no GPS, ETA, check-in or on-site close-out.
     const isVideoCall = (appointment?.assistanceType ?? appointment?.type) === 'videocall';
@@ -240,10 +245,10 @@ export default function AppointmentDetailScreen() {
     React.useEffect(() => {
         if (!appointment || !user || arrivalDecidedFor.current === appointment.id) return;
         arrivalDecidedFor.current = appointment.id;
-        if (user.role === 'mechanic' && !isVideoCall && appointment.status === 'in_progress') {
+        if (isProviderUser(user) && !isUserRole && !isVideoCall && appointment.status === 'in_progress') {
             router.push({ pathname: '/appointments/check-in/[id]' as any, params: { id: appointment.id } });
         }
-    }, [appointment, user, isVideoCall, router]);
+    }, [appointment, user, isUserRole, isVideoCall, router]);
 
     // Video call close-out (finish → confirm / dispute). Reloaded on focus, on
     // appointment_update and whenever the appointments list refreshes this row.

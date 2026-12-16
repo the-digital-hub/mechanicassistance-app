@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { CloseCircleButton } from '@/components/ui/CloseCircleButton';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -54,9 +55,7 @@ export function JoinCallSheet({ visible, appointmentId, onClose, onEnter }: {
                         <Text className="font-outfit-bold" style={{ ...TYPE.group, color: AO.text }}>{title}</Text>
                         <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: AO.muted, marginTop: 2 }}>{hint}</Text>
                     </View>
-                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('videoCall.joinSheet.close')} style={{ alignSelf: 'flex-start' }}>
-                        <Ionicons name="close" size={24} color={AO.muted} />
-                    </TouchableOpacity>
+                    <CloseCircleButton onPress={onClose} accessibilityLabel={t('videoCall.joinSheet.close')} style={{ alignSelf: 'flex-start' }} />
                 </View>
                 <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 12, gap: 14 }} showsVerticalScrollIndicator={false}>
                     {running && callState?.startedAtLocalMs != null ? (

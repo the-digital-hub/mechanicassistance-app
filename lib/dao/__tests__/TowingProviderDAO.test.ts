@@ -56,7 +56,7 @@ describe('getOrganization', () => {
             '/api/organizations/t1': { id: 't1', name: 'Tow Co', type: 'towing', onboardingCompletedAt: null },
         });
         const org = await dao.getOrganization('u1');
-        expect(org).toEqual({ id: 't1', name: 'Tow Co', type: 'towing', onboardingCompletedAt: null, membershipRole: 'org_admin' });
+        expect(org).toMatchObject({ id: 't1', name: 'Tow Co', type: 'towing', onboardingCompletedAt: null, membershipRole: 'org_admin' });
     });
 
     it('is null when the only business is not a towing one', async () => {
@@ -90,10 +90,10 @@ describe('writes', () => {
 describe('loadSnapshot', () => {
     const everything = {
         '/api/organization-memberships': [{ organizationId: 't1', role: 'org_admin' }],
-        '/api/organizations/t1': { id: 't1', name: 'Tow Co', type: 'towing', onboardingCompletedAt: null },
+        '/api/organizations/t1': { id: 't1', name: 'Tow Co', type: 'towing', onboardingCompletedAt: null, legalName: 'Tow Co LLC', contactPersonName: 'Ana', contactPersonPhone: '+13055550100' },
         '/api/insurance-policies': [{ id: 'i1', carrierName: 'Acme', policyNumber: 'P-1', expirationDate: '2027-01-01', insuranceVerified: true }],
         '/api/mechanic-documents': [{ id: 'd1', type: 'LIABILITY_INSURANCE', status: 'approved' }],
-        '/api/organization-branches': [{ id: 'b1' }],
+        '/api/organization-branches': [{ id: 'b1', name: 'Doral yard', address: '1 Main St, Doral, FL', contactPhone: '+13055550111' }],
         '/api/organizations/t1/members': [{ id: 'm1' }, { id: 'm2' }],
     };
 
@@ -105,6 +105,8 @@ describe('loadSnapshot', () => {
         expect(snapshot.kyc.identityVerified).toBe(true);
         expect(snapshot.organization?.id).toBe('t1');
         expect(snapshot.branchCount).toBe(1);
+        expect(snapshot.organization).toMatchObject({ legalName: 'Tow Co LLC', contactName: 'Ana', contactPhone: '+13055550100' });
+        expect(snapshot.branches).toEqual([{ id: 'b1', name: 'Doral yard', address: '1 Main St, Doral, FL', phone: '+13055550111' }]);
         expect(snapshot.membersCount).toBe(2);
         expect(snapshot.insurancePolicies[0]).toMatchObject({ carrierName: 'Acme', insuranceVerified: true });
         expect(snapshot.registeredDocuments[0]).toMatchObject({ type: 'LIABILITY_INSURANCE', status: 'approved' });

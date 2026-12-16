@@ -1,4 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
+import * as ImagePicker from 'expo-image-picker';
 
 import type { LegalDocument, LegalDocumentType } from './dao/interfaces';
 import { mediaDAO } from './dao/MediaDAO';
@@ -55,16 +56,38 @@ export type PickLegalDocumentResult =
  */
 export async function pickAndUploadLegalDocument(
   type: LegalDocumentType,
+  /** `camera` photographs the paper instead of picking a file; the photo goes through the same checks and upload. */
+  source: 'file' | 'camera' = 'file',
 ): Promise<PickLegalDocumentResult> {
-  const picked = await DocumentPicker.getDocumentAsync({
-    type: PICKER_TYPES,
-    copyToCacheDirectory: true,
-    multiple: false,
-  });
+  let asset: { uri: string; name?: string; mimeType?: string; size?: number } | undefined;
 
-  if (picked.canceled) return { status: 'cancelled' };
+  if (source === 'camera') {
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    if (!permission.granted) {
+      return { status: 'error', errorKey: 'setup.legalDocs.errorCamera' };
+    }
+    const shot = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8 });
+    if (shot.canceled) return { status: 'cancelled' };
+    const photo = shot.assets?.[0];
+    if (photo?.uri) {
+      asset = {
+        uri: photo.uri,
+        name: photo.fileName ?? `document-${Date.now()}.jpg`,
+        mimeType: photo.mimeType ?? 'image/jpeg',
+        size: photo.fileSize,
+      };
+    }
+  } else {
+    const picked = await DocumentPicker.getDocumentAsync({
+      type: PICKER_TYPES,
+      copyToCacheDirectory: true,
+      multiple: false,
+    });
 
-  const asset = picked.assets?.[0];
+    if (picked.canceled) return { status: 'cancelled' };
+    asset = picked.assets?.[0];
+  }
+
   if (!asset?.uri) {
     return { status: 'error', errorKey: 'setup.legalDocs.errorUpload' };
   }

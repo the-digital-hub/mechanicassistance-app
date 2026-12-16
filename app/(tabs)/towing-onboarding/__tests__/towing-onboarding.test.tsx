@@ -9,7 +9,10 @@ const mockComplete = jest.fn();
 const mockReload = jest.fn();
 let mockHook: { snapshot: OnboardingSnapshot | null; failed: string[]; loading: boolean };
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: (...a: unknown[]) => mockPush(...a), back: jest.fn() }) }));
+const mockReplace = jest.fn();
+const mockUpdateUser = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: (...a: unknown[]) => mockPush(...a), replace: (...a: unknown[]) => mockReplace(...a), back: jest.fn() }) }));
+jest.mock('@/context/UserContext', () => ({ useUser: () => ({ updateUser: (...a: unknown[]) => mockUpdateUser(...a) }) }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn() }));
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key: string, vars?: Record<string, unknown>) => (vars ? `${key}:${JSON.stringify(vars)}` : key), i18n: { language: 'en' } }),
@@ -54,7 +57,7 @@ describe('TowingOnboardingScreen (compliance centre)', () => {
         fireEvent.press(getByTestId('towing-onboarding-step-insurance'));
         expect(mockPush).toHaveBeenCalledWith('/towing-onboarding/insurance');
         fireEvent.press(getByTestId('towing-onboarding-step-identity'));
-        expect(mockPush).toHaveBeenCalledWith('/verify-identity');
+        expect(mockPush).toHaveBeenCalledWith({ pathname: '/verify-identity', params: { from: 'towing' } }); // opened as the first step
         getByText('towingOnboarding.state.pending'); // the insurance is waiting for review
     });
 

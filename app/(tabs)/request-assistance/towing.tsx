@@ -37,6 +37,7 @@ import {
     type TowingDraft,
 } from '@/lib/towing/draft';
 import { appAlert } from '@/lib/ui/appAlert';
+import { asAppRole } from '@/lib/roles/activeRole';
 
 const STEP_KEYS = ['vehicle', 'when', 'places', 'triage', 'review'] as const;
 
@@ -171,7 +172,7 @@ export default function TowingRequestScreen() {
         }, [user?.id]),
     );
 
-    const addresses = addressesForRole(user?.addresses, user?.role);
+    const addresses = addressesForRole(user?.addresses, asAppRole(user?.role));
 
     // "Edit" on the destination opens the places step already at the destination, not at the pickup.
     const [jumpToDestination, setJumpToDestination] = useState(false);

@@ -105,6 +105,7 @@
     "subtitle": "Manage your personal info, vehicles and app settings.",
     "roleMechanic": "Technician",
     "roleOwner": "Vehicle Owner",
+    "roleTowing": "Tow provider",
     "availability": {
       "heading": "Available to provide services",
       "available": "Available",
@@ -119,6 +120,7 @@
     },
     "menu": {
       "personalInfo": "Personal information",
+      "towingSetup": "Tow provider setup",
       "addresses": "My Addresses",
       "vehicles": "My Vehicles",
       "ase": "ASE Certifications",
@@ -140,7 +142,8 @@
       "vehiclesOne": "My Vehicle",
       "savedAddressesOne": "Saved address",
       "identity": "Identity verification",
-      "jobs": "Job board"
+      "jobs": "Job board",
+      "trucks": "My tow trucks"
     },
     "reviews": {
       "titleMechanic": "What customers say",
@@ -252,8 +255,11 @@
       "verify": "Verify",
       "missing": "Missing",
       "pay": "Pay",
-      "update": "Update"
-    }
+      "update": "Update",
+      "finish": "Finish",
+      "inReview": "In review"
+    },
+    "operatedBy": "Operated by {{name}}"
   },
   "assistanceCard": {
     "headerAccident": "ACCIDENT ASSISTANCE",
@@ -1292,7 +1298,8 @@
       "completed": "Completed",
       "cancelled": "Cancelled",
       "quotes": "Quotes waiting",
-      "viewPast": "View past assistances"
+      "viewPast": "View past assistances",
+      "bodyTow": "When an owner accepts one of your quotes, the tow shows up here."
     },
     "list": {
       "badge": "YOUR REQUESTS",
@@ -1366,7 +1373,7 @@
           "scheduled": "Scheduled Assistance",
           "videocall": "Video Call Assistance",
           "witness": "Accident Assistance",
-        "towing": "Towing"
+          "towing": "Towing"
         },
         "title": {
           "pending": "Pending – Pending",
@@ -1939,20 +1946,20 @@
         "skuPh": "Part # (optional)",
         "skuLabel": "Part number of {{part}}",
         "finder": {
-            "find": "Find part #",
-            "loading": "Searching…",
-            "again": "Search again",
-            "none": "No part number found for this vehicle. Type it in if you have it.",
-            "error": "Couldn't search right now. Type the part number in.",
-            "use": "Use",
-            "prev": "Previous",
-            "next": "Next",
-            "range": "{{from}}–{{to}} of {{total}}",
-            "noNumber": "No part number",
-            "fit_confirmed": "Fits this vehicle",
-            "fit_likely": "Likely fits",
-            "fit_unknown": "Fit not verified",
-            "check": "Check the part number at the counter before you buy."
+          "find": "Find part #",
+          "loading": "Searching…",
+          "again": "Search again",
+          "none": "No part number found for this vehicle. Type it in if you have it.",
+          "error": "Couldn't search right now. Type the part number in.",
+          "use": "Use",
+          "prev": "Previous",
+          "next": "Next",
+          "range": "{{from}}–{{to}} of {{total}}",
+          "noNumber": "No part number",
+          "fit_confirmed": "Fits this vehicle",
+          "fit_likely": "Likely fits",
+          "fit_unknown": "Fit not verified",
+          "check": "Check the part number at the counter before you buy."
         },
         "removePart": "Remove {{part}}",
         "addCustom": "Add \"{{text}}\"",
@@ -1960,17 +1967,17 @@
         "jobHere": "Job address",
         "pickOnMap": "Tap a store on the map",
         "filter": {
-            "title": "Show stores",
-            "viewTitle": "View",
-            "list": "List",
-            "map": "Map",
-            "sortTitle": "Order",
-            "closest": "Closest first",
-            "openFirst": "Open first, then A–Z",
-            "showTitle": "Show",
-            "all": "All stores",
-            "onlyOpen": "Only open now",
-            "noneOpen": "No stores open right now. Change the filter to see them all."
+          "title": "Show stores",
+          "viewTitle": "View",
+          "list": "List",
+          "map": "Map",
+          "sortTitle": "Order",
+          "closest": "Closest first",
+          "openFirst": "Open first, then A–Z",
+          "showTitle": "Show",
+          "all": "All stores",
+          "onlyOpen": "Only open now",
+          "noneOpen": "No stores open right now. Change the filter to see them all."
         },
         "changeStore": "Change store",
         "storeNamePh": "Store name",
@@ -2022,9 +2029,9 @@
         "waitingSent": "What you sent",
         "waitingTip": "If the owner is slow to answer, you can call them from the assistance. To change the list or the store, tap Edit the list: the request is withdrawn and you send it again.",
         "waitingStepSent": "Sent",
-    "waitingStepReview": "Owner reviews",
-    "waitingStepBuy": "You buy",
-    "waitingEdit": "Edit the list",
+        "waitingStepReview": "Owner reviews",
+        "waitingStepBuy": "You buy",
+        "waitingEdit": "Edit the list",
         "approved": "You can buy the parts now",
         "approvedSub": "Go buy them. When you're back, continue to the job.",
         "openInMaps": "Open in Google Maps",
@@ -2043,7 +2050,7 @@
         "storeSearchGoogle": "Search it on Google",
         "listChanged": "Your list changed. Search again to see the stores that sell it.",
         "searchAgain": "Search again",
-        "approvedPayment":"The vehicle owner approved them and the payment is released. You pay at the store and get it back in the final payment.",
+        "approvedPayment": "The vehicle owner approved them and the payment is released. You pay at the store and get it back in the final payment.",
         "goEyebrow": "Parts approved",
         "partsToBuy": "Parts to buy",
         "confirm": "Head out for the parts",
@@ -2617,7 +2624,7 @@
         "pickup": "Pickup",
         "destination": "Destination",
         "destinationTbd": "Agreed with the driver",
-        "truckType": "Recommended truck",
+        "truckType": "Recommended tow truck",
         "route": "Route",
         "routeValue": "{{miles}} mi · about {{minutes}} min",
         "posted": "Posted",
@@ -2685,7 +2692,7 @@
         "inspecting": "Checking the vehicle",
         "inspecting_towing": "Loading the vehicle",
         "inspectingNow": "Scanning and photographing the vehicle",
-        "inspectingNow_towing": "Securing it on the truck",
+        "inspectingNow_towing": "Securing it on the tow truck",
         "inspectingDone": "Vehicle checked",
         "inspectingDone_towing": "Vehicle loaded",
         "inspectingLater": "Comes after check-in",
@@ -4103,6 +4110,7 @@
       "insurance": "Liability insurance",
       "businessLicense": "Business licence",
       "uploadButton": "Upload file",
+      "takePhoto": "Take a photo",
       "dropzone": "A PDF or JPG of the document",
       "replace": "Tap to replace",
       "uploading": "Uploading…",
@@ -4117,6 +4125,7 @@
       "errorTooLarge": "That file is {{size}} MB. The limit is {{max}} MB.",
       "errorType": "Only PDF or image files are accepted.",
       "errorUpload": "The document could not be uploaded. Please try again.",
+      "errorCamera": "Allow camera access to take a photo of the document.",
       "profileTitle": "Legal documentation",
       "profileSubtitle": "Upload your liability insurance and business licence as a PDF or photo. We review them, and you can replace them anytime.",
       "profileEmpty": "You haven't uploaded any documents yet.",
@@ -4222,6 +4231,7 @@
       "wallet": "Wallet, payment methods and service history",
       "support": "Profile, preferences and account support",
       "requests": "Roadside requests, live tracking and video calls",
+      "quote": "Quote every tow request: immediate and scheduled",
       "apply": "Apply to every request: immediate, scheduled and video calls",
       "perks": "Exclusive access and promotions for being part of the community"
     },
@@ -4529,6 +4539,14 @@
       "activity": "Activity",
       "payouts": "Payouts",
       "cards": "Cards"
+    },
+    "role": {
+      "towing": "Towing",
+      "technician": "Technician",
+      "all": "All",
+      "capped": "The totals cover your latest 200 payments.",
+      "unmatched_one": "{{count}} payment could not be matched to a request, so it only shows under All.",
+      "unmatched_other": "{{count}} payments could not be matched to a request, so they only show under All."
     }
   },
   "chat": {
@@ -4588,9 +4606,20 @@
     "checking": "Checking...",
     "approvedTitle": "Your identity is verified",
     "approvedBody": "You are all set. You can request assistance and use every feature.",
+    "detailsTitle": "Verification details",
+    "detailsVerifiedOn": "Verified on",
+    "detailsNameOnId": "Name on your ID",
+    "detailsAccountName": "Account name",
+    "detailsPhone": "Phone",
+    "detailsEmail": "Email",
+    "detailsFaceMatch": "Face match",
+    "detailsMethod": "Method",
+    "detailsMethodValue": "ID document and selfie",
+    "detailsNotice": "Notice",
     "continueButton": "Continue",
     "requiredToOffer": "Verify your identity to take jobs.",
     "screenBadge": "VERIFICATION",
+    "headerTitle": "Identity verification",
     "notNow": "Not now"
   },
   "vault": {
@@ -5023,7 +5052,6 @@
       "modeShop": "Repair shop",
       "modeShopSub": "You take your vehicle to a repair shop in your area. Shops near you send quotes.",
       "yourChoice": "YOUR CHOICE",
-      "change": "Change",
       "searchNear": "SEARCH REPAIR SHOPS NEAR",
       "radius": "SEARCH RADIUS",
       "radiusLook": "Look for shops within",
@@ -5257,7 +5285,7 @@
       "notesTitle": "Anything else the driver should know?",
       "notesPlaceholder": "Access, gate code, a low bumper, a loaded trailer…",
       "photosTitle": "Photos",
-      "photosSub": "Up to {{count}}. They help the provider bring the right truck.",
+      "photosSub": "Up to {{count}}. They help the provider bring the right tow truck.",
       "takePhoto": "Take a photo",
       "fromLibrary": "From library",
       "removePhoto": "Remove photo"
@@ -5358,7 +5386,7 @@
       "pay": {
         "eyebrow": "CONFIRM",
         "title": "Confirm your tow",
-        "sub": "Review what you pay before dispatching the truck.",
+        "sub": "Review what you pay before dispatching the tow truck.",
         "hold": "The amount is held on your card now and charged only when you confirm the delivery.",
         "confirm": "Confirm and dispatch · {{total}}"
       }
@@ -5917,24 +5945,24 @@
       "within": "Distance",
       "all": "All",
       "anyDistance": "Any distance",
-    "when": "Starts",
-    "anyTime": "Any time",
-    "when_today": "Today",
-    "when_week": "Next 7 days",
-    "when_month": "Next 30 days",
-    "specialty": "Specialty",
-    "experience": "Experience",
-    "noExperience": "None asked",
-    "upToYears_one": "Up to {{count}} year",
-    "upToYears_other": "Up to {{count}} years",
-    "certs": "Certifications",
-    "noCerts": "None required",
-    "application": "Your application",
-    "interest": "Interest",
-    "active": "Active",
-    "dismissed": "Dismissed",
-    "notApplied": "Not applied yet",
-    "appliedTo": "Applied",
+      "when": "Starts",
+      "anyTime": "Any time",
+      "when_today": "Today",
+      "when_week": "Next 7 days",
+      "when_month": "Next 30 days",
+      "specialty": "Specialty",
+      "experience": "Experience",
+      "noExperience": "None asked",
+      "upToYears_one": "Up to {{count}} year",
+      "upToYears_other": "Up to {{count}} years",
+      "certs": "Certifications",
+      "noCerts": "None required",
+      "application": "Your application",
+      "interest": "Interest",
+      "active": "Active",
+      "dismissed": "Dismissed",
+      "notApplied": "Not applied yet",
+      "appliedTo": "Applied",
       "by_hour": "By the hour",
       "by_day": "By the day",
       "miles_one": "{{count}} mile",
@@ -6057,8 +6085,199 @@
     "redirected": "Visit closed",
     "step": "Step %1$d of %2$d"
   },
+  "towingDashboard": {
+    "title": "Tow dashboard",
+    "headline": "Your tow business",
+    "sub": "Set your availability and see the towing requests near you.",
+    "account": "Your account",
+    "viewSetup": "View setup",
+    "tips": {
+      "label": "TO FINISH",
+      "identity": {
+        "title": "Verify your identity",
+        "sub": "You need a verified identity before you can quote.",
+        "cta": "Verify"
+      },
+      "business": {
+        "title": "Add your business",
+        "sub": "Your company details tell owners who is coming.",
+        "cta": "Add"
+      },
+      "base": {
+        "title": "Add your operating base",
+        "sub": "It decides which requests reach you.",
+        "cta": "Add"
+      },
+      "insurance": {
+        "title": "Upload your insurance policy",
+        "sub": "You cannot quote without it.",
+        "cta": "Upload"
+      },
+      "insuranceFix": {
+        "title": "Replace your insurance",
+        "sub": "It was rejected or has expired. Replace it to keep quoting.",
+        "cta": "Replace"
+      },
+      "insuranceWait": {
+        "title": "Your insurance is in review",
+        "sub": "You will be able to quote once it is verified.",
+        "cta": "View status"
+      },
+      "insuranceExpiring": {
+        "title": "Your insurance expires soon",
+        "sub": "Renew it so you can keep quoting.",
+        "cta": "Renew"
+      },
+      "submit": {
+        "title": "Send your application",
+        "sub": "Everything is ready: send it for review.",
+        "cta": "Review and send"
+      }
+    },
+    "availability": {
+      "label": "AVAILABILITY",
+      "available": "Available",
+      "busy": "Busy",
+      "offline": "Offline",
+      "hint": "Only while you are Available do you get new towing requests. It is separate from any technician availability.",
+      "errorTitle": "We could not change it",
+      "errorRole": "Your account does not have the tow provider role active yet. Finish the setup and try again.",
+      "errorSuspended": "Your account is suspended, so it cannot be set to Available.",
+      "errorFailed": "Something went wrong. Please try again."
+    },
+    "requests": {
+      "label": "OPEN REQUESTS",
+      "empty": "No open requests right now",
+      "emptySub": "New towing requests near you show up here as soon as they are posted.",
+      "loadFailed": "We could not load the requests.",
+      "retry": "Tap to retry.",
+      "away": "{{distance}} away",
+      "unknownVehicle": "Vehicle not given",
+      "own": "Your request",
+      "blockedTitle": "You cannot quote yet",
+      "blockedIntro": "Before quoting:",
+      "blockedFinish": "Finish setup",
+      "blockedClose": "Not now",
+      "quote": {
+        "title": "Your quote",
+        "sub": "Set the total you will charge and when you can arrive. The owner compares quotes before choosing.",
+        "priceLabel": "TOTAL PRICE (USD)",
+        "etaLabel": "WHEN CAN YOU ARRIVE?",
+        "send": "Send quote",
+        "own": "This is your own request. You cannot quote it.",
+        "rowPrice": "Price",
+        "rowEta": "Arrival",
+        "forbidden": "Quoting from the app is not available for your account yet. Please contact support."
+      },
+      "newTitle": "New requests",
+      "waitingCaption_one": "{{count}} request waiting for a quote",
+      "waitingCaption_other": "{{count}} requests waiting for a quote",
+      "kind": "Towing",
+      "pickup": "PICKUP",
+      "distanceLabel": "DISTANCE",
+      "seeAll": "See all requests",
+      "skip": "Not interested",
+      "destination": "DESTINATION",
+      "destinationTbd": "Agreed with the driver",
+      "routeLabel": "ROUTE",
+      "routeValue": "{{miles}} mi · about {{minutes}} min",
+      "routeMiles": "{{miles}} mi",
+      "truckValue": "Recommended tow truck: {{truck}}",
+      "emptyOffline": "We won't notify you about new requests until you're available."
+    },
+    "goToDashboard": "Go to dashboard",
+    "readyToTow": "Ready to tow",
+    "summaryRequests_one": "{{count}} new request",
+    "summaryRequests_other": "{{count}} new requests",
+    "summaryTows_one": "{{count}} active tow",
+    "summaryTows_other": "{{count}} active tows",
+    "goOnline": {
+      "offlineTitle": "You're offline",
+      "busyTitle": "You're busy",
+      "message": "You won't get new tow requests. Go online to start working.",
+      "action": "Go online"
+    },
+    "availabilityTitle": "Tow availability",
+    "live": "LIVE",
+    "nudge": {
+      "offlineLabel": "OFFLINE",
+      "goAvailable": "Go available to start receiving tow requests.",
+      "goAvailableCta": "Go available",
+      "liveLabel": "LIVE",
+      "lookout": "On the lookout for tow requests near you.",
+      "requests_one": "{{count}} tow request is waiting for a quote.",
+      "requests_other": "{{count}} tow requests are waiting for a quote."
+    },
+    "stats": {
+      "title": "Your tows",
+      "open": "Open requests",
+      "active": "Active",
+      "done": "Completed"
+    },
+    "recent": {
+      "title": "Recent tows",
+      "seeAll": "See all"
+    },
+    "tab": {
+      "title": "Take your next tow",
+      "subtitle": "Open tow requests you can quote.",
+      "badge": "OPEN TOW REQUESTS",
+      "searchPlaceholder": "Search by vehicle or area",
+      "sortTitle": "Order",
+      "sort": {
+        "newest": "Newest first",
+        "closest": "Closest first"
+      }
+    },
+    "progress": {
+      "title": "Finish your setup",
+      "steps": "{{done}} of {{total}} steps done",
+      "sub": "You can already look at requests; to quote you need it complete.",
+      "cta": "Continue setup"
+    },
+    "coverage": {
+      "title": "Your coverage",
+      "base": "OPERATING BASE",
+      "reach": "REACH",
+      "radius": "Requests within {{miles}} miles of where you are",
+      "noBase": "Add your operating base so requests near it find you.",
+      "edit": "Edit base",
+      "add": "Add base"
+    },
+    "coach": {
+      "title": "Tips for more tows",
+      "available": {
+        "title": "Stay Available when you can roll",
+        "body": "New tow requests only reach you while you are Available."
+      },
+      "documents": {
+        "title": "Keep your papers up to date",
+        "body": "An expired insurance stops you from quoting. We warn you before it lapses."
+      },
+      "pickup": {
+        "title": "Read the whole request before quoting",
+        "body": "Destination, vehicle condition and distance are on every card: quote the real job."
+      },
+      "photos": {
+        "title": "Photograph the vehicle at pickup",
+        "body": "A photo before and after protects you if the owner disputes the job."
+      },
+      "base": {
+        "title": "Keep your base current",
+        "body": "If you move, update it so requests match where you really are."
+      }
+    }
+  },
   "towingOnboarding": {
     "title": "Tow provider setup",
+    "verifiedOn": "Verified on {{date}}",
+    "base": {
+      "needsBusiness": "Add your business first: the base belongs to it.",
+      "complete": "Your operating base is saved. You can change it here.",
+      "areaTitle": "Service area",
+      "areaLook": "Show me tow requests within",
+      "areaHint": "You will only see requests within this distance of where you are. The maximum is 100 miles."
+    },
     "eyebrow": "TOW PROVIDER",
     "loadFailed": "We could not load part of your setup. What you see may be incomplete.",
     "retry": "Try again",
@@ -6076,7 +6295,7 @@
       "submitted_for_review": "Our team is reviewing your information. We will notify you when it is done.",
       "compliance_verified": "Your identity and insurance are verified. Receiving requests opens in a later phase."
     },
-      "steps": {
+    "steps": {
       "identity": {
         "title": "Verify your identity",
         "sub": "A quick photo check of your ID."
@@ -6095,7 +6314,7 @@
       },
       "base": {
         "title": "Operating base",
-        "sub": "Where your trucks are based."
+        "sub": "Where your tow trucks are based."
       },
       "payout": {
         "title": "Payout account",
@@ -6127,27 +6346,179 @@
       "legalNameHint": "As it appears on your tax records. Optional.",
       "contactName": "Contact person",
       "contactPhone": "Contact phone",
-      "complete": "Your business and its operating base are saved. To change them, contact support.",
+      "complete": "Your business is saved. You can change it here.",
       "baseTitle": "Operating base",
-      "baseHint": "The address where your trucks are based.",
+      "baseHint": "The address where your tow trucks are based.",
       "baseAddress": "Address",
+      "baseName": "Base name",
+      "basePhone": "Base phone",
       "save": "Save and continue",
+      "saveChanges": "Save changes",
       "saveFailedTitle": "We could not save it",
       "saveFailed": "Check the data and try again."
     },
     "insurance": {
       "title": "Insurance",
       "intro": "Enter your commercial policy. Our team verifies it; you do not need to upload anything now.",
+      "introUpload": "Upload your commercial policy and check its details. Our team verifies it.",
+      "policyFile": "Insurance policy",
+      "policyFileNote": "We read your policy details from this file. Our team verifies it before it counts.",
       "insuredName": "Insured name",
       "carrierName": "Insurance company",
       "policyNumber": "Policy number",
-      "effectiveDate": "Starts (YYYY-MM-DD)",
-      "expirationDate": "Expires (YYYY-MM-DD)",
+      "effectiveDate": "Policy starts",
+      "expirationDate": "Policy expires",
       "save": "Save policy",
       "invalidDates": "Use the format YYYY-MM-DD, and an expiry after the start.",
       "saveFailedTitle": "We could not save it",
-      "saveFailed": "Check the data and try again."
+      "saveFailed": "Check the data and try again.",
+      "saveForbidden": "Saving the policy from the app is not available for your account yet. Please contact support."
     },
     "enrolled": "You are now registered as a tow provider."
+  },
+  "trucks": {
+    "badge": "TOW TRUCKS",
+    "listBadge": "TOW TRUCK MANAGEMENT",
+    "addTruck": "Add Tow Truck",
+    "addFirst": "Add First Tow Truck",
+    "noTrucks": "No tow trucks registered",
+    "addTitle": "Add a tow truck",
+    "editTitle": "Edit tow truck",
+    "addSubtitle": "Start with the VIN: it fills in the chassis. Then add the towing equipment.",
+    "saveTruck": "Save tow truck",
+    "unit": "Unit {{unit}}",
+    "loadError": "We could not load your tow trucks.",
+    "retry": "Try again",
+    "needBusinessTitle": "Set up your business first",
+    "needBusinessBody": "Tow trucks belong to your tow business. Add it in the provider setup and come back.",
+    "needBusinessButton": "Go to setup",
+    "deleteTitle": "Remove this tow truck?",
+    "deleteMessage": "{{truck}} will be removed from your business.",
+    "cancel": "Cancel",
+    "delete": "Remove",
+    "deleteErrorTitle": "We could not remove it",
+    "deleteErrorMessage": "Please try again in a moment.",
+    "emptyTitle": "No tow trucks yet",
+    "emptyBody": "Add the tow trucks your business sends out.",
+    "status": {
+      "active": "Active",
+      "maintenance": "In maintenance",
+      "out_of_service": "Out of service"
+    },
+    "mechanism": {
+      "flatbed": "Flatbed / Rollback",
+      "wheel_lift": "Wheel lift",
+      "integrated_wrecker": "Integrated / Wrecker",
+      "rotator": "Rotator",
+      "other_specialized": "Other specialized"
+    },
+    "tonnage": {
+      "light": "Light duty",
+      "medium": "Medium duty",
+      "heavy": "Heavy duty"
+    },
+    "equipment": {
+      "hasWinch": "Winch",
+      "hasAirCushions": "Air cushions",
+      "hasSkates": "Skates",
+      "hasSoftStraps": "Soft straps",
+      "hasDollies": "Dollies",
+      "hasLowClearanceKit": "Low-clearance kit",
+      "hasEvSafetyKit": "EV safety kit"
+    },
+    "form": {
+      "saveHint": "Enter the VIN to save your tow truck.",
+      "sections": {
+        "info": "Tow truck data",
+        "infoSub": "Make, plate, unit and status",
+        "equipment": "Towing equipment",
+        "equipmentSub": "Mechanisms and service class",
+        "accessories": "Accessories",
+        "accessoriesSub": "What the tow truck carries",
+        "capacity": "Capacities",
+        "capacitySub": "Certified by the manufacturer",
+        "chassis": "Chassis",
+        "chassisSub": "Engine, weight and drivetrain",
+        "chassisFromVin": "Filled in from the VIN"
+      },
+      "make": "Make",
+      "model": "Model",
+      "year": "Year",
+      "trim": "Trim",
+      "plate": "License plate",
+      "plateState": "State",
+      "unit": "Unit number",
+      "color": "Color",
+      "status": "Status",
+      "mileage": "Mileage",
+      "mechanisms": "Mechanisms",
+      "mechanismsHelp": "A tow truck can have several, like a flatbed with a wheel lift.",
+      "other": "Describe the equipment",
+      "otherPlaceholder": "Low-clearance carrier, Landoll…",
+      "tonnage": "Service class",
+      "eqManufacturer": "Body manufacturer",
+      "eqModel": "Body model",
+      "serial": "Serial number",
+      "certified": "Certified capacity (lb)",
+      "flatbedPayload": "Flatbed payload (lb)",
+      "wheelLiftCap": "Wheel-lift capacity (lb)",
+      "winchCap": "Winch capacity (lb)",
+      "auxNotes": "Equipment notes",
+      "auxNotesPlaceholder": "Anything else the equipment can do",
+      "gvwr": "GVWR",
+      "bodyClass": "Body class",
+      "fuel": "Fuel",
+      "driveType": "Drive",
+      "transmission": "Transmission",
+      "cylinders": "Cylinders",
+      "displacement": "Displacement (L)",
+      "hp": "Horsepower",
+      "errors": {
+        "required": "Required",
+        "vinLength": "The VIN has 17 characters",
+        "year": "Enter a valid year",
+        "plateState": "Two letters, like FL",
+        "number": "Enter a valid number",
+        "mechanism": "Pick at least one mechanism",
+        "tonnage": "Pick a service class"
+      },
+      "duplicate": {
+        "vinTitle": "This tow truck is already in your business",
+        "vinMessage": "There is already a tow truck with this VIN.",
+        "plateTitle": "This plate is already in your business",
+        "plateMessage": "There is already a tow truck with this license plate."
+      },
+      "saveErrorTitle": "We could not save the tow truck",
+      "saveErrorMessage": "Check the data and try again.",
+      "saveForbidden": "Saving tow trucks from the app is not available for your account yet. Please contact support.",
+      "saveConflict": "The server rejected the change because the VIN, make or model of a saved tow truck cannot be changed."
+    },
+    "listTitle_one": "My tow truck",
+    "listTitle_other": "My tow trucks",
+    "listSubtitle_one": "Register and manage your tow truck so quotes match each request",
+    "listSubtitle_other": "Register and manage your tow trucks so quotes match each request",
+    "empty": {
+      "title": "Add your first tow truck",
+      "body": "Your fleet starts here. Add each tow truck once and keep its equipment up to date.",
+      "tipsTitle": "Before you start",
+      "tips": {
+        "vin": {
+          "title": "Have the VIN at hand",
+          "body": "Scan it from the door jamb or type it. It fills in the make, model, year and chassis for you."
+        },
+        "mechanisms": {
+          "title": "Know your equipment",
+          "body": "Flatbed, wheel lift, wrecker or rotator. Requests show the recommended tow truck, so you can tell if yours fits."
+        },
+        "capacities": {
+          "title": "Certified capacities",
+          "body": "Payload and winch ratings are optional for now; add them later by editing the tow truck."
+        },
+        "plate": {
+          "title": "Plate and unit number",
+          "body": "Each tow truck needs its license plate. A unit number tells similar tow trucks apart."
+        }
+      }
+    }
   }
 }

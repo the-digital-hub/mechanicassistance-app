@@ -45,6 +45,7 @@ import {
 } from '@/lib/scheduled/draft';
 import { appAlert } from '@/lib/ui/appAlert';
 import { vehicleLine } from '@/components/ui/VehicleTitle';
+import { asAppRole } from '@/lib/roles/activeRole';
 
 const STEP_KEYS = ['vehicle', 'services', 'location', 'availability', 'review'] as const;
 
@@ -190,7 +191,7 @@ export default function ScheduledRequestScreen() {
         };
     }, [i18n.language]);
 
-    const addresses = addressesForRole(user?.addresses, user?.role);
+    const addresses = addressesForRole(user?.addresses, asAppRole(user?.role));
 
     // Selected services, with their English base names (what mechanics read) and the app-language names.
     const allServices = useMemo(() => categories.flatMap((c) => c.services), [categories]);

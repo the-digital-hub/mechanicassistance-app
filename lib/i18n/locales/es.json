@@ -105,6 +105,7 @@
     "subtitle": "Gestioná tu información personal, vehículos y configuración de la app.",
     "roleMechanic": "Mecánico",
     "roleOwner": "Dueño de vehículo",
+    "roleTowing": "Proveedor de grúa",
     "availability": {
       "heading": "Disponible para brindar servicios",
       "available": "Disponible",
@@ -119,6 +120,7 @@
     },
     "menu": {
       "personalInfo": "Información personal",
+      "towingSetup": "Alta de proveedor de grúa",
       "addresses": "Mis Direcciones",
       "vehicles": "Mis Vehículos",
       "ase": "Certificaciones ASE",
@@ -140,7 +142,8 @@
       "vehiclesOne": "Mi Vehículo",
       "savedAddressesOne": "Dirección guardada",
       "identity": "Verificación de identidad",
-      "jobs": "Bolsa de trabajo"
+      "jobs": "Bolsa de trabajo",
+      "trucks": "Mis grúas"
     },
     "reviews": {
       "titleMechanic": "Lo que dicen los clientes",
@@ -252,8 +255,11 @@
       "verify": "Verificar",
       "missing": "Falta",
       "pay": "Pagar",
-      "update": "Actualizar"
-    }
+      "update": "Actualizar",
+      "finish": "Completar",
+      "inReview": "En revisión"
+    },
+    "operatedBy": "Operada por {{name}}"
   },
   "assistanceCard": {
     "headerAccident": "ASISTENCIA POR ACCIDENTE",
@@ -1293,7 +1299,8 @@
       "completed": "Completadas",
       "cancelled": "Canceladas",
       "quotes": "Presupuestos en espera",
-      "viewPast": "Ver asistencias pasadas"
+      "viewPast": "Ver asistencias pasadas",
+      "bodyTow": "Cuando un dueño acepte una de tus cotizaciones, la grúa aparece acá."
     },
     "list": {
       "badge": "TUS SOLICITUDES",
@@ -1367,7 +1374,7 @@
           "scheduled": "Asistencia agendada",
           "videocall": "Asistencia por videollamada",
           "witness": "Asistencia por accidente",
-        "towing": "Grúa"
+          "towing": "Grúa"
         },
         "title": {
           "pending": "Pendiente – Pendiente",
@@ -1940,20 +1947,20 @@
         "skuPh": "N.º de pieza (opcional)",
         "skuLabel": "Número de pieza de {{part}}",
         "finder": {
-            "find": "Buscar n.º de pieza",
-            "loading": "Buscando…",
-            "again": "Buscar de nuevo",
-            "none": "No se encontró número de pieza para este vehículo. Escribilo si lo tenés.",
-            "error": "No se pudo buscar ahora. Escribí el número de pieza.",
-            "use": "Usar",
-            "prev": "Anteriores",
-            "next": "Siguientes",
-            "range": "{{from}}–{{to}} de {{total}}",
-            "noNumber": "Sin número de pieza",
-            "fit_confirmed": "Calza con este vehículo",
-            "fit_likely": "Probablemente calza",
-            "fit_unknown": "Compatibilidad sin verificar",
-            "check": "Verificá el número de pieza en el mostrador antes de comprar."
+          "find": "Buscar n.º de pieza",
+          "loading": "Buscando…",
+          "again": "Buscar de nuevo",
+          "none": "No se encontró número de pieza para este vehículo. Escribilo si lo tenés.",
+          "error": "No se pudo buscar ahora. Escribí el número de pieza.",
+          "use": "Usar",
+          "prev": "Anteriores",
+          "next": "Siguientes",
+          "range": "{{from}}–{{to}} de {{total}}",
+          "noNumber": "Sin número de pieza",
+          "fit_confirmed": "Calza con este vehículo",
+          "fit_likely": "Probablemente calza",
+          "fit_unknown": "Compatibilidad sin verificar",
+          "check": "Verificá el número de pieza en el mostrador antes de comprar."
         },
         "removePart": "Quitar {{part}}",
         "addCustom": "Agregar \"{{text}}\"",
@@ -1961,17 +1968,17 @@
         "jobHere": "Dirección del trabajo",
         "pickOnMap": "Tocá una tienda en el mapa",
         "filter": {
-            "title": "Mostrar tiendas",
-            "viewTitle": "Vista",
-            "list": "Lista",
-            "map": "Mapa",
-            "sortTitle": "Orden",
-            "closest": "Más cercanas primero",
-            "openFirst": "Abiertas primero, luego A–Z",
-            "showTitle": "Mostrar",
-            "all": "Todas las tiendas",
-            "onlyOpen": "Solo abiertas ahora",
-            "noneOpen": "No hay tiendas abiertas ahora. Cambiá el filtro para verlas todas."
+          "title": "Mostrar tiendas",
+          "viewTitle": "Vista",
+          "list": "Lista",
+          "map": "Mapa",
+          "sortTitle": "Orden",
+          "closest": "Más cercanas primero",
+          "openFirst": "Abiertas primero, luego A–Z",
+          "showTitle": "Mostrar",
+          "all": "Todas las tiendas",
+          "onlyOpen": "Solo abiertas ahora",
+          "noneOpen": "No hay tiendas abiertas ahora. Cambiá el filtro para verlas todas."
         },
         "changeStore": "Cambiar tienda",
         "storeNamePh": "Nombre de la tienda",
@@ -2023,9 +2030,9 @@
         "waitingSent": "Lo que enviaste",
         "waitingTip": "Si el dueño tarda en responder, podés llamarlo desde la asistencia. Para cambiar la lista o la tienda, tocá Editar la lista: se retira el pedido y lo enviás de nuevo.",
         "waitingStepSent": "Enviado",
-    "waitingStepReview": "El dueño revisa",
-    "waitingStepBuy": "Vos comprás",
-    "waitingEdit": "Editar la lista",
+        "waitingStepReview": "El dueño revisa",
+        "waitingStepBuy": "Vos comprás",
+        "waitingEdit": "Editar la lista",
         "approved": "Ya podés comprar los repuestos",
         "approvedSub": "Andá a comprarlos. Cuando vuelvas, seguí con el trabajo.",
         "openInMaps": "Abrir en Google Maps",
@@ -2044,7 +2051,7 @@
         "storeSearchGoogle": "Buscarla en Google",
         "listChanged": "Cambiaste la lista. Buscá de nuevo para ver las tiendas que la venden.",
         "searchAgain": "Buscar de nuevo",
-        "approvedPayment":"El dueño del vehículo los aprobó y el pago está liberado. Los pagás en la tienda y lo recuperás en el pago final.",
+        "approvedPayment": "El dueño del vehículo los aprobó y el pago está liberado. Los pagás en la tienda y lo recuperás en el pago final.",
         "goEyebrow": "Repuestos aprobados",
         "partsToBuy": "Repuestos a comprar",
         "confirm": "Salir a buscar los repuestos",
@@ -2618,7 +2625,7 @@
         "pickup": "Retiro",
         "destination": "Destino",
         "destinationTbd": "Se acuerda con el conductor",
-        "truckType": "Camión recomendado",
+        "truckType": "Grúa recomendada",
         "route": "Recorrido",
         "routeValue": "{{miles}} mi · unos {{minutes}} min",
         "posted": "Publicado",
@@ -4104,6 +4111,7 @@
       "insurance": "Seguro liability",
       "businessLicense": "Licencia comercial / local",
       "uploadButton": "Subir archivo",
+      "takePhoto": "Sacar una foto",
       "dropzone": "Un PDF o JPG del documento",
       "replace": "Tocá para reemplazar",
       "uploading": "Subiendo…",
@@ -4118,6 +4126,7 @@
       "errorTooLarge": "El archivo pesa {{size}} MB. El máximo es {{max}} MB.",
       "errorType": "Solo se aceptan archivos PDF o imágenes.",
       "errorUpload": "No se pudo subir el documento. Intentá de nuevo.",
+      "errorCamera": "Permití el acceso a la cámara para sacarle una foto al documento.",
       "profileTitle": "Documentación legal",
       "profileSubtitle": "Subí tu seguro de responsabilidad y tu licencia comercial en PDF o foto. Los revisamos, y podés reemplazarlos cuando quieras.",
       "profileEmpty": "Todavía no subiste ningún documento.",
@@ -4223,6 +4232,7 @@
       "wallet": "Billetera, métodos de pago e historial de servicios",
       "support": "Perfil, preferencias y soporte de tu cuenta",
       "requests": "Pedidos de asistencia, seguimiento en vivo y videollamadas",
+      "quote": "Cotizá todos los pedidos de grúa: inmediatos y programados",
       "apply": "Postulate a todos los pedidos: inmediatos, programados y videollamadas",
       "perks": "Accesos y promociones exclusivas por ser parte de la comunidad"
     },
@@ -4530,6 +4540,14 @@
       "activity": "Actividad",
       "payouts": "Pagos",
       "cards": "Tarjetas"
+    },
+    "role": {
+      "towing": "Grúa",
+      "technician": "Mecánico",
+      "all": "Todo",
+      "capped": "Los totales cubren tus últimos 200 pagos.",
+      "unmatched_one": "{{count}} pago no pudo asociarse a un pedido, así que solo aparece en Todo.",
+      "unmatched_other": "{{count}} pagos no pudieron asociarse a un pedido, así que solo aparecen en Todo."
     }
   },
   "chat": {
@@ -4589,9 +4607,20 @@
     "checking": "Consultando...",
     "approvedTitle": "Tu identidad está verificada",
     "approvedBody": "Listo. Ya podés pedir asistencia y usar todas las funciones.",
+    "detailsTitle": "Detalles de la verificación",
+    "detailsVerifiedOn": "Verificada el",
+    "detailsNameOnId": "Nombre en tu documento",
+    "detailsAccountName": "Nombre de la cuenta",
+    "detailsPhone": "Teléfono",
+    "detailsEmail": "Correo",
+    "detailsFaceMatch": "Coincidencia facial",
+    "detailsMethod": "Método",
+    "detailsMethodValue": "Documento de identidad y selfie",
+    "detailsNotice": "Aviso",
     "continueButton": "Continuar",
     "requiredToOffer": "Verificá tu identidad para tomar trabajos.",
     "screenBadge": "VERIFICACIÓN",
+    "headerTitle": "Verificación de identidad",
     "notNow": "Ahora no"
   },
   "vault": {
@@ -5024,7 +5053,6 @@
       "modeShop": "Taller",
       "modeShopSub": "Llevás tu vehículo a un taller de tu zona. Los talleres cercanos te envían cotizaciones.",
       "yourChoice": "TU ELECCIÓN",
-      "change": "Cambiar",
       "searchNear": "BUSCAR TALLERES CERCA DE",
       "radius": "RADIO DE BÚSQUEDA",
       "radiusLook": "Buscar talleres a menos de",
@@ -5917,24 +5945,24 @@
       "within": "Distancia",
       "all": "Todos",
       "anyDistance": "Cualquier distancia",
-    "when": "Comienza",
-    "anyTime": "Cualquier fecha",
-    "when_today": "Hoy",
-    "when_week": "Próximos 7 días",
-    "when_month": "Próximos 30 días",
-    "specialty": "Especialidad",
-    "experience": "Experiencia",
-    "noExperience": "No piden",
-    "upToYears_one": "Hasta {{count}} año",
-    "upToYears_other": "Hasta {{count}} años",
-    "certs": "Certificaciones",
-    "noCerts": "Sin requisito",
-    "application": "Tu postulación",
-    "interest": "Interés",
-    "active": "Activas",
-    "dismissed": "Descartadas",
-    "notApplied": "Sin postular",
-    "appliedTo": "Ya postulé",
+      "when": "Comienza",
+      "anyTime": "Cualquier fecha",
+      "when_today": "Hoy",
+      "when_week": "Próximos 7 días",
+      "when_month": "Próximos 30 días",
+      "specialty": "Especialidad",
+      "experience": "Experiencia",
+      "noExperience": "No piden",
+      "upToYears_one": "Hasta {{count}} año",
+      "upToYears_other": "Hasta {{count}} años",
+      "certs": "Certificaciones",
+      "noCerts": "Sin requisito",
+      "application": "Tu postulación",
+      "interest": "Interés",
+      "active": "Activas",
+      "dismissed": "Descartadas",
+      "notApplied": "Sin postular",
+      "appliedTo": "Ya postulé",
       "by_hour": "Por hora",
       "by_day": "Por día",
       "miles_one": "{{count}} milla",
@@ -6057,8 +6085,199 @@
     "redirected": "Visita cerrada",
     "step": "Paso %1$d de %2$d"
   },
+  "towingDashboard": {
+    "title": "Panel de grúa",
+    "headline": "Tu negocio de grúa",
+    "sub": "Indicá tu disponibilidad y mirá los pedidos de grúa cerca tuyo.",
+    "account": "Tu cuenta",
+    "viewSetup": "Ver el alta",
+    "tips": {
+      "label": "PENDIENTE",
+      "identity": {
+        "title": "Verificá tu identidad",
+        "sub": "Necesitás una identidad verificada para cotizar.",
+        "cta": "Verificar"
+      },
+      "business": {
+        "title": "Cargá tu negocio",
+        "sub": "Los datos de tu empresa le dicen al dueño quién va.",
+        "cta": "Cargar"
+      },
+      "base": {
+        "title": "Cargá tu base de operación",
+        "sub": "Define qué pedidos te llegan.",
+        "cta": "Cargar"
+      },
+      "insurance": {
+        "title": "Subí tu póliza de seguro",
+        "sub": "Sin ella no podés cotizar.",
+        "cta": "Subir"
+      },
+      "insuranceFix": {
+        "title": "Reemplazá tu seguro",
+        "sub": "Fue rechazado o venció. Reemplazalo para seguir cotizando.",
+        "cta": "Reemplazar"
+      },
+      "insuranceWait": {
+        "title": "Tu seguro está en revisión",
+        "sub": "Vas a poder cotizar cuando quede verificado.",
+        "cta": "Ver estado"
+      },
+      "insuranceExpiring": {
+        "title": "Tu seguro vence pronto",
+        "sub": "Renovalo para seguir cotizando.",
+        "cta": "Renovar"
+      },
+      "submit": {
+        "title": "Enviá tu solicitud",
+        "sub": "Todo está listo: enviala a revisión.",
+        "cta": "Revisar y enviar"
+      }
+    },
+    "availability": {
+      "label": "DISPONIBILIDAD",
+      "available": "Disponible",
+      "busy": "Ocupado",
+      "offline": "Fuera de línea",
+      "hint": "Solo mientras estás Disponible recibís pedidos de grúa nuevos. Es independiente de cualquier disponibilidad como técnico.",
+      "errorTitle": "No pudimos cambiarla",
+      "errorRole": "Tu cuenta todavía no tiene activo el rol de proveedor de grúa. Terminá el alta y probá de nuevo.",
+      "errorSuspended": "Tu cuenta está suspendida, así que no puede pasar a Disponible.",
+      "errorFailed": "Algo salió mal. Probá de nuevo."
+    },
+    "requests": {
+      "label": "PEDIDOS ABIERTOS",
+      "empty": "No hay pedidos abiertos por ahora",
+      "emptySub": "Los pedidos de grúa nuevos cerca tuyo aparecen acá apenas se publican.",
+      "loadFailed": "No pudimos cargar los pedidos.",
+      "retry": "Tocá para reintentar.",
+      "away": "A {{distance}}",
+      "unknownVehicle": "Vehículo sin datos",
+      "own": "Tu pedido",
+      "blockedTitle": "Todavía no podés cotizar",
+      "blockedIntro": "Antes de cotizar:",
+      "blockedFinish": "Completar el alta",
+      "blockedClose": "Ahora no",
+      "quote": {
+        "title": "Tu cotización",
+        "sub": "Poné el total que vas a cobrar y cuándo podés llegar. El dueño compara las cotizaciones antes de elegir.",
+        "priceLabel": "PRECIO TOTAL (USD)",
+        "etaLabel": "¿CUÁNDO PODÉS LLEGAR?",
+        "send": "Enviar cotización",
+        "own": "Este es tu propio pedido. No lo podés cotizar.",
+        "rowPrice": "Precio",
+        "rowEta": "Llegada",
+        "forbidden": "Cotizar desde la app todavía no está disponible para tu cuenta. Escribinos a soporte."
+      },
+      "newTitle": "Solicitudes nuevas",
+      "waitingCaption_one": "{{count}} pedido esperando una cotización",
+      "waitingCaption_other": "{{count}} pedidos esperando una cotización",
+      "kind": "Grúa",
+      "pickup": "RETIRO",
+      "distanceLabel": "DISTANCIA",
+      "seeAll": "Ver todos los pedidos",
+      "skip": "No me interesa",
+      "destination": "DESTINO",
+      "destinationTbd": "Se acuerda con el conductor",
+      "routeLabel": "RECORRIDO",
+      "routeValue": "{{miles}} mi · unos {{minutes}} min",
+      "routeMiles": "{{miles}} mi",
+      "truckValue": "Grúa recomendada: {{truck}}",
+      "emptyOffline": "No te avisaremos de pedidos nuevos hasta que estés disponible."
+    },
+    "goToDashboard": "Ir al panel",
+    "readyToTow": "Listo para remolcar",
+    "summaryRequests_one": "{{count}} solicitud nueva",
+    "summaryRequests_other": "{{count}} solicitudes nuevas",
+    "summaryTows_one": "{{count}} grúa activa",
+    "summaryTows_other": "{{count}} grúas activas",
+    "goOnline": {
+      "offlineTitle": "Estás sin conexión",
+      "busyTitle": "Estás ocupado",
+      "message": "No vas a recibir pedidos de grúa. Conectate para empezar a trabajar.",
+      "action": "Conectarme"
+    },
+    "availabilityTitle": "Disponibilidad de grúa",
+    "live": "EN VIVO",
+    "nudge": {
+      "offlineLabel": "SIN CONEXIÓN",
+      "goAvailable": "Pasá a disponible para empezar a recibir pedidos de grúa.",
+      "goAvailableCta": "Pasar a disponible",
+      "liveLabel": "EN VIVO",
+      "lookout": "Atento a pedidos de grúa cerca tuyo.",
+      "requests_one": "{{count}} pedido de grúa espera una cotización.",
+      "requests_other": "{{count}} pedidos de grúa esperan una cotización."
+    },
+    "stats": {
+      "title": "Tus grúas",
+      "open": "Pedidos abiertos",
+      "active": "Activas",
+      "done": "Completadas"
+    },
+    "recent": {
+      "title": "Grúas recientes",
+      "seeAll": "Ver todas"
+    },
+    "tab": {
+      "title": "Tomá tu próxima grúa",
+      "subtitle": "Pedidos de grúa abiertos que podés cotizar.",
+      "badge": "PEDIDOS DE GRÚA ABIERTOS",
+      "searchPlaceholder": "Buscá por vehículo o zona",
+      "sortTitle": "Ordenar",
+      "sort": {
+        "newest": "Más nuevos primero",
+        "closest": "Más cercanos primero"
+      }
+    },
+    "progress": {
+      "title": "Terminá tu alta",
+      "steps": "{{done}} de {{total}} pasos listos",
+      "sub": "Ya podés mirar pedidos; para cotizar necesitás completarla.",
+      "cta": "Continuar el alta"
+    },
+    "coverage": {
+      "title": "Tu cobertura",
+      "base": "BASE DE OPERACIÓN",
+      "reach": "ALCANCE",
+      "radius": "Pedidos a menos de {{miles}} millas de donde estás",
+      "noBase": "Cargá tu base de operación para que te encuentren los pedidos cercanos.",
+      "edit": "Editar base",
+      "add": "Cargar base"
+    },
+    "coach": {
+      "title": "Consejos para más grúas",
+      "available": {
+        "title": "Estate disponible cuando puedas salir",
+        "body": "Los pedidos nuevos solo te llegan mientras estás disponible."
+      },
+      "documents": {
+        "title": "Mantené tus papeles al día",
+        "body": "Un seguro vencido te impide cotizar. Te avisamos antes de que venza."
+      },
+      "pickup": {
+        "title": "Leé todo el pedido antes de cotizar",
+        "body": "El destino, el estado del vehículo y la distancia están en cada tarjeta: cotizá el trabajo real."
+      },
+      "photos": {
+        "title": "Fotografiá el vehículo al retirarlo",
+        "body": "Una foto antes y otra después te respalda si el dueño disputa el trabajo."
+      },
+      "base": {
+        "title": "Mantené tu base al día",
+        "body": "Si te mudás, actualizala para que los pedidos coincidan con donde estás."
+      }
+    }
+  },
   "towingOnboarding": {
     "title": "Alta de proveedor de grúa",
+    "verifiedOn": "Verificada el {{date}}",
+    "base": {
+      "needsBusiness": "Primero cargá tu negocio: la base pertenece a él.",
+      "complete": "Tu base de operaciones está guardada. Podés cambiarla acá.",
+      "areaTitle": "Zona de servicio",
+      "areaLook": "Mostrame pedidos de grúa a menos de",
+      "areaHint": "Solo vas a ver pedidos dentro de esta distancia de donde estás. El máximo es de 100 millas."
+    },
     "eyebrow": "PROVEEDOR DE GRÚA",
     "loadFailed": "No pudimos cargar una parte de tu alta. Lo que ves puede estar incompleto.",
     "retry": "Reintentar",
@@ -6076,7 +6295,7 @@
       "submitted_for_review": "Nuestro equipo está revisando tu información. Te avisamos cuando termine.",
       "compliance_verified": "Tu identidad y tu seguro están verificados. Recibir pedidos se habilita en una próxima etapa."
     },
-      "steps": {
+    "steps": {
       "identity": {
         "title": "Verificá tu identidad",
         "sub": "Una verificación rápida con foto de tu documento."
@@ -6095,7 +6314,7 @@
       },
       "base": {
         "title": "Base de operación",
-        "sub": "Dónde están tus camiones."
+        "sub": "Dónde están tus grúas."
       },
       "payout": {
         "title": "Cuenta de cobro",
@@ -6127,27 +6346,179 @@
       "legalNameHint": "Como figura en tus registros fiscales. Opcional.",
       "contactName": "Persona de contacto",
       "contactPhone": "Teléfono de contacto",
-      "complete": "Tu negocio y su base de operación están guardados. Para cambiarlos, escribí a soporte.",
+      "complete": "Tu negocio está guardado. Podés cambiarlo acá.",
       "baseTitle": "Base de operación",
-      "baseHint": "La dirección donde están tus camiones.",
+      "baseHint": "La dirección donde están tus grúas.",
       "baseAddress": "Dirección",
+      "baseName": "Nombre de la base",
+      "basePhone": "Teléfono de la base",
       "save": "Guardar y continuar",
+      "saveChanges": "Guardar cambios",
       "saveFailedTitle": "No pudimos guardarlo",
       "saveFailed": "Revisá los datos e intentá de nuevo."
     },
     "insurance": {
       "title": "Seguro",
       "intro": "Cargá tu póliza comercial. Nuestro equipo la verifica; por ahora no hace falta subir ningún archivo.",
+      "introUpload": "Subí tu póliza comercial y revisá sus datos. Nuestro equipo la verifica.",
+      "policyFile": "Póliza de seguro",
+      "policyFileNote": "Leemos los datos de tu póliza desde este archivo. Nuestro equipo la verifica antes de que cuente.",
       "insuredName": "Nombre del asegurado",
       "carrierName": "Compañía de seguros",
       "policyNumber": "Número de póliza",
-      "effectiveDate": "Inicio (AAAA-MM-DD)",
-      "expirationDate": "Vencimiento (AAAA-MM-DD)",
+      "effectiveDate": "La póliza empieza",
+      "expirationDate": "La póliza vence",
       "save": "Guardar póliza",
       "invalidDates": "Usá el formato AAAA-MM-DD, y un vencimiento posterior al inicio.",
       "saveFailedTitle": "No pudimos guardarla",
-      "saveFailed": "Revisá los datos e intentá de nuevo."
+      "saveFailed": "Revisá los datos e intentá de nuevo.",
+      "saveForbidden": "Todavía no se puede guardar la póliza desde la app con tu cuenta. Escribinos a soporte."
     },
     "enrolled": "Ya estás registrado como proveedor de grúa."
+  },
+  "trucks": {
+    "badge": "GRÚAS",
+    "listBadge": "GESTIÓN DE GRÚAS",
+    "addTruck": "Agregar grúa",
+    "addFirst": "Agregar primera grúa",
+    "noTrucks": "No hay grúas registradas",
+    "addTitle": "Agregar una grúa",
+    "editTitle": "Editar grúa",
+    "addSubtitle": "Empezá por el VIN: completa el chasis. Después agregá el equipo de remolque.",
+    "saveTruck": "Guardar grúa",
+    "unit": "Unidad {{unit}}",
+    "loadError": "No pudimos cargar tus grúas.",
+    "retry": "Reintentar",
+    "needBusinessTitle": "Primero cargá tu negocio",
+    "needBusinessBody": "Las grúas pertenecen a tu negocio de grúas. Agregalo en el alta de proveedor y volvé.",
+    "needBusinessButton": "Ir al alta",
+    "deleteTitle": "¿Quitar esta grúa?",
+    "deleteMessage": "{{truck}} se quitará de tu negocio.",
+    "cancel": "Cancelar",
+    "delete": "Quitar",
+    "deleteErrorTitle": "No pudimos quitarla",
+    "deleteErrorMessage": "Intentá de nuevo en un momento.",
+    "emptyTitle": "Todavía no hay grúas",
+    "emptyBody": "Agregá las grúas que envía tu negocio.",
+    "status": {
+      "active": "Activa",
+      "maintenance": "En mantenimiento",
+      "out_of_service": "Fuera de servicio"
+    },
+    "mechanism": {
+      "flatbed": "Plataforma / Rollback",
+      "wheel_lift": "Wheel lift",
+      "integrated_wrecker": "Integrada / Wrecker",
+      "rotator": "Giratoria (Rotator)",
+      "other_specialized": "Otro equipo especializado"
+    },
+    "tonnage": {
+      "light": "Servicio liviano",
+      "medium": "Servicio mediano",
+      "heavy": "Servicio pesado"
+    },
+    "equipment": {
+      "hasWinch": "Malacate",
+      "hasAirCushions": "Colchones de aire",
+      "hasSkates": "Patines (skates)",
+      "hasSoftStraps": "Eslingas blandas",
+      "hasDollies": "Dollies",
+      "hasLowClearanceKit": "Kit de baja altura",
+      "hasEvSafetyKit": "Kit de seguridad EV"
+    },
+    "form": {
+      "saveHint": "Ingresá el VIN para guardar tu grúa.",
+      "sections": {
+        "info": "Datos de la grúa",
+        "infoSub": "Marca, patente, unidad y estado",
+        "equipment": "Equipo de remolque",
+        "equipmentSub": "Mecanismos y clase de servicio",
+        "accessories": "Accesorios",
+        "accessoriesSub": "Lo que lleva la grúa",
+        "capacity": "Capacidades",
+        "capacitySub": "Certificadas por el fabricante",
+        "chassis": "Chasis",
+        "chassisSub": "Motor, peso y tracción",
+        "chassisFromVin": "Completado desde el VIN"
+      },
+      "make": "Marca",
+      "model": "Modelo",
+      "year": "Año",
+      "trim": "Versión",
+      "plate": "Patente",
+      "plateState": "Estado",
+      "unit": "Número de unidad",
+      "color": "Color",
+      "status": "Estado",
+      "mileage": "Kilometraje",
+      "mechanisms": "Mecanismos",
+      "mechanismsHelp": "Una grúa puede tener varios, como una plataforma con wheel lift.",
+      "other": "Describí el equipo",
+      "otherPlaceholder": "Unidad baja, Landoll…",
+      "tonnage": "Clase de servicio",
+      "eqManufacturer": "Fabricante de la carrocería",
+      "eqModel": "Modelo de la carrocería",
+      "serial": "Número de serie",
+      "certified": "Capacidad certificada (lb)",
+      "flatbedPayload": "Carga de la plataforma (lb)",
+      "wheelLiftCap": "Capacidad del wheel lift (lb)",
+      "winchCap": "Capacidad del malacate (lb)",
+      "auxNotes": "Notas del equipo",
+      "auxNotesPlaceholder": "Cualquier otra cosa que pueda hacer el equipo",
+      "gvwr": "GVWR",
+      "bodyClass": "Tipo de carrocería",
+      "fuel": "Combustible",
+      "driveType": "Tracción",
+      "transmission": "Transmisión",
+      "cylinders": "Cilindros",
+      "displacement": "Cilindrada (L)",
+      "hp": "Potencia (HP)",
+      "errors": {
+        "required": "Obligatorio",
+        "vinLength": "El VIN tiene 17 caracteres",
+        "year": "Ingresá un año válido",
+        "plateState": "Dos letras, como FL",
+        "number": "Ingresá un número válido",
+        "mechanism": "Elegí al menos un mecanismo",
+        "tonnage": "Elegí una clase de servicio"
+      },
+      "duplicate": {
+        "vinTitle": "Esta grúa ya está en tu negocio",
+        "vinMessage": "Ya hay una grúa con este VIN.",
+        "plateTitle": "Esta patente ya está en tu negocio",
+        "plateMessage": "Ya hay una grúa con esta patente."
+      },
+      "saveErrorTitle": "No pudimos guardar la grúa",
+      "saveErrorMessage": "Revisá los datos e intentá de nuevo.",
+      "saveForbidden": "Guardar grúas desde la app todavía no está disponible para tu cuenta. Escribinos a soporte.",
+      "saveConflict": "El servidor rechazó el cambio: el VIN, la marca o el modelo de una grúa guardada no se pueden cambiar."
+    },
+    "listTitle_one": "Mi grúa",
+    "listTitle_other": "Mis grúas",
+    "listSubtitle_one": "Registrá y gestioná tu grúa para que las cotizaciones coincidan con cada pedido",
+    "listSubtitle_other": "Registrá y gestioná tus grúas para que las cotizaciones coincidan con cada pedido",
+    "empty": {
+      "title": "Agregá tu primera grúa",
+      "body": "Tu flota empieza acá. Cargá cada grúa una vez y mantené su equipo al día.",
+      "tipsTitle": "Antes de empezar",
+      "tips": {
+        "vin": {
+          "title": "Tené el VIN a mano",
+          "body": "Escanealo desde el marco de la puerta o escribilo. Completa la marca, el modelo, el año y el chasis por vos."
+        },
+        "mechanisms": {
+          "title": "Conocé tu equipo",
+          "body": "Plataforma, wheel lift, wrecker o rotator. Los pedidos muestran la grúa recomendada, así sabés si la tuya encaja."
+        },
+        "capacities": {
+          "title": "Capacidades certificadas",
+          "body": "La carga y el malacate son opcionales por ahora; sumalos después editando la grúa."
+        },
+        "plate": {
+          "title": "Patente y número de unidad",
+          "body": "Cada grúa necesita su patente. El número de unidad distingue grúas parecidas."
+        }
+      }
+    }
   }
 }
