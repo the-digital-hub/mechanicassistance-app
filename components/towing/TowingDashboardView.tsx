@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { AlertTriangle, Briefcase, Building2, Camera, CheckCircle2, ChevronRight, Clock, FileCheck, FileText, Inbox, MapPin, Power, Radar, Route, Send, ShieldCheck, Truck } from 'lucide-react-native';
+import { AlertTriangle, Briefcase, Building2, Camera, CheckCircle2, ChevronRight, Clock, FileCheck, FileText, Inbox, MapPin, Power, Radar, Route, Send, ShieldCheck } from 'lucide-react-native';
+import { TowTruckIcon } from '@/components/icons/TowTruck';
 import type { LucideIcon } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +29,7 @@ import { useCollapsedSections } from '@/lib/towing/useCollapsedSections';
 import { useQuoteGate } from '@/lib/towing/useQuoteGate';
 import { useTowingAvailability } from '@/lib/towing/useTowingAvailability';
 import { useCoverageRadius } from '@/lib/towing/coverageRadius';
+import { isTowQuoteSent, towQuotesSent } from '@/lib/towing/myQuote';
 import { useTowingFeed } from '@/lib/towing/useTowingFeed';
 import { useTowingKpis } from '@/lib/towing/useTowingKpis';
 import { useTowingOnboarding } from '@/lib/towing/useTowingOnboarding';
@@ -109,7 +111,9 @@ export function TowingDashboardView() {
     }
 
     // Every open request is listed; the provider's own (they can be an owner too) carry a "Your request" tag.
-    const open = feed.items.filter((item) => !dismissed.ids.has(item.id));
+    // A request already quoted is not new: it counts under the quotes sent.
+    const open = feed.items.filter((item) => !dismissed.ids.has(item.id) && !isTowQuoteSent(item));
+    const quotesSent = towQuotesSent(feed.items).length;
     // Like the technician's feed: filter chips by kind (only when both exist) and, with several requests, a pager you swipe sideways.
     const kindOf = (item: { type?: string }): 'immediate' | 'scheduled' => (item.type === 'scheduled' ? 'scheduled' : 'immediate');
     const kinds = (['immediate', 'scheduled'] as const)
@@ -154,6 +158,7 @@ export function TowingDashboardView() {
     const pills = [
         underway.length > 0 ? { key: 'tows', Icon: Briefcase, text: t('towingDashboard.summaryTows', { count: underway.length }) } : null,
         open.length > 0 ? { key: 'requests', Icon: Inbox, text: t('towingDashboard.summaryRequests', { count: open.length }) } : null,
+        quotesSent > 0 ? { key: 'quotes', Icon: Send, text: t('towingDashboard.summaryQuotes', { count: quotesSent }) } : null,
     ].filter((x): x is { key: string; Icon: LucideIcon; text: string } => !!x);
     if (pills.length === 0 && attention.length === 0) pills.push({ key: 'clear', Icon: CheckCircle2, text: t('dashboard.mechanic.summaryEmpty') });
 
@@ -351,7 +356,7 @@ export function TowingDashboardView() {
                             jobs={countCompletedToday(appointments).toString()}
                             ratingLabel=""
                             rating="—"
-                            second={{ icon: <Truck size={18} color="#1E56E3" />, accent: '#1E56E3', label: t('towingDashboard.stats.done'), value: String(completed.length) }}
+                            second={{ icon: <TowTruckIcon size={18} color="#1E56E3" />, accent: '#1E56E3', label: t('towingDashboard.stats.done'), value: String(completed.length) }}
                         />
                     </Section>
                 </View>
@@ -445,7 +450,7 @@ export function TowingDashboardView() {
                                     sub: a.car || '',
                                     date: formatLocalDateTime(a.completedAt || a.date, i18n.language) || undefined,
                                     kicker: t('towingDashboard.requests.kind'),
-                                    icon: Truck,
+                                    icon: TowTruckIcon,
                                     onPress: () => router.push({ pathname: '/(tabs)/appointments/[id]', params: { id: a.id } }),
                                 }))}
                             />

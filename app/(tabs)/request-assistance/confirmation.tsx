@@ -1,6 +1,6 @@
 import { HeaderBell } from '@/components/HeaderBell';
 import { FONT } from '@/lib/ui/fonts';
-import { RequestSteps, stepEyebrow } from '@/components/ui/RequestSteps';
+import { stepEyebrow } from '@/components/ui/RequestSteps';
 import { ROUNDED_HEADER } from '@/lib/ui/header';
 import { CONFIRM_CTA, CONFIRM_GRADIENT, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { CardPickerModal } from '@/components/payments/CardPickerModal';
@@ -362,9 +362,8 @@ export default function ConfirmationScreen() {
             </View>
             <ScrollView
                 className="flex-1"
-                contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 24, gap: 14 }}
+                contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 30, paddingBottom: 24, gap: 14 }}
             >
-                    <RequestSteps type={params.type} step="confirm" gap={14} flush />
                 <View>
                     <View className="flex-row items-center justify-between" style={{ marginBottom: 16 }}>
                         <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>

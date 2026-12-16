@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Car, Clock, Flag, Gauge, Lock, Route, Truck } from 'lucide-react-native';
+import { Car, Clock, Flag, Gauge, Lock, Route } from 'lucide-react-native';
+import { TowTruckIcon } from '@/components/icons/TowTruck';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -37,7 +38,7 @@ export function TowingRequestCard({ item, own = false, onOpen, onDismiss }: { it
         <View className="bg-white rounded-3xl" style={CARD_SHADOW} testID={`towing-request-${item.id}`}>
             <View className="px-5 py-3.5 flex-row items-center border-b border-gray-100">
                 <View className="w-12 h-12 rounded-2xl items-center justify-center mr-4" style={{ backgroundColor: '#DBEAFE' }}>
-                    <Truck size={24} color="#0047AB" />
+                    <TowTruckIcon size={24} color="#0047AB" />
                 </View>
                 <View className="flex-1">
                     <View className="flex-row items-center gap-2">

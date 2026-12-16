@@ -31,7 +31,7 @@ import { goBackOr } from "@/lib/navigation/goBackOr";
 import { useTranslation } from "react-i18next";
 import { MechanicStatusSheet } from '@/components/profile/MechanicStatusSheet';
 import { mechanicStatusChip, mechanicStatusColor } from '@/lib/mechanicStatusUi';
-import { isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
+import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
 import { TOWING_OPERATION_ON } from '@/lib/towing/operation';
 import { useTowingAvailability } from '@/lib/towing/useTowingAvailability';
 import { appAlert } from '@/lib/ui/appAlert';
@@ -63,7 +63,7 @@ function BrandMark() {
 function MechanicStatusHeaderLeft() {
   const { user } = useUser();
   if (isTowProvider(user) && TOWING_OPERATION_ON) return <TowStatusBadge />;
-  return user?.role === "mechanic" && !isTowProvider(user) ? <MechanicStatusBadge /> : <BrandMark />;
+  return user?.role === "mechanic" && !isTowProvider(user) && !isLocksmithProvider(user) ? <MechanicStatusBadge /> : <BrandMark />;
 }
 
 /** The tow provider's availability chip, the technician's own: the same look and the same sheet, but it changes the tow availability (MA-719). */
@@ -143,7 +143,7 @@ function MechanicStatusBadge() {
   const { mechanicStatus, setMechanicStatus } = useMechanicStatus();
   const [showModal, setShowModal] = useState(false);
 
-  if (user?.role !== 'mechanic' || isTowProvider(user)) {
+  if (user?.role !== 'mechanic' || isTowProvider(user) || isLocksmithProvider(user)) {
     return null;
   }
 
@@ -630,6 +630,7 @@ export default function TabLayout() {
       />
       {/* The tow provider's setup and dashboard, and the identity check they open: each draws its own header and keeps the tab bar under it. */}
       <Tabs.Screen name="towing-onboarding" options={{ tabBarItemStyle: { display: "none" }, headerShown: false, sceneStyle: sceneNoHeader }} />
+      <Tabs.Screen name="locksmith-onboarding" options={{ tabBarItemStyle: { display: "none" }, headerShown: false, sceneStyle: sceneNoHeader }} />
       <Tabs.Screen name="towing-dashboard" options={{ tabBarItemStyle: { display: "none" }, headerShown: false, sceneStyle: sceneNoHeader }} />
       <Tabs.Screen name="verify-identity" options={{ tabBarItemStyle: { display: "none" }, headerShown: false, sceneStyle: sceneNoHeader }} />
       {/* The call is full screen: no tab bar under it (sideways it would take a third of the height). */}

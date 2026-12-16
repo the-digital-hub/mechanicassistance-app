@@ -10,15 +10,16 @@ import { ActivityIndicator, View } from 'react-native';
 import { appAlert } from '@/lib/ui/appAlert';
 import { alertOpenWork, alertRoleSwitchBlocked } from '@/lib/roles/roleSwitchMessages';
 import type { ActiveRole } from '@/lib/roles/activeRole';
-import { isTowProvider } from '@/lib/roles/activeRole';
+import { isLocksmithProvider, isTowProvider } from '@/lib/roles/activeRole';
 import { TOWING_FLAGS } from '@/lib/config/towingOnboardingFlags';
 import { TOWING_OPERATION_ON } from '@/lib/towing/operation';
 
 /**
- * Roles the app can actually run as. Locksmith is registered but never activated. Towing is offered once the tow operation is on: while
- * the server does not take it as an active role (`ROLE_SWITCH` off) it runs as a local mode of the account (`towMode`).
+ * Roles the app can actually run as. Towing is offered once the tow operation is on: while the server does not take it as an active role
+ * (`ROLE_SWITCH` off) it runs as a local mode of the account (`towMode`). The locksmith runs as a local mode too (`locksmithMode`); it is
+ * listed here and kept only when the account holds the role.
  */
-const activatable = (): ActiveRole[] => (TOWING_FLAGS.ROLE_SWITCH || TOWING_OPERATION_ON ? ["user", "mechanic", "towing_manager"] : ["user", "mechanic"]);
+const activatable = (): ActiveRole[] => (TOWING_FLAGS.ROLE_SWITCH || TOWING_OPERATION_ON ? ["user", "mechanic", "towing_manager", "locksmith_manager"] : ["user", "mechanic", "locksmith_manager"]);
 
 /**
  * Shown right after the credentials are accepted, only when the account holds
@@ -69,11 +70,13 @@ export default function ChooseRoleScreen() {
     try {
       // Already the active role: nothing to switch, just go in.
       let openWork: Awaited<ReturnType<typeof switchRole>> | undefined;
-      if (role === "towing_manager" && !TOWING_FLAGS.ROLE_SWITCH) {
-        await updateUser({ towMode: true }, false);
-      } else if (role !== "towing_manager" && user.towMode && role === user.role) {
-        await updateUser({ towMode: false }, false);
-      } else if (role !== user.role || user.towMode) {
+      if (role === "locksmith_manager") {
+        await updateUser({ locksmithMode: true, towMode: false }, false);
+      } else if (role === "towing_manager" && !TOWING_FLAGS.ROLE_SWITCH) {
+        await updateUser({ towMode: true, locksmithMode: false }, false);
+      } else if (role !== "towing_manager" && (user.towMode || user.locksmithMode) && role === user.role) {
+        await updateUser({ towMode: false, locksmithMode: false }, false);
+      } else if (role !== user.role || user.towMode || user.locksmithMode) {
         openWork = await switchRole(role);
       }
       router.replace("/(tabs)/dashboard");
@@ -111,5 +114,5 @@ export default function ChooseRoleScreen() {
     );
   }
 
-  return <RoleChoice roles={held} lastUsed={isTowProvider(user) ? "towing_manager" : user.role} busy={busy} onPick={enter} onSignOut={signOut} />;
+  return <RoleChoice roles={held} lastUsed={isLocksmithProvider(user) ? "locksmith_manager" : isTowProvider(user) ? "towing_manager" : user.role} busy={busy} onPick={enter} onSignOut={signOut} />;
 }

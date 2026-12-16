@@ -221,3 +221,22 @@ describe('workNoteSuggestions', () => {
         expect(workNoteSuggestions('Strange noise', []).map((s) => s.key)).toEqual(['chipDiagnosis']);
     });
 });
+
+describe('ScreenResolveIncident work notes', () => {
+    const props = { issue: 'x', workNotes: '', onWorkNotesChange: jest.fn(), onResolved: jest.fn(), onNotResolved: jest.fn(), part: 'proof' as const, workStartedAt: null, onWorkDone: jest.fn(), onProofDone: jest.fn() };
+
+    it('suggests titles about the tow, with its own hint, when the job is a tow', () => {
+        const tree = render(<ScreenResolveIncident {...props} tow />);
+        expect(tree.getByText('appointments.onSite.tow.resolve.chipCondition')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.tow.resolve.chipBelongings')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.tow.resolve.notesHint')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.resolve.chipDiagnosis')).toBeNull();
+    });
+
+    it('keeps the repair suggestions and hint for everything else', () => {
+        const tree = render(<ScreenResolveIncident {...props} />);
+        expect(tree.getByText('appointments.onSite.resolve.chipDiagnosis')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.resolve.notesHint')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.tow.resolve.chipCondition')).toBeNull();
+    });
+});

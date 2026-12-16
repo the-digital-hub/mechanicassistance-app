@@ -12,7 +12,8 @@ import type { IdentityVerification } from "@/lib/dao/interfaces";
 import { TYPE } from "@/lib/ui/type";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { WizardHeader } from "@/components/scheduled/ui";
-import { SetupTimeline } from "@/components/towing/SetupTimeline";
+import { useSetupTotal } from "@/lib/towing/useSetupTotal";
+import { ProviderVerticalProvider } from "@/lib/providers/vertical";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from 'react-native';
@@ -62,6 +63,13 @@ const ICONS: Record<Variant, LucideIcon> = {
   notStarted: ShieldCheck,
   approved: BadgeCheck,
 };
+
+/** The heading of the identity check when it is the first step of the tow provider's setup: "STEP 1/4 · IDENTITY". Its own component so the setup is read only for that role. */
+function TowSetupHeading({ title, subtitle }: { title: string; subtitle: string }) {
+  const { t } = useTranslation();
+  const total = useSetupTotal();
+  return <SetupHeading badge={t("requestSteps.eyebrow", { n: 1, total, name: t("verification.screenBadge") }).toUpperCase()} title={title} subtitle={subtitle} />;
+}
 
 export default function VerificationPendingScreen() {
   const { t, i18n } = useTranslation();
@@ -195,8 +203,7 @@ export default function VerificationPendingScreen() {
         contentContainerStyle={{ padding: 20, paddingTop: 28, paddingBottom: 24, flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        {from === "towing" ? <View style={{ marginBottom: 20 }}><SetupTimeline current="identity" /></View> : null}
-        <SetupHeading badge={from === "towing" ? t("requestSteps.eyebrow", { n: 1, name: t("verification.screenBadge") }).toUpperCase() : t("verification.screenBadge")} title={t(`verification.${variant}Title`)} subtitle={t(bodyKey)} />
+        {from === "towing" || from === "locksmith" ? <ProviderVerticalProvider vertical={from}><TowSetupHeading title={t(`verification.${variant}Title`)} subtitle={t(bodyKey)} /></ProviderVerticalProvider> : <SetupHeading badge={t("verification.screenBadge")} title={t(`verification.${variant}Title`)} subtitle={t(bodyKey)} />}
 
         {/* With something to start: what happens next, like in Account Set-up. Otherwise (in review, approved) just the status icon. */}
         {canRetry ? (

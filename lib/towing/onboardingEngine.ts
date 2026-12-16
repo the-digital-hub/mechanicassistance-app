@@ -157,7 +157,7 @@ export function summarize(snapshot: OnboardingSnapshot | null, now: number = Dat
 
     const accountRegistered = !!snapshot.userId;
     const kycVerified = !!snapshot.kyc?.identityVerified;
-    const hasOrg = !!(snapshot.organization?.id && snapshot.organization.type === 'towing');
+    const hasOrg = !!(snapshot.organization?.id && (snapshot.organization.type === 'towing' || snapshot.organization.type === 'locksmith'));
     const legal = snapshot.legalPolicies;
     const legalAccepted = legal.available && legal.itemCount > 0 && !legal.hasPending;
 

@@ -2,7 +2,7 @@ import { AttentionCards, type AttentionCardData } from '@/components/dashboard/A
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Calendar, Check, ChevronDown, ChevronRight, Clock, FileText, Gauge, Pencil, Star, Wrench, X, type LucideIcon } from 'lucide-react-native';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, ScrollView, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { TYPE } from '@/lib/ui/type';
 import { KeyboardSheetScroll } from '@/components/ui/KeyboardSheetScroll';
@@ -458,6 +458,39 @@ export function SheetOption({ icon: Icon, title, subtitle, detail, selected, gra
                 {detail}
             </View>
             {selected ? <Check size={18} color={C.blue} /> : <ChevronRight size={18} color={C.mutedLight} />}
+        </TouchableOpacity>
+    );
+}
+
+/**
+ * A secondary service of the "Request assistance" sheet (towing, locksmith…): a soft slate row, never an
+ * action button of its own colour, so the three main blue cards stay the only thing that shouts.
+ */
+export function AdditionalServiceRow({ icon: Icon, title, subtitle, badge, onPress, testID }: { icon: ComponentType<{ size?: number; color?: string }>; title: string; subtitle?: string; badge?: string; onPress: () => void; testID?: string }) {
+    return (
+        <TouchableOpacity
+            onPress={onPress}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            testID={testID}
+            className="flex-row items-center"
+            style={{ minHeight: 56, paddingVertical: 10, paddingHorizontal: 12, gap: 12, borderRadius: 14, backgroundColor: '#E6EAF2' }}
+        >
+            <View className="items-center justify-center" style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: '#F4F6FB' }}>
+                <Icon size={20} color="#4A5470" />
+            </View>
+            <View className="flex-1">
+                <View className="flex-row items-center" style={{ gap: 8 }}>
+                    <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#2B3550' }} numberOfLines={1}>{title}</Text>
+                    {badge ? (
+                        <View style={{ paddingHorizontal: 7, paddingVertical: 2, borderRadius: 999, backgroundColor: '#DCE8FF' }}>
+                            <Text className="font-outfit-semibold" style={{ ...TYPE.eyebrow, color: C.blue }}>{badge}</Text>
+                        </View>
+                    ) : null}
+                </View>
+                {subtitle ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 18, color: '#5A6480', marginTop: 1 }} numberOfLines={1}>{subtitle}</Text> : null}
+            </View>
+            <ChevronRight size={16} color="#8C96AE" />
         </TouchableOpacity>
     );
 }

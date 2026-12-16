@@ -410,7 +410,7 @@ export function ScreenArrived({ appointment, onStart }: { appointment: OnSiteApp
 }
 
 // ─────────── Check-in done: the scanner report is in, the assistance begins ───────────
-export function ScreenCheckinDone({ visit, vin, feasibility, extra, onStart }: { visit: OnSiteVisit | null; /** Shown under the checklist (the parts bought, when there were any). */ extra?: React.ReactNode; /** The VIN given on the VIN step; empty or null when that step was skipped. */ vin?: string | null; /** What the technician answered to "can you resolve it on site?". */ feasibility?: 'yes' | 'parts' | 'no' | null; onStart: () => void }) {
+export function ScreenCheckinDone({ visit, vin, feasibility, extra, noScanner = false, onStart }: { visit: OnSiteVisit | null; /** A tow is not read with a scanner: its summary has no scanner row. */ noScanner?: boolean; /** Shown under the checklist (the parts bought, when there were any). */ extra?: React.ReactNode; /** The VIN given on the VIN step; empty or null when that step was skipped. */ vin?: string | null; /** What the technician answered to "can you resolve it on site?". */ feasibility?: 'yes' | 'parts' | 'no' | null; onStart: () => void }) {
     const { t } = useTranslation();
     const k = 'appointments.checkIn.done';
     const media = visit?.media ?? [];
@@ -424,7 +424,7 @@ export function ScreenCheckinDone({ visit, vin, feasibility, extra, onStart }: {
         { key: 'code', label: t(`${k}.items.code`), sub: t(`${k}.items.code${visit?.checkinMethod === 'qr' ? 'Qr' : 'Pin'}`), done: true },
         { key: 'vin', label: t(`${k}.items.vin`), sub: vin ? vin : t(`${k}.items.vinSkipped`), done: !!vin },
         { key: 'photos', label: t(`${k}.items.photos`), sub: photosDone ? t(`${k}.items.photosCount`, { count: photoCount }) : t(`${k}.items.photosMissing`), done: photosDone },
-        {
+        ...(noScanner ? [] : [{
             key: 'scanner',
             label: t(`${k}.items.scanner`),
             sub: obd === 'manual'
@@ -435,7 +435,7 @@ export function ScreenCheckinDone({ visit, vin, feasibility, extra, onStart }: {
                 ? t(`${k}.items.scannerReading`)
                 : t(`${k}.items.scannerLater`),
             done: obdDone,
-        },
+        }]),
         // The last question of the check-in: what the technician said about fixing it right there.
         ...(feasibility === 'yes' || feasibility === 'parts'
             ? [{ key: 'feasibility', label: t(`${k}.items.feasibility`), sub: t(`${k}.items.feasibility${feasibility === 'yes' ? 'Yes' : 'Parts'}`), done: true }]
@@ -470,7 +470,7 @@ export function ScreenCheckinDone({ visit, vin, feasibility, extra, onStart }: {
 }
 
 // ─────────── Check-out start: the work is done, the last part of the visit begins ───────────
-export function ScreenCheckoutStart({ issue, workStartedAt, checklist, parts, onStart }: { issue: string; workStartedAt: string | null; checklist?: Record<string, boolean>; /** The parts bought and replaced during the job, when there were any. */ parts?: { count: number; total: number } | null; onStart: () => void }) {
+export function ScreenCheckoutStart({ issue, workStartedAt, checklist, parts, noChecklist = false, onStart }: { issue: string; /** A tow has no maintenance checklist to count. */ noChecklist?: boolean; workStartedAt: string | null; checklist?: Record<string, boolean>; /** The parts bought and replaced during the job, when there were any. */ parts?: { count: number; total: number } | null; onStart: () => void }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.checkoutStart';
     const minutes = workStartedAt ? Math.max(1, Math.round((Date.now() - new Date(workStartedAt).getTime()) / 60000)) : null;
@@ -481,7 +481,7 @@ export function ScreenCheckoutStart({ issue, workStartedAt, checklist, parts, on
         { key: 'fixed', label: t(`${k}.items.fixed`), sub: issue, ok: true },
         ...(parts && parts.count > 0 ? [{ key: 'parts', label: t(`${k}.items.parts`), sub: t(`${k}.items.partsSub`, { count: parts.count, total: parts.total }), ok: true }] : []),
         ...(minutes !== null ? [{ key: 'time', label: t(`${k}.items.time`), sub: t(`${k}.minutes`, { count: minutes }), ok: true }] : []),
-        { key: 'check', label: t(`${k}.items.check`), sub: t(`${k}.items.checkCount`, { done: checked, total: MAINTENANCE_ITEMS.length }), ok: allChecked },
+        ...(noChecklist ? [] : [{ key: 'check', label: t(`${k}.items.check`), sub: t(`${k}.items.checkCount`, { done: checked, total: MAINTENANCE_ITEMS.length }), ok: allChecked }]),
     ];
     const next: { key: string; icon: React.ComponentProps<typeof Ionicons>['name']; label: string; sub: string }[] = [
         { key: 'photos', icon: 'camera-outline', label: t(`${k}.next.photos`), sub: t(`${k}.next.photosSub`) },
@@ -560,7 +560,9 @@ export function ScreenValidating({ run, onDone, onFail }: {
 }
 
 // ─────────── Feasibility ───────────
-export function ScreenFeasibility({ onYes, onNeedParts, onNo }: {
+export function ScreenFeasibility({ onYes, onNeedParts, onNo, tow = false }: {
+    /** A tow asks whether the vehicle can be lifted and taken, and has no parts to buy. */
+    tow?: boolean;
     // The issue, notes and OBD findings were already on the earlier steps: this one only asks the question.
     appointment?: OnSiteAppointment;
     obdCodes?: ObdCode[];
@@ -570,17 +572,18 @@ export function ScreenFeasibility({ onYes, onNeedParts, onNo }: {
 }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.feasibility';
+    const tk = 'appointments.onSite.tow.feasibility';
     const [choice, setChoice] = React.useState<'yes' | 'parts' | 'no' | null>(null);
     const options: { id: 'yes' | 'parts' | 'no'; icon: React.ComponentProps<typeof Ionicons>['name']; title: string; sub: string; tone: 'green' | 'blue' | 'red' }[] = [
-        { id: 'yes', icon: 'checkmark-circle-outline', title: t(`${k}.yes`), sub: t(`${k}.yesSub`), tone: 'green' },
-        ...(ON_SITE_PARTS_ENABLED ? [{ id: 'parts' as const, icon: 'cart-outline' as const, title: t(`${k}.needParts`), sub: t(`${k}.needPartsSub`), tone: 'blue' as const }] : []),
-        { id: 'no', icon: 'close-circle-outline', title: t(`${k}.no`), sub: t(`${k}.noSub`), tone: 'red' },
+        { id: 'yes', icon: 'checkmark-circle-outline', title: t(`${tow ? tk : k}.yes`), sub: t(`${tow ? tk : k}.yesSub`), tone: 'green' },
+        ...(ON_SITE_PARTS_ENABLED && !tow ? [{ id: 'parts' as const, icon: 'cart-outline' as const, title: t(`${k}.needParts`), sub: t(`${k}.needPartsSub`), tone: 'blue' as const }] : []),
+        { id: 'no', icon: 'close-circle-outline', title: t(`${tow ? tk : k}.no`), sub: t(`${tow ? tk : k}.noSub`), tone: 'red' },
     ];
     const go = () => (choice === 'yes' ? onYes() : choice === 'parts' ? onNeedParts() : choice === 'no' ? onNo() : undefined);
     return (
         <>
             <Body>
-                <Intro eyebrow={t(`${k}.eyebrow`)} title={t(`${k}.title`)} />
+                <Intro eyebrow={t(`${tow ? tk : k}.eyebrow`)} title={t(`${tow ? tk : k}.title`)} />
                 {/* The ways out are options to choose from, in the page; the bar below only confirms the choice. */}
                 <View className="mx-4 mt-3.5" style={{ gap: 10 }}>
                     {options.map((o) => {

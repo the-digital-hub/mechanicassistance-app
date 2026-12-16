@@ -1,4 +1,4 @@
-import { defaultWalletRole, earningKind, filterByWalletRole, hasBothProviderRoles, summarizeEarnings } from '../walletRole';
+import { defaultWalletRole, earningKind, filterByWalletRole, hasBothProviderRoles, heldWalletRoles, summarizeEarnings } from '../walletRole';
 
 const row = (id: string, type: string | null, net = '10.00', status: 'pending' | 'ready' | 'settled' | 'void' = 'ready') => ({
     id,
@@ -68,5 +68,27 @@ describe('summarizeEarnings', () => {
 
     it('ignores an amount that is not a number', () => {
         expect(summarizeEarnings([row('1', 'towing', 'oops', 'ready')]).totalEarned).toBe('0.00');
+    });
+
+    it('tells a locksmith earning from the others', () => {
+        expect(earningKind(row('l', 'locksmith'))).toBe('locksmith');
+        const rows = [row('t', 'towing'), row('l', 'locksmith'), row('m', 'diagnostic')];
+        expect(filterByWalletRole(rows, 'locksmith').map((r) => r.id)).toEqual(['l']);
+        expect(filterByWalletRole(rows, 'technician').map((r) => r.id)).toEqual(['m']);
+    });
+
+    it('lists the kinds of work the account does, in the order of the filter', () => {
+        expect(heldWalletRoles({ roles: ['user', 'mechanic', 'towing_manager', 'locksmith_manager'] })).toEqual(['towing', 'locksmith', 'technician']);
+        expect(heldWalletRoles({ roles: ['user', 'mechanic'] })).toEqual(['technician']);
+        expect(heldWalletRoles(null)).toEqual([]);
+    });
+
+    it('offers the filter with any two provider roles, and opens the locksmith mode on its jobs', () => {
+        expect(hasBothProviderRoles({ roles: ['mechanic', 'locksmith_manager'] })).toBe(true);
+        expect(hasBothProviderRoles({ roles: ['towing_manager', 'locksmith_manager'] })).toBe(true);
+        expect(hasBothProviderRoles({ roles: ['locksmith_manager'] })).toBe(false);
+        expect(defaultWalletRole({ role: 'user', locksmithMode: true, roles: ['user', 'mechanic', 'locksmith_manager'] })).toBe('locksmith');
+        expect(defaultWalletRole({ role: 'mechanic', roles: ['mechanic', 'locksmith_manager'] })).toBe('technician');
+        expect(defaultWalletRole({ role: 'user', roles: ['user', 'towing_manager', 'locksmith_manager'] })).toBe('all');
     });
 });

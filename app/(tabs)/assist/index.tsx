@@ -1,6 +1,7 @@
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { TowingRequestsView } from '@/components/towing/TowingRequestsView';
-import { isTowProvider } from '@/lib/roles/activeRole';
+import { isLocksmithProvider, isTowProvider } from '@/lib/roles/activeRole';
+import { LocksmithRequestsView } from '@/components/locksmith/LocksmithRequestsView';
 import { MechanicFeedStatusBanner } from '@/components/MechanicFeedStatusBanner';
 import { useMechanicStatus } from '@/context/MechanicStatusContext';
 import { useSocket } from '@/context/SocketContext';
@@ -65,9 +66,10 @@ const QUOTE_SORTS = ['closing', 'closingLate', 'sentNew', 'sentOld', 'highest', 
 type QuoteSort = (typeof QUOTE_SORTS)[number];
 
 
-/** The Requests tab: a tow provider's is the open towing requests; the technician's is the feed below. */
+/** The Requests tab: a tow provider's is the open towing requests, a locksmith's its own; the technician's is the feed below. */
 export default function RequestsTab() {
   const { user } = useUser();
+  if (isLocksmithProvider(user)) return <LocksmithRequestsView />;
   return isTowProvider(user) ? <TowingRequestsView /> : <AssistanceRequestsScreen />;
 }
 

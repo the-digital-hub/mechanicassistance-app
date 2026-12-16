@@ -1,14 +1,14 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useProviderVertical } from '@/lib/providers/vertical';
 import { View } from 'react-native';
 
 import { RadiusSlider } from '@/components/scheduled/RadiusSlider';
+import { AddressAutocomplete } from '@/components/ui/AddressAutocomplete';
 import { FieldLabel, Footer, Note, SC, StepHead, TextField, WizardHeader } from '@/components/scheduled/ui';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
-import { Timeline } from '@/components/ui/RequestSteps';
 import { useUser } from '@/context/UserContext';
-import { towingProviderDAO } from '@/lib/dao/TowingProviderDAO';
 import { setCoverageRadius, useCoverageRadius } from '@/lib/towing/coverageRadius';
 import { useLeaveManage, useManageMode } from '@/lib/towing/manageMode';
 import { setupStepKeys } from '@/lib/towing/setupSteps';
@@ -22,6 +22,7 @@ import { appAlert } from '@/lib/ui/appAlert';
 export default function TowingBaseScreen() {
     const router = useRouter();
     const { t } = useTranslation();
+    const { dao, tv, route, from, roleKey } = useProviderVertical();
     const managing = useManageMode();
     const leaveManage = useLeaveManage();
     const { snapshot, loading, reload } = useTowingOnboarding();
@@ -41,7 +42,7 @@ export default function TowingBaseScreen() {
     const exists = !!branch;
     const keys = setupStepKeys(snapshot);
     // Inside the tow mode there is no step to number: the pill just names the role.
-    const eyebrow = managing ? t('profile.roleTowing').toUpperCase() : t('requestSteps.eyebrow', { n: keys.indexOf('base') + 1, name: t('towingOnboarding.steps.base.title') }).toUpperCase();
+    const eyebrow = managing ? t(roleKey).toUpperCase() : t('requestSteps.eyebrow', { n: keys.indexOf('base') + 1, total: keys.length, name: tv('steps.base.title') }).toUpperCase();
 
     // What is on file, so the fields start with it and only a change is sent. A new base starts with the business's name.
     const initial = { baseName: branch?.name ?? org?.name ?? '', address: branch?.address ?? '', phone: branch?.phone ?? '' };
@@ -66,16 +67,16 @@ export default function TowingBaseScreen() {
         setSaving(true);
         try {
             if (branch?.id) {
-                if (hasChanges) await towingProviderDAO.updateBranch(branch.id, changes);
+                if (hasChanges) await dao.updateBranch(branch.id, changes);
             } else {
-                await towingProviderDAO.createBranch({ name: baseName.trim() || org?.name || 'Base', address: address.trim(), ...(phone.trim() ? { contactPhone: phone.trim() } : {}) });
+                await dao.createBranch({ organizationId: org!.id, name: baseName.trim() || org?.name || 'Base', address: address.trim(), ...(phone.trim() ? { contactPhone: phone.trim() } : {}) });
             }
             await setCoverageRadius(user?.id, miles);
             await reload();
             if (managing) leaveManage();
             else router.back();
         } catch {
-            appAlert(t('towingOnboarding.business.saveFailedTitle'), t('towingOnboarding.business.saveFailed'));
+            appAlert(tv('business.saveFailedTitle'), tv('business.saveFailed'));
         } finally {
             setSaving(false);
         }
@@ -83,27 +84,27 @@ export default function TowingBaseScreen() {
 
     return (
         <View className="flex-1" style={{ backgroundColor: SC.page }} testID="towing-base">
-            <WizardHeader title={t('towingOnboarding.steps.base.title')} onBack={() => (managing ? leaveManage() : router.back())} />
-                <KeyboardAwareScrollView align="nearest" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: managing ? 30 : 14, paddingBottom: 140, gap: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                    {managing ? null : <Timeline steps={keys.map((key) => ({ key, label: t(`towingOnboarding.steps.${key}.title`) }))} current={Math.max(0, keys.indexOf('base'))} gap={20} flush />}
-                    <StepHead eyebrow={eyebrow} title={t('towingOnboarding.business.baseTitle')} sub={t('towingOnboarding.business.baseHint')} />
+            <WizardHeader title={tv('steps.base.title')} onBack={() => (managing ? leaveManage() : router.back())} />
+                <KeyboardAwareScrollView align="nearest" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 30, paddingBottom: 140, gap: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                    <StepHead eyebrow={eyebrow} title={tv('business.baseTitle')} sub={tv('business.baseHint')} />
                     {/* Not while it is still being read: the business is on file, and the warning would flash for a moment first. */}
-                    {!org && !loading ? <Note tone="amber" testID="towing-base-needs-business">{t('towingOnboarding.base.needsBusiness')}</Note> : null}
-                    {exists ? <Note tone="green" testID="towing-base-complete">{t('towingOnboarding.base.complete')}</Note> : null}
+                    {!org && !loading ? <Note tone="amber" testID="towing-base-needs-business">{tv('base.needsBusiness')}</Note> : null}
+                    {exists ? <Note tone="green" testID="towing-base-complete">{tv('base.complete')}</Note> : null}
 
                     <View style={{ gap: 12 }}>
-                        <View><FieldLabel>{t('towingOnboarding.business.baseName')}</FieldLabel><TextField value={baseName} onChangeText={setBaseName} autoCapitalize="words" testID="towing-base-name" /></View>
-                        <View><FieldLabel>{t('towingOnboarding.business.baseAddress')}</FieldLabel><TextField value={address} onChangeText={setAddress} autoCapitalize="words" testID="towing-base-address" /></View>
-                        <View><FieldLabel>{t('towingOnboarding.business.basePhone')}</FieldLabel><TextField value={phone} onChangeText={setPhone} keyboardType="phone-pad" testID="towing-base-phone" /></View>
+                        <View><FieldLabel>{tv('business.baseName')}</FieldLabel><TextField value={baseName} onChangeText={setBaseName} autoCapitalize="words" testID="towing-base-name" /></View>
+                        {/* Google's suggestions, as everywhere else an address is typed: picking one fills the whole line (street, city, state, zip). It stays editable by hand. */}
+                        <View><FieldLabel>{tv('business.baseAddress')}</FieldLabel><AddressAutocomplete value={address} onChangeText={setAddress} onSelect={(a) => setAddress(a.formatted)} testID="towing-base-address" /></View>
+                        <View><FieldLabel>{tv('business.basePhone')}</FieldLabel><TextField value={phone} onChangeText={setPhone} keyboardType="phone-pad" testID="towing-base-phone" /></View>
                     </View>
 
                     <View style={{ gap: 8 }} testID="towing-base-area">
-                        <FieldLabel>{t('towingOnboarding.base.areaTitle')}</FieldLabel>
-                        <RadiusSlider value={miles} onChange={setRadius} label={t('towingOnboarding.base.areaLook')} unit={t('scheduled.location.miles', { count: miles })} />
-                        <Note tone="blue">{t('towingOnboarding.base.areaHint')}</Note>
+                        <FieldLabel>{tv('base.areaTitle')}</FieldLabel>
+                        <RadiusSlider value={miles} onChange={setRadius} label={tv('base.areaLook')} unit={t('scheduled.location.miles', { count: miles })} />
+                        <Note tone="blue">{tv('base.areaHint')}</Note>
                     </View>
                 </KeyboardAwareScrollView>
-            <Footer label={t(exists ? 'towingOnboarding.business.saveChanges' : 'towingOnboarding.business.save')} onPress={() => void save()} disabled={!canSave} loading={saving} />
+            <Footer label={tv(exists ? 'business.saveChanges' : 'business.save')} onPress={() => void save()} disabled={!canSave} loading={saving} />
         </View>
     );
 }

@@ -11,6 +11,8 @@ import { useSocket } from '@/context/SocketContext';
 import { useHiddenAppointments } from '@/hooks/useHiddenAppointments';
 import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import { quotesWaiting } from '@/lib/scheduled/quotes';
+import { towQuotesSent } from '@/lib/towing/myQuote';
+import { useTowingFeed } from '@/lib/towing/useTowingFeed';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
 import { ScrollPressGuardContext, useScrollPressGuard } from '@/hooks/useScrollPressGuard';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -38,6 +40,7 @@ export default function AppointmentsScreen() {
     const { scrollProps, guard } = useScrollPressGuard();
     const { lastMessage } = useSocket();
     // A technician's quotes waiting for the customer: counted in the summary shown when nothing is coming up.
+    const towQuotes = useTowingFeed(isTowProvider(user));
     const quotesFeed = useMarketplaceFeed(user?.role === 'mechanic' && !isTowProvider(user), lastMessage, user?.id);
 
     // Offers are not a tab: they are pinned on top of Upcoming. The tabs are what is coming and what is over.
@@ -236,7 +239,7 @@ export default function AppointmentsScreen() {
                         isTow={isTowProvider(user)}
                         completed={pastCount - cancelledCount}
                         cancelled={cancelledCount}
-                        quotes={quotesWaiting(quotesFeed.items).length}
+                        quotes={isTowProvider(user) ? towQuotesSent(towQuotes.items).length : quotesWaiting(quotesFeed.items).length}
                         onOpenPast={() => setSelectedTab('past')}
                         onOpenQuotes={() => router.push({ pathname: '/(tabs)/assist', params: { filter: 'quotes' } } as never)}
                     />

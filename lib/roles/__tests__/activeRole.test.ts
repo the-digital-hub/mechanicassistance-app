@@ -1,4 +1,4 @@
-import { asAppRole, isProviderRole, isTowProvider } from '../activeRole';
+import { asAppRole, isLocksmithProvider, isProviderRole, isProviderUser, isTowProvider } from '../activeRole';
 
 describe('active role helpers', () => {
     it('knows the tow provider', () => {
@@ -22,5 +22,24 @@ describe('active role helpers', () => {
         expect(asAppRole('user')).toBe('user');
         expect(asAppRole(undefined)).toBeUndefined();
         expect(asAppRole(null)).toBeUndefined();
+    });
+
+    it('knows the locksmith provider, by its role or by its local mode', () => {
+        expect(isLocksmithProvider({ role: 'locksmith_manager' })).toBe(true);
+        expect(isLocksmithProvider({ role: 'user', locksmithMode: true })).toBe(true);
+        expect(isLocksmithProvider({ role: 'mechanic', locksmithMode: true })).toBe(true);
+        expect(isLocksmithProvider({ role: 'user' })).toBe(false);
+        expect(isLocksmithProvider({ role: 'user', locksmithMode: false })).toBe(false);
+        expect(isLocksmithProvider(null)).toBe(false);
+        // The tow mode is not the locksmith's.
+        expect(isLocksmithProvider({ role: 'user', towMode: true })).toBe(false);
+        expect(isTowProvider({ role: 'user', locksmithMode: true })).toBe(false);
+    });
+
+    it('counts the locksmith as the side that does the work, and reads it as a technician where the app knows two roles', () => {
+        expect(isProviderRole('locksmith_manager')).toBe(true);
+        expect(isProviderUser({ role: 'user', locksmithMode: true })).toBe(true);
+        expect(isProviderUser({ role: 'user' })).toBe(false);
+        expect(asAppRole('locksmith_manager')).toBe('mechanic');
     });
 });

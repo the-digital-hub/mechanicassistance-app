@@ -10,7 +10,11 @@ jest.mock('@/context/VerificationContext', () => ({ useVerification: () => ({ is
 jest.mock('@/hooks/useMembershipDue', () => ({ useMembershipDue: () => null }));
 jest.mock('@/hooks/useLegalPending', () => ({ useLegalPending: () => false }));
 jest.mock('@/lib/dao/MechanicDocumentsDAO', () => ({ mechanicDocumentsDAO: { list: jest.fn().mockResolvedValue([]) } }));
-jest.mock('@/lib/dao/TowingProviderDAO', () => ({ towingProviderDAO: { loadSnapshot: (...a: unknown[]) => mockLoad(...a) } }));
+const mockLoadLocksmith = jest.fn();
+jest.mock('@/lib/dao/TowingProviderDAO', () => ({
+    towingProviderDAO: { loadSnapshot: (...a: unknown[]) => mockLoad(...a) },
+    locksmithProviderDAO: { loadSnapshot: (...a: unknown[]) => mockLoadLocksmith(...a) },
+}));
 
 const READY: OnboardingSnapshot = {
     userId: 'me',
@@ -25,7 +29,7 @@ const READY: OnboardingSnapshot = {
 };
 const tow = { id: 'me', role: 'mechanic', towMode: true } as never;
 
-beforeEach(() => mockLoad.mockReset());
+beforeEach(() => { mockLoad.mockReset(); mockLoadLocksmith.mockReset(); });
 
 describe('useProfilePending, tow setup', () => {
     it('marks the setup as pending while a step is missing', async () => {
@@ -86,5 +90,37 @@ describe('useProfilePending, tow setup', () => {
         const { result } = renderHook(() => useProfilePending({ id: 'me', role: 'user' } as never));
         expect(mockLoad).not.toHaveBeenCalled();
         expect(result.current.towSetup).toBe(false);
+    });
+});
+
+describe('useProfilePending, locksmith setup', () => {
+    const locksmith = { id: 'me', role: 'user', locksmithMode: true } as never;
+    const LOCKSMITH = { ...READY, organization: { ...READY.organization!, name: 'Key Co', type: 'locksmith' as const } };
+
+    it("reads the locksmith's own business, never the tow one", async () => {
+        mockLoadLocksmith.mockResolvedValue({ snapshot: { ...LOCKSMITH, branchCount: 0 }, failed: [] });
+        const { result } = renderHook(() => useProfilePending(locksmith));
+        await waitFor(() => expect(result.current.towCompany).toBe('Key Co'));
+        expect(mockLoad).not.toHaveBeenCalled();
+        expect(result.current.towSetup).toBe(true);
+        expect(result.current.towSteps.base).toBe('todo');
+    });
+
+    it("gives none of the technician's pending things in the locksmith mode of a technician", async () => {
+        mockLoadLocksmith.mockResolvedValue({ snapshot: LOCKSMITH, failed: [] });
+        const { result } = renderHook(() => useProfilePending({ id: 'me', role: 'mechanic', locksmithMode: true } as never));
+        await waitFor(() => expect(mockLoadLocksmith).toHaveBeenCalled());
+        expect(result.current.ase).toBe(false);
+        expect(result.current.legal).toBe(false);
+    });
+
+    it('does not carry the tow company over when the account changes from the tow mode to the locksmith one', async () => {
+        mockLoad.mockResolvedValue({ snapshot: READY, failed: [] });
+        mockLoadLocksmith.mockReturnValue(new Promise(() => undefined));
+        const { result, rerender } = renderHook(({ user }: { user: never }) => useProfilePending(user), { initialProps: { user: tow } });
+        await waitFor(() => expect(result.current.towCompany).toBe('Tow Co'));
+        rerender({ user: locksmith });
+        expect(result.current.towCompany).toBeNull();
+        expect(result.current.towSteps).toEqual({});
     });
 });

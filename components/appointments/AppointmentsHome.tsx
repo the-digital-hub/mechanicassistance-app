@@ -31,7 +31,7 @@ function Stat({ icon: Icon, value, label, bg, fg, onPress, testID }: { icon: Luc
  */
 export function AppointmentsHome({ isMechanic, isTow, completed, cancelled, quotes, onOpenPast, onOpenQuotes }: {
     isMechanic: boolean;
-    /** A tow provider: their own words, and no "quotes waiting" (their quotes are not a section of the app yet). */
+    /** A tow provider: their own words. Their quotes wait under Requests > Your quotes, like the technician's. */
     isTow?: boolean;
     completed: number;
     cancelled: number;
@@ -51,13 +51,13 @@ export function AppointmentsHome({ isMechanic, isTow, completed, cancelled, quot
                 <Text className="font-outfit-regular text-center" style={{ ...TYPE.helper, color: INK.muted, maxWidth: 300 }}>{t(isTow ? `${k}.bodyTow` : isMechanic ? `${k}.bodyMechanic` : `${k}.bodyOwner`)}</Text>
             </View>
 
-            {history > 0 || (quotes > 0 && !isTow) ? (
+            {history > 0 || quotes > 0 ? (
                 <View style={{ gap: 10 }}>
                     <Text className="font-outfit-bold" style={{ fontSize: 18, color: INK.text }}>{t(`${k}.summary`)}</Text>
                     <View className="flex-row" style={{ gap: 10 }}>
                         <Stat icon={CheckCircle2} value={completed} label={t(`${k}.completed`)} bg="#E7F6EE" fg="#15803D" onPress={onOpenPast} testID="home-completed" />
                         <Stat icon={XCircle} value={cancelled} label={t(`${k}.cancelled`)} bg="#EEF0F4" fg="#6B7280" onPress={onOpenPast} testID="home-cancelled" />
-                        {isMechanic && !isTow ? <Stat icon={Send} value={quotes} label={t(`${k}.quotes`)} bg="#EAF1FF" fg="#1E56E3" onPress={onOpenQuotes} testID="home-quotes" /> : null}
+                        {isMechanic ? <Stat icon={Send} value={quotes} label={t(`${k}.quotes`)} bg="#EAF1FF" fg="#1E56E3" onPress={onOpenQuotes} testID="home-quotes" /> : null}
                     </View>
                 </View>
             ) : null}

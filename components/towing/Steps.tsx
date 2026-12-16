@@ -14,14 +14,14 @@ import type { Address } from '@/lib/dao/interfaces';
 import type { PendingAttachment } from '@/lib/media/attachments';
 import type { ParsedAddress } from '@/lib/places';
 import { bookableDates, dateFromKey, earliestMinutes, formatMinutes, isSameDay, timeSlots } from '@/lib/scheduled/draft';
-import { MAX_TOW_PHOTOS, TRIAGE_KEYS, type TowPlace, type TowingDraft } from '@/lib/towing/draft';
+import { MAX_TOW_PHOTOS, TOWING_STEPS, TRIAGE_KEYS, type TowPlace, type TowingDraft } from '@/lib/towing/draft';
 import { TYPE } from '@/lib/ui/type';
 
 type Patch = (p: Partial<TowingDraft>) => void;
 
 /** "STEP 3 · PLACES", like the badges of the immediate request. */
 export function towEyebrow(t: (key: string, options?: Record<string, unknown>) => string, n: number, key: 'vehicle' | 'when' | 'places' | 'triage' | 'review'): string {
-    return t('requestSteps.eyebrow', { n, name: t(`towing.${key}.eyebrow`) }).toUpperCase();
+    return t('requestSteps.eyebrow', { n, total: TOWING_STEPS, name: t(`towing.${key}.eyebrow`) }).toUpperCase();
 }
 
 /** A place from a Places suggestion. */
@@ -32,9 +32,12 @@ export function placeFromSearch(a: ParsedAddress): TowPlace | null {
 
 // ───────────── Step 1 · when (the vehicle is the shared VehicleStep) ─────────────
 
-/** Now, or a day and an hour. */
-export function WhenSection({ draft, patch, now }: { draft: TowingDraft; patch: Patch; now: Date }) {
+type WhenDraft = Pick<TowingDraft, 'modality' | 'date' | 'timeMin'>;
+
+/** Now, or a day and an hour. `ns` is the translation namespace of its texts: the locksmith request uses the same section with its own words. */
+export function WhenSection({ draft, patch, now, ns = 'towing.when' }: { draft: WhenDraft; patch: (p: Partial<WhenDraft>) => void; now: Date; ns?: string }) {
     const { t, i18n } = useTranslation();
+    const tw = (key: string) => t(`${ns}.${key}`);
     const days = bookableDates(now);
     const earliest = draft.date ? earliestMinutes(draft.date, now) : 0;
     const timeOptions: SelectOption[] = timeSlots().map((m) => ({ value: m, label: formatMinutes(m), disabled: m < earliest }));
@@ -44,28 +47,28 @@ export function WhenSection({ draft, patch, now }: { draft: TowingDraft; patch: 
     };
     return (
         <View style={{ gap: 12 }}>
-            <FieldLabel>{t('towing.when.label')}</FieldLabel>
-            <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: -6 }}>{t('towing.when.desc')}</Text>
-            <ChoiceCard on={draft.modality === 'immediate'} onPress={() => patch({ modality: 'immediate' })} icon={Zap} title={t('towing.when.now')} sub={t('towing.when.nowSub')} />
+            <FieldLabel>{tw('label')}</FieldLabel>
+            <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: -6 }}>{tw('desc')}</Text>
+            <ChoiceCard on={draft.modality === 'immediate'} onPress={() => patch({ modality: 'immediate' })} icon={Zap} title={tw('now')} sub={tw('nowSub')} />
             <ChoiceCard
                 on={draft.modality === 'scheduled'}
                 onPress={() => patch({ modality: 'scheduled', ...(draft.date ? {} : { date: days.find((k) => earliestMinutes(k, now) <= 20 * 60) ?? days[0] }) })}
                 icon={Calendar}
-                title={t('towing.when.later')}
-                sub={t('towing.when.laterSub')}
+                title={tw('later')}
+                sub={tw('laterSub')}
             />
             {draft.modality === 'scheduled' ? (
                 <PickReveal>
                     <View style={{ ...CARD_STYLE, padding: 14, gap: 12 }}>
                         <View>
-                            <Text className="font-outfit-bold" style={{ ...TYPE.body, color: SC.text, marginBottom: 6 }}>{t('towing.when.day')} *</Text>
-                            <DateField value={draft.date} min={dateFromKey(days[0])} max={dateFromKey(days[days.length - 1])} locale={i18n.language} onChange={pickDay} accessibilityLabel={t('towing.when.day')} />
+                            <Text className="font-outfit-bold" style={{ ...TYPE.body, color: SC.text, marginBottom: 6 }}>{tw('day')} *</Text>
+                            <DateField value={draft.date} min={dateFromKey(days[0])} max={dateFromKey(days[days.length - 1])} locale={i18n.language} onChange={pickDay} accessibilityLabel={tw('day')} />
                         </View>
                         <View>
-                            <Text className="font-outfit-bold" style={{ ...TYPE.body, color: SC.text, marginBottom: 6 }}>{t('towing.when.time')} *</Text>
-                            <SelectField value={draft.timeMin} options={timeOptions} placeholder={t('towing.when.selectTime')} onSelect={(m) => patch({ timeMin: m })} accessibilityLabel={t('towing.when.time')} timeGrid />
+                            <Text className="font-outfit-bold" style={{ ...TYPE.body, color: SC.text, marginBottom: 6 }}>{tw('time')} *</Text>
+                            <SelectField value={draft.timeMin} options={timeOptions} placeholder={tw('selectTime')} onSelect={(m) => patch({ timeMin: m })} accessibilityLabel={tw('time')} timeGrid />
                         </View>
-                        <Note tone="blue">{draft.date && isSameDay(draft.date, now) ? t('towing.when.sameDayNote') : t('towing.when.laterNote')}</Note>
+                        <Note tone="blue">{draft.date && isSameDay(draft.date, now) ? tw('sameDayNote') : tw('laterNote')}</Note>
                     </View>
                 </PickReveal>
             ) : null}

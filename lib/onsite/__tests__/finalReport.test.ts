@@ -31,3 +31,12 @@ describe('buildFinalReport', () => {
         expect(html).toContain('&amp;');
     });
 });
+
+describe('buildFinalReport for a tow', () => {
+    const tow = buildFinalReport({ appointment: { ...appointment, assistanceType: 'towing' }, visit, clientName: 'Diego M.', t, lang: 'en' });
+
+    it('leaves out the scanner diagnosis and the maintenance checklist, and keeps the rest', () => {
+        expect(tow.sections.map((s) => s.key)).toEqual(['service', 'vehicle', 'timeline', 'work', 'payment']);
+    });
+});
+

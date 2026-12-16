@@ -2,7 +2,7 @@ import { HeaderBell } from '@/components/HeaderBell';
 import { FONT } from '@/lib/ui/fonts';
 import { Footer } from '@/components/scheduled/ui';
 import { ROUNDED_HEADER } from '@/lib/ui/header';
-import { RequestSteps, stepEyebrow } from '@/components/ui/RequestSteps';
+import { stepEyebrow } from '@/components/ui/RequestSteps';
 import { AddressAutocomplete } from '@/components/ui/AddressAutocomplete';
 import { Button } from '@/components/ui/Button';
 import MapView, { Marker, Region } from '@/components/ui/Map';
@@ -272,8 +272,7 @@ export default function LocationMapScreen() {
                 <HeaderBell />
             </View>
             <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
-                <View className="px-[20px] pt-4">
-                        <RequestSteps type={params.type} step="location" flush />
+                <View className="px-[20px] pt-8">
                     <View className="flex-row items-center justify-between" style={{ marginBottom: 16 }}>
                         <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
                             <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />

@@ -4,7 +4,7 @@ import { FONT } from '@/lib/ui/fonts';
 import { SwitchRoleSheet } from '@/components/profile/SwitchRoleSheet';
 import { TOWING_FLAGS } from '@/lib/config/towingOnboardingFlags';
 import { TOWING_OPERATION_ON } from '@/lib/towing/operation';
-import { towingProviderDAO } from '@/lib/dao/TowingProviderDAO';
+import { locksmithProviderDAO, towingProviderDAO } from '@/lib/dao/TowingProviderDAO';
 import { AseStatusBadge } from '@/components/ui/AseStatusBadge';
 import { useNewPayment } from '@/hooks/useNewPayment';
 import { JOBS_ENABLED } from '@/lib/jobs';
@@ -23,7 +23,7 @@ import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import type { MechanicStats } from '@/lib/dao/interfaces';
 import type { AddableRole } from '@/lib/dao/interfaces';
 import { TowTruckIcon } from '@/components/icons/TowTruck';
-import { type ActiveRole, isTowProvider } from '@/lib/roles/activeRole';
+import { type ActiveRole, isLocksmithProvider, isTowProvider } from '@/lib/roles/activeRole';
 import { MANAGE_PARAM } from '@/lib/towing/manageMode';
 import { type SetupRowState, type SetupStepKey } from '@/lib/towing/setupSteps';
 import { addressDAO } from '@/lib/dao/AddressDAO';
@@ -49,7 +49,7 @@ import { mechanicStatusColor } from '@/lib/mechanicStatusUi';
 /** The dropdowns' motion, the same as the issue pickers: soft and short. */
 const MENU_GLIDE = LinearTransition.duration(220);
 
-/** The rows of the tow setup group in the profile: each step's icon and the screen that settles it (the same ones the setup centre opens). */
+/** The rows of the setup group in the profile (the tow provider's, and the locksmith's the same): each step's icon and the screen that settles it (the same ones the setup centre opens). */
 const TOW_STEP_ICON: Record<SetupStepKey, typeof User> = { identity: ShieldCheck, business: Building2, base: MapPin, insurance: FileText, legal: ScrollText, payout: CreditCard };
 const TOW_STEP_ROUTE: Record<SetupStepKey, string> = {
   // Inside the tow mode the steps open as plain screens (no timeline, no "STEP n"): that belongs to the first-time setup only.
@@ -61,6 +61,16 @@ const TOW_STEP_ROUTE: Record<SetupStepKey, string> = {
   payout: '/towing-onboarding',
 };
 
+/** The locksmith's setup rows open its own screens (the same ones as the tow provider's, read as a locksmith); identity and terms are shared. */
+const LOCKSMITH_STEP_ROUTE: Record<SetupStepKey, string> = {
+  identity: '/verify-identity',
+  business: `/locksmith-onboarding/business?${MANAGE_PARAM}`,
+  base: `/locksmith-onboarding/base?${MANAGE_PARAM}`,
+  insurance: `/locksmith-onboarding/insurance?${MANAGE_PARAM}`,
+  legal: '/(tabs)/privacy',
+  payout: '/locksmith-onboarding',
+};
+
 export default function ProfileScreen() {
   const tabInset = useTabBarInset();
   const router = useRouter();
@@ -68,7 +78,7 @@ export default function ProfileScreen() {
   const { mechanicStatus, setMechanicStatus, isUpdatingStatus } = useMechanicStatus();
   const pending = useProfilePending(user);
   // The technician's own rows and data; the tow mode of a technician's account is not that.
-  const asTechnician = user?.role === 'mechanic' && !isTowProvider(user);
+  const asTechnician = user?.role === 'mechanic' && !isTowProvider(user) && !isLocksmithProvider(user);
   const newPayment = useNewPayment(user?.id, asTechnician);
   // The job board (technician only): its row says how many openings are new.
   const jobBoard = useJobOpenings(JOBS_ENABLED && asTechnician);
@@ -116,12 +126,12 @@ export default function ProfileScreen() {
     return { avgRating: avg, ratingCount: given.length, completedCount: 0 };
   }, [appointments, isTechnician]);
   // No rating of a tow provider exists yet: the technician's and the owner's belong to other roles.
-  const profileRating = isTowProvider(user) ? null : isTechnician ? ratingStats : ownerRating;
+  const profileRating = isTowProvider(user) || isLocksmithProvider(user) ? null : isTechnician ? ratingStats : ownerRating;
   // Tapping the stars opens the ratings behind them, with dates and comments.
   const [reviewsOpen, setReviewsOpen] = useState(false);
   const profileReviews = useProfileReviews(reviewsOpen, ratingsFromAppointments(appointments, isTechnician));
 
-  const currentRole: AddableRole = isTowProvider(user) ? 'towing_manager' : user?.role === 'mechanic' ? 'mechanic' : 'user';
+  const currentRole: AddableRole = isLocksmithProvider(user) ? 'locksmith_manager' : isTowProvider(user) ? 'towing_manager' : user?.role === 'mechanic' ? 'mechanic' : 'user';
   const roleName = (role: AddableRole) => t(`profile.switchRole.roles.${role}.label`);
 
   useEffect(() => () => {
@@ -215,6 +225,20 @@ export default function ProfileScreen() {
         router.push('/towing-onboarding' as any);
         return;
       }
+      // Locksmith enrolls the same way (`locksmith_manager`) and lands on its own compliance centre. Once held, the role runs as a local mode
+      // (the server does not take it as an active one): the account keeps its real role, and the mode stays until another role is picked.
+      if (role === 'locksmith_manager') {
+        if (!isHeld) {
+          const enrolled = await locksmithProviderDAO.enroll();
+          await updateUser({ roles: enrolled.roles, permissions: enrolled.permissions }, false);
+          router.push('/locksmith-onboarding' as any);
+          return;
+        }
+        await updateUser({ locksmithMode: true, towMode: false }, false);
+        showSwitchedToast(role);
+        router.replace('/(tabs)/dashboard');
+        return;
+      }
       // The server does not take the tow role as an active one yet (GAP-TOW-P0-06), so while `ROLE_SWITCH` is off the tow mode is local:
       // the dashboard, the requests and the profile work, and the account keeps its real role. Without the operation on, it goes to the setup.
       if (role === 'towing_manager' && isHeld && !TOWING_FLAGS.ROLE_SWITCH) {
@@ -222,14 +246,14 @@ export default function ProfileScreen() {
           router.push('/towing-onboarding' as any);
           return;
         }
-        await updateUser({ towMode: true }, false);
+        await updateUser({ towMode: true, locksmithMode: false }, false);
         showSwitchedToast(role);
         router.replace('/(tabs)/dashboard');
         return;
       }
-      // Leaving the local tow mode for the role the account really has is just that: no call to the server.
-      if (role !== 'towing_manager' && isTowProvider(user) && user.towMode && role === user.role) {
-        await updateUser({ towMode: false }, false);
+      // Leaving a local mode (tow or locksmith) for the role the account really has is just that: no call to the server.
+      if (role !== 'towing_manager' && ((isTowProvider(user) && user.towMode) || (isLocksmithProvider(user) && user.locksmithMode)) && role === user.role) {
+        await updateUser({ towMode: false, locksmithMode: false }, false);
         showSwitchedToast(role);
         router.replace('/(tabs)/dashboard');
         return;
@@ -366,11 +390,11 @@ export default function ProfileScreen() {
             <View className="flex-row flex-wrap items-center" style={{ gap: 6 }}>
               <View className="px-3 py-1.5 rounded-full" style={{ backgroundColor: '#E9F1FF' }}>
                 <Text className="text-blue-600 font-outfit-semibold capitalize" style={{ fontSize: 13 }}>
-                  {isTowProvider(user) ? t('profile.roleTowing') : user.role === 'mechanic' ? t('profile.roleMechanic') : t('profile.roleOwner')}
+                  {isLocksmithProvider(user) ? t('profile.roleLocksmith') : isTowProvider(user) ? t('profile.roleTowing') : user.role === 'mechanic' ? t('profile.roleMechanic') : t('profile.roleOwner')}
                 </Text>
               </View>
               <VerificationBadge />
-              {isTowProvider(user) ? null : <AseStatusBadge />}
+              {isTowProvider(user) || isLocksmithProvider(user) ? null : <AseStatusBadge />}
             </View>
           </View>
         </View>
@@ -403,7 +427,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* Status Block - Only for Mechanics (a tow provider sets its own availability in the tow dashboard) */}
-        {user?.role === 'mechanic' && !isTowProvider(user) && (
+        {user?.role === 'mechanic' && !isTowProvider(user) && !isLocksmithProvider(user) && (
           <View className="bg-white rounded-3xl p-6 mb-8" style={{
             shadowColor: '#0E2F8A',
             shadowOffset: { width: 0, height: 2 },
@@ -549,6 +573,26 @@ export default function ProfileScreen() {
             switchRole,
             logout,
           ];
+          // The setup as a group, like the technician's Professional one: each step is a row with what it still needs ("Missing", "Update"),
+          // or "In review" when it is on the platform's side, and the group counts what is the provider's to do.
+          const setupGroup = (key: string, label: string, ns: 'towingOnboarding' | 'locksmithOnboarding', stepPrefix: string, routes: Record<SetupStepKey, string>): MenuItem => ({
+            key,
+            icon: ClipboardCheck,
+            label,
+            children: (Object.entries(pending.towSteps) as [SetupStepKey, SetupRowState][]).map(([stepKey, state]): MenuItem => {
+              const todo = state === 'todo' ? (stepKey === 'identity' ? t('profile.pending.verify') : t('profile.pending.missing'))
+                : state === 'rejected' || state === 'expired' || state === 'expiringSoon' ? t('profile.pending.update')
+                : undefined;
+              return {
+                key: `${stepPrefix}-${stepKey}`,
+                icon: TOW_STEP_ICON[stepKey],
+                label: t(`${ns}.steps.${stepKey}.title`),
+                route: routes[stepKey],
+                badge: todo ?? (state === 'pending' ? t('profile.pending.inReview') : undefined),
+                waiting: state === 'pending',
+              };
+            }),
+          });
           // The tow provider: its account, the sign-up it can come back to (insurance, business, base), and the common rows.
           const towingMenu: MenuItem[] = [
             {
@@ -561,28 +605,7 @@ export default function ProfileScreen() {
                 { key: 'privacy', icon: Lock, label: t('profile.menu.privacy'), route: '/privacy', badge: pending.privacy ? t('profile.pending.update') : undefined },
               ],
             },
-            // The setup as a group, like the technician's Professional one: each step is a row with what it still needs ("Missing", "Update"),
-            // or "In review" when it is on the platform's side, and the group counts what is the provider's to do.
-            {
-              key: 'towingSetup',
-              icon: ClipboardCheck,
-              label: t('profile.menu.towingSetup'),
-              children: [
-                ...(Object.entries(pending.towSteps) as [SetupStepKey, SetupRowState][]).map(([key, state]): MenuItem => {
-                  const todo = state === 'todo' ? (key === 'identity' ? t('profile.pending.verify') : t('profile.pending.missing'))
-                    : state === 'rejected' || state === 'expired' || state === 'expiringSoon' ? t('profile.pending.update')
-                    : undefined;
-                  return {
-                    key: `towingStep-${key}`,
-                    icon: TOW_STEP_ICON[key],
-                    label: t(`towingOnboarding.steps.${key}.title`),
-                    route: TOW_STEP_ROUTE[key],
-                    badge: todo ?? (state === 'pending' ? t('profile.pending.inReview') : undefined),
-                    waiting: state === 'pending',
-                  };
-                }),
-              ],
-            },
+            setupGroup('towingSetup', t('profile.menu.towingSetup'), 'towingOnboarding', 'towingStep', TOW_STEP_ROUTE),
             { key: 'trucks', icon: TowTruckIcon, label: t('profile.menu.trucks'), route: '/trucks' },
             { key: 'wallet', icon: CreditCard, label: t('profile.menu.wallet'), route: '/payments' },
             { key: 'help', icon: HelpCircle, label: t('profile.menu.help'), route: '/help' },
@@ -590,8 +613,12 @@ export default function ProfileScreen() {
             switchRole,
             logout,
           ];
+          // The locksmith: the same account and common rows, with its own setup group, and no tow trucks.
+          const locksmithMenu: MenuItem[] = towingMenu.flatMap((item) => item.key === 'towingSetup'
+            ? [setupGroup('locksmithSetup', t('profile.menu.locksmithSetup'), 'locksmithOnboarding', 'locksmithStep', LOCKSMITH_STEP_ROUTE)]
+            : item.key === 'trucks' ? [] : [item]);
           const isTechnicianMenu = user.role === 'mechanic';
-          const menuItems = isTowProvider(user) ? towingMenu : isTechnicianMenu ? technicianMenu : ownerMenu;
+          const menuItems = isLocksmithProvider(user) ? locksmithMenu : isTowProvider(user) ? towingMenu : isTechnicianMenu ? technicianMenu : ownerMenu;
 
           const renderRow = (item: MenuItem, opts: { last: boolean; nested?: boolean }) => {
             const isGroup = !!item.children;

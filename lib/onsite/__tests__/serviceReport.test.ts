@@ -37,3 +37,16 @@ describe('buildServiceReport', () => {
         if (process.env.DUMP_REPORT_HTML) require('fs').writeFileSync(process.env.DUMP_REPORT_HTML, html);
     });
 });
+
+describe('buildServiceReport for a tow', () => {
+    const visit = { outcome: 'resolved', obdCodes: [], maintenanceChecklist: { m1: true }, workNotes: '' } as never;
+    const lines = (a: unknown) => buildServiceReport({ appointment: a as never, role: 'mechanic', visit, t, lang: 'en' }).sections.flatMap((s) => (s.lines ?? []).map((l) => l.text));
+
+    it('lists no scanner codes and no maintenance checklist', () => {
+        expect(lines({ ...(appointment as object), type: 'towing', assistanceType: 'towing' })).toEqual([]);
+    });
+    it('keeps them for a repair', () => {
+        expect(lines({ ...(appointment as object), type: 'immediate', assistanceType: 'immediate' }).length).toBeGreaterThan(0);
+    });
+});
+

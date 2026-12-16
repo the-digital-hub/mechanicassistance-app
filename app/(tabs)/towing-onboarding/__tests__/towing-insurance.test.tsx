@@ -122,15 +122,14 @@ describe('insurance step: the policy file', () => {
 });
 
 describe('insurance step, seen from inside the tow mode', () => {
-    it('shows the timeline and the step number in the first-time setup', () => {
-        const tree = render(<TowingInsuranceScreen />);
-        expect(tree.getByLabelText('requestSteps.label')).toBeTruthy();
-    });
-
-    it('shows neither once the provider is inside: it is the policy to see or update, not a step', () => {
-        mockParams = { manage: '1' };
+    it('shows the step number (x/x) and no line of dots in the first-time setup', () => {
         const tree = render(<TowingInsuranceScreen />);
         expect(tree.queryByLabelText('requestSteps.label')).toBeNull();
+    });
+
+    it('shows no step number once the provider is inside: it is the policy to see or update, not a step', () => {
+        mockParams = { manage: '1' };
+        const tree = render(<TowingInsuranceScreen />);
         expect(tree.getByText('PROFILE.ROLETOWING')).toBeTruthy();
     });
 

@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { useUser } from '@/context/UserContext';
-import { towingProviderDAO } from '@/lib/dao/TowingProviderDAO';
+import { useVertical } from '@/lib/providers/vertical';
 import { type OnboardingSnapshot, type OnboardingSummary, summarize } from './onboardingEngine';
 
 /**
@@ -18,6 +18,7 @@ export function useTowingOnboarding(): {
     reload: () => Promise<void>;
 } {
     const { user } = useUser();
+    const { dao } = useVertical();
     const userId = user?.id ?? null;
     const [snapshot, setSnapshot] = useState<OnboardingSnapshot | null>(null);
     const [failed, setFailed] = useState<string[]>([]);
@@ -27,13 +28,13 @@ export function useTowingOnboarding(): {
         if (!userId) return;
         setLoading(true);
         try {
-            const result = await towingProviderDAO.loadSnapshot(userId);
+            const result = await dao.loadSnapshot(userId);
             setSnapshot(result.snapshot);
             setFailed(result.failed);
         } finally {
             setLoading(false);
         }
-    }, [userId]);
+    }, [userId, dao]);
 
     useFocusEffect(useCallback(() => { void reload(); }, [reload]));
 

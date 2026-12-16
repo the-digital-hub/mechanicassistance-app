@@ -132,7 +132,7 @@ describe('operating base step the first time', () => {
         expect(tree.getByDisplayValue('Tow Co')).toBeTruthy();
         fireEvent.changeText(tree.getByTestId('towing-base-address'), '9 Bay Rd, Miami, FL');
         fireEvent.press(tree.getByText('towingOnboarding.business.save'));
-        await waitFor(() => expect(mockCreateBranch).toHaveBeenCalledWith({ name: 'Tow Co', address: '9 Bay Rd, Miami, FL' }));
+        await waitFor(() => expect(mockCreateBranch).toHaveBeenCalledWith({ organizationId: 't1', name: 'Tow Co', address: '9 Bay Rd, Miami, FL' }));
     });
 
     it('does not warn about a missing business while it is still being read', () => {
@@ -152,16 +152,15 @@ describe('operating base step the first time', () => {
 });
 
 describe('base step, seen from inside the tow mode', () => {
-    it('shows the timeline and the step number in the first-time setup', () => {
+    it('shows the step number (x/x) and no line of dots in the first-time setup', () => {
         const tree = render(<TowingBaseScreen />);
-        expect(tree.getByLabelText('requestSteps.label')).toBeTruthy();
+        expect(tree.queryByLabelText('requestSteps.label')).toBeNull();
         expect(tree.getByText('REQUESTSTEPS.EYEBROW')).toBeTruthy();
     });
 
-    it('shows neither once the provider is inside: it is the data to see or update, not a step', () => {
+    it('shows no step number once the provider is inside: it is the data to see or update, not a step', () => {
         mockParams = { manage: '1' };
         const tree = render(<TowingBaseScreen />);
-        expect(tree.queryByLabelText('requestSteps.label')).toBeNull();
         expect(tree.queryByText('REQUESTSTEPS.EYEBROW')).toBeNull();
         expect(tree.getByText('PROFILE.ROLETOWING')).toBeTruthy();
     });

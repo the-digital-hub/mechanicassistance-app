@@ -113,16 +113,15 @@ describe('business step the first time', () => {
 });
 
 describe('business step, seen from inside the tow mode', () => {
-    it('shows the timeline and the step number in the first-time setup', () => {
+    it('shows the step number (x/x) and no line of dots in the first-time setup', () => {
         const tree = render(<TowingBusinessScreen />);
-        expect(tree.getByLabelText('requestSteps.label')).toBeTruthy();
+        expect(tree.queryByLabelText('requestSteps.label')).toBeNull();
         expect(tree.getByText('REQUESTSTEPS.EYEBROW')).toBeTruthy();
     });
 
-    it('shows neither once the provider is inside: it is the data to see or update, not a step', () => {
+    it('shows no step number once the provider is inside: it is the data to see or update, not a step', () => {
         mockParams = { manage: '1' };
         const tree = render(<TowingBusinessScreen />);
-        expect(tree.queryByLabelText('requestSteps.label')).toBeNull();
         expect(tree.queryByText('REQUESTSTEPS.EYEBROW')).toBeNull();
         expect(tree.getByText('PROFILE.ROLETOWING')).toBeTruthy();
     });

@@ -1,6 +1,6 @@
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import * as Sharing from 'expo-sharing';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, KeyRound, Layers, type LucideIcon, Wrench } from 'lucide-react-native';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,12 +10,14 @@ import { ActivityIndicator, RefreshControl, ScrollView, Text, TouchableOpacity, 
 import { EarningItemCard } from '@/components/earnings/EarningItemCard';
 import { type ActivityFilterState, EarningsFiltersBar, toYmd } from '@/components/earnings/EarningsFiltersBar';
 import { EarningsTabs } from '@/components/earnings/EarningsTabs';
+import { WalletRoleFilter } from '@/components/earnings/WalletRoleFilter';
+import { TowTruckIcon } from '@/components/icons/TowTruck';
 import { EarningsSummaryCards } from '@/components/earnings/EarningsSummaryCards';
 import { MembershipActivityRow, MembershipEarningsCard } from '@/components/earnings/MembershipEarnings';
 import { PayoutAccountCard } from '@/components/earnings/PayoutAccountCard';
 import { PayoutHistory } from '@/components/earnings/PayoutHistory';
 import { useUser } from '@/context/UserContext';
-import { defaultWalletRole, earningKind, filterByWalletRole, hasBothProviderRoles, summarizeEarnings, type WalletRole } from '@/lib/payments/walletRole';
+import { defaultWalletRole, earningKind, filterByWalletRole, hasBothProviderRoles, heldWalletRoles, summarizeEarnings, type WalletRole } from '@/lib/payments/walletRole';
 import { connectDAO } from '@/lib/dao/ConnectDAO';
 import { earningsDAO } from '@/lib/dao/EarningsDAO';
 import { markPaymentsSeen } from '@/lib/payments/newPayments';
@@ -24,6 +26,9 @@ import { useConnectStatus, useEarnings, usePayouts } from '@/lib/payments/useEar
 import { TYPE } from '@/lib/ui/type';
 
 const K = 'payments';
+
+/** The icon of each role in the wallet's filter: the same ones as the role sheet. */
+const ROLE_ICON: Record<WalletRole, LucideIcon> = { towing: TowTruckIcon, locksmith: KeyRound, technician: Wrench, all: Layers };
 const PAGE_SIZE = 10;
 
 /** The day after `ymd`: billing's `to` is exclusive, the picker's is inclusive. */
@@ -48,7 +53,7 @@ export default function PaymentsScreen() {
     const [page, setPage] = useState(0);
     const [tab, setTab] = useState<'activity' | 'payouts' | 'cards'>('activity');
     const { user } = useUser();
-    // One wallet for the whole account, with a filter by role when it has two: a tow provider opens it on its tows, a technician on theirs.
+    // One wallet for the whole account, with a filter by role when it has two or more: a tow provider opens it on its tows, a locksmith on its jobs, a technician on theirs.
     const bothRoles = hasBothProviderRoles(user);
     const [walletRole, setWalletRole] = useState<WalletRole>(() => defaultWalletRole(user));
 
@@ -121,8 +126,9 @@ export default function PaymentsScreen() {
             {connect.status?.canReceiveTransfers ? null : <PayoutAccountCard status={connect.status} error={connect.error} onReturn={connect.reload} />}
 
             {bothRoles ? (
-                <EarningsTabs
-                    tabs={[{ id: 'towing', label: t(`${K}.role.towing`) }, { id: 'technician', label: t(`${K}.role.technician`) }, { id: 'all', label: t(`${K}.role.all`) }]}
+                <WalletRoleFilter
+                    title={t(`${K}.role.filterTitle`)}
+                    options={[...heldWalletRoles(user), 'all' as const].map((id) => ({ id, label: t(`${K}.role.${id === 'all' ? 'allRoles' : id}`), description: t(`${K}.role.desc.${id}`), icon: ROLE_ICON[id] }))}
                     value={walletRole}
                     onChange={(role) => { setWalletRole(role); setPage(0); }}
                     testIDPrefix="wallet-role"

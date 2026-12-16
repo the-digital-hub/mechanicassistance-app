@@ -2,19 +2,18 @@ import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { Keyboard } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { useProviderVertical } from '@/lib/providers/vertical';
 import { View } from 'react-native';
 
 import { CalendarPanel, DateField } from '@/components/scheduled/DateTime';
 import { FieldLabel, Footer, Note, SC, StepHead, TextField, WizardHeader } from '@/components/scheduled/ui';
 import { DocumentUploadCard } from '@/components/ui/DocumentUploadCard';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
-import { Timeline } from '@/components/ui/RequestSteps';
 import { TOWING_FLAGS } from '@/lib/config/towingOnboardingFlags';
 import type { LegalDocument } from '@/lib/dao/interfaces';
 import { pickAndUploadLegalDocument } from '@/lib/legal-documents';
 import { dateFromKey } from '@/lib/scheduled/draft';
 import { ApiError } from '@/lib/api/types';
-import { towingProviderDAO } from '@/lib/dao/TowingProviderDAO';
 import { useLeaveManage, useManageMode } from '@/lib/towing/manageMode';
 import { setupStepKeys } from '@/lib/towing/setupSteps';
 import { useTowingOnboarding } from '@/lib/towing/useTowingOnboarding';
@@ -33,6 +32,7 @@ const ABOVE = { position: 'absolute', left: 0, right: 0, bottom: '100%', marginB
 export default function TowingInsuranceScreen() {
     const router = useRouter();
     const { t, i18n } = useTranslation();
+    const { dao, tv, route, from, roleKey } = useProviderVertical();
     const managing = useManageMode();
     const leaveManage = useLeaveManage();
     const locale = i18n?.language ?? 'en';
@@ -91,7 +91,7 @@ export default function TowingInsuranceScreen() {
         if (!datesOk) return;
         setSaving(true);
         try {
-            await towingProviderDAO.saveInsurance({
+            await dao.saveInsurance({
                 insuredName: insuredName.trim(),
                 carrierName: carrierName.trim(),
                 policyNumber: policyNumber.trim(),
@@ -106,8 +106,8 @@ export default function TowingInsuranceScreen() {
             const forbidden = error instanceof ApiError && error.statusCode === 403;
             const reason = __DEV__ && error instanceof ApiError ? error.apiMessage : '';
             if (error instanceof ApiError) console.warn('[towing-insurance] save failed', error.statusCode, error.apiMessage);
-            const body = t(forbidden ? 'towingOnboarding.insurance.saveForbidden' : 'towingOnboarding.insurance.saveFailed');
-            appAlert(t('towingOnboarding.insurance.saveFailedTitle'), reason ? `${body}\n\n${reason}` : body);
+            const body = tv(forbidden ? 'insurance.saveForbidden' : 'insurance.saveFailed');
+            appAlert(tv('insurance.saveFailedTitle'), reason ? `${body}\n\n${reason}` : body);
         } finally {
             setSaving(false);
         }
@@ -115,42 +115,41 @@ export default function TowingInsuranceScreen() {
 
     return (
         <View className="flex-1" style={{ backgroundColor: SC.page }} testID="towing-insurance">
-            <WizardHeader title={t('towingOnboarding.insurance.title')} onBack={() => (managing ? leaveManage() : router.back())} />
-                <KeyboardAwareScrollView align="nearest" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: managing ? 30 : 14, paddingBottom: 140, gap: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                    {managing ? null : <Timeline steps={keys.map((key) => ({ key, label: t(`towingOnboarding.steps.${key}.title`) }))} current={Math.max(0, keys.indexOf('insurance'))} gap={20} flush />}
-                    <StepHead eyebrow={(managing ? t('profile.roleTowing') : t('requestSteps.eyebrow', { n: keys.indexOf('insurance') + 1, name: t('towingOnboarding.steps.insurance.title') })).toUpperCase()} title={t('towingOnboarding.steps.insurance.title')} sub={t(canUpload ? 'towingOnboarding.insurance.introUpload' : 'towingOnboarding.insurance.intro')} />
+            <WizardHeader title={tv('insurance.title')} onBack={() => (managing ? leaveManage() : router.back())} />
+                <KeyboardAwareScrollView align="nearest" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 30, paddingBottom: 140, gap: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                    <StepHead eyebrow={(managing ? t(roleKey) : t('requestSteps.eyebrow', { n: keys.indexOf('insurance') + 1, total: keys.length, name: tv('steps.insurance.title') })).toUpperCase()} title={tv('steps.insurance.title')} sub={tv(canUpload ? 'insurance.introUpload' : 'insurance.intro')} />
                     {canUpload ? (
                         <DocumentUploadCard
-                            label={t('towingOnboarding.insurance.policyFile')}
+                            label={tv('insurance.policyFile')}
                             document={policyFile}
                             uploading={uploading}
                             error={uploadError}
-                            note={t('towingOnboarding.insurance.policyFileNote')}
+                            note={tv('insurance.policyFileNote')}
                             onPick={() => void pickPolicy('file')}
                             onTakePhoto={() => void pickPolicy('camera')}
                             onRemove={() => setPolicyFile(null)}
                         />
                     ) : null}
                     <View style={{ gap: 12 }}>
-                        <View><FieldLabel>{t('towingOnboarding.insurance.insuredName')}</FieldLabel><TextField value={insuredName} onChangeText={setInsuredName} autoCapitalize="words" testID="towing-insurance-insured" /></View>
-                        <View><FieldLabel>{t('towingOnboarding.insurance.carrierName')}</FieldLabel><TextField value={carrierName} onChangeText={setCarrierName} autoCapitalize="words" testID="towing-insurance-carrier" /></View>
-                        <View><FieldLabel>{t('towingOnboarding.insurance.policyNumber')}</FieldLabel><TextField value={policyNumber} onChangeText={setPolicyNumber} autoCapitalize="characters" testID="towing-insurance-policy" /></View>
+                        <View><FieldLabel>{tv('insurance.insuredName')}</FieldLabel><TextField value={insuredName} onChangeText={setInsuredName} autoCapitalize="words" testID="towing-insurance-insured" /></View>
+                        <View><FieldLabel>{tv('insurance.carrierName')}</FieldLabel><TextField value={carrierName} onChangeText={setCarrierName} autoCapitalize="words" testID="towing-insurance-carrier" /></View>
+                        <View><FieldLabel>{tv('insurance.policyNumber')}</FieldLabel><TextField value={policyNumber} onChangeText={setPolicyNumber} autoCapitalize="characters" testID="towing-insurance-policy" /></View>
                     </View>
                     <View style={{ gap: 12 }}>
                         <View style={{ zIndex: openDate === 'start' ? 20 : 0 }}>
-                            <FieldLabel>{t('towingOnboarding.insurance.effectiveDate')}</FieldLabel>
-                            <DateField value={effectiveDate} min={startMin} max={startMax} locale={locale} onChange={pickStart} accessibilityLabel={t('towingOnboarding.insurance.effectiveDate')} hidePicker open={openDate === 'start'} onToggle={() => toggleDate('start')} />
+                            <FieldLabel>{tv('insurance.effectiveDate')}</FieldLabel>
+                            <DateField value={effectiveDate} min={startMin} max={startMax} locale={locale} onChange={pickStart} accessibilityLabel={tv('insurance.effectiveDate')} hidePicker open={openDate === 'start'} onToggle={() => toggleDate('start')} />
                             {openDate === 'start' ? <View style={ABOVE}><CalendarPanel value={effectiveDate} min={startMin} max={startMax} initial={today} locale={locale} onChange={pickStart} onClose={() => setOpenDate(null)} /></View> : null}
                         </View>
                         <View style={{ zIndex: openDate === 'end' ? 20 : 0 }}>
-                            <FieldLabel>{t('towingOnboarding.insurance.expirationDate')}</FieldLabel>
-                            <DateField value={expirationDate} min={endMin} max={endMax} locale={locale} onChange={setExpirationDate} accessibilityLabel={t('towingOnboarding.insurance.expirationDate')} hidePicker open={openDate === 'end'} onToggle={() => toggleDate('end')} />
+                            <FieldLabel>{tv('insurance.expirationDate')}</FieldLabel>
+                            <DateField value={expirationDate} min={endMin} max={endMax} locale={locale} onChange={setExpirationDate} accessibilityLabel={tv('insurance.expirationDate')} hidePicker open={openDate === 'end'} onToggle={() => toggleDate('end')} />
                             {openDate === 'end' ? <View style={ABOVE}><CalendarPanel value={expirationDate} min={endMin} max={endMax} initial={endMin} locale={locale} onChange={setExpirationDate} onClose={() => setOpenDate(null)} /></View> : null}
                         </View>
                     </View>
-                    {datesBad ? <Note tone="amber">{t('towingOnboarding.insurance.invalidDates')}</Note> : null}
+                    {datesBad ? <Note tone="amber">{tv('insurance.invalidDates')}</Note> : null}
                 </KeyboardAwareScrollView>
-            <Footer label={t('towingOnboarding.insurance.save')} onPress={() => void save()} disabled={!filled} loading={saving} tone="confirm" />
+            <Footer label={tv('insurance.save')} onPress={() => void save()} disabled={!filled} loading={saving} tone="confirm" />
         </View>
     );
 }

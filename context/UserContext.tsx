@@ -315,8 +315,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
             ...current,
             ...(fresh ?? {}),
             role: result.primaryRole,
-            // A real switch of the role ends the local tow mode.
+            // A real switch of the role ends the local tow and locksmith modes.
             towMode: false,
+            locksmithMode: false,
             roles: result.roles,
             permissions: result.permissions,
         };

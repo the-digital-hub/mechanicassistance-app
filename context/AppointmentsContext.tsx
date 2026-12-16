@@ -8,7 +8,8 @@ import { CancelConsequence } from '@/lib/appointments/cancelPolicy';
 import { Attachment, parseAttachments } from '@/lib/media/attachments';
 import React, { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useSocket } from './SocketContext';
-import { isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
+import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
+import { isLocksmithRequest } from '@/lib/locksmith/request';
 import { isTowingRequest } from '@/lib/towing/offers';
 
 // 'in_progress' = the mechanic checked in at the vehicle (appointments-service on-site flow).
@@ -176,7 +177,9 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
     // The tow provider's list is its tow jobs only: the same account may also work as a technician, and those jobs belong to that role.
     // Cut when it is read, not when it is fetched, so entering or leaving the tow mode changes the list at once, with no new fetch.
     const towView = isTowProvider(user);
-    const shown = useMemo(() => (towView ? appointments.filter(isTowingRequest) : appointments), [appointments, towView]);
+    // The locksmith's is its locksmith jobs only, for the same reason.
+    const locksmithView = isLocksmithProvider(user);
+    const shown = useMemo(() => (towView ? appointments.filter(isTowingRequest) : locksmithView ? appointments.filter(isLocksmithRequest) : appointments), [appointments, towView, locksmithView]);
     const { socket, lastMessage } = useSocket();
 
     // Track requests we've already notified the user about to prevent spamming alerts

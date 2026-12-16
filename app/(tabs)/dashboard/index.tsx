@@ -2,7 +2,7 @@ import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { EmptyRequestsCard } from '@/components/ui/EmptyRequestsCard';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
-import { HorizontalCards, MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, RequestAssistanceCta, RequestFilterChips, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
+import { HorizontalCards, MileageField, OwnerAttentionList, OwnerSectionTitle, OwnerSheet, RecentActivityList, AdditionalServiceRow, RequestAssistanceCta, RequestFilterChips, SheetOption, UpcomingCard, VehicleCareCard, type OwnerAttentionItem } from '@/components/dashboard/OwnerHomeBlocks';
 import { AseCta, AttentionList, AvailabilityCard, EarnNudgeStrip, SectionTitle, TodayBlock, WeeklyEarnings, type AttentionItem } from '@/components/dashboard/MechanicHomeBlocks';
 import { attentionKey, visibleAttention } from '@/lib/dashboard/attention';
 import { groupRequests, type RequestGroup } from '@/lib/dashboard/requestGroups';
@@ -38,6 +38,7 @@ import { useMechanicStatus } from '@/context/MechanicStatusContext';
 import type { MechanicStatus } from '@/lib/dao/interfaces';
 import { useSocket } from '@/context/SocketContext';
 import { assistanceTypeRoute, codeFor, i18nKeyFor, iconFor, useAssistanceTypeCatalog } from '@/lib/assistance-types';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
 import { isTowingRequest } from '@/lib/towing/offers';
 import { useUser } from '@/context/UserContext';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
@@ -69,13 +70,15 @@ import { splitJobTitle } from '@/lib/ui/jobTitle';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import { appAlert } from '@/lib/ui/appAlert';
 import { TYPE } from '@/lib/ui/type';
+import { TowTruckIcon } from '@/components/icons/TowTruck';
 import { VehicleTitle } from '@/components/ui/VehicleTitle';
 import { MechanicStatusSheet } from '@/components/profile/MechanicStatusSheet';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 import { mechanicStatusChip, mechanicStatusColor } from '@/lib/mechanicStatusUi';
 import { TowingDashboardView } from '@/components/towing/TowingDashboardView';
-import { isTowProvider } from '@/lib/roles/activeRole';
+import { isLocksmithProvider, isTowProvider } from '@/lib/roles/activeRole';
+import { LocksmithDashboardView } from '@/components/locksmith/LocksmithDashboardView';
 
 /** Returns a translation key for the current time of day — resolve with t() at the call site. */
 const getTimeGreetingKey = (): string => {
@@ -1135,6 +1138,8 @@ function StandardDashboardScreen() {
     // catalog type (towing, accident, locksmith…) is found in the Requests tab.
     const MAIN_CODES = ['immediate', 'scheduled', 'videocall'];
     const mainTypes = assistanceTypes.filter((i) => MAIN_CODES.includes(codeFor(i) ?? ''));
+    // Secondary services (towing, locksmith) sit under the three main ways, quieter. Accident has no flow of its own yet, so it is not offered here.
+    const additionalTypes = assistanceTypes.filter((i) => i.type === 'additional' && ['towing', 'locksmith'].includes(codeFor(i) ?? ''));
     const SHEET_SUBTITLE: Record<string, string> = {
         immediate: t('dashboard.user.sheet.immediate'),
         scheduled: t('dashboard.user.sheet.scheduled'),
@@ -1162,6 +1167,10 @@ function StandardDashboardScreen() {
             }
             if (isTowingRequest(req)) {
                 router.push({ pathname: '/(tabs)/request-assistance/towing-offers', params: { requestId: req.id } });
+                return;
+            }
+            if (isLocksmithRequest(req)) {
+                router.push({ pathname: '/(tabs)/request-assistance/locksmith-offers' as never, params: { requestId: req.id } });
                 return;
             }
             router.push({
@@ -1596,6 +1605,25 @@ function StandardDashboardScreen() {
                         />
                     ))}
                 </View>
+                {additionalTypes.length > 0 ? (
+                    <View style={{ marginTop: 22, gap: 8 }} testID="sheet-additional-services">
+                        <Text className="font-outfit-semibold" style={{ ...TYPE.eyebrow, color: '#6B7490', marginBottom: 2 }}>{t('dashboard.user.sheet.additional').toUpperCase()}</Text>
+                        {additionalTypes.map((item) => {
+                            const code = codeFor(item) ?? '';
+                            return (
+                                <AdditionalServiceRow
+                                    key={item.id}
+                                    testID={`sheet-additional-${code}`}
+                                    icon={code === 'towing' ? TowTruckIcon : iconFor(item)}
+                                    title={typeLabel(item)}
+                                    subtitle={t(`dashboard.user.sheet.additionalSub.${code}`)}
+                                    badge={t('dashboard.user.sheet.newBadge')}
+                                    onPress={startType(item) ?? (() => undefined)}
+                                />
+                            );
+                        })}
+                    </View>
+                ) : null}
             </OwnerSheet>
 
             {/* Switch vehicle */}
@@ -1630,8 +1658,9 @@ function StandardDashboardScreen() {
     );
 }
 
-/** The account running as a tow provider has its own dashboard (requests and availability); technician and owner keep theirs. */
+/** The account running as a tow provider or as a locksmith has its own dashboard; technician and owner keep theirs. */
 export default function DashboardScreen() {
     const { user } = useUser();
+    if (isLocksmithProvider(user)) return <LocksmithDashboardView />;
     return isTowProvider(user) ? <TowingDashboardView /> : <StandardDashboardScreen />;
 }

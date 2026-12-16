@@ -8,6 +8,7 @@ import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 import { COVERAGE_MAX_MILES, getCoverageRadius } from '@/lib/towing/coverageRadius';
+import { withMyQuotes } from '@/lib/towing/myQuote';
 
 /** The reach the server uses for tow pushes (MA-719); with no radius chosen the feed is asked for the same. */
 export const RADIUS_MILES = COVERAGE_MAX_MILES;
@@ -32,6 +33,15 @@ export function useTowingFeed(enabled: boolean): {
     // Each read gets a number: a slow refinement of an older read must not overwrite a newer one.
     const latest = useRef(0);
 
+    // The list goes up as it came (nothing waits for the quotes), keeping the quotes already known so a reload does not make them blink;
+    // then each request is marked with this provider's own quote, which the feed does not carry.
+    const publish = useCallback(async (list: AssistanceRequest[], mine: number) => {
+        setItems((prev) => list.map((r) => ({ ...r, myQuote: r.myQuote ?? prev.find((p) => p.id === r.id)?.myQuote })));
+        if (!scope) return;
+        const marked = await withMyQuotes(list, scope, (id) => assistanceDAO.getOffers(id)).catch(() => null);
+        if (marked && mine === latest.current) setItems(marked);
+    }, [scope]);
+
     const reload = useCallback(async () => {
         const mine = ++latest.current;
         setLoading(true);
@@ -46,7 +56,7 @@ export function useTowingFeed(enabled: boolean): {
             const reach = (fix: { coords: { latitude: number; longitude: number } } | null) => (fix ? { lat: fix.coords.latitude, lng: fix.coords.longitude, radiusMiles } : undefined);
             const first = await assistanceDAO.getTowingFeed(reach(last));
             if (mine !== latest.current) return;
-            setItems(first);
+            void publish(first, mine);
             setFailed(false);
             setLoading(false);
             // No position yet: a fresh fix is waited for in the background and, if it comes, narrows the list by distance.
@@ -54,7 +64,7 @@ export function useTowingFeed(enabled: boolean): {
                 const fix = await getCurrentPositionOrNull();
                 if (fix && mine === latest.current) {
                     const narrowed = await assistanceDAO.getTowingFeed(reach(fix)).catch(() => null);
-                    if (narrowed && mine === latest.current) setItems(narrowed);
+                    if (narrowed && mine === latest.current) void publish(narrowed, mine);
                 }
             }
         } catch {
@@ -62,7 +72,7 @@ export function useTowingFeed(enabled: boolean): {
         } finally {
             if (mine === latest.current) setLoading(false);
         }
-    }, [scope]);
+    }, [scope, publish]);
 
     useFocusEffect(useCallback(() => {
         if (enabled) void reload();

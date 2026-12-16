@@ -1,13 +1,16 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BellOff, Radar } from 'lucide-react-native';
 import React, { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
+import { RequestTypeTabs } from '@/components/dashboard/MechanicHomeBlocks';
 import { ShowHiddenPill } from '@/components/dashboard/RequestDismiss';
 import { UndoToast } from '@/components/dashboard/UndoToast';
 import { Note } from '@/components/scheduled/ui';
 import { RequestsFilterSheet } from '@/components/scheduled/RequestsFilterSheet';
 import { FilterChip, SearchRow } from '@/components/scheduled/RequestsSearchRow';
+import { TowQuoteCard } from '@/components/towing/TowQuoteCard';
 import { TowingRequestCard } from '@/components/towing/TowingRequestCard';
 import { ListeningChip } from '@/components/towing/ListeningChip';
 import { EmptyStateIcon } from '@/components/ui/EmptyStateIcon';
@@ -16,6 +19,7 @@ import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { useUser } from '@/context/UserContext';
 import { useScrollPressGuard } from '@/hooks/useScrollPressGuard';
 import { useDismissedRequests } from '@/lib/requests/dismissed';
+import { isTowQuoteSent, towQuotesSent } from '@/lib/towing/myQuote';
 import { useQuoteGate } from '@/lib/towing/useQuoteGate';
 import { useTowingAvailability } from '@/lib/towing/useTowingAvailability';
 import { useTowingFeed } from '@/lib/towing/useTowingFeed';
@@ -39,6 +43,10 @@ export function TowingRequestsView() {
     const tabInset = useTabBarInset();
     const { t } = useTranslation();
     const { user } = useUser();
+    const router = useRouter();
+    // "Your quotes" is a half of this tab; the Appointments summary lands on it.
+    const { filter: filterParam } = useLocalSearchParams<{ filter?: string }>();
+    const [chosen, setChosen] = useState<'new' | 'quotes'>(filterParam === 'quotes' ? 'quotes' : 'new');
     const { scrollProps, guard } = useScrollPressGuard();
     const { status, updating, change } = useTowingAvailability();
     const feed = useTowingFeed(true);
@@ -61,7 +69,10 @@ export function TowingRequestsView() {
     }
 
     // Every open request is listed; the provider's own (they can be an owner too) carry a "Your request" tag.
-    const candidates = feed.items;
+    // A request this provider already quoted is not new any more: it is under "Your quotes".
+    const sentQuotes = useMemo(() => towQuotesSent(feed.items), [feed.items]);
+    const section = chosen === 'quotes' && sentQuotes.length > 0 ? 'quotes' : 'new';
+    const candidates = useMemo(() => feed.items.filter((item) => !isTowQuoteSent(item)), [feed.items]);
     const visible = useMemo(() => candidates.filter((item) => !dismissed.ids.has(item.id)), [candidates, dismissed.ids]);
     const hidden = candidates.length - visible.length;
     const shown = useMemo(() => {
@@ -95,7 +106,22 @@ export function TowingRequestsView() {
                 contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 + tabInset }}
                 refreshControl={<RefreshControl refreshing={pulling} onRefresh={() => void pull()} />}
             >
-                <Heading />
+                <Heading quotes={section === 'quotes'} />
+
+                {/* New requests | Your quotes: two halves of the width, only once there is a quote. */}
+                {sentQuotes.length > 0 ? (
+                    <View className="mb-6">
+                        <RequestTypeTabs
+                            tabs={[
+                                { id: 'new', label: t('assist.newRequests'), count: visible.length },
+                                { id: 'quotes', label: t('assist.yourQuotes'), count: sentQuotes.length },
+                            ]}
+                            selected={section}
+                            onSelect={(id) => setChosen(id === 'quotes' ? 'quotes' : 'new')}
+                            slots={2}
+                        />
+                    </View>
+                ) : null}
 
                 {/* Not available: the list still shows what nobody has taken, but no new request reaches them. */}
                 {status !== 'available' ? (
@@ -133,14 +159,22 @@ export function TowingRequestsView() {
                     </Note>
                 ) : null}
 
+                {section === 'quotes' ? (
+                    <View className="gap-4" testID="towing-requests-quotes">
+                        {sentQuotes.map((item) => (
+                            <TowQuoteCard key={item.id} item={item} onOpen={guard(() => router.push({ pathname: `/assist/${item.id}` as never, params: { requestId: item.id, assistanceType: 'towing' } }))} />
+                        ))}
+                    </View>
+                ) : null}
+
                 {/* The ones hidden with the X: one pill brings them all back. */}
-                {hidden > 0 ? (
+                {section === 'new' && hidden > 0 ? (
                     <View className="flex-row justify-end mb-3">
                         <ShowHiddenPill count={hidden} onPress={dismissed.restoreAll} />
                     </View>
                 ) : null}
 
-                {visible.length > 0 ? (
+                {section === 'new' && visible.length > 0 ? (
                     <>
                         <SearchRow value={query} onChange={setQuery} placeholder={t('towingDashboard.tab.searchPlaceholder')} active={sort !== 'newest' ? 1 : 0} onOpen={() => setSheet(true)} label={t('appointments.filters.button')} testID="towing-requests-filters-button" />
                         {sort !== 'newest' ? <FilterChip label={t(`towingDashboard.tab.sort.${sort}`)} onClear={() => setSort('newest')} testID="towing-requests-filter-chip" /> : null}
@@ -157,7 +191,7 @@ export function TowingRequestsView() {
                     </>
                 ) : null}
 
-                {shown.length === 0 ? (
+                {section === 'new' && shown.length === 0 ? (
                     <View className="items-center" style={{ paddingTop: 40, paddingBottom: 24, paddingHorizontal: 12 }} testID="towing-requests-empty">
                         <EmptyStateIcon icon={Radar} />
                         <Text className="font-outfit-semibold text-center" style={{ fontSize: 20, color: '#0B1530', marginTop: 20 }}>
@@ -170,13 +204,13 @@ export function TowingRequestsView() {
                         ) : null}
                         {visible.length === 0 && status === 'available' ? <ListeningChip label={t('dashboard.mechanic.emptyFeedListening')} /> : null}
                     </View>
-                ) : (
+                ) : section === 'new' ? (
                     <View className="gap-4">
                         {shown.map((item) => (
                             <TowingRequestCard key={item.id} item={item} own={!!item.userId && item.userId === user?.id} onOpen={guard(() => gate.openRequest(item))} onDismiss={guard(() => hide(item.id))} />
                         ))}
                     </View>
-                )}
+                ) : null}
             </ScrollView>
             <UndoToast
                 id={hideUndo?.id ?? null}
@@ -191,7 +225,7 @@ export function TowingRequestsView() {
 }
 
 /** The badge, the title and the line under it: the same three the technician's Requests tab opens with. */
-function Heading() {
+function Heading({ quotes = false }: { quotes?: boolean }) {
     const { t } = useTranslation();
     return (
         <>
@@ -202,7 +236,7 @@ function Heading() {
                 </View>
             </View>
             <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{t('towingDashboard.tab.title')}</Text>
-            <Text className="text-gray-500 font-outfit-regular text-base mb-6">{t('towingDashboard.tab.subtitle')}</Text>
+            <Text className="text-gray-500 font-outfit-regular text-base mb-6">{t(quotes ? 'assist.quotesSubtitle' : 'towingDashboard.tab.subtitle')}</Text>
         </>
     );
 }

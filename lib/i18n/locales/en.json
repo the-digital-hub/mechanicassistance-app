@@ -106,6 +106,7 @@
     "roleMechanic": "Technician",
     "roleOwner": "Vehicle Owner",
     "roleTowing": "Tow provider",
+    "roleLocksmith": "Locksmith",
     "availability": {
       "heading": "Available to provide services",
       "available": "Available",
@@ -121,6 +122,7 @@
     "menu": {
       "personalInfo": "Personal information",
       "towingSetup": "Tow provider setup",
+      "locksmithSetup": "Locksmith setup",
       "addresses": "My Addresses",
       "vehicles": "My Vehicles",
       "ase": "ASE Certifications",
@@ -237,6 +239,10 @@
           "desc": "Tow vehicles to shops or home"
         },
         "locksmith_technician": {
+          "label": "Locksmith",
+          "desc": "Lockouts and key replacement"
+        },
+        "locksmith_manager": {
           "label": "Locksmith",
           "desc": "Lockouts and key replacement"
         }
@@ -456,7 +462,13 @@
         "immediate": "A nearby technician dispatched right away.",
         "scheduled": "Get quotes for the date and time you pick.",
         "videoCall": "Solve it with a technician via video call.",
-        "subtitle": "How do you want to be helped?"
+        "subtitle": "How do you want to be helped?",
+        "additional": "Additional services",
+        "additionalSub": {
+          "towing": "A tow truck to move your vehicle.",
+          "locksmith": "Locked out or lost your keys."
+        },
+        "newBadge": "New"
       },
       "activeRequestTitle_other": "Your active requests",
       "tips": {
@@ -1328,6 +1340,7 @@
         "status": {
           "pending": "Waiting for technician",
           "pendingTowing": "Waiting for tow provider",
+          "pendingLocksmith": "Waiting for locksmith",
           "pendingHint": "We're looking for a technician",
           "offered": "Service offered",
           "offeredHint": "Tap to view offer",
@@ -1373,7 +1386,8 @@
           "scheduled": "Scheduled Assistance",
           "videocall": "Video Call Assistance",
           "witness": "Accident Assistance",
-          "towing": "Towing"
+          "towing": "Towing",
+          "locksmith": "Locksmith"
         },
         "title": {
           "pending": "Pending – Pending",
@@ -1483,6 +1497,7 @@
         "title": "Why are you canceling?",
         "subtitle": "Pick the reason. It helps us improve the service.",
         "infoMessage": "Canceling is free until your technician leaves for your location (plus a few minutes of grace). After that, the charge may go to review.",
+        "infoMessage_towing": "Canceling is free until your tow provider heads out to your location (plus a few minutes of grace). After that, the charge may go to review.",
         "reasons": {
           "solved": "The problem is solved",
           "foundOtherHelp": "I found help somewhere else",
@@ -1507,6 +1522,7 @@
       "tabs": {
         "assistanceInfo": "Assistance info",
         "mechanicInfo": "Technician info",
+        "mechanicInfo_towing": "Tow provider info",
         "clientInfo": "Client info",
         "assistStatus": "Assist status",
         "budget": "Budget"
@@ -1530,7 +1546,8 @@
         "scheduled": "Scheduled Assistance",
         "videocall": "Video Call Assistance",
         "accident": "Accident Assistance",
-        "towing": "Towing"
+        "towing": "Towing",
+        "locksmith": "Locksmith"
       },
       "arrival": {
         "title": "When you arrive on-site",
@@ -1723,6 +1740,7 @@
     "onSite": {
       "titles": {
         "checkin": "Check-in",
+        "towRoute": "On the way",
         "retry": "Doesn't match",
         "incident": "Issue details",
         "diagnosticsObd": "OBD scan",
@@ -1917,6 +1935,59 @@
         "stepObd": "Checking the OBD codes",
         "stepReady": "Preparing the diagnostic",
         "missing": "Add the license plate and dashboard photos to continue."
+      },
+      "tow": {
+        "feasibility": {
+          "eyebrow": "STEP 3 · CAN YOU TOW IT?",
+          "title": "Can you lift and tow the vehicle?",
+          "yes": "Yes, I can tow it",
+          "yesSub": "Hook it up and take it to the destination.",
+          "no": "No, I can't",
+          "noSub": "End the visit and see the other options."
+        },
+        "route": {
+          "eyebrow": "STEP 2 · ON THE ROAD",
+          "title": "Take it to the destination",
+          "subtitle": "The owner follows the tow live. Tap delivered when you arrive.",
+          "destination": "Destination",
+          "destinationTbd": "To be agreed on site",
+          "destinationNone": "No destination on the request",
+          "badge": "On the road",
+          "timerLabel": "Time on the road",
+          "openMaps": "Open in Maps",
+          "eta": "ETA",
+          "etaMinutes": "{{minutes}} min",
+          "etaArrival": "Arrives about {{time}}",
+          "mapsFailed": "We couldn't open the map. Check the destination address.",
+          "delivered": "Vehicle delivered"
+        },
+        "resolve": {
+          "eyebrow": "STEP 1 · HOOK UP",
+          "stepWorkTitle": "Hook up the vehicle",
+          "stepWorkSub": "Secure it on the tow truck. When it is ready, head out to the destination.",
+          "issueLabel": "Request",
+          "working": "Hooking up…",
+          "timerLabel": "Time hooking up",
+          "done": "Vehicle hooked · heading out",
+          "doneNext": "Next: take it to the destination",
+          "stepProofTitle": "Document the delivery",
+          "stepProofSub": "Optional, but a few photos or a short video of the vehicle as you leave it help if the owner ever raises a claim.",
+          "workTitle": "Tow notes",
+          "notesHint": "Write down what matters about the tow: a title and what happened. This is your written record if anything is questioned.",
+          "notesTitlePh": "Title, e.g. Condition at pickup",
+          "notesBodyPh": "What you saw and did: how it was secured, any damage that was already there, what was left inside, who received it…",
+          "chipCondition": "Condition at pickup",
+          "chipHookup": "Hook-up",
+          "chipDamage": "Damage",
+          "chipBelongings": "Belongings",
+          "chipDelivery": "Hand-over",
+          "outcomeEyebrow": "STEP 3 · OUTCOME",
+          "outcomeTitle": "How did the tow go?",
+          "resolvedTitle": "Vehicle delivered",
+          "resolvedSub": "The vehicle is at the destination. One last review and you're done.",
+          "notResolvedTitle": "I couldn't tow it",
+          "notResolvedSub": "End the visit and see the other options."
+        }
       },
       "feasibility": {
         "eyebrow": "STEP 4 · RESOLVE ON SITE?",
@@ -3211,7 +3282,20 @@
     "takenMessage": "The owner already confirmed another technician. This request is no longer available.",
     "takenTitleVideo": "Another technician took this video call",
     "takenMessageVideo": "The owner already confirmed another technician. This video call is no longer available.",
-    "takenOk": "Back to requests"
+    "takenOk": "Back to requests",
+    "quoteSentTitle": "You sent a quote",
+    "quoteSentBody": "{{price}} · you arrive in {{eta}}. The owner compares the quotes and you will be told if they pick yours.",
+    "pickupAddress": "PICKUP",
+    "destinationAddress": "DESTINATION",
+    "tripPickup": "Pickup (approximate area)",
+    "tripPickupExact": "Pickup",
+    "tripOpenMaps": "Open in Maps",
+    "tripDestination": "Destination",
+    "tripDistance": "TOW DISTANCE",
+    "tripMiles": "{{miles}} mi",
+    "tripRoad": "by road, pickup to destination",
+    "tripRoadMinutes": "by road, about {{minutes}} min",
+    "tripStraight": "in a straight line, pickup to destination"
   },
   "personalInfo": {
     "uploadFailedTitle": "Upload Failed",
@@ -4542,8 +4626,17 @@
     },
     "role": {
       "towing": "Towing",
+      "locksmith": "Locksmith",
       "technician": "Technician",
       "all": "All",
+      "allRoles": "All roles",
+      "filterTitle": "Show earnings from",
+      "desc": {
+        "towing": "Tow jobs only",
+        "locksmith": "Locksmith jobs only",
+        "technician": "Technician jobs only",
+        "all": "Every role together"
+      },
       "capped": "The totals cover your latest 200 payments.",
       "unmatched_one": "{{count}} payment could not be matched to a request, so it only shows under All.",
       "unmatched_other": "{{count}} payments could not be matched to a request, so they only show under All."
@@ -5009,7 +5102,7 @@
     "draftRestored": "We restored your saved draft.",
     "startOver": "Start over",
     "vehicle": {
-      "eyebrow": "STEP 1 · VEHICLE",
+      "eyebrow": "STEP 1/5 · VEHICLE",
       "title": "Which vehicle needs help?",
       "sub": "Pick one of your saved vehicles.",
       "mileageLabel": "CURRENT MILEAGE (MI)",
@@ -5023,7 +5116,7 @@
       "plate": "PLATE"
     },
     "location": {
-      "eyebrow": "STEP 3 · LOCATION",
+      "eyebrow": "STEP 3/5 · LOCATION",
       "title": "Where would you like your assistance?",
       "sub": "A mobile technician comes to you: home, work or wherever your vehicle is.",
       "yourAddresses": "YOUR ADDRESSES",
@@ -5061,7 +5154,7 @@
       "shopNote_other": "We'll invite repair shops within {{count}} miles of this address to send you a quote. You choose which one to book."
     },
     "services": {
-      "eyebrow": "STEP 2 · SERVICES",
+      "eyebrow": "STEP 2/5 · SERVICES",
       "shopOnlyTag": "Repair shop only",
       "title": "What do you need done?",
       "sub": "Open a category and select every service you want quoted.",
@@ -5077,7 +5170,7 @@
       "detailsTitle": "Details (optional)"
     },
     "availability": {
-      "eyebrow": "STEP 4 · AVAILABILITY",
+      "eyebrow": "STEP 4/5 · AVAILABILITY",
       "title": "When do you need it?",
       "sub": "Choose your preferred date and time window, and add anything that helps technicians and shops quote.",
       "dayLabel": "SERVICE DATE",
@@ -5125,7 +5218,7 @@
       "evening": "Evening"
     },
     "review": {
-      "eyebrow": "STEP 5 · REVIEW",
+      "eyebrow": "STEP 5/5 · REVIEW",
       "title": "Review your request",
       "sub": "Check everything before it's sent to technicians and shops for quotes.",
       "vehicle": "VEHICLE",
@@ -5180,6 +5273,203 @@
       "error": "We couldn't prepare a new request. Please try again."
     },
     "cancelNote": "Cancelling before the provider heads out releases the held amount. After that, the hold stays and support decides how much is charged."
+  },
+  "locksmith": {
+    "title": "Request a locksmith",
+    "requestTitle": "Locksmith",
+    "next": "Continue",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "(optional)",
+    "startOverHint": "Tap here to start over",
+    "draftRestored": "We kept what you had entered.",
+    "steps": {
+      "vehicle": "Vehicle",
+      "when": "When",
+      "situation": "Situation",
+      "place": "Place",
+      "details": "Details",
+      "review": "Review"
+    },
+    "vehicle": {
+      "eyebrow": "VEHICLE",
+      "title": "Which vehicle is it for?",
+      "sub": "Pick the vehicle. The mileage is optional."
+    },
+    "when": {
+      "eyebrow": "WHEN",
+      "title": "When do you need the locksmith?",
+      "label": "Locksmith Modality",
+      "desc": "Select whether you need a locksmith right away or on a scheduled day.",
+      "now": "Immediate",
+      "nowSub": "Request urgent quotes from locksmiths available now.",
+      "later": "Scheduled",
+      "laterSub": "Request quotes for a scheduled date and time window.",
+      "day": "Day",
+      "time": "Start time",
+      "selectTime": "Select a time",
+      "sameDayNote": "For today, pick a time at least an hour from now.",
+      "laterNote": "Locksmiths quote for that day and time.",
+      "today": "today"
+    },
+    "situation": {
+      "eyebrow": "SITUATION",
+      "title": "What happened?",
+      "sub": "Pick the one that fits best. The locksmith sees it before quoting.",
+      "options": {
+        "locked_inside": {
+          "title": "Keys locked inside",
+          "sub": "The keys are in the vehicle and the doors are locked."
+        },
+        "all_keys_lost": {
+          "title": "All keys lost",
+          "sub": "You have no key to the vehicle at all."
+        },
+        "key_not_working": {
+          "title": "The key does not work",
+          "sub": "It does not turn, or the remote or fob stopped responding."
+        },
+        "broken_stuck_key": {
+          "title": "Broken or stuck key",
+          "sub": "The key snapped or is stuck in the lock or the ignition."
+        },
+        "door_trunk_stuck": {
+          "title": "Door or trunk stuck",
+          "sub": "A door, the trunk or the hood will not open."
+        },
+        "copy_replacement": {
+          "title": "Copy or replacement",
+          "sub": "You need a spare key or a new one."
+        },
+        "other": {
+          "title": "Something else",
+          "sub": "Describe it in the notes."
+        }
+      },
+      "safety": {
+        "q": "Is anyone trapped inside the vehicle?",
+        "hint": "A child or anyone who cannot get out.",
+        "callTitle": "Call 911 first",
+        "callBody": "If someone is in danger, call 911 now. A locksmith cannot replace emergency services. Then send this request.",
+        "call": "Call 911"
+      }
+    },
+    "place": {
+      "eyebrow": "PLACE",
+      "title": "Where is the vehicle?",
+      "sub": "Confirm the exact spot where the locksmith should go.",
+      "privacy": "Locksmiths see the area, not the exact address, until you pick a quote and the payment is secured."
+    },
+    "details": {
+      "eyebrow": "DETAILS",
+      "title": "Details and proof of ownership",
+      "sub": "A locksmith opens a vehicle only for its owner.",
+      "proofTitle": "Proof of ownership",
+      "proofSub": "Have your registration, insurance card or ID ready: the locksmith asks to see it before opening.",
+      "proofConfirm": "I can show proof of ownership on arrival",
+      "proofAdded": "Document added. Only the locksmith you pick will see it.",
+      "takePhoto": "Take a photo",
+      "fromLibrary": "From library",
+      "removePhoto": "Remove photo",
+      "notesTitle": "Notes",
+      "notesPlaceholder": "Anything the locksmith should know: the type of key, if it is a smart key, where the vehicle is parked…",
+      "photosTitle": "Photos of the lock or the key",
+      "photosSub": "Up to {{count}} photos help the locksmith bring the right tools."
+    },
+    "review": {
+      "eyebrow": "REVIEW",
+      "title": "Check your request",
+      "sub": "Locksmiths near you will send their quotes.",
+      "vehicle": "VEHICLE",
+      "when": "WHEN",
+      "situation": "SITUATION",
+      "place": "PLACE",
+      "proof": "PROOF OF OWNERSHIP",
+      "proofWithPhoto": "Document added",
+      "proofOnArrival": "Will show it on arrival",
+      "notes": "NOTES",
+      "photos": "PHOTOS",
+      "photoCount_one": "{{count}} photo",
+      "photoCount_other": "{{count}} photos",
+      "none": "None",
+      "noChargeTitle": "No automatic charges.",
+      "noChargeBody": "You only authorize the payment when you pick a quote.",
+      "uploading": "Uploading photo {{current}} of {{total}}…",
+      "sending": "Sending…",
+      "send": "Send request"
+    },
+    "offers": {
+      "title": "Locksmith quotes",
+      "provider": "Locksmith",
+      "eta": "Arrival",
+      "service": "Service",
+      "fees": "Service fee",
+      "taxes": "Taxes",
+      "total": "Total",
+      "change": "Change",
+      "verified": "ID verified",
+      "reviews_one": "{{count}} review",
+      "reviews_other": "{{count}} reviews",
+      "tows_one": "{{count}} job",
+      "tows_other": "{{count}} jobs",
+      "memberSince": "Member since {{date}}",
+      "revealedOnSelect": "Revealed when you choose",
+      "fixed": "FIXED PRICE",
+      "distance": "BY DISTANCE",
+      "totalPending": "The total is not available yet",
+      "totalIncludes": "Total, taxes included",
+      "select": "Select this quote",
+      "cannotSelect": "You can pick this quote once the final total is calculated.",
+      "distanceNote": "Estimated, not final: {{base}} covers {{miles}} miles, then {{perMile}} for each extra mile.",
+      "hub": {
+        "eyebrow": "QUOTES REQUESTED",
+        "title": "Receiving quotes",
+        "sub": "Locksmiths near you are reviewing your request. Pick a quote anytime — no need to wait.",
+        "quotesReceived_one": "quote received",
+        "quotesReceived_other": "quotes received",
+        "noQuotes": "No quotes yet",
+        "reviewing": "Locksmiths are reviewing your request",
+        "pill": "FINDING NEARBY LOCKSMITHS",
+        "clockTitle": "Your request is out to nearby locksmiths",
+        "clockNote": "Each quote appears here the moment a locksmith answers.",
+        "compare": "View & compare quotes",
+        "requestTitle": "Your locksmith request",
+        "vehicle": "Vehicle",
+        "pickup": "Location",
+        "destination": "Destination",
+        "destinationTbd": "Not set yet",
+        "when": "When",
+        "now": "As soon as possible",
+        "privacy": "Nothing has been charged. Locksmiths can't see your exact location until you pick a quote and the payment is secured."
+      },
+      "compareTitle": "Compare quotes",
+      "waiting": "Waiting for quotes…",
+      "waitingSub": "We are notifying locksmiths near you. Their quotes show up here as they arrive.",
+      "quotesIn_one": "{{count}} quote received",
+      "quotesIn_other": "{{count}} quotes received",
+      "compareSub": "Compare them and pick the one you prefer. The cheapest total comes first.",
+      "cancelled": "Request cancelled",
+      "cancelRequest": "Cancel request",
+      "cancelTitle": "Cancel the request?",
+      "cancelMessage": "Locksmiths will stop quoting and nothing is charged.",
+      "cancelKeep": "Keep it",
+      "cancelConfirm": "Cancel request",
+      "retry": "Retry",
+      "errors": {
+        "generic": "Something went wrong. Try again.",
+        "load": "We could not load your quotes.",
+        "priceChanged": "The total changed. Check it and confirm again.",
+        "gone": "That quote is no longer available.",
+        "funds": "There is not enough balance. Use a card or add funds."
+      },
+      "pay": {
+        "eyebrow": "CONFIRM",
+        "title": "Confirm your locksmith",
+        "sub": "Review what you pay before dispatching the locksmith.",
+        "hold": "The amount is held on your card now and charged only when you confirm the job is done.",
+        "confirm": "Confirm and dispatch · {{total}}"
+      }
+    }
   },
   "towing": {
     "title": "Request a tow",
@@ -5873,7 +6163,7 @@
     "confirm": "Confirm",
     "scanner": "Scanner",
     "when": "When",
-    "eyebrow": "Step {{n}} · {{name}}"
+    "eyebrow": "Step {{n}}/{{total}} · {{name}}"
   },
   "reviews": {
     "clientTags": {
@@ -6085,6 +6375,25 @@
     "redirected": "Visit closed",
     "step": "Step %1$d of %2$d"
   },
+  "locksmithDashboard": {
+    "ready": "Ready to work",
+    "progress": {
+      "title": "Finish your setup",
+      "steps": "{{done}} of {{total}} steps done",
+      "sub": "Set up your business so you can quote locksmith requests as soon as they open.",
+      "cta": "Continue setup"
+    },
+    "requests": {
+      "title": "New requests",
+      "empty": "Requests are coming soon",
+      "emptySub": "Locksmith requests will show up here. Finish your setup so you are ready to quote the moment they open."
+    },
+    "tab": {
+      "badge": "LOCKSMITH REQUESTS",
+      "title": "Your next job",
+      "subtitle": "Open locksmith requests you can quote."
+    }
+  },
   "towingDashboard": {
     "title": "Tow dashboard",
     "headline": "Your tow business",
@@ -6191,6 +6500,16 @@
     "summaryRequests_other": "{{count}} new requests",
     "summaryTows_one": "{{count}} active tow",
     "summaryTows_other": "{{count}} active tows",
+    "summaryQuotes_one": "{{count}} quote sent",
+    "summaryQuotes_other": "{{count}} quotes sent",
+    "quoteCard": {
+      "sent": "Quote sent",
+      "sentAt": "Sent {{when}}",
+      "yourQuote": "YOUR QUOTE",
+      "arrives": "You arrive in {{eta}}",
+      "waiting": "Waiting for the owner to choose",
+      "view": "View request"
+    },
     "goOnline": {
       "offlineTitle": "You're offline",
       "busyTitle": "You're busy",
@@ -6267,6 +6586,114 @@
         "body": "If you move, update it so requests match where you really are."
       }
     }
+  },
+  "locksmithOnboarding": {
+    "title": "Locksmith setup",
+    "verifiedOn": "Verified on {{date}}",
+    "base": {
+      "needsBusiness": "Add your business first: the base belongs to it.",
+      "complete": "Your operating base is saved. You can change it here.",
+      "areaTitle": "Service area",
+      "areaLook": "Show me locksmith requests within",
+      "areaHint": "You will only see requests within this distance of where you are. The maximum is 100 miles."
+    },
+    "eyebrow": "LOCKSMITH",
+    "loadFailed": "We could not load part of your setup. What you see may be incomplete.",
+    "retry": "Try again",
+    "stage": {
+      "registered": "Registered",
+      "onboarding_incomplete": "Setup incomplete",
+      "submitted_for_review": "Submitted for review",
+      "compliance_verified": "Compliance verified",
+      "subscription_active": "Subscription active",
+      "operationally_eligible": "Ready to operate"
+    },
+    "stageSub": {
+      "registered": "Your account can now be a locksmith. Finish the steps below to be reviewed.",
+      "onboarding_incomplete": "A few steps are still missing before we can review your business.",
+      "submitted_for_review": "Our team is reviewing your information. We will notify you when it is done.",
+      "compliance_verified": "Your identity and insurance are verified. Receiving requests opens in a later phase."
+    },
+    "steps": {
+      "identity": {
+        "title": "Verify your identity",
+        "sub": "A quick photo check of your ID."
+      },
+      "business": {
+        "title": "Your business",
+        "sub": "Name and contact of your locksmith business."
+      },
+      "insurance": {
+        "title": "Insurance",
+        "sub": "Your commercial policy details."
+      },
+      "legal": {
+        "title": "Terms and policies",
+        "sub": "Read and accept them to continue."
+      },
+      "base": {
+        "title": "Operating base",
+        "sub": "Where you start your jobs from."
+      },
+      "payout": {
+        "title": "Payout account",
+        "sub": "Optional for now. Needed to withdraw your earnings."
+      },
+      "review": {
+        "title": "Send for review",
+        "sub": "Our team checks your information."
+      }
+    },
+    "state": {
+      "done": "Done",
+      "todo": "To do",
+      "optional": "Optional",
+      "rejected": "Needs changes",
+      "expired": "Expired",
+      "expiringSoon": "Expires soon",
+      "pending": "In review",
+      "later": "Later"
+    },
+    "submit": "Send for review",
+    "submitted": "Sent for review",
+    "submitFailedTitle": "We could not send it",
+    "submitFailed": "Check your connection and try again.",
+    "business": {
+      "title": "Your business",
+      "name": "Business name",
+      "legalName": "Legal name",
+      "legalNameHint": "As it appears on your tax records. Optional.",
+      "contactName": "Contact person",
+      "contactPhone": "Contact phone",
+      "complete": "Your business is saved. You can change it here.",
+      "baseTitle": "Operating base",
+      "baseHint": "The address you start your jobs from.",
+      "baseAddress": "Address",
+      "baseName": "Base name",
+      "basePhone": "Base phone",
+      "save": "Save and continue",
+      "saveChanges": "Save changes",
+      "saveFailedTitle": "We could not save it",
+      "saveFailed": "Check the data and try again."
+    },
+    "insurance": {
+      "title": "Insurance",
+      "intro": "Enter your commercial policy. Our team verifies it; you do not need to upload anything now.",
+      "introUpload": "Upload your commercial policy and check its details. Our team verifies it.",
+      "policyFile": "Insurance policy",
+      "policyFileNote": "We read your policy details from this file. Our team verifies it before it counts.",
+      "insuredName": "Insured name",
+      "carrierName": "Insurance company",
+      "policyNumber": "Policy number",
+      "effectiveDate": "Policy starts",
+      "expirationDate": "Policy expires",
+      "save": "Save policy",
+      "invalidDates": "Use the format YYYY-MM-DD, and an expiry after the start.",
+      "saveFailedTitle": "We could not save it",
+      "saveFailed": "Check the data and try again.",
+      "saveForbidden": "Saving the policy from the app is not available for your account yet. Please contact support."
+    },
+    "enrolled": "You are now registered as a locksmith."
   },
   "towingOnboarding": {
     "title": "Tow provider setup",

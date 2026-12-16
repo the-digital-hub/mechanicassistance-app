@@ -9,12 +9,16 @@ import { CommonActions, useNavigation } from "expo-router/react-navigation";
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { goBackOr } from '@/lib/navigation/goBackOr';
 import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
-import { Calendar, Clock, Navigation, HelpCircle, Zap, Car, Wrench, Lock, ArrowUpRight, DollarSign, Video, Timer, ShieldCheck } from 'lucide-react-native';
+import { MapPin, Calendar, Clock, Navigation, HelpCircle, Zap, Car, Wrench, Lock, ArrowUpRight, DollarSign, Video, Timer, ShieldCheck } from 'lucide-react-native';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { FixedLocationMap } from '@/components/ui/FixedLocationMap';
+import { TowTripMap } from '@/components/towing/TowTripMap';
+import { tripMapData } from '@/lib/towing/tripMap';
+import { towingTrip } from '@/lib/towing/trip';
+import { myQuoteFrom } from '@/lib/towing/myQuote';
 import { VideoCallZoneNote } from '@/components/video/VideoCallZoneNote';
 import { videoCallStartLabel } from '@/lib/video/videoCallTime';
 import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
@@ -86,6 +90,11 @@ export default function RequestDetailScreen() {
     const locationLat = field('locationLat');
     const locationLng = field('locationLng');
     const date = params.date || fetched?.date || fetched?.updatedAt;
+    // The towing details travel as an object, which route params flatten: a tow loads its own copy to draw the route.
+    const [towFetched, setTowFetched] = useState<AssistanceRequest | null>(null);
+    // The quote this provider already sent on the tow (the server lists it with the request's offers): the form gives way to it.
+    const [towMyQuote, setTowMyQuote] = useState<ReturnType<typeof myQuoteFrom>>(null);
+    const towRequestId = assistanceType === 'towing' && id ? String(Array.isArray(id) ? id[0] : id) : null;
     const status = field('status');
 
     const vehicleIssueNames: string = React.useMemo(() => {
@@ -102,6 +111,16 @@ export default function RequestDetailScreen() {
     const jobName = issueLabel || String(title ?? '').trim() || String(notes ?? '').trim();
     const navigation = useNavigation();
     const { user } = useUser();
+    useEffect(() => {
+        if (!towRequestId) return;
+        let cancelled = false;
+        assistanceDAO.getById(towRequestId).then((r) => { if (!cancelled) setTowFetched(r); }).catch(() => undefined);
+        if (user?.id) {
+            const me = user.id;
+            assistanceDAO.getOffers(towRequestId).then((offers) => { if (!cancelled) setTowMyQuote(myQuoteFrom(offers, me)); }).catch(() => undefined);
+        }
+        return () => { cancelled = true; };
+    }, [towRequestId, user?.id]);
     const { markOffered } = useAppointments();
     const { t, i18n } = useTranslation();
 
@@ -166,6 +185,9 @@ export default function RequestDetailScreen() {
     const reqLat = parseFloat(locationLat as string);
     const reqLng = parseFloat(locationLng as string);
     const hasLocation = !isNaN(reqLat) && !isNaN(reqLng);
+    const tripInfo = isTowing ? towingTrip(towFetched?.towingDetails ?? fetched?.towingDetails) : null;
+    const destinationAddress = tripInfo?.destination?.kind === 'address' ? tripInfo.destination.address : null;
+    const tripMap = isTowing && hasLocation ? tripMapData(towFetched?.towingDetails ?? fetched?.towingDetails, { latitude: reqLat, longitude: reqLng }) : null;
 
     const [showConfirm, setShowConfirm] = useState(false);
     // A towing quote: the total price (as typed) and the minutes to arrive.
@@ -565,7 +587,7 @@ export default function RequestDetailScreen() {
                                 <Lock size={20} color="#0047AB" />
                             </View>
                             <View className="flex-1">
-                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-1.5">{t('requestDetail.address')}</Text>
+                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-1.5">{t(isTowing ? 'requestDetail.pickupAddress' : 'requestDetail.address')}</Text>
                                 {/* Redacted street — unlocks after accept */}
                                 <View className="h-4 rounded-md mb-1.5" style={{ backgroundColor: '#E5E7EB', width: '75%' }} />
                                 <Text className="font-outfit-bold text-base text-gray-900">{cityLine}</Text>
@@ -574,8 +596,29 @@ export default function RequestDetailScreen() {
                         </View>
                         )}
 
+                        {/* Where the tow ends: shown in full, unlike the pickup, because a destination is a place the owner chose (a shop, a home) and
+                            seeing it does not let anyone skip the platform to find the customer */}
+                        {isTowing && destinationAddress ? (
+                            <View className="flex-row px-5 pb-4">
+                                <View className="w-11 h-11 rounded-xl justify-center items-center mr-4" style={{ backgroundColor: '#FDECEF' }}>
+                                    <MapPin size={20} color="#E5394E" />
+                                </View>
+                                <View className="flex-1">
+                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-1.5">{t('requestDetail.destinationAddress')}</Text>
+                                    <Text className="font-outfit-bold text-base text-gray-900" testID="tow-destination-address">{destinationAddress}</Text>
+                                </View>
+                            </View>
+                        ) : null}
+
+                        {/* A tow with a destination: the route from the pickup area to it, with the miles */}
+                        {hasLocation && isTowing && tripMap ? (
+                            <View className="mx-5 mb-5">
+                                <TowTripMap pickup={{ latitude: reqLat, longitude: reqLng }} trip={tripMap} seed={String(id)} height={200} />
+                            </View>
+                        ) : null}
+
                         {/* Client's area only — like the street line, the exact point unlocks after accept */}
-                        {hasLocation && !isVideo && (
+                        {hasLocation && !isVideo && !(isTowing && tripMap) && (
                             <View className="mx-5 mb-5">
                                 <FixedLocationMap
                                     latitude={reqLat}
@@ -678,7 +721,14 @@ export default function RequestDetailScreen() {
                         </>
                     )}
 
-                    {isTowing && !noLongerAvailable && !alreadyOffered ? (
+                    {isTowing && !noLongerAvailable && towMyQuote && (towMyQuote.status ?? 'submitted') === 'submitted' ? (
+                        <View className="w-full rounded-2xl p-5" style={{ backgroundColor: '#F4F8FF', borderWidth: 1, borderColor: '#E1EAFB' }} testID="tow-quote-sent">
+                            <Text className="font-outfit-bold" style={{ fontSize: 18, color: '#0B1530' }}>{t('requestDetail.quoteSentTitle')}</Text>
+                            <Text className="font-outfit-regular" style={{ fontSize: 15, lineHeight: 22, color: '#4A5470', marginTop: 6 }}>
+                                {t('requestDetail.quoteSentBody', { price: `$${Number(towMyQuote.price ?? 0).toFixed(2)}`, eta: towMyQuote.eta ?? '—' })}
+                            </Text>
+                        </View>
+                    ) : isTowing && !noLongerAvailable && !alreadyOffered ? (
                         <TowingQuoteForm
                             price={towPrice}
                             onPrice={setTowPrice}

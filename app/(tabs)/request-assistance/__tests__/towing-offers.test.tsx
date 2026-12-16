@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, render, waitFor } from '@testing-library/react-native';
 
-import TowingOffersScreen from '../towing-offers';
+import TowingOffersScreen, { ProviderOffersScreen } from '../towing-offers';
 
 const mockGetById = jest.fn();
 const mockGetOffers = jest.fn();
@@ -63,5 +63,30 @@ describe('TowingOffersScreen: live quotes', () => {
         mockSocket = { lastMessage: null, isConnected: true };
         rerender(<TowingOffersScreen />);
         await waitFor(() => expect(mockGetOffers).toHaveBeenCalledTimes(2));
+    });
+});
+
+describe('ProviderOffersScreen: the same screen for the locksmith', () => {
+    beforeEach(() => {
+        mockGetById.mockReset().mockResolvedValue(REQUEST);
+        mockGetOffers.mockReset().mockResolvedValue([]);
+        mockSocket = { lastMessage: null, isConnected: true };
+    });
+
+    it('reads the quotes of its own request when a locksmith quotes', async () => {
+        const { rerender } = render(<ProviderOffersScreen service="locksmith" />);
+        await waitFor(() => expect(mockGetOffers).toHaveBeenCalledTimes(1));
+        mockSocket = { lastMessage: { type: 'offer_created', payload: { id: 'r1', offerId: 'o1', assistanceType: 'locksmith', status: 'pending', at: 'now' } }, isConnected: true };
+        rerender(<ProviderOffersScreen service="locksmith" />);
+        await waitFor(() => expect(mockGetOffers).toHaveBeenCalledTimes(2));
+    });
+
+    it('speaks with the words of its service when the quotes cannot be loaded', async () => {
+        mockGetById.mockRejectedValue(new Error('offline'));
+        const locksmith = render(<ProviderOffersScreen service="locksmith" />);
+        await waitFor(() => expect(locksmith.getByText('locksmith.offers.errors.load')).toBeTruthy());
+        locksmith.unmount();
+        const tow = render(<ProviderOffersScreen service="towing" />);
+        await waitFor(() => expect(tow.getByText('towing.offers.errors.load')).toBeTruthy());
     });
 });

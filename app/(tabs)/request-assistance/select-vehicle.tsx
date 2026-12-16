@@ -1,4 +1,4 @@
-import { RequestSteps, stepEyebrow } from '@/components/ui/RequestSteps';
+import { stepEyebrow } from '@/components/ui/RequestSteps';
 import { AddVehicleButton, SeeAllVehiclesBadge, CARD_STYLE, Chip, ChoiceCard, FieldLabel, Footer, StepHead, TextField, VehicleIdsRow, WizardHeader, SC } from '@/components/scheduled/ui';
 import { useRequestDraft } from '@/context/RequestDraftContext';
 import { useUser } from '@/context/UserContext';
@@ -151,9 +151,8 @@ export default function SelectVehicleScreen() {
                 <ScrollView
                     className="flex-1"
                     keyboardShouldPersistTaps="handled"
-                    contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28, gap: 20 }}
+                    contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 30, paddingBottom: 28, gap: 20 }}
                 >
-                        <RequestSteps type={params.type} step="vehicle" gap={20} flush />
                     <StepHead
                         eyebrow={stepEyebrow(t, params.type, 'vehicle')}
                         title={t('requestAssistance.selectVehicle.title')}

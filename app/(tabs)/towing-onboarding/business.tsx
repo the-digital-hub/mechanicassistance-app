@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useProviderVertical } from '@/lib/providers/vertical';
 import { Text, View } from 'react-native';
 
 import { FieldLabel, Footer, Note, SC, StepHead, TextField, WizardHeader } from '@/components/scheduled/ui';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
-import { Timeline } from '@/components/ui/RequestSteps';
-import { towingProviderDAO, type BusinessInput } from '@/lib/dao/TowingProviderDAO';
+import { type BusinessInput } from '@/lib/dao/TowingProviderDAO';
 import { useLeaveManage, useManageMode } from '@/lib/towing/manageMode';
 import { setupStepKeys } from '@/lib/towing/setupSteps';
 import { useTowingOnboarding } from '@/lib/towing/useTowingOnboarding';
@@ -19,6 +19,7 @@ import { appAlert } from '@/lib/ui/appAlert';
 export default function TowingBusinessScreen() {
     const router = useRouter();
     const { t } = useTranslation();
+    const { dao, tv, route, from, roleKey } = useProviderVertical();
     const managing = useManageMode();
     const leaveManage = useLeaveManage();
     const { snapshot, reload } = useTowingOnboarding();
@@ -33,7 +34,7 @@ export default function TowingBusinessScreen() {
     const exists = !!orgId;
     const keys = setupStepKeys(snapshot);
     // Inside the tow mode there is no step to number: the pill just names the role.
-    const eyebrow = managing ? t('profile.roleTowing').toUpperCase() : t('requestSteps.eyebrow', { n: keys.indexOf('business') + 1, name: t('towingOnboarding.steps.business.title') }).toUpperCase();
+    const eyebrow = managing ? t(roleKey).toUpperCase() : t('requestSteps.eyebrow', { n: keys.indexOf('business') + 1, total: keys.length, name: tv('steps.business.title') }).toUpperCase();
 
     // What is on file, so the fields start with it and only a change is sent.
     const initial = { name: org?.name ?? '', legalName: org?.legalName ?? '', contactName: org?.contactName ?? '', contactPhone: org?.contactPhone ?? '' };
@@ -58,20 +59,20 @@ export default function TowingBusinessScreen() {
         setSaving(true);
         try {
             if (!orgId) {
-                await towingProviderDAO.createOrganization({
+                await dao.createOrganization({
                     name: name.trim(),
                     ...(legalName.trim() ? { legalName: legalName.trim() } : {}),
                     ...(contactName.trim() ? { contactPersonName: contactName.trim() } : {}),
                     ...(contactPhone.trim() ? { contactPersonPhone: contactPhone.trim() } : {}),
                 });
             } else {
-                await towingProviderDAO.updateOrganization(orgId, changes);
+                await dao.updateOrganization(orgId, changes);
             }
             await reload();
             if (managing) leaveManage();
             else router.back();
         } catch {
-            appAlert(t('towingOnboarding.business.saveFailedTitle'), t('towingOnboarding.business.saveFailed'));
+            appAlert(tv('business.saveFailedTitle'), tv('business.saveFailed'));
         } finally {
             setSaving(false);
         }
@@ -79,24 +80,23 @@ export default function TowingBusinessScreen() {
 
     return (
         <View className="flex-1" style={{ backgroundColor: SC.page }} testID="towing-business">
-            <WizardHeader title={t('towingOnboarding.business.title')} onBack={() => (managing ? leaveManage() : router.back())} />
-                <KeyboardAwareScrollView align="nearest" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: managing ? 30 : 14, paddingBottom: 140, gap: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-                    {managing ? null : <Timeline steps={keys.map((key) => ({ key, label: t(`towingOnboarding.steps.${key}.title`) }))} current={Math.max(0, keys.indexOf('business'))} gap={20} flush />}
-                    <StepHead eyebrow={eyebrow} title={t('towingOnboarding.steps.business.title')} sub={exists ? org?.name : t('towingOnboarding.steps.business.sub')} />
-                    {exists ? <Note tone="green" testID="towing-business-complete">{t('towingOnboarding.business.complete')}</Note> : null}
+            <WizardHeader title={tv('business.title')} onBack={() => (managing ? leaveManage() : router.back())} />
+                <KeyboardAwareScrollView align="nearest" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 30, paddingBottom: 140, gap: 20 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+                    <StepHead eyebrow={eyebrow} title={tv('steps.business.title')} sub={exists ? org?.name : tv('steps.business.sub')} />
+                    {exists ? <Note tone="green" testID="towing-business-complete">{tv('business.complete')}</Note> : null}
 
                     <View style={{ gap: 12 }}>
-                        <View><FieldLabel>{t('towingOnboarding.business.name')}</FieldLabel><TextField value={name} onChangeText={setName} autoCapitalize="words" testID="towing-business-name" /></View>
+                        <View><FieldLabel>{tv('business.name')}</FieldLabel><TextField value={name} onChangeText={setName} autoCapitalize="words" testID="towing-business-name" /></View>
                         <View>
-                            <FieldLabel>{t('towingOnboarding.business.legalName')}</FieldLabel>
+                            <FieldLabel>{tv('business.legalName')}</FieldLabel>
                             <TextField value={legalName} onChangeText={setLegalName} autoCapitalize="words" testID="towing-business-legal" />
-                            <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.muted, marginTop: 4 }}>{t('towingOnboarding.business.legalNameHint')}</Text>
+                            <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.muted, marginTop: 4 }}>{tv('business.legalNameHint')}</Text>
                         </View>
-                        <View><FieldLabel>{t('towingOnboarding.business.contactName')}</FieldLabel><TextField value={contactName} onChangeText={setContactName} autoCapitalize="words" testID="towing-business-contact" /></View>
-                        <View><FieldLabel>{t('towingOnboarding.business.contactPhone')}</FieldLabel><TextField value={contactPhone} onChangeText={setContactPhone} keyboardType="phone-pad" testID="towing-business-phone" /></View>
+                        <View><FieldLabel>{tv('business.contactName')}</FieldLabel><TextField value={contactName} onChangeText={setContactName} autoCapitalize="words" testID="towing-business-contact" /></View>
+                        <View><FieldLabel>{tv('business.contactPhone')}</FieldLabel><TextField value={contactPhone} onChangeText={setContactPhone} keyboardType="phone-pad" testID="towing-business-phone" /></View>
                     </View>
                 </KeyboardAwareScrollView>
-            <Footer label={t(exists ? 'towingOnboarding.business.saveChanges' : 'towingOnboarding.business.save')} onPress={() => void save()} disabled={!canSave} loading={saving} />
+            <Footer label={tv(exists ? 'business.saveChanges' : 'business.save')} onPress={() => void save()} disabled={!canSave} loading={saving} />
         </View>
     );
 }

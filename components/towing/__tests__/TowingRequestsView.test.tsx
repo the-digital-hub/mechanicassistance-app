@@ -13,7 +13,8 @@ const mockDismissed = new Set<string>();
 const mockDismiss = jest.fn((id: string) => { mockDismissed.add(id); });
 const mockPush = jest.fn();
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn() }) }));
+let mockParams: { filter?: string } = {};
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn() }), useLocalSearchParams: () => mockParams }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, o?: { distance?: string }) => (o?.distance ? `${key}:${o.distance}` : key), i18n: { language: 'en' } }) }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'LinearGradient' }));
 jest.mock('@/components/ui/RoundedTabBar', () => ({ useTabBarInset: () => 0 }));
@@ -37,6 +38,7 @@ const REQUEST = { id: 'r1', userId: 'other', refCode: 'AS-AAA111', car: '2019 Ki
 beforeEach(() => {
     jest.clearAllMocks();
     mockDismissed.clear();
+    mockParams = {};
     mockStatus = 'available';
     mockTodo = [];
     mockFeed = { items: [], loading: false, failed: false, reload: mockReload };
@@ -125,5 +127,42 @@ describe('tow requests tab', () => {
         const tree = render(<TowingRequestsView />);
         fireEvent.press(tree.getByTestId('towing-requests-load-failed'));
         expect(mockReload).toHaveBeenCalled();
+    });
+    describe('your quotes', () => {
+        const QUOTED = { ...REQUEST, id: 'q1', refCode: 'AS-QQQ111', car: '2008 Hummer H2', myQuote: { price: '300.00', eta: '30 min', status: 'submitted', createdAt: '2026-12-16T16:55:42.015Z' } };
+
+        it('has no tabs until a quote is sent', () => {
+            mockFeed = { items: [REQUEST], loading: false, failed: false, reload: mockReload };
+            const tree = render(<TowingRequestsView />);
+            expect(tree.queryByText('assist.yourQuotes')).toBeNull();
+        });
+
+        it('moves a quoted request out of the new ones and into "Your quotes"', () => {
+            mockFeed = { items: [REQUEST, QUOTED], loading: false, failed: false, reload: mockReload };
+            const tree = render(<TowingRequestsView />);
+            expect(tree.getByText('assist.yourQuotes')).toBeTruthy();
+            expect(tree.getByTestId('towing-request-r1')).toBeTruthy();
+            expect(tree.queryByTestId('towing-request-q1')).toBeNull();
+            fireEvent.press(tree.getByText('assist.yourQuotes'));
+            expect(tree.getByTestId('tow-quote-q1')).toBeTruthy();
+            expect(tree.queryByTestId('towing-request-r1')).toBeNull();
+            expect(tree.getByText('$300.00')).toBeTruthy();
+        });
+
+        it('opens on the quotes when sent there (the Appointments summary)', () => {
+            mockParams = { filter: 'quotes' };
+            mockFeed = { items: [QUOTED], loading: false, failed: false, reload: mockReload };
+            const tree = render(<TowingRequestsView />);
+            expect(tree.getByTestId('tow-quote-q1')).toBeTruthy();
+        });
+
+        it('opens the quoted request without going through the quote gate', () => {
+            mockFeed = { items: [QUOTED], loading: false, failed: false, reload: mockReload };
+            mockParams = { filter: 'quotes' };
+            const tree = render(<TowingRequestsView />);
+            fireEvent.press(tree.getByTestId('tow-quote-open-q1'));
+            expect(mockOpen).not.toHaveBeenCalled();
+            expect(mockPush).toHaveBeenCalledWith(expect.objectContaining({ pathname: '/assist/q1' }));
+        });
     });
 });

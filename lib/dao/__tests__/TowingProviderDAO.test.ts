@@ -12,7 +12,7 @@ jest.mock('../VerificationDAO', () => ({ verificationDAO: { getStatus: () => moc
 jest.mock('../LegalDAO', () => ({ legalDAO: { policies: () => mockLegal() } }));
 jest.mock('../ConnectDAO', () => ({ connectDAO: { status: () => mockConnect() } }));
 
-import { TowingProviderDAO } from '../TowingProviderDAO';
+import { TowingProviderDAO, locksmithProviderDAO } from '../TowingProviderDAO';
 
 const dao = new TowingProviderDAO();
 
@@ -144,5 +144,35 @@ describe('loadSnapshot', () => {
         mockKyc.mockResolvedValue(null);
         const { snapshot } = await dao.loadSnapshot('u1');
         expect(snapshot.kyc).toMatchObject({ status: 'Not Started', identityVerified: false });
+    });
+});
+
+describe('the locksmith provider (MA-726)', () => {
+    it('enrolls with its own role and keeps the fresh session', async () => {
+        mockPost.mockResolvedValue({ userId: 'u1', roles: ['user', 'locksmith_manager'], session: { accessToken: 'a3', refreshToken: 'r3', expiresIn: 900 } });
+        await locksmithProviderDAO.enroll();
+        expect(mockPost).toHaveBeenCalledWith('/api/roles/self/locksmith_manager', {});
+        expect(mockSaveTokens).toHaveBeenCalledWith({ accessToken: 'a3', refreshToken: 'r3' });
+    });
+
+    it('creates its business as an organization of type locksmith', async () => {
+        mockPost.mockResolvedValue({ id: 'l1' });
+        await locksmithProviderDAO.createOrganization({ name: 'Key Co' });
+        expect(mockPost).toHaveBeenCalledWith('/api/organizations', { type: 'locksmith', name: 'Key Co' });
+    });
+
+    it('reads only its own kind of business: a towing one is not its business, and the other way round', async () => {
+        serve({
+            '/api/organization-memberships': [{ organizationId: 't1', role: 'org_admin' }, { organizationId: 'l1', role: 'org_admin' }],
+            '/api/organizations/t1': { id: 't1', name: 'Tow Co', type: 'towing' },
+            '/api/organizations/l1': { id: 'l1', name: 'Key Co', type: 'locksmith' },
+        });
+        expect(await locksmithProviderDAO.getOrganization('u1')).toMatchObject({ id: 'l1', name: 'Key Co', type: 'locksmith' });
+        expect(await dao.getOrganization('u1')).toMatchObject({ id: 't1', type: 'towing' });
+    });
+
+    it('is null for a towing business alone', async () => {
+        serve({ '/api/organization-memberships': [{ organizationId: 't1' }], '/api/organizations/t1': { id: 't1', name: 'Tow Co', type: 'towing' } });
+        expect(await locksmithProviderDAO.getOrganization('u1')).toBeNull();
     });
 });

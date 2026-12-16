@@ -306,8 +306,10 @@ function RateOwner({ visit, onVisit }: { visit: OnSiteVisit; onVisit: (v: OnSite
 }
 
 // ─────────── Screen ───────────
-export function ScreenCloseout({ visit, onVisit, onBackToDashboard, requestCode }: {
+export function ScreenCloseout({ visit, onVisit, onBackToDashboard, requestCode, noObd = false }: {
     visit: OnSiteVisit;
+    /** A tow has no scanner report to upload: no reminder, no alert. */
+    noObd?: boolean;
     /** The assistance's short code, shown with the result so it is clear what it refers to. */
     requestCode?: string | null;
     onVisit: (v: OnSiteVisit) => void;
@@ -317,13 +319,13 @@ export function ScreenCloseout({ visit, onVisit, onBackToDashboard, requestCode 
     const k = 'appointments.closeout';
     // The OBD report can still be uploaded after the close-out (the reminder push leads here).
     const [obdPending] = React.useState(
-        () => visit.obdStatus === 'none' || visit.obdStatus === 'failed' || visit.obdStatus === 'processing',
+        () => !noObd && (visit.obdStatus === 'none' || visit.obdStatus === 'failed' || visit.obdStatus === 'processing'),
     );
     // Not a form in the page: an alert asks for it once, the upload opens from below, and "later" goes to the dashboard.
     const [obdAlert, setObdAlert] = React.useState(obdPending);
     const [obdSheet, setObdSheet] = React.useState(false);
     const stage = onSiteConfirmationStage(visit);
-    const stillNoReport = visit.obdStatus === 'none' || visit.obdStatus === 'failed';
+    const stillNoReport = !noObd && (visit.obdStatus === 'none' || visit.obdStatus === 'failed');
 
     return (
         <>

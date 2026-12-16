@@ -29,6 +29,7 @@ interface AddressAutocompleteProps {
      * keyboard, so nothing has to scroll out of the way.
      */
     dropUp?: boolean;
+    testID?: string;
 }
 
 const DEBOUNCE_MS = 300;
@@ -53,6 +54,7 @@ export function AddressAutocomplete({
     minChars = 3,
     onFocus,
     dropUp,
+    testID,
 }: AddressAutocompleteProps) {
     const { t } = useTranslation();
     const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
@@ -133,6 +135,7 @@ export function AddressAutocomplete({
                 autoFocus={autoFocus}
                 autoCorrect={false}
                 autoCapitalize="words"
+                testID={testID}
             />
 
             {isSearching && (
