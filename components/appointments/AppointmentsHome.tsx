@@ -29,8 +29,10 @@ function Stat({ icon: Icon, value, label, bg, fg, onPress, testID }: { icon: Luc
  * What Appointments shows when nothing is coming up, instead of dropping the person into the past ones: that nothing is pending and
  * what is waited for, a small summary of what already happened (and the quotes waiting, for a technician) and one way to the history.
  */
-export function AppointmentsHome({ isMechanic, completed, cancelled, quotes, onOpenPast, onOpenQuotes }: {
+export function AppointmentsHome({ isMechanic, isTow, completed, cancelled, quotes, onOpenPast, onOpenQuotes }: {
     isMechanic: boolean;
+    /** A tow provider: their own words. Their quotes wait under Requests > Your quotes, like the technician's. */
+    isTow?: boolean;
     completed: number;
     cancelled: number;
     /** Quotes sent and waiting for the customer (technician only). */
@@ -46,7 +48,7 @@ export function AppointmentsHome({ isMechanic, completed, cancelled, quotes, onO
             <View className="items-center" style={{ gap: 10, paddingVertical: 18 }}>
                 <EmptyStateIcon icon={CalendarCheck} />
                 <Text className="font-outfit-bold text-center" style={{ fontSize: 20, lineHeight: 26, color: INK.text }}>{t(`${k}.title`)}</Text>
-                <Text className="font-outfit-regular text-center" style={{ ...TYPE.helper, color: INK.muted, maxWidth: 300 }}>{t(isMechanic ? `${k}.bodyMechanic` : `${k}.bodyOwner`)}</Text>
+                <Text className="font-outfit-regular text-center" style={{ ...TYPE.helper, color: INK.muted, maxWidth: 300 }}>{t(isTow ? `${k}.bodyTow` : isMechanic ? `${k}.bodyMechanic` : `${k}.bodyOwner`)}</Text>
             </View>
 
             {history > 0 || quotes > 0 ? (

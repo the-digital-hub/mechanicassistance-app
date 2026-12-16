@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Calendar, Car, ClipboardList, Clock, MapPin, ShieldCheck, Store, Truck } from 'lucide-react-native';
+import { Calendar, Car, ClipboardList, Clock, KeyRound, MapPin, ShieldCheck, Store } from 'lucide-react-native';
+import { TowTruckIcon } from '@/components/icons/TowTruck';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -74,12 +75,14 @@ export function UserRequestCard({
     const shopRadius = radiusMatch ? parseInt(radiusMatch, 10) : null;
     const isWitness = assistanceType === 'witness' || type === 'witness';
     const isTowing = assistanceType === 'towing' || type === 'towing';
+    const isLocksmith = assistanceType === 'locksmith' || type === 'locksmith';
     const canCancel = !!onCancel && (status === 'pending' || status === 'offered');
 
     const getTypeTitle = () => {
         if (isWitness) return t('assistanceCard.headerAccident');
         // Same label as the Appointments card, so the same tow reads the same on both.
         if (isTowing) return t('appointments.list.card.type.towing');
+        if (isLocksmith) return t('appointments.list.card.type.locksmith');
         switch (type) {
             case 'immediate': return t('assistanceCard.headerImmediate');
             case 'scheduled': return t('assistanceCard.headerScheduled');
@@ -90,7 +93,8 @@ export function UserRequestCard({
 
     const getTypeIcon = () => {
         if (isWitness) return <ShieldCheck size={20} color="#1E56E3" />;
-        if (isTowing) return <Truck size={20} color="#1E56E3" />;
+        if (isTowing) return <TowTruckIcon size={20} color="#1E56E3" />;
+        if (isLocksmith) return <KeyRound size={20} color="#1E56E3" />;
         switch (type) {
             case 'scheduled': return <ClipboardList size={20} color="#1E56E3" />;
             default: return <Clock size={20} color="#1E56E3" />;
@@ -156,9 +160,9 @@ export function UserRequestCard({
                 }
                 // A tow is not looking for a technician: it waits for a tow provider. Same pill and words as the Appointments card, and the pill
                 // already says it, so there is no second line.
-                if (isTowing) {
+                if (isTowing || isLocksmith) {
                     return {
-                        label: t('appointments.list.card.status.pendingTowing'),
+                        label: t(isTowing ? 'appointments.list.card.status.pendingTowing' : 'appointments.list.card.status.pendingLocksmith'),
                         detail: '',
                         bg: '#EAF1FF', color: '#1E56E3', dot: '#1E56E3',
                     };

@@ -9,12 +9,16 @@ import { CommonActions, useNavigation } from "expo-router/react-navigation";
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { goBackOr } from '@/lib/navigation/goBackOr';
 import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
-import { Calendar, Clock, Navigation, HelpCircle, Zap, Car, Wrench, Lock, ArrowUpRight, DollarSign, Video, Timer, ShieldCheck } from 'lucide-react-native';
+import { MapPin, Calendar, Clock, Navigation, HelpCircle, Zap, Car, Wrench, Lock, ArrowUpRight, DollarSign, Video, Timer, ShieldCheck, KeyRound, ShieldAlert } from 'lucide-react-native';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { FixedLocationMap } from '@/components/ui/FixedLocationMap';
+import { TowTripMap } from '@/components/towing/TowTripMap';
+import { tripMapData } from '@/lib/towing/tripMap';
+import { towingTrip } from '@/lib/towing/trip';
+import { myQuoteFrom } from '@/lib/towing/myQuote';
 import { VideoCallZoneNote } from '@/components/video/VideoCallZoneNote';
 import { videoCallStartLabel } from '@/lib/video/videoCallTime';
 import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
@@ -27,6 +31,11 @@ import { ApiError } from '@/lib/api/types';
 import { apiErrorCode } from '@/lib/payments/cardRequired';
 import { useSocket } from '@/context/SocketContext';
 import { useRequestRoute } from '@/hooks/useRequestRoute';
+import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
+import { TowingQuoteForm } from '@/components/towing/TowingQuoteForm';
+import { towingOffer } from '@/lib/towing/quote';
+import { LOCKSMITH_ETA_CHOICES, locksmithOffer } from '@/lib/locksmith/quote';
+import { locksmithDetailsOf } from '@/lib/locksmith/request';
 
 // Distance / ETA (and video-call time) card: a quiet white card, with the brand blue only on the icons.
 const HERO_CARD = { backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: '#EEF2FA', marginBottom: 16, overflow: 'hidden' as const, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 2 };
@@ -60,7 +69,7 @@ export default function RequestDetailScreen() {
     // A scheduled request has its own screen (the feed opens it there). A tapped push only carries the id, so once loaded it is sent there
     // too, instead of showing it in this older layout.
     const router = useRouter();
-    const scheduledId = fetched?.type === 'scheduled' ? fetched.id : null;
+    const scheduledId = fetched?.type === 'scheduled' && fetched.assistanceType !== 'locksmith' ? fetched.id : null;
     useEffect(() => {
         if (scheduledId) router.replace({ pathname: '/assist/scheduled-request' as never, params: { requestId: scheduledId } });
     }, [scheduledId, router]);
@@ -83,6 +92,13 @@ export default function RequestDetailScreen() {
     const locationLat = field('locationLat');
     const locationLng = field('locationLng');
     const date = params.date || fetched?.date || fetched?.updatedAt;
+    // The towing and locksmith details travel as objects, which route params flatten: such a request loads its own copy (a tow to draw the
+    // route, a locksmith to show what happened).
+    const [towFetched, setTowFetched] = useState<AssistanceRequest | null>(null);
+    // The quote this provider already sent on the tow or locksmith request (the server lists it with the request's offers): the form gives way to it.
+    const [towMyQuote, setTowMyQuote] = useState<ReturnType<typeof myQuoteFrom>>(null);
+    const isLocksmith = assistanceType === 'locksmith';
+    const towRequestId = (assistanceType === 'towing' || isLocksmith) && id ? String(Array.isArray(id) ? id[0] : id) : null;
     const status = field('status');
 
     const vehicleIssueNames: string = React.useMemo(() => {
@@ -99,6 +115,16 @@ export default function RequestDetailScreen() {
     const jobName = issueLabel || String(title ?? '').trim() || String(notes ?? '').trim();
     const navigation = useNavigation();
     const { user } = useUser();
+    useEffect(() => {
+        if (!towRequestId) return;
+        let cancelled = false;
+        assistanceDAO.getById(towRequestId).then((r) => { if (!cancelled) setTowFetched(r); }).catch(() => undefined);
+        if (user?.id) {
+            const me = user.id;
+            assistanceDAO.getOffers(towRequestId).then((offers) => { if (!cancelled) setTowMyQuote(myQuoteFrom(offers, me)); }).catch(() => undefined);
+        }
+        return () => { cancelled = true; };
+    }, [towRequestId, user?.id]);
     const { markOffered } = useAppointments();
     const { t, i18n } = useTranslation();
 
@@ -117,6 +143,13 @@ export default function RequestDetailScreen() {
     // Opened from an old push, the request may have been taken or canceled since.
     const noLongerAvailableByStatus = !!status && status !== 'pending' && status !== 'offered';
 
+    // A towing or locksmith request is answered with a quote (a total price and when they arrive), not the technician's accept-an-offer buttons.
+    const isTowing = assistanceType === 'towing';
+    const isQuoted = isTowing || isLocksmith;
+    // What happened, for a locksmith request: the situation and whether someone may be trapped inside.
+    const lockInfo = isLocksmith ? locksmithDetailsOf(towFetched ?? fetched) : null;
+    const lockSituation = lockInfo ? t(`locksmith.situation.options.${lockInfo.situation}.title`, { defaultValue: '' }) : '';
+    const Scroller = isQuoted ? KeyboardAwareScrollView : ScrollView;
     const isImmediate = type === 'immediate' || type === 'videocall' || type === 'witness' || assistanceType === 'witness';
     const isVideo = type === 'videocall';
     const isUrgent = type === 'immediate' || type === 'witness' || assistanceType === 'witness';
@@ -136,7 +169,11 @@ export default function RequestDetailScreen() {
     };
     const timeAgo = formatTimeAgo(typeof date === 'string' ? date : undefined);
 
-    const serviceLabel = assistanceType === 'witness'
+    const serviceLabel = isTowing
+        ? t('towingDashboard.requests.kind')
+        : isLocksmith
+        ? t('locksmithDashboard.list.kind')
+        : assistanceType === 'witness'
         ? t('requestAssistance.header.accident')
         : isVideo
             ? t('requestAssistance.header.videoCall')
@@ -147,14 +184,25 @@ export default function RequestDetailScreen() {
     // Split full address into a hidden street line and a public city/state line.
     const addressParts = String(address || '').split(',').map((p) => p.trim()).filter(Boolean);
     const cityLine = addressParts.length > 1
-        ? `${addressParts.slice(1).join(', ')}${zip ? ` · ${zip}` : ''}`
+        ? (() => {
+            const rest = addressParts.slice(1).join(', ');
+            // The zip is added only when the address does not already end with it.
+            return `${rest}${zip && !rest.includes(String(zip)) ? ` · ${zip}` : ''}`;
+        })()
         : String(address || '');
 
     const reqLat = parseFloat(locationLat as string);
     const reqLng = parseFloat(locationLng as string);
     const hasLocation = !isNaN(reqLat) && !isNaN(reqLng);
+    const tripInfo = isTowing ? towingTrip(towFetched?.towingDetails ?? fetched?.towingDetails) : null;
+    const destinationAddress = tripInfo?.destination?.kind === 'address' ? tripInfo.destination.address : null;
+    const tripMap = isTowing && hasLocation ? tripMapData(towFetched?.towingDetails ?? fetched?.towingDetails, { latitude: reqLat, longitude: reqLng }) : null;
 
     const [showConfirm, setShowConfirm] = useState(false);
+    // A towing quote: the total price (as typed) and the minutes to arrive.
+    const [towPrice, setTowPrice] = useState('');
+    const [towEta, setTowEta] = useState<number | null>(null);
+    const towQuote = isLocksmith ? locksmithOffer(towPrice, towEta) : towingOffer(towPrice, towEta);
     // How long the call lasts: what the owner chose (`durationMinutes` on the request), else the
     // hub's default; the fallback covers older requests, older backends and offline.
     const [loadedMinutes, setLoadedMinutes] = useState<number | null>(null);
@@ -259,6 +307,12 @@ export default function RequestDetailScreen() {
     // This only opens the confirmation modal: nothing reaches the backend until
     // the mechanic confirms, and no timer resolves the modal on its own.
     const handleAccept = gate('offer', async () => {
+        if (isQuoted) {
+            if (!towQuote) return;
+            if (!(await checkStillOpen())) return;
+            setShowConfirm(true);
+            return;
+        }
         if (!isImmediate && (!selectedDate || !selectedTime)) {
             appAlert(t('requestDetail.selectDateTimeAlert'));
             return;
@@ -275,6 +329,36 @@ export default function RequestDetailScreen() {
         setSubmitting(true);
 
         try {
+            if (isQuoted) {
+                if (!towQuote) return;
+                if (isLocksmith) await assistanceDAO.submitLocksmithOffer(appointmentId, towQuote);
+                else await assistanceDAO.submitTowingOffer(appointmentId, towQuote);
+                setShowConfirm(false);
+                const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+                // A locksmith request can carry `locksmith` as its type: it is shown as the immediate or scheduled one it is, like the tow.
+                const kind = first(type) === 'scheduled' ? 'scheduled' : 'immediate';
+                markOffered({
+                    id: appointmentId,
+                    type: (isLocksmith ? kind : first(type) ?? 'immediate') as Appointment['type'],
+                    assistanceType: isLocksmith ? 'locksmith' : 'towing',
+                    title: first(title) ?? '',
+                    date: String(date ?? ''),
+                    time: towQuote.eta,
+                    car: first(car) ?? '',
+                    address: first(address) ?? '',
+                    notes: first(notes),
+                    budget: towQuote.price,
+                    status: 'offered',
+                    zip: first(zip),
+                    mechanicId: user?.id,
+                    eta: towQuote.eta,
+                    locationLat: locationLat ? Number(first(locationLat)) : undefined,
+                    locationLng: locationLng ? Number(first(locationLng)) : undefined,
+                });
+                router.replace({ pathname: '/(tabs)/appointments', params: { tab: 'pending' } });
+                navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'index' }] }));
+                return;
+            }
             if (user?.role === 'mechanic' && user?.id) {
                 // A video call has no arrival time: the backend ignores `eta` on one anyway.
                 await assistanceDAO.updateStatus(appointmentId, user.id, 'offered', etaText && !isVideo ? { eta: etaText } : undefined);
@@ -317,6 +401,10 @@ export default function RequestDetailScreen() {
                 return;
             }
             if (error instanceof ApiError && [403, 404, 409].includes(error.statusCode) && !(await checkStillOpen())) return;
+            if (isQuoted && error instanceof ApiError && error.statusCode === 403) {
+                appAlert(t('towingDashboard.requests.quote.forbidden'));
+                return;
+            }
             appAlert(t('requestDetail.acceptFailed', { error: error.message || 'Unknown error' }));
         } finally {
             setSubmitting(false);
@@ -349,7 +437,7 @@ export default function RequestDetailScreen() {
 
     return (
         <View className="flex-1" style={{ backgroundColor: '#F4F6FC' }}>
-            <ScrollView className="flex-1">
+            <Scroller className="flex-1" keyboardShouldPersistTaps={isQuoted ? 'handled' : undefined}>
                 <View className="p-6">
                     {/* Section Badge */}
                     <View style={{ marginTop: 11 }}>
@@ -384,6 +472,8 @@ export default function RequestDetailScreen() {
                         >
                             {isVideo ? (
                                 <Video size={26} color="#0047AB" />
+                            ) : isLocksmith ? (
+                                <KeyRound size={26} color="#0047AB" />
                             ) : (
                                 <Zap size={26} color={isUrgent ? '#CF6B6B' : '#0047AB'} fill={isUrgent ? '#CF6B6B' : '#0047AB'} />
                             )}
@@ -409,7 +499,8 @@ export default function RequestDetailScreen() {
                         className="bg-white rounded-2xl mb-4"
                         style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 }}
                     >
-                        {/* Budget */}
+                        {/* Budget: a towing or locksmith request has none until the provider quotes. */}
+                        {!isQuoted || budget ? (
                         <View className="flex-row items-center px-5 py-4 border-b border-gray-100">
                             <View className="w-11 h-11 rounded-xl justify-center items-center mr-4" style={{ backgroundColor: '#E9F1FF' }}>
                                 <DollarSign size={20} color="#0047AB" />
@@ -423,6 +514,7 @@ export default function RequestDetailScreen() {
                                 </Text>
                             </View>
                         </View>
+                        ) : null}
 
                         {/* Video call: how long it lasts, the length the owner chose */}
                         {isVideo ? (
@@ -474,6 +566,24 @@ export default function RequestDetailScreen() {
                             </View>
                         </View>
 
+                        {/* A locksmith request: what happened, and whether someone may be trapped inside */}
+                        {isLocksmith && lockSituation ? (
+                            <View className="flex-row items-center px-5 py-4 border-b border-gray-100" testID="locksmith-situation">
+                                <View className="w-11 h-11 rounded-xl justify-center items-center mr-4" style={{ backgroundColor: '#E9F1FF' }}>
+                                    <ShieldAlert size={20} color="#0047AB" />
+                                </View>
+                                <View className="flex-1">
+                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-0.5">{t('locksmithDashboard.list.situation')}</Text>
+                                    <Text className="font-outfit-bold text-base text-gray-900">{lockSituation}</Text>
+                                    {lockInfo?.lifeRiskDetected ? (
+                                        <View className="self-start mt-1.5 px-2 py-0.5 rounded-md" style={{ backgroundColor: '#FBEDED' }} testID="locksmith-life-risk">
+                                            <Text className="font-outfit-bold text-[12px]" style={{ color: '#CF6B6B' }}>{t('locksmithDashboard.list.lifeRisk')}</Text>
+                                        </View>
+                                    ) : null}
+                                </View>
+                            </View>
+                        ) : null}
+
                         {/* Vehicle issue */}
                         {!!vehicleIssueNames && (
                             <View className="flex-row items-center px-5 py-4 border-b border-gray-100">
@@ -487,7 +597,8 @@ export default function RequestDetailScreen() {
                             </View>
                         )}
 
-                        {/* Assistance needed */}
+                        {/* Assistance needed: a locksmith request says what happened in the row above */}
+                        {!isLocksmith ? (
                         <View className={`flex-row items-center px-5 py-4 ${isVideo ? '' : 'border-b border-gray-100'}`}>
                             <View className="w-11 h-11 rounded-xl justify-center items-center mr-4" style={{ backgroundColor: '#E9F1FF' }}>
                                 <Wrench size={20} color="#0047AB" />
@@ -501,6 +612,7 @@ export default function RequestDetailScreen() {
                                 />
                             </View>
                         </View>
+                        ) : null}
 
                         {/* Address — a video call is remote, it has none */}
                         {!isVideo && (
@@ -509,7 +621,7 @@ export default function RequestDetailScreen() {
                                 <Lock size={20} color="#0047AB" />
                             </View>
                             <View className="flex-1">
-                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-1.5">{t('requestDetail.address')}</Text>
+                                <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-1.5">{t(isTowing ? 'requestDetail.pickupAddress' : isLocksmith ? 'locksmithDashboard.list.pickup' : 'requestDetail.address')}</Text>
                                 {/* Redacted street — unlocks after accept */}
                                 <View className="h-4 rounded-md mb-1.5" style={{ backgroundColor: '#E5E7EB', width: '75%' }} />
                                 <Text className="font-outfit-bold text-base text-gray-900">{cityLine}</Text>
@@ -518,8 +630,29 @@ export default function RequestDetailScreen() {
                         </View>
                         )}
 
+                        {/* Where the tow ends: shown in full, unlike the pickup, because a destination is a place the owner chose (a shop, a home) and
+                            seeing it does not let anyone skip the platform to find the customer */}
+                        {isTowing && destinationAddress ? (
+                            <View className="flex-row px-5 pb-4">
+                                <View className="w-11 h-11 rounded-xl justify-center items-center mr-4" style={{ backgroundColor: '#FDECEF' }}>
+                                    <MapPin size={20} color="#E5394E" />
+                                </View>
+                                <View className="flex-1">
+                                    <Text className="font-outfit-semibold text-xs tracking-widest text-[#6B7490] mb-1.5">{t('requestDetail.destinationAddress')}</Text>
+                                    <Text className="font-outfit-bold text-base text-gray-900" testID="tow-destination-address">{destinationAddress}</Text>
+                                </View>
+                            </View>
+                        ) : null}
+
+                        {/* A tow with a destination: the route from the pickup area to it, with the miles */}
+                        {hasLocation && isTowing && tripMap ? (
+                            <View className="mx-5 mb-5">
+                                <TowTripMap pickup={{ latitude: reqLat, longitude: reqLng }} trip={tripMap} seed={String(id)} height={200} />
+                            </View>
+                        ) : null}
+
                         {/* Client's area only — like the street line, the exact point unlocks after accept */}
-                        {hasLocation && !isVideo && (
+                        {hasLocation && !isVideo && !(isTowing && tripMap) && (
                             <View className="mx-5 mb-5">
                                 <FixedLocationMap
                                     latitude={reqLat}
@@ -563,7 +696,7 @@ export default function RequestDetailScreen() {
                     )}
 
                     {/* Date Selector */}
-                    {!isImmediate && (
+                    {!isImmediate && !isQuoted && (
                         <>
                             <View className="mb-6 z-20">
                                 <Text className="font-outfit-bold text-gray-900 mb-2">{t('requestDetail.dayAvailability')}</Text>
@@ -622,7 +755,28 @@ export default function RequestDetailScreen() {
                         </>
                     )}
 
-                    {noLongerAvailable ? (
+                    {isQuoted && !noLongerAvailable && towMyQuote && (towMyQuote.status ?? 'submitted') === 'submitted' ? (
+                        <View className="w-full rounded-2xl p-5" style={{ backgroundColor: '#F4F8FF', borderWidth: 1, borderColor: '#E1EAFB' }} testID="tow-quote-sent">
+                            <Text className="font-outfit-bold" style={{ fontSize: 18, color: '#0B1530' }}>{t('requestDetail.quoteSentTitle')}</Text>
+                            <Text className="font-outfit-regular" style={{ fontSize: 15, lineHeight: 22, color: '#4A5470', marginTop: 6 }}>
+                                {t('requestDetail.quoteSentBody', { price: `$${Number(towMyQuote.price ?? 0).toFixed(2)}`, eta: towMyQuote.eta ?? '—' })}
+                            </Text>
+                        </View>
+                    ) : isQuoted && !noLongerAvailable && !alreadyOffered ? (
+                        <TowingQuoteForm
+                            price={towPrice}
+                            onPrice={setTowPrice}
+                            eta={towEta}
+                            onEta={setTowEta}
+                            etaChoices={isLocksmith ? LOCKSMITH_ETA_CHOICES : undefined}
+                            canSend={!!towQuote}
+                            busy={submitting}
+                            onSend={handleAccept}
+                            onDecline={handleDecline}
+                            declining={declining}
+                            own={!!user?.id && String(params.userId ?? fetched?.userId ?? '') === user.id}
+                        />
+                    ) : noLongerAvailable ? (
                         <View className="w-full py-4 rounded-xl items-center bg-gray-100 border border-gray-200">
                             <Text className="text-gray-500 font-outfit-bold text-base">{t('requestDetail.noLongerAvailable')}</Text>
                         </View>
@@ -695,7 +849,7 @@ export default function RequestDetailScreen() {
                         </View>
                     ) : null}
                 </View>
-            </ScrollView>
+            </Scroller>
 
             <ConfirmationModal
                 visible={showConfirm}
@@ -706,7 +860,13 @@ export default function RequestDetailScreen() {
                 confirmTone="success"
                 title={t(isVideo ? 'requestDetail.confirmVideoTitle' : 'requestDetail.confirmOfferTitle')}
                 message={t('requestDetail.confirmOfferPending')}
-                highlight={isVideo
+                highlight={isQuoted && towQuote
+                    ? { label: t(isLocksmith ? 'locksmithDashboard.list.kind' : 'towingDashboard.requests.kind'), value: `$${towQuote.price}`, icon: isLocksmith ? 'key-outline' : 'car-outline', rows: [
+                        { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(car ?? '').trim() },
+                        { label: t('towingDashboard.requests.quote.rowPrice'), value: `$${towQuote.price}` },
+                        { label: t('towingDashboard.requests.quote.rowEta'), value: towQuote.eta },
+                    ].filter((row) => row.value) }
+                    : isVideo
                     ? { label: t('requestDetail.offerHighlight.video'), value: '', icon: 'videocam-outline', rows: [
                         { label: t('requestDetail.offerHighlight.rowService'), value: jobName },
                         { label: t('requestDetail.offerHighlight.rowVehicle'), value: String(car ?? '').trim() },

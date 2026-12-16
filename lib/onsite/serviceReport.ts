@@ -1,6 +1,8 @@
 import { parseWorkNotes, workNoteText } from './workNotes';
 import type { Appointment } from '@/context/AppointmentsContext';
 import type { OnSiteVisit } from '@/lib/dao/OnSiteDAO';
+import { isTowingRequest } from '@/lib/towing/offers';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
 import type { FinalReport, ReportRow, ReportSection } from '@/lib/onsite/finalReport';
 
 // The service report of a finished job, for the PDF each past appointment can download. It follows the structure of the
@@ -95,15 +97,20 @@ export function buildServiceReport({ appointment, role, visit, ownerName, mechan
         ]),
         lines: [] as { text: string; done?: boolean }[],
     };
+    // A tow has no scanner codes and no maintenance checklist to list.
+    const isTow = isTowingRequest(appointment);
+    // A locksmith has no scanner codes and no maintenance checklist to list either.
+    const isLocksmith = isLocksmithRequest(appointment);
+    const noScanner = isTow || isLocksmith;
     if (visit) {
         const lang2 = lang.startsWith('en') ? 'en' : 'es';
-        work.lines!.push(
+        if (!noScanner) work.lines!.push(
             ...(visit.obdCodes?.length
                 ? visit.obdCodes.map((c) => ({ text: `${c.code}${c.description ? ` — ${c.description[lang2]}` : ''}` }))
                 : [{ text: t(`${k}.noCodes`) }]),
         );
         for (const n of parseWorkNotes(visit.workNotes)) work.lines!.push({ text: `${t(`${k}.workNotes`)} — ${workNoteText(n)}` });
-        for (const id of MAINTENANCE_IDS) work.lines!.push({ text: t(`appointments.onSite.maintenance.items.${id}`), done: !!visit.maintenanceChecklist?.[id] });
+        if (!noScanner) for (const id of MAINTENANCE_IDS) work.lines!.push({ text: t(`appointments.onSite.maintenance.items.${id}`), done: !!visit.maintenanceChecklist?.[id] });
     }
     sections.push(work);
 

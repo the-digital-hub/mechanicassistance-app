@@ -1,10 +1,12 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Car, Check, KeyRound, Truck, Wrench, type LucideIcon } from 'lucide-react-native';
+import { Car, Check, KeyRound, Wrench, type LucideIcon } from 'lucide-react-native';
+import { TowTruckIcon } from '@/components/icons/TowTruck';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 import { TOWING_FLAGS } from '@/lib/config/towingOnboardingFlags';
+import { LOCKSMITH_FLAGS } from '@/lib/config/locksmithOnboardingFlags';
 import type { AddableRole } from '@/lib/dao/interfaces';
 import { OwnerSheet } from '@/components/dashboard/OwnerHomeBlocks';
 
@@ -25,12 +27,25 @@ const C = {
 export const SHEET_ROLES: { id: AddableRole; icon: LucideIcon }[] = [
     { id: 'user', icon: Car },
     { id: 'mechanic', icon: Wrench },
-    { id: 'towing_manager', icon: Truck },
+    { id: 'towing_manager', icon: TowTruckIcon },
     { id: 'locksmith_technician', icon: KeyRound },
+    { id: 'locksmith_manager', icon: KeyRound },
 ];
 
-/** The roles the sheet shows: towing only once its enrollment is switched on (it is off in production until proven). */
-export const visibleSheetRoles = () => SHEET_ROLES.filter((r) => r.id !== 'towing_manager' || TOWING_FLAGS.ROLE_ENROLLMENT);
+/**
+ * The roles the sheet shows: towing only once its enrollment is switched on (it is off in production until proven). Locksmith is one row: the
+ * "coming soon" one until its enrollment is on, then the real role the server takes (`locksmith_manager`). An account that already holds that
+ * role always sees it, flag or not: the flag decides who can sign up, not who can use what they have.
+ */
+export const visibleSheetRoles = (held: string[] = []) => {
+    const holdsLocksmith = held.includes('locksmith_manager');
+    return SHEET_ROLES.filter((r) => {
+        if (r.id === 'towing_manager') return TOWING_FLAGS.ROLE_ENROLLMENT;
+        if (r.id === 'locksmith_technician') return !LOCKSMITH_FLAGS.ROLE_ENROLLMENT && !holdsLocksmith;
+        if (r.id === 'locksmith_manager') return LOCKSMITH_FLAGS.ROLE_ENROLLMENT || holdsLocksmith;
+        return true;
+    });
+};
 
 /** Roles the app can run as. Towing and locksmith are registered, never activated. */
 export const isActivatable = (role: AddableRole) =>
@@ -59,7 +74,7 @@ export function SwitchRoleSheet({ visible, current, held, onClose, onPick }: {
     const label = (role: AddableRole) => t(`profile.switchRole.roles.${role}.label`);
     const isHeld = (role: AddableRole) => held.includes(role);
     // A held tow role that cannot be run yet is still pickable: it opens the compliance centre. Locksmith stays "coming soon".
-    const comingSoon = (role: AddableRole) => isHeld(role) && !isActivatable(role) && role !== 'towing_manager';
+    const comingSoon = (role: AddableRole) => isHeld(role) && !isActivatable(role) && role !== 'towing_manager' && role !== 'locksmith_manager';
     const canConfirm = selected !== current && !comingSoon(selected);
     const buttonText = !canConfirm
         ? t('profile.switchRole.choose')
@@ -72,7 +87,7 @@ export function SwitchRoleSheet({ visible, current, held, onClose, onPick }: {
         <OwnerSheet visible={visible} title={t('profile.switchRole.sheetTitle')} subtitle={t('profile.switchRole.sheetSubtitle')} onClose={onClose}>
             <View testID="switch-role-sheet">
                 <View style={{ gap: 8, marginTop: 4 }}>
-                    {visibleSheetRoles().map(({ id, icon: Icon }) => {
+                    {visibleSheetRoles(held).map(({ id, icon: Icon }) => {
                         const on = selected === id;
                         const disabled = comingSoon(id);
                         return (

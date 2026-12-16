@@ -21,7 +21,9 @@ export const KeyboardAwareScrollView = React.forwardRef<ScrollView, ScrollViewPr
     focusScroll?: boolean;
     /** Room the screen wants to see under the field (a list that drops down from it): the field is brought up when less than this is left below it. */
     roomBelow?: number;
-}>(function KeyboardAwareScrollView({ topGap = 24, focusScroll = true, roomBelow = 0, contentContainerStyle, children, onLayout, ...rest }, forwardedRef) {
+    /** `top` (default) brings the field to the top of what is visible. `nearest` moves the content only as much as the keyboard hides: a field that was low goes just above the keyboard, and the rest stays where it was. */
+    align?: 'top' | 'nearest';
+}>(function KeyboardAwareScrollView({ topGap = 24, focusScroll = true, roomBelow = 0, align = 'top', contentContainerStyle, children, onLayout, ...rest }, forwardedRef) {
     const ref = React.useRef<ScrollView>(null);
     const [keyboard, setKeyboard] = React.useState(0);
     // How much of this scroll view the keyboard really covers. A screen that already shrinks for the keyboard (a KeyboardAvoidingView
@@ -79,7 +81,11 @@ export const KeyboardAwareScrollView = React.forwardRef<ScrollView, ScrollViewPr
                     if (!hiddenBelow && !hiddenAbove) return;
                     field.measureLayout(
                         inner as never,
-                        (_lx, y) => ref.current?.scrollTo({ y: Math.max(0, y - topGap), animated: true }),
+                        (_lx, y) => {
+                            // `nearest`: just enough for the field (and a little under it) to clear the keyboard, instead of putting it at the top.
+                            const justAbove = align === 'nearest' && hiddenBelow && !hiddenAbove ? y + Math.min(fh, 140) + roomBelow + 16 - (visibleBottom - sy) : null;
+                            ref.current?.scrollTo({ y: Math.max(0, justAbove ?? y - topGap), animated: true });
+                        },
                         () => { handled.current = null; },
                     );
                 });
@@ -91,7 +97,7 @@ export const KeyboardAwareScrollView = React.forwardRef<ScrollView, ScrollViewPr
             clearTimeout(first);
             clearInterval(id);
         };
-    }, [keyboard, topGap, focusScroll, roomBelow]);
+    }, [keyboard, topGap, focusScroll, roomBelow, align]);
 
     return (
         <ScrollView

@@ -2,6 +2,7 @@ import { PulseDot } from '@/components/appointments/MechanicArrivalCard';
 import { AO, card, IconName, RequestSummaryRows, Stars, SummaryRow } from '@/components/offer/OfferSections';
 import { formatEtaTime } from '@/hooks/useAppointmentEta';
 import { type VisitStage } from '@/hooks/useOnSiteProgress';
+import type { TowStage } from '@/lib/dao/TowStageDAO';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import type { AssistanceClientSummary, AssistanceOfferSummary } from '@/lib/dao/interfaces';
 import type { LatLng } from '@/lib/maps/polyline';
@@ -330,7 +331,9 @@ type TimelineState = 'done' | 'current' | 'pending';
  * the vehicle being checked, the fix, the close-out. Says what is happening now and what comes next.
  * The server announces head-out, check-in and close; the steps between check-in and close are read from the visit.
  */
-export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arrivedAt, shop = false, parts = null }: {
+export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arrivedAt, shop = false, parts = null, towStage = null }: {
+    /** A tow's own stages after the check-in (MA-725): the vehicle hooked up, on its way to the destination, delivered. Null until the first. */
+    towStage?: TowStage | null;
     /** The technician's parts purchase: adds the "Getting the parts" step between the check and the fix. */
     parts?: 'waiting' | 'approved' | 'out' | 'bought' | null;
     /** In-shop work: the owner goes to the shop, so the "on the way" step is about bringing the vehicle. */
@@ -341,7 +344,7 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
     minutesAway: number | null;
     arrivedAt?: string | null;
 }) {
-    const { t, i18n } = useTowTranslation();
+    const { t, i18n, tow } = useTowTranslation();
     const P = `${K}.timeline`;
     const S = shop ? `${P}Shop` : P;
     const onSite = status === 'in_progress' || status === 'started';
@@ -351,6 +354,9 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
     // In a shop there is no head-out and no separate vehicle check: accepted, check-in, fixing, closed (indexes 0-3 of `steps` below).
     const current = shop
         ? completed ? 4 : closing || (onSite && stage === 'wrapping') ? 3 : onSite ? 2 : 1
+        : tow
+        // A tow has no inspection or fix: after the check-in come the hook-up, the road to the destination and the close-out.
+        ? completed ? 6 : closing || towStage === 'delivered' ? 5 : onSite ? (towStage === 'en_route_dropoff' ? 4 : 3) : 1
         : completed
         ? 6
         : closing
@@ -390,6 +396,15 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
         ? current
         : onSite && current >= 3 && current <= 4 && !(stage === 'wrapping') ? (partsOpen ? 4 : 5) : current >= 4 ? current + 1 : current;
     const partsStep = { key: 'parts', title: t(`${P}.parts`), sub: parts === 'bought' || cur > 4 ? t(`${P}.partsDone`) : parts === 'out' ? t(`${P}.partsOut`) : parts === 'approved' ? t(`${P}.partsApproved`) : t(`${P}.partsWaiting`) };
+    const T = `${K}.timelineTow`;
+    const towSteps = [
+        allSteps[0],
+        allSteps[1],
+        allSteps[2],
+        { key: 'hook', title: t(`${T}.hook`), sub: current === 3 ? t(`${T}.hookNow`) : current > 3 ? t(`${T}.hookDone`) : t(`${T}.hookLater`) },
+        { key: 'dropoff', title: t(`${T}.dropoff`), sub: current === 4 ? t(`${T}.dropoffNow`) : current > 4 ? t(`${T}.dropoffDone`) : t(`${T}.dropoffLater`) },
+        allSteps[5],
+    ];
     const steps = shop
         ? [
             allSteps[0],
@@ -397,7 +412,7 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
             { ...allSteps[4], sub: current === 2 ? t(`${P}.fixingNow`) : current > 2 ? t(`${P}.fixingDone`) : t(`${S}.fixingLater`) },
             { ...allSteps[5], sub: completed ? t(`${P}.closingDone`) : status === 'disputed' ? t(`${P}.closingDisputed`) : closing ? t(`${P}.closingWaiting`) : current === 3 ? t(`${P}.closingNow`) : t(`${P}.closingLater`) },
         ]
-        : withParts ? [...allSteps.slice(0, 4), partsStep, ...allSteps.slice(4)] : allSteps;
+        : tow && !shop ? towSteps : withParts ? [...allSteps.slice(0, 4), partsStep, ...allSteps.slice(4)] : allSteps;
     const at = withParts ? cur : current;
 
     return (

@@ -12,6 +12,7 @@ import { appAlert } from '@/lib/ui/appAlert';
 import { SetupHeading } from '@/components/setup/SetupKit';
 import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import { TYPE } from '@/lib/ui/type';
+import { asAppRole } from '@/lib/roles/activeRole';
 
 /**
  * The account's saved addresses. `picking` is the Working hours "Base location"
@@ -65,7 +66,7 @@ export function AddressesList({ picking = false }: { picking?: boolean }) {
     // the full list, which is what the edit screen addresses it by.
     const visibleAddresses = addressesForRole(
         (user?.addresses ?? []).map((address, index) => ({ ...address, index })),
-        user?.role,
+        asAppRole(user?.role),
     );
 
     return (

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 import { useUser } from '@/context/UserContext';
 import { JOBS_ENABLED } from '@/lib/jobs';
+import { isLocksmithProvider, isTowProvider } from '@/lib/roles/activeRole';
 import { useJobAlerts } from '@/lib/jobs/hooks';
 import { useInAppAlertsEnabled } from '@/lib/notifications/inAppAlerts';
 import { useSoundEnabled } from '@/lib/notifications/sound';
@@ -18,7 +19,7 @@ export default function NotificationsSettingsScreen() {
     const [vibrate, setVibrate] = useVibrateEnabled();
     const [sound, setSound] = useSoundEnabled();
     // Job openings alerts are the technician's, and live on the server: it is the backend that sends them.
-    const showJobs = JOBS_ENABLED && user?.role === 'mechanic';
+    const showJobs = JOBS_ENABLED && user?.role === 'mechanic' && !isTowProvider(user) && !isLocksmithProvider(user);
     const jobAlerts = useJobAlerts(showJobs);
     const [settings, setSettings] = useState({
         general: true,

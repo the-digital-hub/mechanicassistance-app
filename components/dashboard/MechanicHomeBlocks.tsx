@@ -1,6 +1,7 @@
 import { AttentionCards, type AttentionCardData } from '@/components/dashboard/AttentionCard';
+import { CloseCircleButton } from '@/components/ui/CloseCircleButton';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Award, ChevronDown, ChevronRight, PowerOff, Radar, Star, Wallet, Wrench, X, type LucideIcon } from 'lucide-react-native';
+import { Award, ChevronDown, ChevronRight, PowerOff, Radar, Star, Wallet, Wrench, type LucideIcon } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 
@@ -282,7 +283,7 @@ export function EarnNudgeStrip({ nudge, soft }: { nudge: EarnNudge; /** The soft
                         const pageStyle = { width: width || undefined, flexDirection: 'column' as const, alignItems: 'stretch' as const, paddingHorizontal: 14, gap: 8, minHeight: 48 };
                         const body = (
                             <>
-                                <View className="flex-row items-center" style={{ gap: 8, paddingRight: onDismiss ? 24 : 0 }}>
+                                <View className="flex-row items-center" style={{ gap: 8, paddingRight: onDismiss ? 40 : 0 }}>
                                     <View className="items-center justify-center" style={{ width: 28, height: 28, borderRadius: 9, backgroundColor: soft ? '#FFFFFF' : tone.bg }}>
                                         <Icon size={16} color={tone.fg} />
                                         {live ? <View style={{ position: 'absolute', top: -3, right: -3 }}><LiveDot /></View> : null}
@@ -297,9 +298,7 @@ export function EarnNudgeStrip({ nudge, soft }: { nudge: EarnNudge; /** The soft
                                     </View>
                                 ) : null}
                                 {onDismiss ? (
-                                    <TouchableOpacity onPress={onDismiss} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.notNow')} testID={`tip-dismiss-${key}`} style={{ position: 'absolute', top: -4, right: 8 }}>
-                                        <X size={16} color={C.mutedLight} />
-                                    </TouchableOpacity>
+                                    <CloseCircleButton onPress={onDismiss} accessibilityLabel={t('a11y.notNow')} testID={`tip-dismiss-${key}`} size={28} style={{ position: 'absolute', top: 0, right: 8 }} />
                                 ) : null}
                             </>
                         );
@@ -355,6 +354,7 @@ export function TodayBlock({
     rating,
     ratingSub,
     onRatingPress,
+    second,
 }: {
     earnedLabel: string;
     /** `null` while it is loading: a pulsing bar shows instead of the amount. */
@@ -367,6 +367,8 @@ export function TodayBlock({
     ratingSub?: string;
     /** Tapping the rating tile: open the ratings behind it. */
     onRatingPress?: () => void;
+    /** A figure of its own in the place of the rating tile (a tow provider has no technician rating). */
+    second?: { icon: ReactNode; accent: string; label: string; value: string; sub?: string; onPress?: () => void };
 }) {
     const stars = Number.parseFloat(rating);
     const hasStars = Number.isFinite(stars);
@@ -401,6 +403,9 @@ export function TodayBlock({
             </LinearGradient>
             <View className="flex-row" style={{ gap: 12 }}>
                 <MiniStat icon={<Wrench size={18} color={C.blue} />} accent={C.blue} label={jobsLabel} value={jobs} />
+                {second ? (
+                    <MiniStat icon={second.icon} accent={second.accent} label={second.label} value={second.value} sub={second.sub} onPress={second.onPress} />
+                ) : (
                 <MiniStat icon={<Star size={18} color={C.orange} fill={C.orange} />} accent={C.orange} label={ratingLabel} value={rating} sub={ratingSub} onPress={onRatingPress}>
                     {hasStars ? (
                         <View className="flex-row" style={{ gap: 2, marginTop: 8 }}>
@@ -410,6 +415,7 @@ export function TodayBlock({
                         </View>
                     ) : null}
                 </MiniStat>
+                )}
             </View>
         </View>
     );

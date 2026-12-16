@@ -1,4 +1,5 @@
 import type { Attachment } from '../media/attachments';
+import type { ActiveRole } from '../roles/activeRole';
 
 // Mirrors the `code` column of the assistance type catalog (GET /api/assistance-types).
 // 'towing' exists in the catalog but has no dedicated handling in the request flow yet:
@@ -8,7 +9,18 @@ export type AssistanceType =
     | 'scheduled'
     | 'videocall'
     | 'witness'
-    | 'towing';
+    | 'towing'
+    | 'locksmith';
+
+/** The seven situations of a locksmith request (`locksmithDetails.situation`), exactly as the backend names them. */
+export type LocksmithSituation = 'locked_inside' | 'all_keys_lost' | 'key_not_working' | 'broken_stuck_key' | 'door_trunk_stuck' | 'copy_replacement' | 'other';
+
+/** The `locksmithDetails` of a locksmith request: mandatory for that type, nothing else is sent. */
+export interface LocksmithDetails {
+    situation: LocksmithSituation;
+    /** Safety check: someone (a child, a person) may be trapped. Recorded for audit; it does not change the backend's behavior. */
+    lifeRiskDetected: boolean;
+}
 
 /** The `towingDetails` of a towing request: the official keys, nothing else is sent. */
 export interface TowingDetails {
@@ -182,11 +194,13 @@ export interface AssistanceRequest {
     /** Scheduled requests: when the offer window closes (ISO). The owner can extend it. */
     offersCloseAt?: string | null;
     /** Provider side of a scheduled request: the quote this technician already sent, if any. */
-    myQuote?: { price?: string | null; status?: string | null; validUntil?: string | null; /** When the quote was sent (ISO). */ createdAt?: string | null } | null;
+    myQuote?: { price?: string | null; status?: string | null; validUntil?: string | null; /** When the quote was sent (ISO). */ createdAt?: string | null; /** Towing: the arrival estimate that went with it ("30 min"). */ eta?: string | null } | null;
     vehicleId?: string;
     zip?: string;
     /** Towing requests only: the seven recovery answers, the destination and what the backend worked out (truck type, route). */
     towingDetails?: TowingDetails | string | null;
+    /** Locksmith requests only: the situation and the 911 safety check. */
+    locksmithDetails?: LocksmithDetails | string | null;
     /** Odometer reading when the request was created. Snapshot: `Vehicle.mileage` gets overwritten, this doesn't. */
     mileage?: number;
     /** True when the account holder is the one in the vehicle; the driver fields below are then left empty. */
@@ -264,7 +278,7 @@ export type AppRole = 'user' | 'mechanic';
  * `towing_manager` is the only tow role in use (MA-714, 15-dic): it enrolls
  * with its own endpoint, not the wizard.
  */
-export type AddableRole = AppRole | 'towing_manager' | 'locksmith_technician';
+export type AddableRole = AppRole | 'towing_manager' | 'locksmith_technician' | 'locksmith_manager';
 
 /**
  * Answer of POST /api/roles/self/add-role and /api/roles/self/active-role.
@@ -276,7 +290,7 @@ export type AddableRole = AppRole | 'towing_manager' | 'locksmith_technician';
  */
 export interface RoleChangeResult {
     userId: string;
-    primaryRole: AppRole;
+    primaryRole: ActiveRole;
     roles: string[];
     permissions: string[];
     session: { accessToken: string; refreshToken: string; expiresIn: number } | null;
@@ -411,10 +425,20 @@ export interface UserData {
     dob: string;
     profileImage?: string;
     /**
-     * Primary role. Kept as the narrow union because every screen branches on
-     * it — the backend guarantees it stays one of these two for an app user.
+     * Primary role. Kept as a narrow union because every screen branches on it: technician and owner, plus the tow provider once the
+     * account can run as that role (`isTowProvider`).
      */
-    role: 'mechanic' | 'user';
+    role: ActiveRole;
+    /**
+     * The account is using the app as a tow provider on this phone (`isTowProvider`). The server does not accept `towing_manager` as an active
+     * role yet (GAP-TOW-P0-06), so the mode is local: the account keeps its real role and leaves the mode from the role sheet.
+     */
+    towMode?: boolean;
+    /**
+     * The account is using the app as a locksmith provider on this phone (`isLocksmithProvider`). Local like `towMode`, and exclusive with it: the
+     * server does not take a provider role as an active one. It is kept with the cached user, so closing the app does not leave it.
+     */
+    locksmithMode?: boolean;
     /**
      * Every role held, when the backend sent them. A person can be both a
      * mechanic and a fleet_manager, which `role` alone cannot express, so this
@@ -429,6 +453,10 @@ export interface UserData {
     isOnline?: boolean;
     /** Live status of a mechanic. `isOnline` is derived from it. */
     mechanicStatus?: MechanicStatus;
+    /** The tow provider's availability, apart from the technician's (MA-719). */
+    towingStatus?: MechanicStatus;
+    /** The locksmith provider's availability, apart from the technician's and the tow provider's (MA-726). */
+    locksmithStatus?: MechanicStatus;
     addresses?: Address[];
     vehicles?: Vehicle[];
     mechanicDetails?: MechanicDetail;
@@ -637,10 +665,13 @@ export interface IUserDAO {
     /** Adds a second role to the signed-in account, with the wizard's data. */
     addOwnRole(setupData: Record<string, unknown>): Promise<RoleChangeResult>;
     /** Makes another role the account already holds the active one. */
-    switchActiveRole(role: AppRole): Promise<RoleChangeResult>;
+    switchActiveRole(role: ActiveRole): Promise<RoleChangeResult>;
     update(id: string, updates: Partial<UserData>): Promise<void>;
-    /** Sets a mechanic's live status; returns the status the backend applied. */
-    setPresence(id: string, status: MechanicStatus): Promise<{ status: MechanicStatus; isOnline: boolean }>;
+    /**
+     * Sets a live status; returns the status the backend applied. `role` picks whose availability it is: omitted is the technician's, as always;
+     * `towing_manager` is the tow provider's own (MA-719), kept apart.
+     */
+    setPresence(id: string, status: MechanicStatus, role?: 'mechanic' | 'towing_manager'): Promise<{ status: MechanicStatus; isOnline: boolean }>;
 }
 
 /** What the owner sees before confirming a mechanic's offer (GET /api/assistance/:id/offer-summary). */
@@ -982,6 +1013,8 @@ export interface MarketplaceOffer {
     /** Towing, optional like the three above: how many reviews the rating comes from, tows done through the platform, and when the provider joined (ISO). */
     providerReviewCount?: number | null;
     providerCompletedTows?: number | null;
+    /** The same count for every kind of service (tows, locksmith jobs…): the one to read first (MA-728). In a tow offer it equals `providerCompletedTows`. */
+    providerCompletedJobs?: number | null;
     providerMemberSince?: string | null;
     diagnosticFee?: string | null;
     description?: string | null;

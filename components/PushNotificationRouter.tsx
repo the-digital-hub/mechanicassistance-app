@@ -20,6 +20,7 @@ import {
     type PushData,
     type RemoteMessage,
 } from '@/lib/notifications/push';
+import { asAppRole } from '@/lib/roles/activeRole';
 
 /**
  * Push notifications, glue side. Renders nothing.
@@ -40,6 +41,8 @@ export function PushNotificationRouter() {
     const { user } = useUser();
     const userId = user?.id;
     const role = user?.role;
+    // Pushes are routed by the two roles the app knows; the tow provider is a provider there.
+    const viewerRole = asAppRole(role);
     const handledInitial = useRef(false);
     const handledMessageIds = useRef(new Set<string>());
     const pendingRoute = useRef<Href | null>(null);
@@ -88,7 +91,7 @@ export function PushNotificationRouter() {
                 handledMessageIds.current.add(key);
             }
             try {
-                const route = routeForPush(message.data as PushData | undefined, { id: userId, role });
+                const route = routeForPush(message.data as PushData | undefined, { id: userId, role: viewerRole ?? 'user' });
                 if (route) {
                     pendingRoute.current = route;
                     setPendingTick((n) => n + 1);
@@ -113,7 +116,7 @@ export function PushNotificationRouter() {
         return onMessage(getMessaging(), async (message) => {
             const data = message.data as PushData | undefined;
             if (data?.recipientId && data.recipientId !== userId) return;
-            if (!isForActiveRole(data, role)) return;
+            if (!isForActiveRole(data, viewerRole ?? 'user')) return;
             notifyCancellationDisputePush(data);
             // The system shows nothing while the app is open: every push meant for this person, in the role they are using,
             // gets a small alert on screen instead (unless they turned it off in Settings → Notifications).
@@ -125,8 +128,8 @@ export function PushNotificationRouter() {
                 return;
             }
             // The technician already gets a dialog for these two from the live connection: a second notice would repeat it.
-            if (role === 'mechanic' && (data.kind === 'offer_accepted' || data.kind === 'request_canceled')) return;
-            const route = routeForPush(data, { id: userId, role });
+            if (viewerRole === 'mechanic' && (data.kind === 'offer_accepted' || data.kind === 'request_canceled')) return;
+            const route = routeForPush(data, { id: userId, role: viewerRole ?? 'user' });
             // Not when they are already looking at what it opens, nor when the offer screen is about to open by itself.
             if (routeIsCurrent(route, pathnameRef.current)) return;
             if (data.kind === 'mechanic_found' && /searching|mechanic-found/.test(pathnameRef.current)) return;

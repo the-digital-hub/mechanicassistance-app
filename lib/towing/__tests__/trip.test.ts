@@ -39,6 +39,14 @@ describe('providerReputation', () => {
         expect(providerReputation({ providerRating: 0, providerReviewCount: 0, providerCompletedTows: null, providerMemberSince: 'not a date', providerVerified: false })).toBeNull();
     });
 
+    it('counts a locksmith\'s jobs from the field every service shares, and a tow\'s from either', () => {
+        expect(providerReputation({ providerCompletedJobs: 42 })).toMatchObject({ tows: 42 });
+        expect(providerReputation({ providerCompletedJobs: 7, providerCompletedTows: 7 })).toMatchObject({ tows: 7 });
+        expect(providerReputation({ providerCompletedTows: 310 })).toMatchObject({ tows: 310 });
+        // The shared field wins when both are there.
+        expect(providerReputation({ providerCompletedJobs: 12, providerCompletedTows: 3 })).toMatchObject({ tows: 12 });
+    });
+
     it('works with only some of the fields', () => {
         expect(providerReputation({ providerVerified: true })).toMatchObject({ rating: null, reviews: 0, tows: 0, memberSince: null, verified: true });
     });
@@ -55,5 +63,18 @@ describe('towValue', () => {
     it('keeps the price when there is no fee, and is null without a price', () => {
         expect(towValue({ baseAmount: '150.00', fees: '' })).toBe(150);
         expect(towValue({ baseAmount: '', fees: '25.00' })).toBeNull();
+    });
+
+    it('reads the closed service figure the backend sends now (service and fees in one, MA-727), and it wins over the old shape', () => {
+        expect(towValue({ serviceAmount: '347.50', amount: '371.83', taxes: '24.33' })).toBe(347.5);
+        expect(towValue({ serviceAmount: '347.50', baseAmount: '300.00', fees: '47.50' })).toBe(347.5);
+    });
+
+    it('is what is left of the total after the taxes when the breakdown has no provider price, so the line is never empty', () => {
+        expect(towValue({ baseAmount: '', fees: '', amount: '150.34', taxes: '9.84' })).toBe(140.5);
+        expect(towValue({ baseAmount: undefined as unknown as string, fees: '', amount: '150.34', taxes: '9.84' })).toBe(140.5);
+        expect(towValue({ baseAmount: '', fees: '', amount: '100.00', taxes: '' })).toBe(100);
+        // The price, when there is one, still wins.
+        expect(towValue({ baseAmount: '120.00', fees: '20.50', amount: '150.34', taxes: '9.84' })).toBe(140.5);
     });
 });

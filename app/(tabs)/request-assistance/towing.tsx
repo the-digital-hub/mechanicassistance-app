@@ -10,7 +10,6 @@ import { Footer, Note, SC, StepHead, WizardHeader } from '@/components/scheduled
 import { PlacesStep, ReviewStep, towEyebrow, TriageProgress, TriageStep, WhenSection } from '@/components/towing/Steps';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
-import { Timeline } from '@/components/ui/RequestSteps';
 import { vehicleLine } from '@/components/ui/VehicleTitle';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { useUser } from '@/context/UserContext';
@@ -37,8 +36,7 @@ import {
     type TowingDraft,
 } from '@/lib/towing/draft';
 import { appAlert } from '@/lib/ui/appAlert';
-
-const STEP_KEYS = ['vehicle', 'when', 'places', 'triage', 'review'] as const;
+import { asAppRole } from '@/lib/roles/activeRole';
 
 /**
  * Towing, vehicle owner: one screen, four steps (vehicle and when, pickup and destination, the seven recovery
@@ -171,7 +169,7 @@ export default function TowingRequestScreen() {
         }, [user?.id]),
     );
 
-    const addresses = addressesForRole(user?.addresses, user?.role);
+    const addresses = addressesForRole(user?.addresses, asAppRole(user?.role));
 
     // "Edit" on the destination opens the places step already at the destination, not at the pickup.
     const [jumpToDestination, setJumpToDestination] = useState(false);
@@ -319,8 +317,7 @@ export default function TowingRequestScreen() {
                     const pinned = e.nativeEvent.contentOffset.y > triageTop.current + progressBottom.current - 8;
                     setProgressPinned((prev) => (prev === pinned ? prev : pinned));
                 }}
-                contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: keyboardOpen ? 380 : 28, gap: 20 }}>
-                    <Timeline steps={STEP_KEYS.map((key) => ({ key, label: t(`towing.steps.${key}`) }))} current={step - 1} gap={20} flush />
+                contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 30, paddingBottom: keyboardOpen ? 380 : 28, gap: 20 }}>
                     {restored ? (
                         // The whole note is the button: a big target, with a chevron.
                         <Note tone="blue" title={t('towing.draftRestored')} onPress={startOver} testID="towing-start-over">{t('towing.startOverHint')}</Note>

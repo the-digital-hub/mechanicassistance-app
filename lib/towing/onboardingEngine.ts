@@ -23,6 +23,8 @@ export interface KycSnapshot {
     identityVerified: boolean;
     requiresReverification?: boolean;
     declineReason?: string | null;
+    /** When the identity check was approved. */
+    verifiedAt?: string | null;
 }
 
 export interface OrganizationSnapshot {
@@ -31,6 +33,18 @@ export interface OrganizationSnapshot {
     type: string;
     onboardingCompletedAt?: string | null;
     membershipRole?: string | null;
+    /** What the provider typed in the business step, to show it back. */
+    legalName?: string | null;
+    contactName?: string | null;
+    contactPhone?: string | null;
+}
+
+/** An operating base as saved, to show it back. */
+export interface BranchSnapshot {
+    id: string;
+    name: string;
+    address: string | null;
+    phone: string | null;
 }
 
 export interface InsuranceSnapshot {
@@ -61,6 +75,8 @@ export interface OnboardingSnapshot {
     kyc: KycSnapshot;
     organization: OrganizationSnapshot | null;
     branchCount: number;
+    /** The bases themselves (a row per `branchCount`). Absent in a snapshot built before they were read. */
+    branches?: BranchSnapshot[];
     membersCount: number;
     insurancePolicies: InsuranceSnapshot[];
     registeredDocuments: RegisteredDocumentSnapshot[];
@@ -141,7 +157,7 @@ export function summarize(snapshot: OnboardingSnapshot | null, now: number = Dat
 
     const accountRegistered = !!snapshot.userId;
     const kycVerified = !!snapshot.kyc?.identityVerified;
-    const hasOrg = !!(snapshot.organization?.id && snapshot.organization.type === 'towing');
+    const hasOrg = !!(snapshot.organization?.id && (snapshot.organization.type === 'towing' || snapshot.organization.type === 'locksmith'));
     const legal = snapshot.legalPolicies;
     const legalAccepted = legal.available && legal.itemCount > 0 && !legal.hasPending;
 

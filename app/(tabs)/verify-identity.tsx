@@ -3,16 +3,20 @@ import { useVerification } from "@/context/VerificationContext";
 import { ApiError } from "@/lib/api/types";
 import { verificationDAO } from "@/lib/dao/VerificationDAO";
 import { startVerification } from "@didit-protocol/sdk-react-native";
-import { AlertCircle, BadgeCheck, Hourglass, ShieldCheck, X, type LucideIcon } from "lucide-react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AlertCircle, BadgeCheck, Hourglass, ShieldCheck, type LucideIcon } from "lucide-react-native";
 import { SETUP_BG, SETUP_GRADIENT, SetupFooter, SetupHeading } from "@/components/setup/SetupKit";
 import { EmptyStateIcon } from "@/components/ui/EmptyStateIcon";
 import { IdentityConsent, IdentitySteps } from "@/components/setup/IdentityIntro";
+import { VerificationDetails } from "@/components/setup/VerificationDetails";
+import type { IdentityVerification } from "@/lib/dao/interfaces";
 import { TYPE } from "@/lib/ui/type";
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { WizardHeader } from "@/components/scheduled/ui";
+import { useSetupTotal } from "@/lib/towing/useSetupTotal";
+import { ProviderVerticalProvider } from "@/lib/providers/vertical";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { appAlert } from '@/lib/ui/appAlert';
 
 /**
@@ -60,16 +64,33 @@ const ICONS: Record<Variant, LucideIcon> = {
   approved: BadgeCheck,
 };
 
+/** The heading of the identity check when it is the first step of the tow provider's setup: "STEP 1/4 · IDENTITY". Its own component so the setup is read only for that role. */
+function TowSetupHeading({ title, subtitle }: { title: string; subtitle: string }) {
+  const { t } = useTranslation();
+  const total = useSetupTotal();
+  return <SetupHeading badge={t("requestSteps.eyebrow", { n: 1, total, name: t("verification.screenBadge") }).toUpperCase()} title={title} subtitle={subtitle} />;
+}
+
 export default function VerificationPendingScreen() {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const { user } = useUser();
+  // Opened from the tow provider's setup, this is its first step: the pill says so, like the steps that follow.
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const { status, declineReason, refresh } = useVerification();
   const [isStarting, setIsStarting] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [consentGiven, setConsentGiven] = useState(false);
 
   const variant = variantFor(status);
+  // Once approved, what the check read (date, name on the ID, face match) is shown back next to the account's own data.
+  const [details, setDetails] = useState<IdentityVerification | null>(null);
+  useEffect(() => {
+    if (variant !== "approved") return;
+    let alive = true;
+    verificationDAO.getStatus().then((v) => { if (alive) setDetails(v); }).catch(() => {});
+    return () => { alive = false; };
+  }, [variant]);
   // A user arrives here by choice, so the body must not say jobs are blocked —
   // nothing of theirs is. Only the two variants that talk about consequences
   // need the softer wording; `review` and `approved` read the same either way.
@@ -154,7 +175,6 @@ export default function VerificationPendingScreen() {
     else router.replace("/(tabs)/dashboard");
   };
 
-  const insets = useSafeAreaInsets();
   // One action at the bottom: resume / start / retry; when there is nothing to start (in review) checking the status is the one; approved
   // only continues. No "check again" next to a start button: the screen updates itself when the decision arrives.
   const primary =
@@ -175,28 +195,15 @@ export default function VerificationPendingScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: SETUP_BG }}>
-      {/* Always an exit: an unverified account is a supported state. Same white circle as the back arrow everywhere. */}
-      <View style={{ position: "absolute", top: Math.max(insets.top, 12) + 4, left: 20, zIndex: 10 }}>
-        <TouchableOpacity
-          onPress={leave}
-          activeOpacity={0.7}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          accessibilityRole="button"
-          accessibilityLabel={t("verification.notNow")}
-          testID="verify-close"
-        >
-          <View className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: "#FFFFFF", shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}>
-            <X size={18} color="#0047AB" />
-          </View>
-        </TouchableOpacity>
-      </View>
+      {/* Always a way out: an unverified account is a supported state. The same rounded header (back arrow, title, bell) as the other screens. */}
+      <WizardHeader title={t("verification.headerTitle")} onBack={leave} />
 
       <ScrollView
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 20, paddingTop: Math.max(insets.top, 12) + 64, paddingBottom: 24, flexGrow: 1 }}
+        contentContainerStyle={{ padding: 20, paddingTop: 28, paddingBottom: 24, flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <SetupHeading badge={t("verification.screenBadge")} title={t(`verification.${variant}Title`)} subtitle={t(bodyKey)} />
+        {from === "towing" || from === "locksmith" ? <ProviderVerticalProvider vertical={from}><TowSetupHeading title={t(`verification.${variant}Title`)} subtitle={t(bodyKey)} /></ProviderVerticalProvider> : <SetupHeading badge={t("verification.screenBadge")} title={t(`verification.${variant}Title`)} subtitle={t(bodyKey)} />}
 
         {/* With something to start: what happens next, like in Account Set-up. Otherwise (in review, approved) just the status icon. */}
         {canRetry ? (
@@ -206,6 +213,18 @@ export default function VerificationPendingScreen() {
             <EmptyStateIcon icon={ICONS[variant]} />
           </View>
         )}
+
+        {variant === "approved" ? (
+          <VerificationDetails
+            verifiedAt={details?.verifiedAt}
+            verifiedName={details?.verifiedName}
+            matchScore={details?.matchScore}
+            warning={details?.identityWarning}
+            accountName={[user?.name, user?.surname].filter(Boolean).join(" ")}
+            phone={user?.phone}
+            email={user?.email}
+          />
+        ) : null}
 
         {variant === "declined" && declineReason && (
           <View className="flex-row items-center" style={{ gap: 12, padding: 14, borderRadius: 16, backgroundColor: "#FBEDED", borderWidth: 1, borderColor: "#FBD5D5" }}>

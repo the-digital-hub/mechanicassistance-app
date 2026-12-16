@@ -74,6 +74,8 @@ const CODE_BY_NAME: Record<string, string> = {
     'scheduled assistance': 'scheduled',
     'video call assistance': 'videocall',
     towing: 'towing',
+    'locksmith assistance': 'locksmith',
+    locksmith: 'locksmith',
     accident: 'witness',
 };
 
@@ -112,6 +114,10 @@ export const assistanceTypeRoute = (item: AssistanceTypeCatalogItem) => {
     // Towing has its own wizard (pickup, destination, the seven recovery questions) and a quotes screen.
     if (code === 'towing') {
         return { pathname: '/request-assistance/towing' as never, params: { type: code, entry: String(Date.now()) } };
+    }
+    // Locksmith has its own wizard (when, the situation and the safety check, where, proof of ownership) and a quotes screen.
+    if (code === 'locksmith') {
+        return { pathname: '/request-assistance/locksmith' as never, params: { type: code, entry: String(Date.now()) } };
     }
     return code
         ? {

@@ -13,6 +13,7 @@ import { isRemoteAddress, localizedAddress } from '@/lib/ui/remoteAddress';
 import { useIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { useUser } from '@/context/UserContext';
+import { isProviderUser } from '@/lib/roles/activeRole';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import { earningsDAO } from '@/lib/dao/EarningsDAO';
 import type { MechanicEarning, ProviderBreakdown } from '@/lib/dao/interfaces';
@@ -144,7 +145,7 @@ export default function JobReceiptScreen() {
     const { id: rawId } = useGlobalSearchParams();
     const id = Array.isArray(rawId) ? rawId[0] : rawId || '';
     const { user } = useUser();
-    return user?.role === 'mechanic' ? <MechanicReceipt id={id} /> : <OwnerReceipt id={id} />;
+    return isProviderUser(user) ? <MechanicReceipt id={id} /> : <OwnerReceipt id={id} />;
 }
 
 function MechanicReceipt({ id }: { id: string }) {

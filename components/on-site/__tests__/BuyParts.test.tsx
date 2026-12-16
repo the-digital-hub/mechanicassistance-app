@@ -214,10 +214,69 @@ describe('ScreenResolveIncident timer', () => {
     });
 });
 
+describe('the written record of the work of a locksmith', () => {
+    const props = { issue: 'Keys locked inside', workNotes: '', onWorkNotesChange: jest.fn(), onResolved: jest.fn(), onNotResolved: jest.fn(), part: 'proof' as const, onWorkDone: jest.fn(), onProofDone: jest.fn(), workStartedAt: null };
+    // The written record is on the proof step of the checkout.
+    it('suggests titles that fit a lock job, never brakes or an oil change', () => {
+        const tree = render(<ScreenResolveIncident {...props} locksmith />);
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.chipSituation')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.chipKeys')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.resolve.chipBrakes')).toBeNull();
+        expect(tree.queryByText('appointments.onSite.resolve.chipOil')).toBeNull();
+    });
+    it('keeps the repair\'s own suggestions for a technician', () => {
+        const tree = render(<ScreenResolveIncident {...props} issue="Squeaking brakes" />);
+        expect(tree.getByText('appointments.onSite.resolve.chipBrakes')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.locksmith.resolve.chipSituation')).toBeNull();
+    });
+});
+
+describe('the work screen of a locksmith job', () => {
+    const props = { issue: 'Keys locked inside', workNotes: '', onWorkNotesChange: jest.fn(), onResolved: jest.fn(), onNotResolved: jest.fn(), part: 'work' as const, onWorkDone: jest.fn(), onProofDone: jest.fn(), workStartedAt: null };
+    it('talks about the lock, not about a repair', () => {
+        const tree = render(<ScreenResolveIncident {...props} locksmith />);
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.stepWorkTitle')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.eyebrow')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.issueLabel')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.done')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.resolve.stepWorkTitle')).toBeNull();
+        expect(tree.queryByText('appointments.onSite.resolve.eyebrow')).toBeNull();
+    });
+    it('asks how the job went in its own words', () => {
+        const tree = render(<ScreenResolveIncident {...props} locksmith part="outcome" />);
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.outcomeTitle')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.resolvedTitle')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.resolve.resolvedTitle')).toBeNull();
+    });
+    it('keeps the repair wording for a technician, and the tow wording for a tow', () => {
+        expect(render(<ScreenResolveIncident {...props} />).getByText('appointments.onSite.resolve.stepWorkTitle')).toBeTruthy();
+        expect(render(<ScreenResolveIncident {...props} tow />).getByText('appointments.onSite.tow.resolve.stepWorkTitle')).toBeTruthy();
+    });
+});
+
 describe('workNoteSuggestions', () => {
     it('suggests the kind of work the job names, plus the parts bought, and Diagnosis when nothing is recognised', () => {
         expect(workNoteSuggestions('Squeaking brakes', ['Front brake pads']).map((s) => s.key)).toEqual(['chipBrakes', 'Front brake pads']);
         expect(workNoteSuggestions('A/C not cooling', []).map((s) => s.key)).toEqual(['chipAC']);
         expect(workNoteSuggestions('Strange noise', []).map((s) => s.key)).toEqual(['chipDiagnosis']);
+    });
+});
+
+describe('ScreenResolveIncident work notes', () => {
+    const props = { issue: 'x', workNotes: '', onWorkNotesChange: jest.fn(), onResolved: jest.fn(), onNotResolved: jest.fn(), part: 'proof' as const, workStartedAt: null, onWorkDone: jest.fn(), onProofDone: jest.fn() };
+
+    it('suggests titles about the tow, with its own hint, when the job is a tow', () => {
+        const tree = render(<ScreenResolveIncident {...props} tow />);
+        expect(tree.getByText('appointments.onSite.tow.resolve.chipCondition')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.tow.resolve.chipBelongings')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.tow.resolve.notesHint')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.resolve.chipDiagnosis')).toBeNull();
+    });
+
+    it('keeps the repair suggestions and hint for everything else', () => {
+        const tree = render(<ScreenResolveIncident {...props} />);
+        expect(tree.getByText('appointments.onSite.resolve.chipDiagnosis')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.resolve.notesHint')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.tow.resolve.chipCondition')).toBeNull();
     });
 });

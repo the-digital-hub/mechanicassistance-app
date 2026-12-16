@@ -6,8 +6,11 @@ import { pricingDAO } from '@/lib/dao/PricingDAO';
 import { AssistanceRequest, AssistanceType, VehicleIssueSnapshot } from '@/lib/dao/interfaces';
 import { CancelConsequence } from '@/lib/appointments/cancelPolicy';
 import { Attachment, parseAttachments } from '@/lib/media/attachments';
-import React, { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useSocket } from './SocketContext';
+import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
+import { isLocksmithRequest } from '@/lib/locksmith/request';
+import { isTowingRequest } from '@/lib/towing/offers';
 
 // 'in_progress' = the mechanic checked in at the vehicle (appointments-service on-site flow).
 // 'awaiting_confirmation' / 'disputed' = video calls only: the mechanic finished it and the
@@ -135,6 +138,8 @@ export interface Appointment {
     vehicleCondition?: string | null;
     /** Towing: the recovery answers, the destination and the route the backend worked out. The appointment row does not carry them; the request does. */
     towingDetails?: AssistanceRequest['towingDetails'];
+    /** Locksmith: what happened (the situation and whether someone may be trapped). The appointment row does not carry it; the request does. */
+    locksmithDetails?: AssistanceRequest['locksmithDetails'];
     /**
      * Which table the row came from. An appointment row is only created once the
      * request is accepted, so `'assistance'` means "still only a request"
@@ -171,6 +176,12 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
     const [appointments, setAppointments] = useState<Appointment[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const { user } = useUser();
+    // The tow provider's list is its tow jobs only: the same account may also work as a technician, and those jobs belong to that role.
+    // Cut when it is read, not when it is fetched, so entering or leaving the tow mode changes the list at once, with no new fetch.
+    const towView = isTowProvider(user);
+    // The locksmith's is its locksmith jobs only, for the same reason.
+    const locksmithView = isLocksmithProvider(user);
+    const shown = useMemo(() => (towView ? appointments.filter(isTowingRequest) : locksmithView ? appointments.filter(isLocksmithRequest) : appointments), [appointments, towView, locksmithView]);
     const { socket, lastMessage } = useSocket();
 
     // Track requests we've already notified the user about to prevent spamming alerts
@@ -205,7 +216,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
         }
         setIsLoading(true);
         try {
-            const filters = user.role === 'mechanic'
+            const filters = isProviderUser(user)
                 ? { mechanicId: user.id }
                 : { userId: user.id };
 
@@ -234,7 +245,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
                     notes: req.notes,
                     // A video call is priced when it is requested (nobody quotes it): the owner sees
                     // that price, the technician what they would earn (else the same price).
-                    budget: videoCallBudget(req, user?.role === 'mechanic') ?? req.budget,
+                    budget: videoCallBudget(req, isProviderUser(user)) ?? req.budget,
                     durationMinutes: req.durationMinutes ?? null,
                     status: (req.status as AppointmentStatus) || 'pending',
                     startNow: req.startNow,
@@ -258,6 +269,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
                     vehicleIssues: issuesOf(req.id),
                     vehicleCondition: req.vehicleCondition ?? null,
                     towingDetails: req.towingDetails ?? null,
+                    locksmithDetails: req.locksmithDetails ?? null,
                     source: 'assistance' as const
                 }));
 
@@ -293,6 +305,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
                     vehicleIssues: issuesOf(appt.id),
                     vehicleCondition: appt.vehicleCondition ?? ar?.vehicleCondition ?? null,
                     towingDetails: appt.towingDetails ?? ar?.towingDetails ?? null,
+                    locksmithDetails: appt.locksmithDetails ?? ar?.locksmithDetails ?? null,
                     source: 'appointment' as const,
                 };
             });
@@ -353,7 +366,8 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
         ) return;
 
         const payload = lastMessage.payload || {};
-        const key = `${lastMessage.type}-${payload.id || payload.requestId || ''}-${payload.status || ''}`;
+        // A tow's stages all keep the same status: the stage is part of the key, so two in a row are not taken as one.
+        const key = `${lastMessage.type}-${payload.id || payload.requestId || ''}-${payload.status || ''}-${payload.towStage || ''}`;
         const now = Date.now();
 
         if (key === lastRefreshKey.current && now - lastRefreshAt.current < REFRESH_MIN_INTERVAL_MS) return;
@@ -426,7 +440,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
     // answer (pending/offered) goes to getPendingApproval() instead, so a row
     // never shows up in two tabs at once.
     const getUpcoming = () => {
-        return appointments.filter(
+        return shown.filter(
             (a) => a.source !== 'assistance' &&
                 IN_FLIGHT_STATUSES.includes(a.status)
         );
@@ -441,14 +455,14 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
      */
     const getPendingApproval = () => {
         const statuses: AppointmentStatus[] =
-            user?.role === 'mechanic' ? ['offered'] : ['pending', 'offered'];
-        return appointments
+            isProviderUser(user) ? ['offered'] : ['pending', 'offered'];
+        return shown
             .filter((a) => statuses.includes(a.status))
             .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     };
 
     const getPast = () => {
-        return appointments.filter((a) => a.status === 'completed' || isCancelledStatus(a.status));
+        return shown.filter((a) => a.status === 'completed' || isCancelledStatus(a.status));
     };
 
     /**
@@ -458,7 +472,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
      */
     const getActiveRequests = () => {
         const ACTIVE: AppointmentStatus[] = ['pending', 'offered', 'accepted', 'started', 'in_progress', 'awaiting_confirmation', 'disputed'];
-        return appointments
+        return shown
             .filter((a) => ACTIVE.includes(a.status))
             .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     };
@@ -470,7 +484,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
     return (
         <AppointmentsContext.Provider
             value={{
-                appointments,
+                appointments: shown,
                 isLoading,
                 addAppointment,
                 updateAppointment,

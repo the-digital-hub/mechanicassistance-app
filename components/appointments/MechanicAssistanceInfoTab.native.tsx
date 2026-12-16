@@ -12,6 +12,10 @@ import { videoCallBookedLabel } from '@/lib/video/videoCallTime';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 import { approximateArea, coarseAddress } from '@/lib/maps/approximateLocation';
 import { haversineDistanceKm, kmToMiles } from '@/lib/utils';
+import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
+import { locksmithDetailsOf } from '@/lib/locksmith/request';
+import type { LocksmithDetails } from '@/lib/dao/interfaces';
+import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 
 interface MechanicAssistanceInfoTabProps {
     appointment: any;
@@ -44,17 +48,36 @@ export function MechanicAssistanceInfoTab({ appointment, section, videoSection }
     React.useEffect(() => {
         if (isVideoCall || section === 'trip' || !requestCoords) return;
         const area = approximateArea(requestCoords.latitude, requestCoords.longitude, appointment.id);
-        Location.getLastKnownPositionAsync()
+        let cancelled = false;
+        // The last known position is often missing (the simulator, a phone that has not asked for a fix yet): ask for the permission and take a fix.
+        Location.requestForegroundPermissionsAsync()
+            .then(({ status }) => (status === 'granted' ? getCurrentPositionOrNull() : null))
             .then((pos) => {
-                if (pos) setAreaDistanceKm(haversineDistanceKm(pos.coords.latitude, pos.coords.longitude, area.latitude, area.longitude));
+                if (!cancelled && pos) setAreaDistanceKm(haversineDistanceKm(pos.coords.latitude, pos.coords.longitude, area.latitude, area.longitude));
             })
-            .catch(() => { /* no permission yet: the distance stays unknown */ });
+            .catch(() => { /* no permission: the distance stays unknown */ });
+        return () => { cancelled = true; };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isVideoCall, section, appointment?.id, appointment?.locationLat, appointment?.locationLng]);
     const areaLabel = !isVideoCall && appointment?.address ? coarseAddress(appointment.address, appointment.zip) : '';
 
+    // A locksmith request has no "car issue": what it carries is what happened (the situation). The appointment row may not bring it, the request does.
+    const isLocksmith = (appointment?.assistanceType ?? appointment?.type) === 'locksmith';
+    const [lockDetails, setLockDetails] = React.useState<LocksmithDetails | null>(() => locksmithDetailsOf(appointment));
+    React.useEffect(() => {
+        if (!isLocksmith || !appointment?.id) return;
+        const known = locksmithDetailsOf(appointment);
+        if (known) { setLockDetails(known); return; }
+        let cancelled = false;
+        assistanceDAO.getById(appointment.id)
+            .then((req) => { if (!cancelled) setLockDetails(locksmithDetailsOf(req)); })
+            .catch(() => { /* the row stays on its dash */ });
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isLocksmith, appointment?.id, appointment?.locksmithDetails]);
+
     // Live ETA / arrival hour (shared with the client via the same hook).
-    const { minutesAway, etaTime, loading: etaLoading, polyline } = useAppointmentEta(
+    const { minutesAway, distanceKm: routeDistanceKm, etaTime, loading: etaLoading, polyline } = useAppointmentEta(
         isVideoCall ? undefined : appointment?.id,
         isVideoCall ? undefined : appointment?.status,
     );
@@ -96,10 +119,13 @@ export function MechanicAssistanceInfoTab({ appointment, section, videoSection }
     const etaValue = etaTime ? formatEtaTime(etaTime) : etaLoading ? '—' : t('appointments.detail.info.pending');
     // A scheduled request carries no "car issue": what it asks for is the list of services, which come inside its notes.
     const requiredServices = appointment.vehicleIssues?.length ? '' : requiredServicesOf(appointment.notes);
+    const lockSituation = lockDetails ? t(`locksmith.situation.options.${lockDetails.situation}.title`, { defaultValue: '' }) : '';
     const issueValue = appointment.vehicleIssues?.length
         ? appointment.vehicleIssues.map((i: { name: string }) => i.name).join(', ')
-        : requiredServices || '—';
-    const issueLabel = requiredServices ? t('appointments.detail.info.requiredServices') : t('appointments.detail.info.carIssue');
+        : lockSituation || requiredServices || '—';
+    const issueLabel = isLocksmith
+        ? t('locksmithDashboard.list.situation')
+        : requiredServices ? t('appointments.detail.info.requiredServices') : t('appointments.detail.info.carIssue');
     // How drivable the vehicle is (nothing when the request does not carry it).
     const conditionValue = appointment.vehicleCondition
         ? t(`requestAssistance.vehicleInformation.condition.${appointment.vehicleCondition}`, { defaultValue: '' })
@@ -201,8 +227,10 @@ export function MechanicAssistanceInfoTab({ appointment, section, videoSection }
                         <DetailRow
                             icon="git-compare-outline"
                             label={t('appointments.list.card.rows.distance')}
-                            value={areaDistanceKm != null
-                                ? t('appointments.list.card.distanceApprox', { miles: kmToMiles(areaDistanceKm).toFixed(1) })
+                            // The phone's own fix to the area first; without one (no permission, no signal) the route distance the backend worked out
+                            // for the arrival time. The job is accepted by now, so its address is already on the Status tab: nothing is given away.
+                            value={(areaDistanceKm ?? routeDistanceKm) != null
+                                ? t('appointments.list.card.distanceApprox', { miles: kmToMiles((areaDistanceKm ?? routeDistanceKm) as number).toFixed(1) })
                                 : t('appointments.list.card.notAvailable')}
                         />
                     ) : null}

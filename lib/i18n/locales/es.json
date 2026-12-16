@@ -105,6 +105,8 @@
     "subtitle": "Gestioná tu información personal, vehículos y configuración de la app.",
     "roleMechanic": "Mecánico",
     "roleOwner": "Dueño de vehículo",
+    "roleTowing": "Proveedor de grúa",
+    "roleLocksmith": "Cerrajero",
     "availability": {
       "heading": "Disponible para brindar servicios",
       "available": "Disponible",
@@ -119,6 +121,8 @@
     },
     "menu": {
       "personalInfo": "Información personal",
+      "towingSetup": "Alta de proveedor de grúa",
+      "locksmithSetup": "Alta de cerrajero",
       "addresses": "Mis Direcciones",
       "vehicles": "Mis Vehículos",
       "ase": "Certificaciones ASE",
@@ -140,7 +144,8 @@
       "vehiclesOne": "Mi Vehículo",
       "savedAddressesOne": "Dirección guardada",
       "identity": "Verificación de identidad",
-      "jobs": "Bolsa de trabajo"
+      "jobs": "Bolsa de trabajo",
+      "trucks": "Mis grúas"
     },
     "reviews": {
       "titleMechanic": "Lo que dicen los clientes",
@@ -236,6 +241,10 @@
         "locksmith_technician": {
           "label": "Cerrajero",
           "desc": "Aperturas y reemplazo de llaves"
+        },
+        "locksmith_manager": {
+          "label": "Cerrajero",
+          "desc": "Aperturas y reemplazo de llaves"
         }
       },
       "rowDate": "Fecha",
@@ -252,8 +261,11 @@
       "verify": "Verificar",
       "missing": "Falta",
       "pay": "Pagar",
-      "update": "Actualizar"
-    }
+      "update": "Actualizar",
+      "finish": "Completar",
+      "inReview": "En revisión"
+    },
+    "operatedBy": "Operada por {{name}}"
   },
   "assistanceCard": {
     "headerAccident": "ASISTENCIA POR ACCIDENTE",
@@ -450,7 +462,13 @@
         "immediate": "Un mecánico cercano, enviado de inmediato.",
         "scheduled": "Pedí cotizaciones para el día que quieras.",
         "videoCall": "Resolvelo con un mecánico en videollamada.",
-        "subtitle": "¿Cómo querés que te ayuden?"
+        "subtitle": "¿Cómo querés que te ayuden?",
+        "additional": "Servicios adicionales",
+        "additionalSub": {
+          "towing": "Una grúa para mover tu vehículo.",
+          "locksmith": "Te quedaste afuera o perdiste las llaves."
+        },
+        "newBadge": "Nuevo"
       },
       "activeRequestTitle_other": "Tus solicitudes activas",
       "tips": {
@@ -1029,6 +1047,7 @@
       "yourTechnician": "TU MECÁNICO",
       "technicianFallback": "Tu mecánico",
       "technicianFallback_towing": "Tu proveedor de grúa",
+      "technicianFallback_locksmith": "Tu cerrajero",
       "technicianLocked": "Listo para ayudarte",
       "technicianLockedHint": "Confirmá para ver quién va",
       "servicesCount_one": "{{count}} servicio",
@@ -1231,7 +1250,7 @@
   "appointments": {
     "cancelWorkingNote": "El mecánico ya está trabajando: se mantiene el monto retenido y se abre una disputa. Soporte la revisa y decide cuánto se cobra.",
     "partsRun": {"badge": "Buscando tus repuestos", "title": "{{name}} salió a comprar tus repuestos", "theTechnician": "Tu mecánico", "sub": "El trabajo está en pausa mientras está en la tienda. Vuelve pronto."},
-    "partsApproval": {"addCard": "Agregar o cambiar tarjeta", "later": "Más tarde","title": "Repuestos para aprobar", "sub": "Tu mecánico quiere comprar estos repuestos en {{store}}", "total": "Total", "approve": "Aprobar y pagar ${{total}}", "decline": "Rechazar", "paymentFailed": "El pago no se pudo procesar. Revisá tu tarjeta y probá de nuevo.", "failed": "Algo salió mal. Probá de nuevo."},
+    "partsApproval": {"addCard": "Agregar o cambiar tarjeta", "later": "Más tarde","title": "Repuestos para aprobar", "sub": "Tu mecánico quiere comprar estos repuestos en {{store}}", "extrasTitle": "Extras para aprobar", "extrasSub": "Tu cerrajero quiere sumar esto al trabajo.", "total": "Total", "approve": "Aprobar y pagar ${{total}}", "decline": "Rechazar", "paymentFailed": "El pago no se pudo procesar. Revisá tu tarjeta y probá de nuevo.", "failed": "Algo salió mal. Probá de nuevo."},
     "filters": {
       "searchPlaceholder": "Código, vehículo o servicio",
       "clearSearch": "Borrar búsqueda",
@@ -1293,7 +1312,8 @@
       "completed": "Completadas",
       "cancelled": "Canceladas",
       "quotes": "Presupuestos en espera",
-      "viewPast": "Ver asistencias pasadas"
+      "viewPast": "Ver asistencias pasadas",
+      "bodyTow": "Cuando un dueño acepte una de tus cotizaciones, la grúa aparece acá."
     },
     "list": {
       "badge": "TUS SOLICITUDES",
@@ -1322,6 +1342,7 @@
         "status": {
           "pending": "Esperando mecánico",
           "pendingTowing": "Esperando proveedor de grúa",
+          "pendingLocksmith": "Esperando cerrajero",
           "pendingHint": "Estamos buscando un mecánico",
           "offered": "Servicio ofertado",
           "offeredHint": "Tocá para ver la oferta",
@@ -1333,14 +1354,18 @@
           "quotesClosedHint": "Terminó el plazo para recibir ofertas",
           "ready": "El mecánico aún no salió",
           "ready_towing": "La grúa todavía no salió",
+          "ready_locksmith": "El cerrajero aún no salió",
           "readyHint": "Esperando que el mecánico salga",
           "readyHint_towing": "Esperando que la grúa salga",
+          "readyHint_locksmith": "Esperando que el cerrajero salga",
           "readyMechanic": "Aceptada por el dueño del vehículo",
           "readyMechanicHint": "Salí cuando estés listo",
           "enRoute": "Mecánico en camino",
           "enRoute_towing": "Grúa en camino",
+          "enRoute_locksmith": "Cerrajero en camino",
           "enRouteHint": "El mecánico está en camino",
           "enRouteHint_towing": "La grúa está en camino",
+          "enRouteHint_locksmith": "El cerrajero está en camino",
           "scheduled": "Agendada",
           "scheduledHint": "Tu cita está confirmada",
           "completed": "Completada",
@@ -1350,11 +1375,13 @@
           "awaitingConfirmation": "Esperando confirmación",
           "awaitingConfirmationHint": "El mecánico finalizó el servicio",
           "awaitingConfirmationHint_towing": "El proveedor de grúa terminó el servicio",
+          "awaitingConfirmationHint_locksmith": "El cerrajero terminó el servicio",
           "awaitingConfirmationMechanic": "Esperando confirmación del cliente",
           "awaitingConfirmationMechanicHint": "Terminaste el servicio: el cliente tiene que confirmarlo",
           "awaitingConfirmationOwner": "Confirmá el servicio finalizado",
           "awaitingConfirmationOwnerHint": "El mecánico finalizó el servicio",
           "awaitingConfirmationOwnerHint_towing": "El proveedor de grúa terminó el servicio",
+          "awaitingConfirmationOwnerHint_locksmith": "El cerrajero terminó el servicio",
           "disputed": "En revisión",
           "disputedHint": "Soporte lo está revisando",
           "notCharged": "Sin cargo",
@@ -1367,7 +1394,8 @@
           "scheduled": "Asistencia agendada",
           "videocall": "Asistencia por videollamada",
           "witness": "Asistencia por accidente",
-        "towing": "Grúa"
+          "towing": "Grúa",
+          "locksmith": "Cerrajería"
         },
         "title": {
           "pending": "Pendiente – Pendiente",
@@ -1406,8 +1434,10 @@
           "rating": "Calificación",
           "ratingFromCustomer": "Calificación del cliente al mecánico",
           "ratingFromCustomer_towing": "Calificación del cliente al proveedor de grúa",
+          "ratingFromCustomer_locksmith": "Calificación del cliente al cerrajero",
           "ratingFromMechanic": "Calificación del mecánico al cliente",
           "ratingFromMechanic_towing": "Calificación del proveedor de grúa al cliente",
+          "ratingFromMechanic_locksmith": "Calificación del cerrajero al cliente",
           "duration": "Duración de la videollamada",
           "extendedTime": "Tiempo extendido",
           "transcript": "Transcripción",
@@ -1428,8 +1458,10 @@
         "viewReceipt": "Ver recibo",
         "assignedTechnician": "Mecánico asignado",
         "assignedTechnician_towing": "Proveedor de grúa asignado",
+        "assignedTechnician_locksmith": "Cerrajero asignado",
         "technician": "Mecánico",
         "technician_towing": "Proveedor de grúa",
+        "technician_locksmith": "Cerrajero",
         "ratingValue": "{{rating}} ({{count}})",
         "noRatings": "Sin calificaciones",
         "distanceExact": "{{miles}} mi",
@@ -1477,6 +1509,8 @@
         "title": "¿Por qué cancelás?",
         "subtitle": "Elegí el motivo. Nos ayuda a mejorar el servicio.",
         "infoMessage": "Cancelar no tiene costo hasta que tu mecánico sale hacia tu ubicación (más unos minutos de gracia). Después, el cobro puede pasar a revisión.",
+        "infoMessage_towing": "Cancelar no tiene costo hasta que tu proveedor de grúa sale hacia tu ubicación (más unos minutos de gracia). Después, el cobro puede pasar a revisión.",
+        "infoMessage_locksmith": "Cancelar no tiene costo hasta que tu cerrajero sale hacia tu ubicación (más unos minutos de gracia). Después, el cobro puede pasar a revisión.",
         "reasons": {
           "solved": "El problema se resolvió",
           "foundOtherHelp": "Conseguí ayuda en otro lado",
@@ -1501,6 +1535,8 @@
       "tabs": {
         "assistanceInfo": "Info de asistencia",
         "mechanicInfo": "Info del mecánico",
+        "mechanicInfo_towing": "Info del proveedor de grúa",
+        "mechanicInfo_locksmith": "Info del cerrajero",
         "clientInfo": "Info del cliente",
         "assistStatus": "Estado de la asistencia",
         "budget": "Presupuesto"
@@ -1524,7 +1560,8 @@
         "scheduled": "Asistencia programada",
         "videocall": "Asistencia por videollamada",
         "accident": "Asistencia por accidente",
-        "towing": "Grúa"
+        "towing": "Grúa",
+        "locksmith": "Cerrajería"
       },
       "arrival": {
         "title": "Cuando llegues al lugar",
@@ -1629,20 +1666,25 @@
     "cancellationModal": {
       "message": "¿Estás seguro de que querés cancelar esta solicitud?\nTu mecánico ya está en camino hacia vos.",
       "message_towing": "¿Estás seguro de que querés cancelar esta solicitud?\nTu grúa ya está en camino hacia vos.",
+      "message_locksmith": "¿Estás seguro de que querés cancelar esta solicitud?\nTu cerrajero ya está en camino hacia vos.",
       "notDeparted": "¿Estás seguro de que querés cancelar esta solicitud?",
       "freeWindow": "Tu mecánico ya está en camino, pero todavía podés cancelar sin cargo durante {{time}} más.",
       "freeWindow_towing": "Tu grúa ya está en camino, pero todavía podés cancelar sin cargo durante {{time}} más.",
+      "freeWindow_locksmith": "Tu cerrajero ya está en camino, pero todavía podés cancelar sin cargo durante {{time}} más.",
       "chargeReview": "Tu mecánico ya salió hacia tu ubicación. Si cancelás ahora, el cobro pasa a revisión: el monto retenido se mantiene y el mecánico puede ser compensado por el viaje.",
-      "chargeReview_towing": "Tu grúa ya salió hacia tu ubicación. Si cancelás ahora, el cobro pasa a revisión: el monto retenido se mantiene y el proveedor de grúa puede ser compensado por el viaje."
+      "chargeReview_towing": "Tu grúa ya salió hacia tu ubicación. Si cancelás ahora, el cobro pasa a revisión: el monto retenido se mantiene y el proveedor de grúa puede ser compensado por el viaje.",
+      "chargeReview_locksmith": "Tu cerrajero ya salió hacia tu ubicación. Si cancelás ahora, el cobro pasa a revisión: el monto retenido se mantiene y el cerrajero puede ser compensado por el viaje."
     },
     "cancellationDispute": {
       "cancelledTitle": "Solicitud cancelada",
       "ownerReviewTitle": "Cobro en revisión",
       "ownerReviewBody": "El mecánico ya había salido cuando cancelaste. Nuestro equipo está revisando el cobro; hay hasta {{amount}} retenidos.",
       "ownerReviewBody_towing": "El proveedor de grúa ya había salido cuando cancelaste. Nuestro equipo está revisando el cobro; hay hasta {{amount}} retenidos.",
+      "ownerReviewBody_locksmith": "El cerrajero ya había salido cuando cancelaste. Nuestro equipo está revisando el cobro; hay hasta {{amount}} retenidos.",
       "ownerChargedTitle": "Se cobró {{amount}}",
       "ownerChargedBody": "Se cobró a tu tarjeta por el viaje del mecánico. El resto de la retención se liberó.",
       "ownerChargedBody_towing": "Se cobró a tu tarjeta por el viaje de la grúa. El resto de la retención se liberó.",
+      "ownerChargedBody_locksmith": "Se cobró a tu tarjeta por el viaje del cerrajero. El resto de la retención se liberó.",
       "ownerNoChargeTitle": "Sin cargo",
       "ownerNoChargeBody": "Se liberó la retención de tu tarjeta.",
       "mechanicReviewTitle": "Compensación en revisión",
@@ -1717,6 +1759,7 @@
     "onSite": {
       "titles": {
         "checkin": "Check-in",
+        "towRoute": "En camino",
         "retry": "No coincide",
         "incident": "Detalle del problema",
         "diagnosticsObd": "Escaneo OBD",
@@ -1910,7 +1953,147 @@
         "stepPhotos": "Leyendo las fotos",
         "stepObd": "Revisando los códigos OBD",
         "stepReady": "Preparando el diagnóstico",
-        "missing": "Agregá las fotos de la patente y del tablero para continuar."
+        "missing": "Agregá las fotos de la patente y del tablero para continuar.",
+        "missingPlate": "Agregá la foto de la patente para continuar."
+      },
+      "locksmith": {
+        "feasibility": {
+          "eyebrow": "PASO 4 · ¿SE RESUELVE ACÁ?",
+          "title": "¿Podés resolverlo en el lugar?",
+          "yes": "Sí, puedo resolverlo",
+          "yesSub": "Empezás el trabajo con tu propio equipo.",
+          "extras": "Sí, y voy a agregar ítems",
+          "extrasSub": "Una llave nueva o un extra: lo listás con su precio y el dueño lo aprueba en la plataforma.",
+          "no": "No, no puedo",
+          "noSub": "Terminás la visita y ves las otras opciones."
+        },
+        "extras": {
+          "eyebrow": "ÍTEMS ADICIONALES",
+          "title": "Agregá los ítems y pedí aprobación",
+          "subtitle": "Listá lo que vas a agregar (una llave nueva, la programación) con su precio. El dueño lo aprueba y paga en la plataforma antes de que empieces.",
+          "quickAdd": "Agregar rápido",
+          "suggestions": {
+            "newKey": "Llave nueva",
+            "spareKey": "Llave de repuesto",
+            "fob": "Programación de control",
+            "rekey": "Cambio de combinación",
+            "lock": "Cambio de cerradura"
+          },
+          "itemPh": "Ítem (ej.: llave nueva)",
+          "itemLabel": "Ítem {{n}}",
+          "priceLabel": "Precio de {{item}}",
+          "remove": "Quitar {{item}}",
+          "addItem": "Agregar un ítem",
+          "total": "Total para el dueño",
+          "needItem": "Agregá al menos un ítem.",
+          "needName": "Poné un nombre a cada ítem.",
+          "needPrice": "Cada ítem necesita un precio mayor a cero.",
+          "send": "Enviar al dueño para su aprobación",
+          "sending": "Enviando…",
+          "waiting": "Esperando al dueño",
+          "waitingSub": "Se le pidió al dueño que apruebe {{total}}. Podés empezar apenas responda. Si cambiás la lista, se retira lo enviado.",
+          "approvedSub": "El dueño aprobó y pagó {{total}}. Seguí con el trabajo.",
+          "continue": "Seguir con el trabajo",
+          "declinedSub": "El dueño lo rechazó. Cambiá la lista y enviala de nuevo, o seguí sin extras.",
+          "declinedWhy": "El dueño lo rechazó: {{reason}}. Cambiá la lista y enviala de nuevo, o seguí sin extras.",
+          "error": "No se pudo enviar. Probá de nuevo.",
+          "skip": "Seguir sin extras"
+        },
+        "extrasLabel": "Extras aprobados",
+        "extraLine": "Extra · aprobado por el dueño",
+        "resolve": {
+          "notesHint": "Anotá lo que hiciste en el trabajo: un título y qué pasó. Es tu registro escrito si algo se cuestiona.",
+          "notesTitlePh": "Título, p. ej. Método usado",
+          "notesBodyPh": "Qué encontraste e hiciste: cómo se abrió o se cambió la cerradura, daños que ya tenía, las llaves que cortaste o programaste, quién las recibió…",
+          "chipSituation": "Situación encontrada",
+          "chipMethod": "Método usado",
+          "chipDamage": "Daños",
+          "chipKeys": "Llaves y cerraduras",
+          "chipHandover": "Entrega",
+          "eyebrow": "PASO 1 · LA CERRADURA",
+          "stepWorkTitle": "Abrí o cambiá la cerradura",
+          "stepWorkSub": "Trabajá en la cerradura o en las llaves. El cronómetro ya está corriendo.",
+          "issueLabel": "Situación",
+          "working": "Trabajando en la cerradura…",
+          "timerLabel": "Tiempo en la cerradura",
+          "done": "Trabajo terminado",
+          "doneNext": "Sigue: cómo salió",
+          "stepProofTitle": "Documentá el trabajo terminado",
+          "stepProofSub": "Es opcional, pero unas fotos o un video corto de la cerradura y del vehículo como los dejás te ayudan si el dueño hace un reclamo.",
+          "workTitle": "Notas del cerrajero",
+          "outcomeTitle": "¿Cómo salió el trabajo?",
+          "resolvedTitle": "Ya puede entrar, o llaves listas",
+          "resolvedSub": "El dueño tiene acceso al vehículo otra vez. Una última revisión y listo.",
+          "notResolvedTitle": "No pude hacerlo",
+          "notResolvedSub": "Terminás la visita y ves las otras opciones.",
+          "tips": {
+            "owner": "Confirmá quién es el dueño y pedí el comprobante de propiedad antes de abrir nada.",
+            "photos": "Fotografiá la cerradura y la puerta antes de empezar, así queda registrado cualquier daño previo.",
+            "gentle": "Empezá por el método menos invasivo, para no dañar la cerradura ni la puerta.",
+            "test": "Probá cada llave y la cerradura antes de entregarlas.",
+            "talk": "Contale al dueño lo que estás haciendo y el precio de cualquier extra antes de hacerlo."
+          }
+        }
+      },
+      "tow": {
+        "feasibility": {
+          "eyebrow": "PASO 3 · ¿PODÉS REMOLCARLO?",
+          "title": "¿Podés levantar y llevar el vehículo?",
+          "yes": "Sí, puedo remolcarlo",
+          "yesSub": "Lo enganchás y lo llevás al destino.",
+          "no": "No, no puedo",
+          "noSub": "Terminás la visita y ves las otras opciones."
+        },
+        "route": {
+          "eyebrow": "PASO 2 · EN CAMINO",
+          "title": "Llevalo al destino",
+          "subtitle": "El dueño sigue la grúa en vivo. Tocá entregado cuando llegues.",
+          "destination": "Destino",
+          "destinationTbd": "A acordar en el lugar",
+          "destinationNone": "El pedido no tiene destino",
+          "badge": "En camino",
+          "timerLabel": "Tiempo en camino",
+          "openMaps": "Abrir en Mapas",
+          "eta": "LLEGADA",
+          "etaMinutes": "{{minutes}} min",
+          "etaArrival": "Llegás a las {{time}}",
+          "mapsFailed": "No pudimos abrir el mapa. Revisá la dirección del destino.",
+          "delivered": "Vehículo entregado"
+        },
+        "resolve": {
+          "eyebrow": "PASO 1 · ENGANCHE",
+          "stepWorkTitle": "Enganchá el vehículo",
+          "stepWorkSub": "Asegurálo en la grúa. Cuando esté listo, salí hacia el destino.",
+          "issueLabel": "Pedido",
+          "working": "Enganchando…",
+          "timerLabel": "Tiempo de enganche",
+          "done": "Enganchado · salgo al destino",
+          "doneNext": "Sigue: llevarlo al destino",
+          "stepProofTitle": "Documentá la entrega",
+          "stepProofSub": "Es opcional, pero unas fotos o un video corto del vehículo como lo dejás te ayudan si el dueño hace un reclamo.",
+          "workTitle": "Notas del remolque",
+          "notesHint": "Anotá lo importante del remolque: un título y qué pasó. Es tu registro escrito si algo se cuestiona.",
+          "notesTitlePh": "Título, p. ej. Estado al retirarlo",
+          "notesBodyPh": "Qué viste e hiciste: cómo lo aseguraste, daños que ya tenía, qué quedó adentro, quién lo recibió…",
+          "chipCondition": "Estado al retirar",
+          "chipHookup": "Enganche",
+          "chipDamage": "Daños",
+          "chipBelongings": "Pertenencias",
+          "chipDelivery": "Entrega",
+          "tips": {
+            "photos": "Fotografiá el vehículo de todos lados antes de engancharlo.",
+            "secure": "Revisá las correas, las cadenas y la posición de las ruedas antes de moverte.",
+            "belongings": "Anotá las pertenencias personales que queden dentro del vehículo.",
+            "safety": "Dejá las balizas puestas y mirá el tránsito mientras cargás.",
+            "talk": "Contale al dueño lo que estás haciendo y cuándo calculás llegar."
+          },
+          "outcomeEyebrow": "PASO 3 · RESULTADO",
+          "outcomeTitle": "¿Cómo salió el remolque?",
+          "resolvedTitle": "Vehículo entregado",
+          "resolvedSub": "El vehículo está en el destino. Una última revisión y listo.",
+          "notResolvedTitle": "No pude remolcarlo",
+          "notResolvedSub": "Terminás la visita y ves las otras opciones."
+        }
       },
       "feasibility": {
         "eyebrow": "PASO 4 · ¿SE RESUELVE ACÁ?",
@@ -1940,20 +2123,20 @@
         "skuPh": "N.º de pieza (opcional)",
         "skuLabel": "Número de pieza de {{part}}",
         "finder": {
-            "find": "Buscar n.º de pieza",
-            "loading": "Buscando…",
-            "again": "Buscar de nuevo",
-            "none": "No se encontró número de pieza para este vehículo. Escribilo si lo tenés.",
-            "error": "No se pudo buscar ahora. Escribí el número de pieza.",
-            "use": "Usar",
-            "prev": "Anteriores",
-            "next": "Siguientes",
-            "range": "{{from}}–{{to}} de {{total}}",
-            "noNumber": "Sin número de pieza",
-            "fit_confirmed": "Calza con este vehículo",
-            "fit_likely": "Probablemente calza",
-            "fit_unknown": "Compatibilidad sin verificar",
-            "check": "Verificá el número de pieza en el mostrador antes de comprar."
+          "find": "Buscar n.º de pieza",
+          "loading": "Buscando…",
+          "again": "Buscar de nuevo",
+          "none": "No se encontró número de pieza para este vehículo. Escribilo si lo tenés.",
+          "error": "No se pudo buscar ahora. Escribí el número de pieza.",
+          "use": "Usar",
+          "prev": "Anteriores",
+          "next": "Siguientes",
+          "range": "{{from}}–{{to}} de {{total}}",
+          "noNumber": "Sin número de pieza",
+          "fit_confirmed": "Calza con este vehículo",
+          "fit_likely": "Probablemente calza",
+          "fit_unknown": "Compatibilidad sin verificar",
+          "check": "Verificá el número de pieza en el mostrador antes de comprar."
         },
         "removePart": "Quitar {{part}}",
         "addCustom": "Agregar \"{{text}}\"",
@@ -1961,17 +2144,17 @@
         "jobHere": "Dirección del trabajo",
         "pickOnMap": "Tocá una tienda en el mapa",
         "filter": {
-            "title": "Mostrar tiendas",
-            "viewTitle": "Vista",
-            "list": "Lista",
-            "map": "Mapa",
-            "sortTitle": "Orden",
-            "closest": "Más cercanas primero",
-            "openFirst": "Abiertas primero, luego A–Z",
-            "showTitle": "Mostrar",
-            "all": "Todas las tiendas",
-            "onlyOpen": "Solo abiertas ahora",
-            "noneOpen": "No hay tiendas abiertas ahora. Cambiá el filtro para verlas todas."
+          "title": "Mostrar tiendas",
+          "viewTitle": "Vista",
+          "list": "Lista",
+          "map": "Mapa",
+          "sortTitle": "Orden",
+          "closest": "Más cercanas primero",
+          "openFirst": "Abiertas primero, luego A–Z",
+          "showTitle": "Mostrar",
+          "all": "Todas las tiendas",
+          "onlyOpen": "Solo abiertas ahora",
+          "noneOpen": "No hay tiendas abiertas ahora. Cambiá el filtro para verlas todas."
         },
         "changeStore": "Cambiar tienda",
         "storeNamePh": "Nombre de la tienda",
@@ -2023,9 +2206,9 @@
         "waitingSent": "Lo que enviaste",
         "waitingTip": "Si el dueño tarda en responder, podés llamarlo desde la asistencia. Para cambiar la lista o la tienda, tocá Editar la lista: se retira el pedido y lo enviás de nuevo.",
         "waitingStepSent": "Enviado",
-    "waitingStepReview": "El dueño revisa",
-    "waitingStepBuy": "Vos comprás",
-    "waitingEdit": "Editar la lista",
+        "waitingStepReview": "El dueño revisa",
+        "waitingStepBuy": "Vos comprás",
+        "waitingEdit": "Editar la lista",
         "approved": "Ya podés comprar los repuestos",
         "approvedSub": "Andá a comprarlos. Cuando vuelvas, seguí con el trabajo.",
         "openInMaps": "Abrir en Google Maps",
@@ -2044,7 +2227,7 @@
         "storeSearchGoogle": "Buscarla en Google",
         "listChanged": "Cambiaste la lista. Buscá de nuevo para ver las tiendas que la venden.",
         "searchAgain": "Buscar de nuevo",
-        "approvedPayment":"El dueño del vehículo los aprobó y el pago está liberado. Los pagás en la tienda y lo recuperás en el pago final.",
+        "approvedPayment": "El dueño del vehículo los aprobó y el pago está liberado. Los pagás en la tienda y lo recuperás en el pago final.",
         "goEyebrow": "Repuestos aprobados",
         "partsToBuy": "Repuestos a comprar",
         "confirm": "Salir a buscar los repuestos",
@@ -2324,6 +2507,7 @@
       "title": "Tu código de check-in",
       "subtitle": "Mostráselo a tu mecánico cuando llegue. Va a escanear el QR o escribir el PIN.",
       "subtitle_towing": "Mostráselo a tu proveedor de grúa cuando llegue. Va a escanear el QR o escribir el PIN.",
+      "subtitle_locksmith": "Mostráselo a tu cerrajero cuando llegue. Va a escanear el QR o escribir el PIN.",
       "pin": "PIN",
       "unavailable": "No se pudo cargar tu código de check-in."
     },
@@ -2409,12 +2593,14 @@
       "autoConfirmNote": {
         "owner": "Si no respondés, el servicio se confirma el {{date}} a las {{time}} y se le paga al mecánico.",
         "owner_towing": "Si no respondés, el servicio se confirma el {{date}} a las {{time}} y se le paga al proveedor de grúa.",
+        "owner_locksmith": "Si no respondés, el servicio se confirma el {{date}} a las {{time}} y se le paga al cerrajero.",
         "ownerShop": "Si no respondés, el servicio se confirma el {{date}} a las {{time}} y se le paga al taller.",
         "mechanic": "Si el cliente no responde, se confirma el {{date}} a las {{time}} y se libera tu pago."
       },
       "owner": {
         "awaitingTitle": "El mecánico marcó el servicio como finalizado",
         "awaitingTitle_towing": "El proveedor de grúa marcó el servicio como finalizado",
+        "awaitingTitle_locksmith": "El cerrajero marcó el servicio como finalizado",
         "awaitingTitleShop": "El taller marcó el servicio como terminado",
         "awaitingBody": "¿Se hizo el trabajo? Confirmalo para completar el servicio. Si no se hizo, avisanos: no se te cobrará hasta que soporte lo revise.",
         "confirm": "Confirmar",
@@ -2523,6 +2709,7 @@
     "ownerReview": {
       "title": "Calificá a tu mecánico",
       "title_towing": "Calificá a tu proveedor de grúa",
+      "title_locksmith": "Calificá a tu cerrajero",
       "subtitle": "¿Cómo te fue con la asistencia?",
       "tagsTitle": "¿Qué destacarías?",
       "tags": {
@@ -2544,13 +2731,17 @@
       "error": "No se pudo enviar tu reseña. Probá de nuevo.",
       "cardTitle": "Calificá a tu mecánico",
       "cardTitle_towing": "Calificá a tu proveedor de grúa",
+      "cardTitle_locksmith": "Calificá a tu cerrajero",
       "cardBody": "Tu reseña ayuda a otros conductores y a tu mecánico.",
       "cardBody_towing": "Tu reseña ayuda a otros conductores y a tu proveedor de grúa.",
+      "cardBody_locksmith": "Tu reseña ayuda a otros conductores y a tu cerrajero.",
       "cardButton": "Dejar reseña",
       "mechanic": "Tu mecánico",
       "mechanic_towing": "Tu proveedor de grúa",
+      "mechanic_locksmith": "Tu cerrajero",
       "promptTitle": "Calificá a tu mecánico",
       "promptTitle_towing": "Calificá a tu proveedor de grúa",
+      "promptTitle_locksmith": "Calificá a tu cerrajero",
       "promptBody": "Completá tu reseña en la pestaña Status."
     },
     "ownerAccepted": {
@@ -2559,12 +2750,14 @@
       "title": "Asistencia aceptada",
       "assignedTechnician": "MECÁNICO ASIGNADO",
       "assignedTechnician_towing": "PROVEEDOR DE GRÚA ASIGNADO",
+      "assignedTechnician_locksmith": "CERRAJERO ASIGNADO",
       "assignedShop": "TALLER ASIGNADO",
       "shopDirections": "Cómo llegar",
       "titleShop": "Taller confirmado",
       "titleScheduled": "Turno confirmado",
       "titleImmediate": "Mecánico asignado",
       "titleImmediate_towing": "Proveedor de grúa asignado",
+      "titleImmediate_locksmith": "Cerrajero asignado",
       "shopPill": "EN EL TALLER",
       "shopTitle": "Llevá tu vehículo a {{name}}",
       "shopHint": "Estate ahí el {{date}}, el día y la hora que acordaron los dos.",
@@ -2578,6 +2771,7 @@
         "info": "Detalles",
         "mechanic": "Mecánico",
         "mechanic_towing": "Proveedor",
+        "mechanic_locksmith": "Cerrajero",
         "shop": "Taller",
         "budget": "Presupuesto",
         "obd": "OBD"
@@ -2585,6 +2779,7 @@
       "checkInBannerBold": "Tené listo tu código de check-in.",
       "checkInBannerRest": "El mecánico lo va a escanear cuando llegue.",
       "checkInBannerRest_towing": "El proveedor de grúa lo va a escanear cuando llegue.",
+      "checkInBannerRest_locksmith": "El cerrajero lo va a escanear cuando llegue.",
       "enRoute": "EN CAMINO",
       "onSite": "EN EL LUGAR",
       "done": "FINALIZADO",
@@ -2602,11 +2797,14 @@
       "mapTitle": "Ruta del mecánico",
       "waitingPosition": "Esperando la ubicación del mecánico",
       "waitingPosition_towing": "Esperando la ubicación de la grúa",
+      "waitingPosition_locksmith": "Esperando la ubicación del cerrajero",
       "mapTitle_towing": "Ruta de la grúa",
+      "mapTitle_locksmith": "Ruta del cerrajero",
       "recenter": "Centrar",
       "closeMap": "Cerrar",
       "checkInDone": "Tu mecánico ya hizo el check-in",
       "checkInDone_towing": "Tu proveedor de grúa ya hizo el check-in",
+      "checkInDone_locksmith": "Tu cerrajero ya hizo el check-in",
       "checkInDoneShop": "El taller ya registró tu check-in",
       "checkInAt": "Check-in realizado",
       "rows": {
@@ -2618,7 +2816,7 @@
         "pickup": "Retiro",
         "destination": "Destino",
         "destinationTbd": "Se acuerda con el conductor",
-        "truckType": "Camión recomendado",
+        "truckType": "Grúa recomendada",
         "route": "Recorrido",
         "routeValue": "{{miles}} mi · unos {{minutes}} min",
         "posted": "Publicado",
@@ -2658,6 +2856,7 @@
       "requestsMade_other": "{{count}} pedidos",
       "highlyRated": "Muy bien calificado por mecánicos",
       "highlyRated_towing": "Muy bien calificado por proveedores de grúa",
+      "highlyRated_locksmith": "Muy bien calificado por cerrajeros",
       "firstRequest": "Primer pedido",
       "extendedTimeValueAmount": "+{{minutes}} min · ${{amount}}",
       "extendedTimeValue": "+{{minutes}} min sumados",
@@ -2670,14 +2869,26 @@
         "arrivedSub": "Mostrá tu QR o PIN cuando llegues",
         "fixingLater": "Viene después del check-in"
       },
+      "timelineTow": {
+        "hook": "Enganchando tu vehículo",
+        "hookNow": "El proveedor lo está asegurando en la grúa.",
+        "hookDone": "Enganchado",
+        "hookLater": "Sigue cuando llegue el proveedor",
+        "dropoff": "En camino al destino",
+        "dropoffNow": "Tu vehículo va camino al destino.",
+        "dropoffDone": "Entregado en el destino",
+        "dropoffLater": "Sigue cuando esté enganchado"
+      },
       "timeline": {
         "title": "Cronología de la asistencia",
         "accepted": "Asistencia aceptada",
         "acceptedSub": "Tu mecánico está asignado",
         "acceptedSub_towing": "Tu proveedor de grúa está asignado",
+        "acceptedSub_locksmith": "Tu cerrajero está asignado",
         "route": "En camino",
         "routeDone": "El mecánico llegó hasta vos",
         "routeDone_towing": "La grúa llegó hasta vos",
+        "routeDone_locksmith": "El cerrajero llegó hasta vos",
         "routeMinAway": "A {{count}} min",
         "routeOn": "Viene hacia vos",
         "routeReady": "Se está preparando para salir",
@@ -2685,17 +2896,22 @@
         "arrivedSub": "Mostrá tu QR o PIN cuando llegue",
         "inspecting": "Revisando el vehículo",
         "inspecting_towing": "Cargando el vehículo",
+        "inspecting_locksmith": "Verificando el vehículo",
         "inspectingNow": "Escaneando y fotografiando el vehículo",
         "inspectingNow_towing": "Asegurándolo en la grúa",
+        "inspectingNow_locksmith": "Confirmando el vehículo y que es tuyo",
         "inspectingDone": "Vehículo revisado",
         "inspectingDone_towing": "Vehículo cargado",
+        "inspectingDone_locksmith": "Vehículo verificado",
         "inspectingLater": "Viene después del check-in",
         "fixing": "Resolviendo el problema",
         "fixing_towing": "Traslado al destino",
+        "fixing_locksmith": "Dándote acceso de nuevo",
         "fixingNow": "Trabajando en esto ahora",
         "fixingNow_towing": "En camino al destino",
         "fixingDone": "Trabajo terminado",
         "fixingDone_towing": "Vehículo entregado",
+        "fixingDone_locksmith": "Ya podés volver a entrar",
         "fixingLater": "Viene después de la revisión",
         "fixingLater_towing": "Viene después de la carga",
         "closing": "Servicio cerrado",
@@ -3205,7 +3421,20 @@
     "takenMessage": "El cliente ya confirmó a otro mecánico. Esta solicitud ya no está disponible.",
     "takenTitleVideo": "Otro mecánico tomó esta videollamada",
     "takenMessageVideo": "El cliente ya confirmó a otro mecánico. Esta videollamada ya no está disponible.",
-    "takenOk": "Volver a solicitudes"
+    "takenOk": "Volver a solicitudes",
+    "quoteSentTitle": "Enviaste una cotización",
+    "quoteSentBody": "{{price}} · llegás en {{eta}}. El dueño compara las cotizaciones y te avisamos si elige la tuya.",
+    "pickupAddress": "RETIRO",
+    "destinationAddress": "DESTINO",
+    "tripPickup": "Retiro (zona aproximada)",
+    "tripPickupExact": "Retiro",
+    "tripOpenMaps": "Abrir en Mapas",
+    "tripDestination": "Destino",
+    "tripDistance": "DISTANCIA DEL REMOLQUE",
+    "tripMiles": "{{miles}} mi",
+    "tripRoad": "por ruta, del retiro al destino",
+    "tripRoadMinutes": "por ruta, unos {{minutes}} min",
+    "tripStraight": "en línea recta, del retiro al destino"
   },
   "personalInfo": {
     "uploadFailedTitle": "Error al subir",
@@ -4104,6 +4333,7 @@
       "insurance": "Seguro liability",
       "businessLicense": "Licencia comercial / local",
       "uploadButton": "Subir archivo",
+      "takePhoto": "Sacar una foto",
       "dropzone": "Un PDF o JPG del documento",
       "replace": "Tocá para reemplazar",
       "uploading": "Subiendo…",
@@ -4118,6 +4348,7 @@
       "errorTooLarge": "El archivo pesa {{size}} MB. El máximo es {{max}} MB.",
       "errorType": "Solo se aceptan archivos PDF o imágenes.",
       "errorUpload": "No se pudo subir el documento. Intentá de nuevo.",
+      "errorCamera": "Permití el acceso a la cámara para sacarle una foto al documento.",
       "profileTitle": "Documentación legal",
       "profileSubtitle": "Subí tu seguro de responsabilidad y tu licencia comercial en PDF o foto. Los revisamos, y podés reemplazarlos cuando quieras.",
       "profileEmpty": "Todavía no subiste ningún documento.",
@@ -4223,6 +4454,7 @@
       "wallet": "Billetera, métodos de pago e historial de servicios",
       "support": "Perfil, preferencias y soporte de tu cuenta",
       "requests": "Pedidos de asistencia, seguimiento en vivo y videollamadas",
+      "quote": "Cotizá todos los pedidos de grúa: inmediatos y programados",
       "apply": "Postulate a todos los pedidos: inmediatos, programados y videollamadas",
       "perks": "Accesos y promociones exclusivas por ser parte de la comunidad"
     },
@@ -4530,6 +4762,23 @@
       "activity": "Actividad",
       "payouts": "Pagos",
       "cards": "Tarjetas"
+    },
+    "role": {
+      "towing": "Grúa",
+      "locksmith": "Cerrajero",
+      "technician": "Mecánico",
+      "all": "Todo",
+      "allRoles": "Todos los roles",
+      "filterTitle": "Ver ganancias de",
+      "desc": {
+        "towing": "Solo trabajos de grúa",
+        "locksmith": "Solo trabajos de cerrajería",
+        "technician": "Solo trabajos de mecánico",
+        "all": "Todos los roles juntos"
+      },
+      "capped": "Los totales cubren tus últimos 200 pagos.",
+      "unmatched_one": "{{count}} pago no pudo asociarse a un pedido, así que solo aparece en Todo.",
+      "unmatched_other": "{{count}} pagos no pudieron asociarse a un pedido, así que solo aparecen en Todo."
     }
   },
   "chat": {
@@ -4589,9 +4838,20 @@
     "checking": "Consultando...",
     "approvedTitle": "Tu identidad está verificada",
     "approvedBody": "Listo. Ya podés pedir asistencia y usar todas las funciones.",
+    "detailsTitle": "Detalles de la verificación",
+    "detailsVerifiedOn": "Verificada el",
+    "detailsNameOnId": "Nombre en tu documento",
+    "detailsAccountName": "Nombre de la cuenta",
+    "detailsPhone": "Teléfono",
+    "detailsEmail": "Correo",
+    "detailsFaceMatch": "Coincidencia facial",
+    "detailsMethod": "Método",
+    "detailsMethodValue": "Documento de identidad y selfie",
+    "detailsNotice": "Aviso",
     "continueButton": "Continuar",
     "requiredToOffer": "Verificá tu identidad para tomar trabajos.",
     "screenBadge": "VERIFICACIÓN",
+    "headerTitle": "Verificación de identidad",
     "notNow": "Ahora no"
   },
   "vault": {
@@ -4981,7 +5241,7 @@
     "draftRestored": "Recuperamos tu borrador guardado.",
     "startOver": "Empezar de nuevo",
     "vehicle": {
-      "eyebrow": "PASO 1 · VEHÍCULO",
+      "eyebrow": "PASO 1/5 · VEHÍCULO",
       "title": "¿Qué vehículo necesita ayuda?",
       "sub": "Elegí uno de tus vehículos guardados.",
       "mileageLabel": "MILLAJE ACTUAL (MI)",
@@ -4995,7 +5255,7 @@
       "plate": "PLACA"
     },
     "location": {
-      "eyebrow": "PASO 3 · UBICACIÓN",
+      "eyebrow": "PASO 3/5 · UBICACIÓN",
       "title": "¿Dónde querés recibir la asistencia?",
       "sub": "Un mecánico móvil va hasta vos: tu casa, el trabajo o donde esté tu vehículo.",
       "yourAddresses": "TUS DIRECCIONES",
@@ -5024,7 +5284,6 @@
       "modeShop": "Taller",
       "modeShopSub": "Llevás tu vehículo a un taller de tu zona. Los talleres cercanos te envían cotizaciones.",
       "yourChoice": "TU ELECCIÓN",
-      "change": "Cambiar",
       "searchNear": "BUSCAR TALLERES CERCA DE",
       "radius": "RADIO DE BÚSQUEDA",
       "radiusLook": "Buscar talleres a menos de",
@@ -5034,7 +5293,7 @@
       "shopNote_other": "Vamos a invitar a talleres a menos de {{count}} millas de esta dirección a enviarte una cotización. Vos elegís cuál reservar."
     },
     "services": {
-      "eyebrow": "PASO 2 · SERVICIOS",
+      "eyebrow": "PASO 2/5 · SERVICIOS",
       "shopOnlyTag": "Solo en taller",
       "title": "¿Qué necesitás que hagan?",
       "sub": "Abrí una categoría y elegí todos los servicios que querés cotizar.",
@@ -5050,7 +5309,7 @@
       "detailsTitle": "Detalles (opcional)"
     },
     "availability": {
-      "eyebrow": "PASO 4 · DISPONIBILIDAD",
+      "eyebrow": "PASO 4/5 · DISPONIBILIDAD",
       "title": "¿Cuándo lo necesitás?",
       "sub": "Elegí tu fecha y franja horaria preferidas, y agregá lo que ayude a mecánicos y talleres a cotizar.",
       "dayLabel": "FECHA DEL SERVICIO",
@@ -5098,7 +5357,7 @@
       "evening": "Noche"
     },
     "review": {
-      "eyebrow": "PASO 5 · REVISIÓN",
+      "eyebrow": "PASO 5/5 · REVISIÓN",
       "title": "Revisá tu solicitud",
       "sub": "Verificá todo antes de enviarla a mecánicos y talleres para que coticen.",
       "vehicle": "VEHÍCULO",
@@ -5153,6 +5412,203 @@
       "error": "No pudimos preparar una nueva solicitud. Inténtalo de nuevo."
     },
     "cancelNote": "Si cancelas antes de que el proveedor salga, se libera el monto retenido. Después, la retención se mantiene y soporte decide cuánto se cobra."
+  },
+  "locksmith": {
+    "title": "Pedir un cerrajero",
+    "requestTitle": "Cerrajería",
+    "next": "Continuar",
+    "yes": "Sí",
+    "no": "No",
+    "optional": "(opcional)",
+    "startOverHint": "Tocá acá para empezar de nuevo",
+    "draftRestored": "Guardamos lo que habías cargado.",
+    "steps": {
+      "vehicle": "Vehículo",
+      "when": "Cuándo",
+      "situation": "Situación",
+      "place": "Lugar",
+      "details": "Detalles",
+      "review": "Revisión"
+    },
+    "vehicle": {
+      "eyebrow": "VEHÍCULO",
+      "title": "¿Para qué vehículo es?",
+      "sub": "Elegí el vehículo. El kilometraje es opcional."
+    },
+    "when": {
+      "eyebrow": "CUÁNDO",
+      "title": "¿Cuándo necesitás al cerrajero?",
+      "label": "Modalidad del cerrajero",
+      "desc": "Elegí si lo necesitás ahora mismo o en un día programado.",
+      "now": "Inmediato",
+      "nowSub": "Pedí cotizaciones urgentes a los cerrajeros disponibles ahora.",
+      "later": "Programado",
+      "laterSub": "Pedí cotizaciones para una fecha y una franja horaria.",
+      "day": "Día",
+      "time": "Hora de inicio",
+      "selectTime": "Elegí una hora",
+      "sameDayNote": "Para hoy, elegí una hora con al menos una hora de margen.",
+      "laterNote": "Los cerrajeros cotizan para ese día y esa hora.",
+      "today": "hoy"
+    },
+    "situation": {
+      "eyebrow": "SITUACIÓN",
+      "title": "¿Qué pasó?",
+      "sub": "Elegí la que mejor encaja. El cerrajero la ve antes de cotizar.",
+      "options": {
+        "locked_inside": {
+          "title": "Llaves adentro del auto",
+          "sub": "Las llaves quedaron en el vehículo y las puertas están trabadas."
+        },
+        "all_keys_lost": {
+          "title": "Perdí todas las llaves",
+          "sub": "No tenés ninguna llave del vehículo."
+        },
+        "key_not_working": {
+          "title": "La llave no funciona",
+          "sub": "No gira, o el control o la llave inteligente dejó de responder."
+        },
+        "broken_stuck_key": {
+          "title": "Llave rota o atascada",
+          "sub": "La llave se partió o quedó atascada en la cerradura o el contacto."
+        },
+        "door_trunk_stuck": {
+          "title": "Puerta o baúl trabado",
+          "sub": "Una puerta, el baúl o el capó no abre."
+        },
+        "copy_replacement": {
+          "title": "Copia o reemplazo",
+          "sub": "Necesitás una llave de repuesto o una nueva."
+        },
+        "other": {
+          "title": "Otra cosa",
+          "sub": "Contalo en las notas."
+        }
+      },
+      "safety": {
+        "q": "¿Hay alguien atrapado dentro del vehículo?",
+        "hint": "Un niño o cualquier persona que no pueda salir.",
+        "callTitle": "Llamá primero al 911",
+        "callBody": "Si alguien está en peligro, llamá al 911 ahora. Un cerrajero no reemplaza a los servicios de emergencia. Después enviá este pedido.",
+        "call": "Llamar al 911"
+      }
+    },
+    "place": {
+      "eyebrow": "LUGAR",
+      "title": "¿Dónde está el vehículo?",
+      "sub": "Confirmá el punto exacto adonde tiene que ir el cerrajero.",
+      "privacy": "Los cerrajeros ven la zona, no la dirección exacta, hasta que elijas una cotización y el pago quede asegurado."
+    },
+    "details": {
+      "eyebrow": "DETALLES",
+      "title": "Detalles y prueba de propiedad",
+      "sub": "Un cerrajero abre un vehículo solo para su dueño.",
+      "proofTitle": "Prueba de propiedad",
+      "proofSub": "Tené a mano la registración, la tarjeta del seguro o tu documento: el cerrajero te pide verlos antes de abrir.",
+      "proofConfirm": "Puedo mostrar la prueba de propiedad al llegar",
+      "proofAdded": "Documento agregado. Solo lo ve el cerrajero que elijas.",
+      "takePhoto": "Sacar una foto",
+      "fromLibrary": "De la galería",
+      "removePhoto": "Quitar la foto",
+      "notesTitle": "Notas",
+      "notesPlaceholder": "Todo lo que el cerrajero deba saber: el tipo de llave, si es inteligente, dónde está estacionado el vehículo…",
+      "photosTitle": "Fotos de la cerradura o la llave",
+      "photosSub": "Hasta {{count}} fotos ayudan al cerrajero a llevar las herramientas correctas."
+    },
+    "review": {
+      "eyebrow": "REVISIÓN",
+      "title": "Revisá tu pedido",
+      "sub": "Los cerrajeros cerca tuyo te van a mandar sus cotizaciones.",
+      "vehicle": "VEHÍCULO",
+      "when": "CUÁNDO",
+      "situation": "SITUACIÓN",
+      "place": "LUGAR",
+      "proof": "PRUEBA DE PROPIEDAD",
+      "proofWithPhoto": "Documento agregado",
+      "proofOnArrival": "La muestro al llegar",
+      "notes": "NOTAS",
+      "photos": "FOTOS",
+      "photoCount_one": "{{count}} foto",
+      "photoCount_other": "{{count}} fotos",
+      "none": "Ninguna",
+      "noChargeTitle": "Sin cargos automáticos.",
+      "noChargeBody": "Solo autorizás el pago cuando elegís una cotización.",
+      "uploading": "Subiendo la foto {{current}} de {{total}}…",
+      "sending": "Enviando…",
+      "send": "Enviar pedido"
+    },
+    "offers": {
+      "title": "Cotizaciones de cerrajería",
+      "provider": "Cerrajero",
+      "eta": "Llegada",
+      "service": "Servicio",
+      "fees": "Tarifa de servicio",
+      "taxes": "Impuestos",
+      "total": "Total",
+      "change": "Cambiar",
+      "verified": "Identidad verificada",
+      "reviews_one": "{{count}} reseña",
+      "reviews_other": "{{count}} reseñas",
+      "tows_one": "{{count}} trabajo",
+      "tows_other": "{{count}} trabajos",
+      "memberSince": "Miembro desde {{date}}",
+      "revealedOnSelect": "Se muestra cuando elegís",
+      "fixed": "PRECIO FIJO",
+      "distance": "POR DISTANCIA",
+      "totalPending": "El total todavía no está disponible",
+      "totalIncludes": "Total, impuestos incluidos",
+      "select": "Elegir esta cotización",
+      "cannotSelect": "Vas a poder elegir esta cotización cuando se calcule el total final.",
+      "distanceNote": "Estimado, no final: {{base}} cubre {{miles}} millas, y después {{perMile}} por cada milla extra.",
+      "hub": {
+        "eyebrow": "COTIZACIONES PEDIDAS",
+        "title": "Recibiendo cotizaciones",
+        "sub": "Los cerrajeros cerca tuyo están revisando tu pedido. Elegí una cotización cuando quieras, sin esperar.",
+        "quotesReceived_one": "cotización recibida",
+        "quotesReceived_other": "cotizaciones recibidas",
+        "noQuotes": "Todavía no hay cotizaciones",
+        "reviewing": "Los cerrajeros están revisando tu pedido",
+        "pill": "BUSCANDO CERRAJEROS CERCANOS",
+        "clockTitle": "Tu pedido salió a los cerrajeros cercanos",
+        "clockNote": "Cada cotización aparece acá apenas un cerrajero responde.",
+        "compare": "Ver y comparar cotizaciones",
+        "requestTitle": "Tu pedido de cerrajería",
+        "vehicle": "Vehículo",
+        "pickup": "Ubicación",
+        "destination": "Destino",
+        "destinationTbd": "Sin definir",
+        "when": "Cuándo",
+        "now": "Lo antes posible",
+        "privacy": "No se cobró nada. Los cerrajeros no ven tu ubicación exacta hasta que elijas una cotización y el pago quede asegurado."
+      },
+      "compareTitle": "Comparar cotizaciones",
+      "waiting": "Esperando cotizaciones…",
+      "waitingSub": "Estamos avisando a los cerrajeros cerca tuyo. Sus cotizaciones aparecen acá a medida que llegan.",
+      "quotesIn_one": "{{count}} cotización recibida",
+      "quotesIn_other": "{{count}} cotizaciones recibidas",
+      "compareSub": "Compará y elegí la que prefieras. El total más bajo va primero.",
+      "cancelled": "Pedido cancelado",
+      "cancelRequest": "Cancelar pedido",
+      "cancelTitle": "¿Cancelar el pedido?",
+      "cancelMessage": "Los cerrajeros dejan de cotizar y no se cobra nada.",
+      "cancelKeep": "Mantenerlo",
+      "cancelConfirm": "Cancelar pedido",
+      "retry": "Reintentar",
+      "errors": {
+        "generic": "Algo salió mal. Probá de nuevo.",
+        "load": "No pudimos cargar tus cotizaciones.",
+        "priceChanged": "El total cambió. Revisalo y confirmá de nuevo.",
+        "gone": "Esa cotización ya no está disponible.",
+        "funds": "No alcanza el saldo. Usá una tarjeta o cargá fondos."
+      },
+      "pay": {
+        "eyebrow": "CONFIRMAR",
+        "title": "Confirmá tu cerrajero",
+        "sub": "Revisá lo que pagás antes de enviar al cerrajero.",
+        "hold": "El monto queda retenido en tu tarjeta ahora y se cobra solo cuando confirmás que el trabajo está hecho.",
+        "confirm": "Confirmar y despachar · {{total}}"
+      }
+    }
   },
   "towing": {
     "title": "Pedir una grúa",
@@ -5845,7 +6301,7 @@
     "confirm": "Confirmar",
     "scanner": "Escáner",
     "when": "Cuándo",
-    "eyebrow": "Paso {{n}} · {{name}}"
+    "eyebrow": "Paso {{n}}/{{total}} · {{name}}"
   },
   "reviews": {
     "clientTags": {
@@ -5917,24 +6373,24 @@
       "within": "Distancia",
       "all": "Todos",
       "anyDistance": "Cualquier distancia",
-    "when": "Comienza",
-    "anyTime": "Cualquier fecha",
-    "when_today": "Hoy",
-    "when_week": "Próximos 7 días",
-    "when_month": "Próximos 30 días",
-    "specialty": "Especialidad",
-    "experience": "Experiencia",
-    "noExperience": "No piden",
-    "upToYears_one": "Hasta {{count}} año",
-    "upToYears_other": "Hasta {{count}} años",
-    "certs": "Certificaciones",
-    "noCerts": "Sin requisito",
-    "application": "Tu postulación",
-    "interest": "Interés",
-    "active": "Activas",
-    "dismissed": "Descartadas",
-    "notApplied": "Sin postular",
-    "appliedTo": "Ya postulé",
+      "when": "Comienza",
+      "anyTime": "Cualquier fecha",
+      "when_today": "Hoy",
+      "when_week": "Próximos 7 días",
+      "when_month": "Próximos 30 días",
+      "specialty": "Especialidad",
+      "experience": "Experiencia",
+      "noExperience": "No piden",
+      "upToYears_one": "Hasta {{count}} año",
+      "upToYears_other": "Hasta {{count}} años",
+      "certs": "Certificaciones",
+      "noCerts": "Sin requisito",
+      "application": "Tu postulación",
+      "interest": "Interés",
+      "active": "Activas",
+      "dismissed": "Descartadas",
+      "notApplied": "Sin postular",
+      "appliedTo": "Ya postulé",
       "by_hour": "Por hora",
       "by_day": "Por día",
       "miles_one": "{{count}} milla",
@@ -6057,9 +6513,328 @@
     "redirected": "Visita cerrada",
     "step": "Paso %1$d de %2$d"
   },
-  "towingOnboarding": {
-    "title": "Alta de proveedor de grúa",
-    "eyebrow": "PROVEEDOR DE GRÚA",
+  "locksmithDashboard": {
+    "ready": "Listo para trabajar",
+    "progress": {
+      "title": "Terminá tu alta",
+      "steps": "{{done}} de {{total}} pasos listos",
+      "sub": "Ya podés mirar los pedidos; para cotizar necesitás tenerlo completo.",
+      "cta": "Continuar el alta"
+    },
+    "requests": {
+      "title": "Pedidos nuevos",
+      "empty": "No hay pedidos abiertos por ahora",
+      "emptySub": "Los pedidos de cerrajería nuevos cerca tuyo aparecen acá apenas se publican.",
+      "emptyOffline": "Estás desconectado, así que no te llegan pedidos nuevos. Conectate para empezar a recibirlos.",
+      "waitingCaption_one": "{{count}} pedido abierto cerca tuyo",
+      "waitingCaption_other": "{{count}} pedidos abiertos cerca tuyo",
+      "seeAll": "Ver todos los pedidos",
+      "loadFailed": "No pudimos cargar los pedidos.",
+      "retry": "Tocá para reintentar."
+    },
+    "tab": {
+      "badge": "PEDIDOS DE CERRAJERÍA",
+      "title": "Tu próximo trabajo",
+      "subtitle": "Pedidos de cerrajería abiertos que podés cotizar.",
+      "searchPlaceholder": "Buscá por vehículo o zona",
+      "sortTitle": "Ordenar",
+      "sort": {
+        "newest": "Más nuevos primero",
+        "closest": "Más cercanos primero"
+      }
+    },
+    "list": {
+      "kind": "Cerrajería",
+      "own": "Tu pedido",
+      "empty": "No hay pedidos abiertos por ahora",
+      "emptySub": "Los pedidos de cerrajería nuevos cerca tuyo aparecen acá apenas se publican.",
+      "loadFailed": "No pudimos cargar los pedidos.",
+      "retry": "Tocá para reintentar.",
+      "unknownVehicle": "Vehículo sin datos",
+      "situation": "SITUACIÓN",
+      "lifeRisk": "Puede haber alguien adentro",
+      "vehicle": "VEHÍCULO",
+      "pickup": "DÓNDE",
+      "away": "A {{distance}}",
+      "skip": "No me interesa"
+    },
+    "viewSetup": "Ver el alta",
+    "summaryRequests_one": "{{count}} pedido nuevo",
+    "summaryRequests_other": "{{count}} pedidos nuevos",
+    "summaryQuotes_one": "{{count}} cotización enviada",
+    "summaryQuotes_other": "{{count}} cotizaciones enviadas",
+    "summaryJobs_one": "{{count}} trabajo activo",
+    "summaryJobs_other": "{{count}} trabajos activos",
+    "goOnline": {
+      "offlineTitle": "Estás desconectado",
+      "busyTitle": "Estás ocupado",
+      "message": "No vas a recibir pedidos de cerrajería nuevos. Conectate para empezar a trabajar.",
+      "action": "Conectarme"
+    },
+    "availabilityTitle": "Disponibilidad de cerrajería",
+    "availability": {
+      "available": "Disponible",
+      "busy": "Ocupado",
+      "offline": "Desconectado",
+      "hint": "Solo mientras estás Disponible te llegan pedidos de cerrajería nuevos. Es independiente de la disponibilidad de mecánico o de grúa.",
+      "errorTitle": "No pudimos cambiarla",
+      "errorRole": "Tu cuenta todavía no tiene el rol de cerrajero activo. Terminá el alta e intentá de nuevo.",
+      "errorSuspended": "Tu cuenta está suspendida, así que no puede ponerse como Disponible.",
+      "errorFailed": "Algo salió mal. Intentá de nuevo."
+    },
+    "nudge": {
+      "offlineLabel": "DESCONECTADO",
+      "goAvailable": "Ponete disponible para empezar a recibir pedidos de cerrajería.",
+      "goAvailableCta": "Ponerme disponible",
+      "liveLabel": "EN VIVO",
+      "lookout": "Atento a los pedidos de cerrajería cerca tuyo.",
+      "requests_one": "{{count}} pedido de cerrajería abierto cerca tuyo.",
+      "requests_other": "{{count}} pedidos de cerrajería abiertos cerca tuyo."
+    },
+    "stats": {
+      "done": "Completados"
+    },
+    "coverage": {
+      "title": "Tu cobertura",
+      "base": "BASE DE OPERACIÓN",
+      "reach": "ALCANCE",
+      "radius": "Pedidos a menos de {{miles}} millas de donde estás",
+      "noBase": "Agregá tu base de operación para que te encuentren los pedidos cercanos.",
+      "edit": "Editar base",
+      "add": "Agregar base"
+    },
+    "coach": {
+      "title": "Consejos para más trabajos",
+      "available": {
+        "title": "Mantenete Disponible cuando puedas salir",
+        "body": "Los pedidos de cerrajería nuevos solo te llegan mientras estás Disponible."
+      },
+      "read": {
+        "title": "Leé el pedido completo antes de cotizar",
+        "body": "La situación y el vehículo están en cada tarjeta. Una marca roja significa que puede haber alguien adentro: cotizá el trabajo real."
+      },
+      "proof": {
+        "title": "Verificá la propiedad antes de abrir",
+        "body": "Pedí la registración o un documento que coincida con el vehículo. Te protege a vos y al dueño."
+      },
+      "documents": {
+        "title": "Mantené tus papeles al día",
+        "body": "Un seguro vencido te impide cotizar. Te avisamos antes de que venza."
+      },
+      "base": {
+        "title": "Mantené tu base actualizada",
+        "body": "Si te mudás, actualizala para que los pedidos coincidan con dónde estás de verdad."
+      }
+    },
+    "recent": {
+      "title": "Trabajos recientes",
+      "seeAll": "Ver todos"
+    }
+  },
+  "towingDashboard": {
+    "title": "Panel de grúa",
+    "headline": "Tu negocio de grúa",
+    "sub": "Indicá tu disponibilidad y mirá los pedidos de grúa cerca tuyo.",
+    "account": "Tu cuenta",
+    "viewSetup": "Ver el alta",
+    "tips": {
+      "label": "PENDIENTE",
+      "identity": {
+        "title": "Verificá tu identidad",
+        "sub": "Necesitás una identidad verificada para cotizar.",
+        "cta": "Verificar"
+      },
+      "business": {
+        "title": "Cargá tu negocio",
+        "sub": "Los datos de tu empresa le dicen al dueño quién va.",
+        "cta": "Cargar"
+      },
+      "base": {
+        "title": "Cargá tu base de operación",
+        "sub": "Define qué pedidos te llegan.",
+        "cta": "Cargar"
+      },
+      "insurance": {
+        "title": "Subí tu póliza de seguro",
+        "sub": "Sin ella no podés cotizar.",
+        "cta": "Subir"
+      },
+      "insuranceFix": {
+        "title": "Reemplazá tu seguro",
+        "sub": "Fue rechazado o venció. Reemplazalo para seguir cotizando.",
+        "cta": "Reemplazar"
+      },
+      "insuranceWait": {
+        "title": "Tu seguro está en revisión",
+        "sub": "Vas a poder cotizar cuando quede verificado.",
+        "cta": "Ver estado"
+      },
+      "insuranceExpiring": {
+        "title": "Tu seguro vence pronto",
+        "sub": "Renovalo para seguir cotizando.",
+        "cta": "Renovar"
+      },
+      "submit": {
+        "title": "Enviá tu solicitud",
+        "sub": "Todo está listo: enviala a revisión.",
+        "cta": "Revisar y enviar"
+      }
+    },
+    "availability": {
+      "label": "DISPONIBILIDAD",
+      "available": "Disponible",
+      "busy": "Ocupado",
+      "offline": "Fuera de línea",
+      "hint": "Solo mientras estás Disponible recibís pedidos de grúa nuevos. Es independiente de cualquier disponibilidad como técnico.",
+      "errorTitle": "No pudimos cambiarla",
+      "errorRole": "Tu cuenta todavía no tiene activo el rol de proveedor de grúa. Terminá el alta y probá de nuevo.",
+      "errorSuspended": "Tu cuenta está suspendida, así que no puede pasar a Disponible.",
+      "errorFailed": "Algo salió mal. Probá de nuevo."
+    },
+    "requests": {
+      "label": "PEDIDOS ABIERTOS",
+      "empty": "No hay pedidos abiertos por ahora",
+      "emptySub": "Los pedidos de grúa nuevos cerca tuyo aparecen acá apenas se publican.",
+      "loadFailed": "No pudimos cargar los pedidos.",
+      "retry": "Tocá para reintentar.",
+      "away": "A {{distance}}",
+      "unknownVehicle": "Vehículo sin datos",
+      "own": "Tu pedido",
+      "blockedTitle": "Todavía no podés cotizar",
+      "blockedIntro": "Antes de cotizar:",
+      "blockedFinish": "Completar el alta",
+      "blockedClose": "Ahora no",
+      "quote": {
+        "title": "Tu cotización",
+        "sub": "Poné el total que vas a cobrar y cuándo podés llegar. El dueño compara las cotizaciones antes de elegir.",
+        "priceLabel": "PRECIO TOTAL (USD)",
+        "etaLabel": "¿CUÁNDO PODÉS LLEGAR?",
+        "send": "Enviar cotización",
+        "own": "Este es tu propio pedido. No lo podés cotizar.",
+        "rowPrice": "Precio",
+        "rowEta": "Llegada",
+        "forbidden": "Cotizar desde la app todavía no está disponible para tu cuenta. Escribinos a soporte."
+      },
+      "newTitle": "Solicitudes nuevas",
+      "waitingCaption_one": "{{count}} pedido esperando una cotización",
+      "waitingCaption_other": "{{count}} pedidos esperando una cotización",
+      "kind": "Grúa",
+      "pickup": "RETIRO",
+      "distanceLabel": "DISTANCIA",
+      "seeAll": "Ver todos los pedidos",
+      "skip": "No me interesa",
+      "destination": "DESTINO",
+      "destinationTbd": "Se acuerda con el conductor",
+      "routeLabel": "RECORRIDO",
+      "routeValue": "{{miles}} mi · unos {{minutes}} min",
+      "routeMiles": "{{miles}} mi",
+      "truckValue": "Grúa recomendada: {{truck}}",
+      "emptyOffline": "No te avisaremos de pedidos nuevos hasta que estés disponible."
+    },
+    "goToDashboard": "Ir al panel",
+    "readyToTow": "Listo para remolcar",
+    "summaryRequests_one": "{{count}} solicitud nueva",
+    "summaryRequests_other": "{{count}} solicitudes nuevas",
+    "summaryTows_one": "{{count}} grúa activa",
+    "summaryTows_other": "{{count}} grúas activas",
+    "summaryQuotes_one": "{{count}} cotización enviada",
+    "summaryQuotes_other": "{{count}} cotizaciones enviadas",
+    "quoteCard": {
+      "sent": "Cotización enviada",
+      "sentAt": "Enviada {{when}}",
+      "yourQuote": "TU COTIZACIÓN",
+      "arrives": "Llegás en {{eta}}",
+      "waiting": "Esperando que el dueño elija",
+      "view": "Ver pedido"
+    },
+    "goOnline": {
+      "offlineTitle": "Estás sin conexión",
+      "busyTitle": "Estás ocupado",
+      "message": "No vas a recibir pedidos de grúa. Conectate para empezar a trabajar.",
+      "action": "Conectarme"
+    },
+    "availabilityTitle": "Disponibilidad de grúa",
+    "live": "EN VIVO",
+    "nudge": {
+      "offlineLabel": "SIN CONEXIÓN",
+      "goAvailable": "Pasá a disponible para empezar a recibir pedidos de grúa.",
+      "goAvailableCta": "Pasar a disponible",
+      "liveLabel": "EN VIVO",
+      "lookout": "Atento a pedidos de grúa cerca tuyo.",
+      "requests_one": "{{count}} pedido de grúa espera una cotización.",
+      "requests_other": "{{count}} pedidos de grúa esperan una cotización."
+    },
+    "stats": {
+      "title": "Tus grúas",
+      "open": "Pedidos abiertos",
+      "active": "Activas",
+      "done": "Completadas"
+    },
+    "recent": {
+      "title": "Grúas recientes",
+      "seeAll": "Ver todas"
+    },
+    "tab": {
+      "title": "Tomá tu próxima grúa",
+      "subtitle": "Pedidos de grúa abiertos que podés cotizar.",
+      "badge": "PEDIDOS DE GRÚA ABIERTOS",
+      "searchPlaceholder": "Buscá por vehículo o zona",
+      "sortTitle": "Ordenar",
+      "sort": {
+        "newest": "Más nuevos primero",
+        "closest": "Más cercanos primero"
+      }
+    },
+    "progress": {
+      "title": "Terminá tu alta",
+      "steps": "{{done}} de {{total}} pasos listos",
+      "sub": "Ya podés mirar pedidos; para cotizar necesitás completarla.",
+      "cta": "Continuar el alta"
+    },
+    "coverage": {
+      "title": "Tu cobertura",
+      "base": "BASE DE OPERACIÓN",
+      "reach": "ALCANCE",
+      "radius": "Pedidos a menos de {{miles}} millas de donde estás",
+      "noBase": "Cargá tu base de operación para que te encuentren los pedidos cercanos.",
+      "edit": "Editar base",
+      "add": "Cargar base"
+    },
+    "coach": {
+      "title": "Consejos para más grúas",
+      "available": {
+        "title": "Estate disponible cuando puedas salir",
+        "body": "Los pedidos nuevos solo te llegan mientras estás disponible."
+      },
+      "documents": {
+        "title": "Mantené tus papeles al día",
+        "body": "Un seguro vencido te impide cotizar. Te avisamos antes de que venza."
+      },
+      "pickup": {
+        "title": "Leé todo el pedido antes de cotizar",
+        "body": "El destino, el estado del vehículo y la distancia están en cada tarjeta: cotizá el trabajo real."
+      },
+      "photos": {
+        "title": "Fotografiá el vehículo al retirarlo",
+        "body": "Una foto antes y otra después te respalda si el dueño disputa el trabajo."
+      },
+      "base": {
+        "title": "Mantené tu base al día",
+        "body": "Si te mudás, actualizala para que los pedidos coincidan con donde estás."
+      }
+    }
+  },
+  "locksmithOnboarding": {
+    "title": "Alta de cerrajero",
+    "verifiedOn": "Verificada el {{date}}",
+    "base": {
+      "needsBusiness": "Primero cargá tu negocio: la base pertenece a él.",
+      "complete": "Tu base de operaciones está guardada. Podés cambiarla acá.",
+      "areaTitle": "Zona de servicio",
+      "areaLook": "Mostrame pedidos de cerrajería a menos de",
+      "areaHint": "Solo vas a ver pedidos dentro de esta distancia de donde estás. El máximo es de 100 millas."
+    },
+    "eyebrow": "CERRAJERO",
     "loadFailed": "No pudimos cargar una parte de tu alta. Lo que ves puede estar incompleto.",
     "retry": "Reintentar",
     "stage": {
@@ -6071,19 +6846,19 @@
       "operationally_eligible": "Habilitado para operar"
     },
     "stageSub": {
-      "registered": "Tu cuenta ya puede ser proveedor de grúa. Completá los pasos de abajo para que te revisemos.",
+      "registered": "Tu cuenta ya puede ser cerrajero. Completá los pasos de abajo para que te revisemos.",
       "onboarding_incomplete": "Todavía faltan algunos pasos para poder revisar tu negocio.",
       "submitted_for_review": "Nuestro equipo está revisando tu información. Te avisamos cuando termine.",
       "compliance_verified": "Tu identidad y tu seguro están verificados. Recibir pedidos se habilita en una próxima etapa."
     },
-      "steps": {
+    "steps": {
       "identity": {
         "title": "Verificá tu identidad",
         "sub": "Una verificación rápida con foto de tu documento."
       },
       "business": {
         "title": "Tu negocio",
-        "sub": "Nombre y contacto de tu negocio de grúas."
+        "sub": "Nombre y contacto de tu negocio de cerrajería."
       },
       "insurance": {
         "title": "Seguro",
@@ -6095,7 +6870,7 @@
       },
       "base": {
         "title": "Base de operación",
-        "sub": "Dónde están tus camiones."
+        "sub": "Desde dónde salís a trabajar."
       },
       "payout": {
         "title": "Cuenta de cobro",
@@ -6127,27 +6902,287 @@
       "legalNameHint": "Como figura en tus registros fiscales. Opcional.",
       "contactName": "Persona de contacto",
       "contactPhone": "Teléfono de contacto",
-      "complete": "Tu negocio y su base de operación están guardados. Para cambiarlos, escribí a soporte.",
+      "complete": "Tu negocio está guardado. Podés cambiarlo acá.",
       "baseTitle": "Base de operación",
-      "baseHint": "La dirección donde están tus camiones.",
+      "baseHint": "La dirección desde donde salís a trabajar.",
       "baseAddress": "Dirección",
+      "baseName": "Nombre de la base",
+      "basePhone": "Teléfono de la base",
       "save": "Guardar y continuar",
+      "saveChanges": "Guardar cambios",
       "saveFailedTitle": "No pudimos guardarlo",
       "saveFailed": "Revisá los datos e intentá de nuevo."
     },
     "insurance": {
       "title": "Seguro",
       "intro": "Cargá tu póliza comercial. Nuestro equipo la verifica; por ahora no hace falta subir ningún archivo.",
+      "introUpload": "Subí tu póliza comercial y revisá sus datos. Nuestro equipo la verifica.",
+      "policyFile": "Póliza de seguro",
+      "policyFileNote": "Leemos los datos de tu póliza desde este archivo. Nuestro equipo la verifica antes de que cuente.",
       "insuredName": "Nombre del asegurado",
       "carrierName": "Compañía de seguros",
       "policyNumber": "Número de póliza",
-      "effectiveDate": "Inicio (AAAA-MM-DD)",
-      "expirationDate": "Vencimiento (AAAA-MM-DD)",
+      "effectiveDate": "La póliza empieza",
+      "expirationDate": "La póliza vence",
       "save": "Guardar póliza",
       "invalidDates": "Usá el formato AAAA-MM-DD, y un vencimiento posterior al inicio.",
       "saveFailedTitle": "No pudimos guardarla",
+      "saveFailed": "Revisá los datos e intentá de nuevo.",
+      "saveForbidden": "Todavía no se puede guardar la póliza desde la app con tu cuenta. Escribinos a soporte."
+    },
+    "enrolled": "Ya estás registrado como cerrajero."
+  },
+  "towingOnboarding": {
+    "title": "Alta de proveedor de grúa",
+    "verifiedOn": "Verificada el {{date}}",
+    "base": {
+      "needsBusiness": "Primero cargá tu negocio: la base pertenece a él.",
+      "complete": "Tu base de operaciones está guardada. Podés cambiarla acá.",
+      "areaTitle": "Zona de servicio",
+      "areaLook": "Mostrame pedidos de grúa a menos de",
+      "areaHint": "Solo vas a ver pedidos dentro de esta distancia de donde estás. El máximo es de 100 millas."
+    },
+    "eyebrow": "PROVEEDOR DE GRÚA",
+    "loadFailed": "No pudimos cargar una parte de tu alta. Lo que ves puede estar incompleto.",
+    "retry": "Reintentar",
+    "stage": {
+      "registered": "Registrado",
+      "onboarding_incomplete": "Alta incompleta",
+      "submitted_for_review": "Enviado a revisión",
+      "compliance_verified": "Cumplimiento verificado",
+      "subscription_active": "Suscripción activa",
+      "operationally_eligible": "Habilitado para operar"
+    },
+    "stageSub": {
+      "registered": "Tu cuenta ya puede ser proveedor de grúa. Completá los pasos de abajo para que te revisemos.",
+      "onboarding_incomplete": "Todavía faltan algunos pasos para poder revisar tu negocio.",
+      "submitted_for_review": "Nuestro equipo está revisando tu información. Te avisamos cuando termine.",
+      "compliance_verified": "Tu identidad y tu seguro están verificados. Recibir pedidos se habilita en una próxima etapa."
+    },
+    "steps": {
+      "identity": {
+        "title": "Verificá tu identidad",
+        "sub": "Una verificación rápida con foto de tu documento."
+      },
+      "business": {
+        "title": "Tu negocio",
+        "sub": "Nombre y contacto de tu negocio de grúas."
+      },
+      "insurance": {
+        "title": "Seguro",
+        "sub": "Los datos de tu póliza comercial."
+      },
+      "legal": {
+        "title": "Términos y políticas",
+        "sub": "Leelos y aceptalos para continuar."
+      },
+      "base": {
+        "title": "Base de operación",
+        "sub": "Dónde están tus grúas."
+      },
+      "payout": {
+        "title": "Cuenta de cobro",
+        "sub": "Opcional por ahora. Hace falta para retirar tus ganancias."
+      },
+      "review": {
+        "title": "Enviar a revisión",
+        "sub": "Nuestro equipo revisa tu información."
+      }
+    },
+    "state": {
+      "done": "Listo",
+      "todo": "Pendiente",
+      "optional": "Opcional",
+      "rejected": "Requiere cambios",
+      "expired": "Vencido",
+      "expiringSoon": "Vence pronto",
+      "pending": "En revisión",
+      "later": "Más adelante"
+    },
+    "submit": "Enviar a revisión",
+    "submitted": "Enviado a revisión",
+    "submitFailedTitle": "No pudimos enviarlo",
+    "submitFailed": "Revisá tu conexión e intentá de nuevo.",
+    "business": {
+      "title": "Tu negocio",
+      "name": "Nombre del negocio",
+      "legalName": "Razón social",
+      "legalNameHint": "Como figura en tus registros fiscales. Opcional.",
+      "contactName": "Persona de contacto",
+      "contactPhone": "Teléfono de contacto",
+      "complete": "Tu negocio está guardado. Podés cambiarlo acá.",
+      "baseTitle": "Base de operación",
+      "baseHint": "La dirección donde están tus grúas.",
+      "baseAddress": "Dirección",
+      "baseName": "Nombre de la base",
+      "basePhone": "Teléfono de la base",
+      "save": "Guardar y continuar",
+      "saveChanges": "Guardar cambios",
+      "saveFailedTitle": "No pudimos guardarlo",
       "saveFailed": "Revisá los datos e intentá de nuevo."
     },
+    "insurance": {
+      "title": "Seguro",
+      "intro": "Cargá tu póliza comercial. Nuestro equipo la verifica; por ahora no hace falta subir ningún archivo.",
+      "introUpload": "Subí tu póliza comercial y revisá sus datos. Nuestro equipo la verifica.",
+      "policyFile": "Póliza de seguro",
+      "policyFileNote": "Leemos los datos de tu póliza desde este archivo. Nuestro equipo la verifica antes de que cuente.",
+      "insuredName": "Nombre del asegurado",
+      "carrierName": "Compañía de seguros",
+      "policyNumber": "Número de póliza",
+      "effectiveDate": "La póliza empieza",
+      "expirationDate": "La póliza vence",
+      "save": "Guardar póliza",
+      "invalidDates": "Usá el formato AAAA-MM-DD, y un vencimiento posterior al inicio.",
+      "saveFailedTitle": "No pudimos guardarla",
+      "saveFailed": "Revisá los datos e intentá de nuevo.",
+      "saveForbidden": "Todavía no se puede guardar la póliza desde la app con tu cuenta. Escribinos a soporte."
+    },
     "enrolled": "Ya estás registrado como proveedor de grúa."
+  },
+  "trucks": {
+    "badge": "GRÚAS",
+    "listBadge": "GESTIÓN DE GRÚAS",
+    "addTruck": "Agregar grúa",
+    "addFirst": "Agregar primera grúa",
+    "noTrucks": "No hay grúas registradas",
+    "addTitle": "Agregar una grúa",
+    "editTitle": "Editar grúa",
+    "addSubtitle": "Empezá por el VIN: completa el chasis. Después agregá el equipo de remolque.",
+    "saveTruck": "Guardar grúa",
+    "unit": "Unidad {{unit}}",
+    "loadError": "No pudimos cargar tus grúas.",
+    "retry": "Reintentar",
+    "needBusinessTitle": "Primero cargá tu negocio",
+    "needBusinessBody": "Las grúas pertenecen a tu negocio de grúas. Agregalo en el alta de proveedor y volvé.",
+    "needBusinessButton": "Ir al alta",
+    "deleteTitle": "¿Quitar esta grúa?",
+    "deleteMessage": "{{truck}} se quitará de tu negocio.",
+    "cancel": "Cancelar",
+    "delete": "Quitar",
+    "deleteErrorTitle": "No pudimos quitarla",
+    "deleteErrorMessage": "Intentá de nuevo en un momento.",
+    "emptyTitle": "Todavía no hay grúas",
+    "emptyBody": "Agregá las grúas que envía tu negocio.",
+    "status": {
+      "active": "Activa",
+      "maintenance": "En mantenimiento",
+      "out_of_service": "Fuera de servicio"
+    },
+    "mechanism": {
+      "flatbed": "Plataforma / Rollback",
+      "wheel_lift": "Wheel lift",
+      "integrated_wrecker": "Integrada / Wrecker",
+      "rotator": "Giratoria (Rotator)",
+      "other_specialized": "Otro equipo especializado"
+    },
+    "tonnage": {
+      "light": "Servicio liviano",
+      "medium": "Servicio mediano",
+      "heavy": "Servicio pesado"
+    },
+    "equipment": {
+      "hasWinch": "Malacate",
+      "hasAirCushions": "Colchones de aire",
+      "hasSkates": "Patines (skates)",
+      "hasSoftStraps": "Eslingas blandas",
+      "hasDollies": "Dollies",
+      "hasLowClearanceKit": "Kit de baja altura",
+      "hasEvSafetyKit": "Kit de seguridad EV"
+    },
+    "form": {
+      "saveHint": "Ingresá el VIN para guardar tu grúa.",
+      "sections": {
+        "info": "Datos de la grúa",
+        "infoSub": "Marca, patente, unidad y estado",
+        "equipment": "Equipo de remolque",
+        "equipmentSub": "Mecanismos y clase de servicio",
+        "accessories": "Accesorios",
+        "accessoriesSub": "Lo que lleva la grúa",
+        "capacity": "Capacidades",
+        "capacitySub": "Certificadas por el fabricante",
+        "chassis": "Chasis",
+        "chassisSub": "Motor, peso y tracción",
+        "chassisFromVin": "Completado desde el VIN"
+      },
+      "make": "Marca",
+      "model": "Modelo",
+      "year": "Año",
+      "trim": "Versión",
+      "plate": "Patente",
+      "plateState": "Estado",
+      "unit": "Número de unidad",
+      "color": "Color",
+      "status": "Estado",
+      "mileage": "Kilometraje",
+      "mechanisms": "Mecanismos",
+      "mechanismsHelp": "Una grúa puede tener varios, como una plataforma con wheel lift.",
+      "other": "Describí el equipo",
+      "otherPlaceholder": "Unidad baja, Landoll…",
+      "tonnage": "Clase de servicio",
+      "eqManufacturer": "Fabricante de la carrocería",
+      "eqModel": "Modelo de la carrocería",
+      "serial": "Número de serie",
+      "certified": "Capacidad certificada (lb)",
+      "flatbedPayload": "Carga de la plataforma (lb)",
+      "wheelLiftCap": "Capacidad del wheel lift (lb)",
+      "winchCap": "Capacidad del malacate (lb)",
+      "auxNotes": "Notas del equipo",
+      "auxNotesPlaceholder": "Cualquier otra cosa que pueda hacer el equipo",
+      "gvwr": "GVWR",
+      "bodyClass": "Tipo de carrocería",
+      "fuel": "Combustible",
+      "driveType": "Tracción",
+      "transmission": "Transmisión",
+      "cylinders": "Cilindros",
+      "displacement": "Cilindrada (L)",
+      "hp": "Potencia (HP)",
+      "errors": {
+        "required": "Obligatorio",
+        "vinLength": "El VIN tiene 17 caracteres",
+        "year": "Ingresá un año válido",
+        "plateState": "Dos letras, como FL",
+        "number": "Ingresá un número válido",
+        "mechanism": "Elegí al menos un mecanismo",
+        "tonnage": "Elegí una clase de servicio"
+      },
+      "duplicate": {
+        "vinTitle": "Esta grúa ya está en tu negocio",
+        "vinMessage": "Ya hay una grúa con este VIN.",
+        "plateTitle": "Esta patente ya está en tu negocio",
+        "plateMessage": "Ya hay una grúa con esta patente."
+      },
+      "saveErrorTitle": "No pudimos guardar la grúa",
+      "saveErrorMessage": "Revisá los datos e intentá de nuevo.",
+      "saveForbidden": "Guardar grúas desde la app todavía no está disponible para tu cuenta. Escribinos a soporte.",
+      "saveConflict": "El servidor rechazó el cambio: el VIN, la marca o el modelo de una grúa guardada no se pueden cambiar."
+    },
+    "listTitle_one": "Mi grúa",
+    "listTitle_other": "Mis grúas",
+    "listSubtitle_one": "Registrá y gestioná tu grúa para que las cotizaciones coincidan con cada pedido",
+    "listSubtitle_other": "Registrá y gestioná tus grúas para que las cotizaciones coincidan con cada pedido",
+    "empty": {
+      "title": "Agregá tu primera grúa",
+      "body": "Tu flota empieza acá. Cargá cada grúa una vez y mantené su equipo al día.",
+      "tipsTitle": "Antes de empezar",
+      "tips": {
+        "vin": {
+          "title": "Tené el VIN a mano",
+          "body": "Escanealo desde el marco de la puerta o escribilo. Completa la marca, el modelo, el año y el chasis por vos."
+        },
+        "mechanisms": {
+          "title": "Conocé tu equipo",
+          "body": "Plataforma, wheel lift, wrecker o rotator. Los pedidos muestran la grúa recomendada, así sabés si la tuya encaja."
+        },
+        "capacities": {
+          "title": "Capacidades certificadas",
+          "body": "La carga y el malacate son opcionales por ahora; sumalos después editando la grúa."
+        },
+        "plate": {
+          "title": "Patente y número de unidad",
+          "body": "Cada grúa necesita su patente. El número de unidad distingue grúas parecidas."
+        }
+      }
+    }
   }
 }

@@ -1,4 +1,5 @@
-import { apiClient } from '../api/apiClient';
+import { apiClient, refreshSession } from '../api/apiClient';
+import { ApiError } from '../api/types';
 import type { OnboardingSnapshot, OrganizationSnapshot } from '../towing/onboardingEngine';
 import { connectDAO } from './ConnectDAO';
 import { legalDAO } from './LegalDAO';
@@ -54,13 +55,21 @@ export interface SnapshotResult {
     failed: string[];
 }
 
-export class TowingProviderDAO {
+/** What tells a provider's business apart: its server role and the `type` of its organization. */
+export interface ProviderKind {
+    role: 'towing_manager' | 'locksmith_manager';
+    organizationType: 'towing' | 'locksmith';
+}
+
+export class ProviderOnboardingDAO {
+    constructor(private readonly kind: ProviderKind = { role: 'towing_manager', organizationType: 'towing' }) {}
+
     /**
-     * Makes the signed-in account a tow provider. Nothing is created with it (no business): that is the next step. The server
+     * Makes the signed-in account a provider of this kind. Nothing is created with it (no business): that is the next step. The server
      * returns a fresh session because permissions travel in the token; it replaces the stored one.
      */
     async enroll(): Promise<RoleChangeResult> {
-        const result = await apiClient.post<RoleChangeResult>('/api/roles/self/towing_manager', {});
+        const result = await apiClient.post<RoleChangeResult>(`/api/roles/self/${this.kind.role}`, {});
         if (result?.session) {
             await saveTokens({ accessToken: result.session.accessToken, refreshToken: result.session.refreshToken });
         }
@@ -74,13 +83,16 @@ export class TowingProviderDAO {
             const orgId = str(membership.organizationId) ?? str(membership.orgId);
             if (!orgId) continue;
             const org = await apiClient.get<Obj>(`/api/organizations/${orgId}`);
-            if (org && org.type === 'towing') {
+            if (org && org.type === this.kind.organizationType) {
                 return {
                     id: String(org.id ?? orgId),
                     name: str(org.name) ?? '',
-                    type: 'towing',
+                    type: this.kind.organizationType,
                     onboardingCompletedAt: str(org.onboardingCompletedAt),
                     membershipRole: str(membership.role) ?? str(org.membershipRole),
+                    legalName: str(org.legalName),
+                    contactName: str(org.contactPersonName) ?? str(org.contactName),
+                    contactPhone: str(org.contactPersonPhone) ?? str(org.contactPhone),
                 };
             }
         }
@@ -88,7 +100,7 @@ export class TowingProviderDAO {
     }
 
     createOrganization(input: BusinessInput): Promise<Obj> {
-        return apiClient.post<Obj>('/api/organizations', { type: 'towing', ...input });
+        return apiClient.post<Obj>('/api/organizations', { type: this.kind.organizationType, ...input });
     }
 
     updateOrganization(id: string, input: Partial<BusinessInput>): Promise<Obj> {
@@ -100,14 +112,31 @@ export class TowingProviderDAO {
         return apiClient.post<Obj>(`/api/organizations/${id}/onboarding-complete`, {});
     }
 
-    /** The operating base. `address` is the written address; coordinates are not sent until the backend accepts them. */
-    createBranch(input: { name: string; address: string; contactPhone?: string }): Promise<Obj> {
+    /**
+     * The operating base. `address` is the written address; coordinates are not sent until the backend accepts them. The contract asks for the
+     * business it belongs to (`organizationId`): without it the server answers 400.
+     */
+    createBranch(input: { organizationId: string; name: string; address: string; contactPhone?: string }): Promise<Obj> {
         return apiClient.post<Obj>('/api/organization-branches', input);
     }
 
-    /** Insurance data only: no file leaves the phone while `PRIVATE_DOC_UPLOAD` is off. */
-    saveInsurance(input: InsuranceInput): Promise<Obj> {
-        return apiClient.post<Obj>('/api/insurance-policies', input);
+    /** Changes the operating base (`PATCH /api/organization-branches/:id`): only what is sent changes. */
+    updateBranch(id: string, input: { name?: string; address?: string; contactPhone?: string }): Promise<Obj> {
+        return apiClient.patch<Obj>(`/api/organization-branches/${id}`, input);
+    }
+
+    /**
+     * Insurance data only: no file leaves the phone while `PRIVATE_DOC_UPLOAD` is off.
+     * The permission to save the account's own policy (`insurance.write.own`, MA-729) travels in the token, so an account that enrolled before it
+     * existed gets a 403 until the session is renewed: one renewal, one more try. A second 403 is a real refusal.
+     */
+    async saveInsurance(input: InsuranceInput): Promise<Obj> {
+        try {
+            return await apiClient.post<Obj>('/api/insurance-policies', input);
+        } catch (e) {
+            if (!(e instanceof ApiError) || e.statusCode !== 403 || !(await refreshSession())) throw e;
+            return apiClient.post<Obj>('/api/insurance-policies', input);
+        }
     }
 
     /**
@@ -143,7 +172,7 @@ export class TowingProviderDAO {
             : [[] as Obj[], [] as Obj[]];
 
         const kycStatus = (kyc as { status?: string } | null)?.status ?? 'Not Started';
-        const kycObj = kyc as { identityVerified?: boolean; requiresReverification?: boolean; declineReason?: string | null } | null;
+        const kycObj = kyc as { identityVerified?: boolean; requiresReverification?: boolean; declineReason?: string | null; verifiedAt?: string | null } | null;
 
         return {
             failed,
@@ -154,9 +183,16 @@ export class TowingProviderDAO {
                     identityVerified: kycObj?.identityVerified === true || kycStatus === 'Approved',
                     requiresReverification: kycObj?.requiresReverification,
                     declineReason: kycObj?.declineReason ?? null,
+                    verifiedAt: kycObj?.verifiedAt ?? null,
                 },
                 organization,
                 branchCount: branches.length,
+                branches: branches.map((b) => ({
+                    id: String(b.id ?? ''),
+                    name: str(b.name) ?? '',
+                    address: str(b.address) ?? str(b.addressLine) ?? str(b.fullAddress),
+                    phone: str(b.contactPhone) ?? str(b.phone),
+                })),
                 membersCount: members.length,
                 insurancePolicies: insurance.map((p) => ({
                     id: String(p.id ?? ''),
@@ -189,4 +225,9 @@ export class TowingProviderDAO {
     }
 }
 
-export const towingProviderDAO = new TowingProviderDAO();
+/** Kept under its old name: every tow screen and the tests use it. */
+export class TowingProviderDAO extends ProviderOnboardingDAO {}
+
+export const towingProviderDAO = new ProviderOnboardingDAO({ role: 'towing_manager', organizationType: 'towing' });
+/** The locksmith's own setup (MA-726): the role `locksmith_manager` and an organization of type `locksmith`, as the locksmith portal reads it. */
+export const locksmithProviderDAO = new ProviderOnboardingDAO({ role: 'locksmith_manager', organizationType: 'locksmith' });

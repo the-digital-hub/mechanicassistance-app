@@ -12,6 +12,7 @@ import { FinalQuoteBanner } from '@/components/scheduled/FinalQuoteBanner';
 import { PartsApprovalCard } from '@/components/appointments/PartsApprovalCard';
 import { PartsRunCard } from '@/components/appointments/PartsRunCard';
 import { usePartsStage } from '@/components/appointments/usePartsStage';
+import { useTowStage } from '@/components/appointments/useTowStage';
 import { CancellationDisputeBanner } from '@/components/appointments/CancellationDisputeBanner';
 import { CancelConsequence, canCancel, cancelGoesToDispute } from '@/lib/appointments/cancelPolicy';
 import { CancellationModal } from '@/components/appointments/CancellationModal';
@@ -94,7 +95,10 @@ import { useVisitObdVinCheck } from '@/hooks/useRequestObdVinCheck';
 import { parseAttachments } from '@/lib/media/attachments';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 import { towingTrip } from '@/lib/towing/trip';
+import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
 import { TowProvider } from '@/components/appointments/owner/towContext';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
+import { isTowingRequest } from '@/lib/towing/offers';
 import { usePaymentCards } from '@/lib/payments/usePaymentCards';
 import { useTranslation } from 'react-i18next';
 import { SkeletonCards } from '@/components/ui/SkeletonCards';
@@ -126,7 +130,8 @@ function assistanceTypeKey(appointment: { assistanceType?: string; type?: string
     if (appointment.assistanceType === 'witness') return 'appointments.detail.types.accident';
     if (kind === 'immediate') return 'appointments.detail.types.immediate';
     if (kind === 'videocall') return 'appointments.detail.types.videocall';
-    if (kind === 'towing') return 'appointments.detail.types.towing';
+    if (kind === 'towing' || isTowingRequest(appointment)) return 'appointments.detail.types.towing';
+    if (kind === 'locksmith' || isLocksmithRequest(appointment)) return 'appointments.detail.types.locksmith';
     return 'appointments.detail.types.scheduled';
 }
 
@@ -156,11 +161,19 @@ export default function AppointmentDetailScreen() {
     const appointment = React.useMemo(() => (baseAppointment && acceptedSlotTime ? { ...baseAppointment, date: acceptedSlotTime.start } : baseAppointment), [baseAppointment, acceptedSlotTime]);
 
     // A tow says tow provider and tow truck wherever the screen would say technician: its texts ask for the `_towing` variant of a key.
-    const isTowing = (appointment?.assistanceType ?? appointment?.type) === 'towing';
-    const t = React.useMemo<typeof baseT>(() => (isTowing ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { ...options, context: 'towing' } as never)) as unknown as typeof baseT) : baseT), [baseT, isTowing]);
+    // Either field says it: the row can carry `towing` in its `type` while `assistanceType` says something else (and the other way round).
+    const isTowing = isTowingRequest(appointment);
+    // A locksmith job says locksmith in the same places (`_locksmith` variants of the keys).
+    const isLocksmithJob = !isTowing && isLocksmithRequest(appointment);
+    const textContext = isTowing ? 'towing' : isLocksmithJob ? 'locksmith' : null;
+    const t = React.useMemo<typeof baseT>(() => (textContext ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { ...options, context: textContext } as never)) as unknown as typeof baseT) : baseT), [baseT, textContext]);
 
     const { user } = useUser();
-    const isUserRole = user?.role === 'user';
+    // The owner's view or the provider's. A tow provider runs the app in a local tow mode while the account role can still be the owner's, so
+    // the role alone would show them the owner's screen (no "Head out", no check-in): there the job is theirs to do unless they asked for it.
+    const isUserRole = isTowProvider(user) || isLocksmithProvider(user)
+        ? !!appointment?.userId && appointment.userId === user?.id && appointment.mechanicId !== user?.id
+        : user?.role === 'user';
     const { resolve: resolvePaymentCard } = usePaymentCards(isUserRole);
     // A video call is remote: no GPS, ETA, check-in or on-site close-out.
     const isVideoCall = (appointment?.assistanceType ?? appointment?.type) === 'videocall';
@@ -227,6 +240,8 @@ export default function AppointmentDetailScreen() {
     );
 
     const partsStage = usePartsStage(appointment?.id, isUserRole && !isVideoCall, appointment?.status);
+    // Where a tow is after the check-in (hooked, on the road to the destination, delivered), for the owner's timeline.
+    const towStage = useTowStage(appointment?.id, isUserRole && isTowing && !isVideoCall, appointment?.status);
 
     const headOut = () => {
         if (appointment) departNow(appointment.id);
@@ -240,10 +255,10 @@ export default function AppointmentDetailScreen() {
     React.useEffect(() => {
         if (!appointment || !user || arrivalDecidedFor.current === appointment.id) return;
         arrivalDecidedFor.current = appointment.id;
-        if (user.role === 'mechanic' && !isVideoCall && appointment.status === 'in_progress') {
+        if (isProviderUser(user) && !isUserRole && !isVideoCall && appointment.status === 'in_progress') {
             router.push({ pathname: '/appointments/check-in/[id]' as any, params: { id: appointment.id } });
         }
-    }, [appointment, user, isVideoCall, router]);
+    }, [appointment, user, isUserRole, isVideoCall, router]);
 
     // Video call close-out (finish → confirm / dispute). Reloaded on focus, on
     // appointment_update and whenever the appointments list refreshes this row.
@@ -831,6 +846,7 @@ export default function AppointmentDetailScreen() {
                                 arrivedAt={ownerVisit?.checkedInAt ?? appointment.startedAt ?? null}
                                 shop={isShop}
                                 parts={partsStage}
+                                towStage={towStage}
                             />
                         )}
                         {appointment.status === 'completed' && <BackToDashboardButton onPress={backToDashboard} />}
@@ -854,7 +870,7 @@ export default function AppointmentDetailScreen() {
                 const issues = appointment.vehicleIssues?.map((i) => i.name).join(', ');
                 // `date` is an ISO timestamp: the exact moment it was asked for. The ETA ("2 min") is not part of it.
                 const posted = formatLocalDateTime(appointment.date, i18n.language) || '';
-                const trip = (appointment.assistanceType ?? appointment.type) === 'towing' ? towingTrip(appointment.towingDetails) : null;
+                const trip = isTowingRequest(appointment) ? towingTrip(appointment.towingDetails) : null;
                 const rows = [
                     { icon: isVideoCall ? 'videocam-outline' as const : 'flash-outline' as const, label: t('appointments.ownerAccepted.rows.service'), value: t(assistanceTypeKey(appointment)) },
                     isVideoCall && (appointment.durationMinutes ?? videoState?.baseMinutes)
@@ -1051,7 +1067,7 @@ export default function AppointmentDetailScreen() {
     };
 
     return (
-        <TowProvider tow={isTowing}>
+        <TowProvider tow={isTowing} locksmith={isLocksmithJob}>
         <View
             className="flex-1"
             style={{ backgroundColor: MECH.page }}

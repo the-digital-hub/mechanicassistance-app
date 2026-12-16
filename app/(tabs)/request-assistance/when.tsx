@@ -1,6 +1,6 @@
 import { HeaderBell } from '@/components/HeaderBell';
 import { FONT } from '@/lib/ui/fonts';
-import { RequestSteps, stepEyebrow } from '@/components/ui/RequestSteps';
+import { stepEyebrow } from '@/components/ui/RequestSteps';
 import { ROUNDED_HEADER } from '@/lib/ui/header';
 import { FLOATING_CTA, FLOATING_FOOTER, CONFIRM_CTA, CONFIRM_GRADIENT } from '@/lib/ui/floatingFooter';
 import { TYPE } from '@/lib/ui/type';
@@ -584,8 +584,7 @@ export default function VideoCallWhenScreen() {
                 </Text>
                 <HeaderBell />
             </View>
-            <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 24, gap: 14 }}>
-                    <RequestSteps type={params.type} step="when" gap={14} flush />
+            <ScrollView ref={scrollRef} contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 30, paddingBottom: 24, gap: 14 }}>
                 <View>
                     <View className="flex-row items-center justify-between" style={{ marginBottom: 12 }}>
                         <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>

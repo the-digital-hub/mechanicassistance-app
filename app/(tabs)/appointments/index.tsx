@@ -11,6 +11,9 @@ import { useSocket } from '@/context/SocketContext';
 import { useHiddenAppointments } from '@/hooks/useHiddenAppointments';
 import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import { quotesWaiting } from '@/lib/scheduled/quotes';
+import { towQuotesSent } from '@/lib/towing/myQuote';
+import { useLocksmithFeed } from '@/lib/locksmith/useLocksmithFeed';
+import { useTowingFeed } from '@/lib/towing/useTowingFeed';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
 import { ScrollPressGuardContext, useScrollPressGuard } from '@/hooks/useScrollPressGuard';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -23,6 +26,7 @@ import { TYPE } from '@/lib/ui/type';
 import { appAlert } from '@/lib/ui/appAlert';
 import { ApiError } from '@/lib/api/types';
 import { cancelAction } from '@/lib/appointments/cancelPolicy';
+import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
 
 /** How many appointments a page of the list holds. */
 const PAGE_SIZE = 15;
@@ -37,7 +41,9 @@ export default function AppointmentsScreen() {
     const { scrollProps, guard } = useScrollPressGuard();
     const { lastMessage } = useSocket();
     // A technician's quotes waiting for the customer: counted in the summary shown when nothing is coming up.
-    const quotesFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage, user?.id);
+    const towQuotes = useTowingFeed(isTowProvider(user));
+    const locksmithQuotes = useLocksmithFeed(isLocksmithProvider(user));
+    const quotesFeed = useMarketplaceFeed(user?.role === 'mechanic' && !isTowProvider(user) && !isLocksmithProvider(user), lastMessage, user?.id);
 
     // Offers are not a tab: they are pinned on top of Upcoming. The tabs are what is coming and what is over.
     const [selectedTab, setSelectedTab] = useState<'upcoming' | 'past'>('upcoming');
@@ -117,7 +123,7 @@ export default function AppointmentsScreen() {
 
     const handleCancelRequest = (id: string) => {
         const item = allAppointments.find((a) => a.id === id);
-        setWithdrawing(!!item && cancelAction(item, user?.role === 'mechanic') === 'withdraw');
+        setWithdrawing(!!item && cancelAction(item, isProviderUser(user)) === 'withdraw');
         setSelectedAppointmentId(id);
         setCancelModalVisible(true);
     };
@@ -163,7 +169,7 @@ export default function AppointmentsScreen() {
                         </View>
 
                         {/* Title */}
-                        <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{t(user?.role === 'mechanic' ? 'appointments.list.title' : 'appointments.list.titleOwner')}</Text>
+                        <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{t(isProviderUser(user) ? 'appointments.list.title' : 'appointments.list.titleOwner')}</Text>
                         <Text className="text-gray-500 font-outfit-regular text-base" style={{ marginBottom: 8 }}>{t('appointments.list.subtitle')}</Text>
 
                         {/* Tab switcher: Upcoming and Past, always, so the history is one tap away and never the first thing shown */}
@@ -177,7 +183,7 @@ export default function AppointmentsScreen() {
                         </View>
                         ) : null}
                     </View>
-                    <OffersSection appointments={offersShown} isMechanic={user?.role === 'mechanic'} onCancel={handleCancelRequest} />
+                    <OffersSection appointments={offersShown} isMechanic={isProviderUser(user)} onCancel={handleCancelRequest} />
                     </>
                 }
                 renderItem={({ item }) => (
@@ -231,10 +237,11 @@ export default function AppointmentsScreen() {
                 ) : null}
                 ListEmptyComponent={showHome ? (
                     <AppointmentsHome
-                        isMechanic={user?.role === 'mechanic'}
+                        isMechanic={isProviderUser(user)}
+                        isTow={isTowProvider(user)}
                         completed={pastCount - cancelledCount}
                         cancelled={cancelledCount}
-                        quotes={quotesWaiting(quotesFeed.items).length}
+                        quotes={isTowProvider(user) ? towQuotesSent(towQuotes.items).length : isLocksmithProvider(user) ? towQuotesSent(locksmithQuotes.items).length : quotesWaiting(quotesFeed.items).length}
                         onOpenPast={() => setSelectedTab('past')}
                         onOpenQuotes={() => router.push({ pathname: '/(tabs)/assist', params: { filter: 'quotes' } } as never)}
                     />

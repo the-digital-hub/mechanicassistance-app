@@ -35,8 +35,10 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, LayoutAnimation, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { appAlert } from '@/lib/ui/appAlert';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
 import { isTowingRequest } from '@/lib/towing/offers';
 import { groupOfKind, NotificationsActionsSheet, NotificationsToolbar, type NotificationGroup } from '@/components/notifications/NotificationsToolbar';
+import { asAppRole } from '@/lib/roles/activeRole';
 
 // Tile palette from the Notification Center design: icon color + soft tint.
 const TONES = {
@@ -280,6 +282,8 @@ export default function NotificationsScreen() {
                 router.push({ pathname: '/request-assistance/mechanic-found', params: { requestId: notif.requestId } }, { withAnchor: true });
             } else if (status === 'pending' && isTowingRequest(req)) {
                 router.push({ pathname: '/request-assistance/towing-offers', params: { requestId: notif.requestId } });
+            } else if (status === 'pending' && isLocksmithRequest(req)) {
+                router.push({ pathname: '/request-assistance/locksmith-offers' as never, params: { requestId: notif.requestId } });
             } else if (status === 'pending') {
                 markEnded(notif.id);
                 router.push({ pathname: '/request-assistance/searching', params: { requestId: notif.requestId, type: req?.assistanceType ?? req?.type } });
@@ -318,7 +322,7 @@ export default function NotificationsScreen() {
                 appointmentId: notif.appointmentId,
                 status: notif.status,
             },
-            { id: user.id, role: user.role },
+            { id: user.id, role: asAppRole(user.role) },
         );
         if (route) router.push(route, { withAnchor: true });
     };

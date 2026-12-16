@@ -1,6 +1,6 @@
 import { HeaderBell } from '@/components/HeaderBell';
 import { FONT } from '@/lib/ui/fonts';
-import { RequestSteps, stepEyebrow } from '@/components/ui/RequestSteps';
+import { stepEyebrow } from '@/components/ui/RequestSteps';
 import { ROUNDED_HEADER } from '@/lib/ui/header';
 import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
 import { CARD_STYLE, ChoiceCard, Footer, SC, TextField } from '@/components/scheduled/ui';
@@ -100,8 +100,7 @@ export default function VehicleInformationScreen() {
                 </Text>
                 <HeaderBell />
             </View>
-            <KeyboardAwareScrollView className="flex-1 px-[20px] pt-4" contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-                    <RequestSteps type={params.type} step="condition" flush />
+            <KeyboardAwareScrollView className="flex-1 px-[20px] pt-8" contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
                 <View className="flex-row items-center justify-between" style={{ marginBottom: 16 }}>
                     <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
                         <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />

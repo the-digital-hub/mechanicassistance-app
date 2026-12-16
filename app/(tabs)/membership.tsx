@@ -18,6 +18,7 @@ import { applyPromoCode, cancelPlan, loadMembership, OWNER_VEHICLE_PRICES, OWNER
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { cardLabel, isExpired } from '@/lib/payments/cardLabel';
 import { RETURN_TO_BACK } from '@/lib/payments/cardRequired';
+import { isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
 import { appAlert } from '@/lib/ui/appAlert';
 import { BUTTON_RADIUS, FLOATING_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
@@ -44,7 +45,9 @@ export default function MembershipScreen() {
     const tabInset = useTabBarInset();
     const { t, i18n } = useTranslation();
     const { user } = useUser();
-    const role: 'mechanic' | 'user' = user?.role === 'mechanic' ? 'mechanic' : 'user';
+    // A tow provider has the provider's plan (one flat plan, no per-vehicle fleet), even while its account role is still the owner's.
+    const role: 'mechanic' | 'user' = isProviderUser(user) ? 'mechanic' : 'user';
+    const towing = isTowProvider(user);
     const [plan, setPlan] = useState<Membership | null>(null);
     const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
@@ -117,7 +120,7 @@ export default function MembershipScreen() {
     };
     const price = `$${(plan?.amount ?? 0).toFixed(2)}`;
     // The technician's plan opens every request to them; the owner's is about asking for help.
-    const includes = (role === 'mechanic' ? ['apply', 'account', 'wallet', 'support', 'perks'] : ['account', 'wallet', 'support', 'requests', 'perks']) as readonly string[];
+    const includes = (role === 'mechanic' ? [towing ? 'quote' : 'apply', 'account', 'wallet', 'support', 'perks'] : ['account', 'wallet', 'support', 'requests', 'perks']) as readonly string[];
 
     // Simulated until plans launch: it answers that nothing can change yet (see lib/membership/plan.ts).
     const takeCouponOff = async () => {

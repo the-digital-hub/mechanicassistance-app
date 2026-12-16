@@ -1,6 +1,6 @@
 import { visibleSheetRoles } from "@/components/profile/SwitchRoleSheet";
 import { GradientLayout } from "@/components/ui/GradientLayout";
-import type { AppRole } from "@/lib/dao/interfaces";
+import type { ActiveRole } from "@/lib/roles/activeRole";
 import { TYPE } from "@/lib/ui/type";
 import { Check, ChevronRight } from "lucide-react-native";
 import React from "react";
@@ -13,11 +13,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
  * the brand backdrop. Tapping one enters that role directly.
  */
 export function RoleChoice({ roles, lastUsed, busy, onPick, onSignOut }: {
-  roles: AppRole[];
+  roles: ActiveRole[];
   /** The role the account was last active as. */
-  lastUsed: AppRole;
-  busy: AppRole | null;
-  onPick: (role: AppRole) => void;
+  lastUsed: ActiveRole;
+  busy: ActiveRole | null;
+  onPick: (role: ActiveRole) => void;
   onSignOut: () => void;
 }) {
   const { t } = useTranslation();
@@ -40,8 +40,8 @@ export function RoleChoice({ roles, lastUsed, busy, onPick, onSignOut }: {
         </View>
 
         <View style={{ gap: 12 }}>
-          {visibleSheetRoles().filter((r) => roles.includes(r.id as AppRole)).map(({ id, icon: Icon }) => {
-            const role = id as AppRole;
+          {visibleSheetRoles(roles).filter((r) => roles.includes(r.id as ActiveRole)).map(({ id, icon: Icon }) => {
+            const role = id as ActiveRole;
             const loading = busy === role;
             return (
               <TouchableOpacity
@@ -70,12 +70,13 @@ export function RoleChoice({ roles, lastUsed, busy, onPick, onSignOut }: {
                   <Icon size={26} color="#1E56E3" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-                    <Text className="font-outfit-bold" style={{ ...TYPE.group, color: "#0B1530" }}>
+                  {/* The "Last used" tag sits to the right of the name, never under it: the name shrinks a little before the tag moves down. */}
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                    <Text className="font-outfit-bold" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ ...TYPE.group, color: "#0B1530", flexShrink: 1 }}>
                       {t(`profile.switchRole.roles.${id}.label`)}
                     </Text>
                     {role === lastUsed ? (
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 100, backgroundColor: "#ECFBF3" }}>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 100, backgroundColor: "#ECFBF3", flexShrink: 0 }}>
                         <Check size={12} color="#0E8A5F" strokeWidth={3} />
                         <Text className="font-outfit-bold" style={{ fontSize: 13, color: "#0E8A5F" }}>{t("chooseRole.lastUsed")}</Text>
                       </View>

@@ -14,7 +14,8 @@ export function usePartsStage(appointmentId: string | undefined, enabled: boolea
     const load = React.useCallback(() => {
         if (!live || !appointmentId) return;
         partsRequestDAO.getCurrent(appointmentId).then((r) => {
-            if (!r || (r.status !== 'pending' && r.status !== 'approved')) return setStage(null);
+            // A locksmith's extras are not parts to buy: they have no store to go to, so there is no stage on the timeline.
+            if (!r || r.kind === 'extras' || (r.status !== 'pending' && r.status !== 'approved')) return setStage(null);
             setStage(r.status === 'pending' ? 'waiting' : r.returnedAt ? 'bought' : r.departedAt ? 'out' : 'approved');
         }).catch(() => undefined);
     }, [live, appointmentId]);

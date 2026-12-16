@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { CloseCircleButton } from '@/components/ui/CloseCircleButton';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
@@ -224,9 +225,7 @@ export function TranscriptCard({ appointmentId, role, info, variant = 'card' }: 
                         style={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 14, backgroundColor: '#FFFFFF', borderTopLeftRadius: 28, borderTopRightRadius: 28, zIndex: 2 }}
                     >
                         <Text className="font-outfit-bold" style={{ flex: 1, fontSize: 18, color: AO.text }}>{t(`${K}.title`)}</Text>
-                        <TouchableOpacity onPress={() => setOpen(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${K}.close`)}>
-                            <Ionicons name="close" size={24} color={AO.muted} />
-                        </TouchableOpacity>
+                        <CloseCircleButton onPress={() => setOpen(false)} accessibilityLabel={t(`${K}.close`)} />
                     </View>
                     {loading ? (
                         <ActivityIndicator color={AO.blue} style={{ marginTop: 40 }} />

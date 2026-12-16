@@ -22,6 +22,15 @@ jest.mock('@/lib/dao/PartsRequestDAO', () => ({ partsRequestDAO: { getCurrent: (
 describe('PartsApprovalCard', () => {
     beforeEach(() => jest.clearAllMocks());
 
+    it('asks for extras in their own words, with no store, when a locksmith adds items on site', async () => {
+        mockDao.getCurrent.mockResolvedValue({ ...pending, kind: 'extras', store: null, parts: [{ label: 'New key', price: 85 }], total: 85 });
+        const tree = render(<PartsApprovalCard appointmentId="a1" enabled live />);
+        expect((await tree.findAllByText('New key')).length).toBe(2);
+        expect(tree.getAllByText('appointments.partsApproval.extrasTitle').length).toBeGreaterThan(0);
+        expect(tree.getAllByText('appointments.partsApproval.extrasSub').length).toBeGreaterThan(0);
+        expect(tree.queryByText(/appointments.partsApproval.sub/)).toBeNull();
+    });
+
     it('renders nothing while the flag is off', async () => {
         mockDao.getCurrent.mockResolvedValue(pending);
         const tree = render(<PartsApprovalCard appointmentId="a1" enabled live={false} />);

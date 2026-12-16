@@ -437,7 +437,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
             // Rejected / cancelled / expired: the technician can edit and send again. The list and the store come back as they were sent
             // (once, and only if nothing is picked yet), so "send again" is one tap and not a list to rebuild.
             setApproval('idle');
-            if (restoredFor.current !== r.id) {
+            if (restoredFor.current !== r.id && r.store) {
                 restoredFor.current = r.id;
                 setParts((ps) => (ps.some((p) => p.checked) ? ps : r.parts.map((p, i) => ({ id: `again-${i}`, label: p.label, sku: p.partNumber ?? undefined, price: p.price, checked: true }))));
                 const back: NearbyStore = { id: `again-${r.id}`, name: r.store.name, address: r.store.address, latitude: r.store.latitude, longitude: r.store.longitude, distanceMiles: 0 };
@@ -1101,9 +1101,17 @@ export function workNoteSuggestions(issue: string, partLabels: string[]): { key:
     return [...(kinds.length ? kinds : [{ key: 'chipDiagnosis', kind: 'chip' as const }]), ...partLabels.slice(0, 2).map((p) => ({ key: p, kind: 'part' as const }))];
 }
 
-function WorkNotesList({ value, onChange, suggestions }: { value: string; onChange: (next: string) => void; /** Titles related to the job (see workNoteSuggestions). */ suggestions: { key: string; kind: 'chip' | 'part' }[] }) {
+/** The titles that fit a tow's written record: the vehicle's state, the hook-up, any damage, what was inside and the hand-over. */
+export const TOW_NOTE_SUGGESTIONS: { key: string; kind: 'chip' | 'part' }[] = ['chipCondition', 'chipHookup', 'chipDamage', 'chipBelongings', 'chipDelivery'].map((key) => ({ key, kind: 'chip' as const }));
+
+/** The titles that fit a locksmith's written record: what was found, how it was opened, any damage, the keys and locks, and the hand-over. */
+export const LOCKSMITH_NOTE_SUGGESTIONS: { key: string; kind: 'chip' | 'part' }[] = ['chipSituation', 'chipMethod', 'chipDamage', 'chipKeys', 'chipHandover'].map((key) => ({ key, kind: 'chip' as const }));
+
+function WorkNotesList({ value, onChange, suggestions, tow = false, locksmith = false }: { value: string; onChange: (next: string) => void; /** A tow's record has its own examples, hint and placeholders. */ tow?: boolean; /** So does a locksmith's: no brakes or oil changes. */ locksmith?: boolean; /** Titles related to the job (see workNoteSuggestions). */ suggestions: { key: string; kind: 'chip' | 'part' }[] }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.resolve';
+    // The texts a tow words differently: the hint and the placeholders of the two fields, and the titles it suggests.
+    const nk = (key: string) => (tow ? `appointments.onSite.tow.resolve.${key}` : locksmith ? `appointments.onSite.locksmith.resolve.${key}` : `${k}.${key}`);
     const entries = parseWorkNotes(value);
     const [title, setTitle] = React.useState('');
     const [body, setBody] = React.useState('');
@@ -1124,11 +1132,11 @@ function WorkNotesList({ value, onChange, suggestions }: { value: string; onChan
         setBody(entries[i].body);
     };
     // The suggestions not already used as the title of an entry.
-    const visibleSuggestions = suggestions.map((sg) => ({ sg, label: sg.kind === 'chip' ? t(`${k}.${sg.key}`) : sg.key })).filter(({ label }) => !entries.some((e) => e.title.trim().toLowerCase() === label.toLowerCase()));
+    const visibleSuggestions = suggestions.map((sg) => ({ sg, label: sg.kind === 'chip' ? t(nk(sg.key)) : sg.key })).filter(({ label }) => !entries.some((e) => e.title.trim().toLowerCase() === label.toLowerCase()));
     const field = { borderRadius: 14, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: OS.border, fontSize: 16, color: OS.text } as const;
     return (
         <View testID="work-notes">
-            <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: OS.muted, marginTop: 2 }}>{t(`${k}.notesHint`)}</Text>
+            <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: OS.muted, marginTop: 2 }}>{t(nk('notesHint'))}</Text>
             {entries.length > 0 ? (
                 <View style={{ marginTop: 10, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: OS.borderSoft, overflow: 'hidden' }}>
                     {entries.map((e, i) => (
@@ -1174,7 +1182,7 @@ function WorkNotesList({ value, onChange, suggestions }: { value: string; onChan
                     returnKeyType="next"
                     blurOnSubmit={false}
                     autoCapitalize="sentences"
-                    placeholder={t(`${k}.notesTitlePh`)}
+                    placeholder={t(nk('notesTitlePh'))}
                     placeholderTextColor={OS.mutedLight}
                     className="font-outfit-bold"
                     style={{ height: 54, paddingHorizontal: 16, fontSize: 18, color: OS.text, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}
@@ -1188,7 +1196,7 @@ function WorkNotesList({ value, onChange, suggestions }: { value: string; onChan
                     scrollEnabled={false}
                     textAlignVertical="top"
                     autoCapitalize="sentences"
-                    placeholder={t(`${k}.notesBodyPh`)}
+                    placeholder={t(nk('notesBodyPh'))}
                     placeholderTextColor={OS.mutedLight}
                     className="font-outfit-regular"
                     style={{ minHeight: 110, paddingHorizontal: 16, paddingTop: 13, paddingBottom: 8, fontSize: 16, lineHeight: 23, color: OS.text }}
@@ -1218,8 +1226,12 @@ function WorkNotesList({ value, onChange, suggestions }: { value: string; onChan
 // ─────────── Resolve the issue ───────────
 export function ScreenResolveIncident({
     issue, bought, workStartedAt, workNotes, onWorkNotesChange,
-    onResolved, onNotResolved, part, onWorkDone, onProofDone,
+    onResolved, onNotResolved, part, onWorkDone, onProofDone, tow = false, locksmith = false,
 }: {
+    /** A tow reads as hooking up and delivering, not as a repair. */
+    tow?: boolean;
+    /** What the owner approved on top (new keys, extras) reads as extras, not as parts bought. */
+    locksmith?: boolean;
     issue: string;
     /** The parts the technician bought for this job, shown under the reported issue. */
     bought?: PartsOrder | null;
@@ -1239,6 +1251,10 @@ export function ScreenResolveIncident({
 }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.resolve';
+    // The wording a tow changes; everything else keeps the repair texts.
+    const TOW_KEYS = ['eyebrow', 'stepWorkTitle', 'stepWorkSub', 'issueLabel', 'working', 'timerLabel', 'done', 'doneNext', 'stepProofTitle', 'stepProofSub', 'workTitle', 'outcomeEyebrow', 'outcomeTitle', 'resolvedTitle', 'resolvedSub', 'notResolvedTitle', 'notResolvedSub'];
+    // A locksmith job reads as opening or changing the lock, not as a repair: its own set, over the same keys a tow changes.
+    const tk = (key: string) => t(tow && TOW_KEYS.includes(key) ? `appointments.onSite.tow.resolve.${key}` : locksmith && TOW_KEYS.includes(key) ? `appointments.onSite.locksmith.resolve.${key}` : `${k}.${key}`);
     const [outcome, setOutcome] = React.useState<'resolved' | 'not' | null>(null);
     // When the screen opens with no start time yet, the repair starts now on this phone. The server stamps its own clock a moment later: it
     // is not used for the running timer, or the count would jump by however much the two clocks differ. A screen reopened on a repair that
@@ -1268,12 +1284,12 @@ export function ScreenResolveIncident({
             <Body>
                 {part === 'work' ? (
                     <>
-                        <Intro eyebrow={t(`${k}.eyebrow`)} title={t(`${k}.stepWorkTitle`)} subtitle={t(`${k}.stepWorkSub`)} />
+                        <Intro eyebrow={tk('eyebrow')} title={tk('stepWorkTitle')} subtitle={tk('stepWorkSub')} />
                         {/* What the customer reported, as a row of its own instead of a loose line under the title. */}
                         <Card>
-                            <InfoRow icon="construct-outline" label={t(`${k}.issueLabel`)} value={issue} last={!bought} />
+                            <InfoRow icon="construct-outline" label={tk('issueLabel')} value={issue} last={!bought} />
                             {bought ? (
-                                <InfoRow icon="cart-outline" label={t(`${k}.boughtLabel`)} value={`${bought.parts.map((p) => p.label).join(', ')} · $${bought.partsTotal.toFixed(2)}`} last />
+                                <InfoRow icon={locksmith ? 'pricetag-outline' : 'cart-outline'} label={t(locksmith ? 'appointments.onSite.locksmith.extrasLabel' : `${k}.boughtLabel`)} value={`${bought.parts.map((p) => p.label).join(', ')} · $${bought.partsTotal.toFixed(2)}`} last />
                             ) : null}
                         </Card>
                         <LinearGradient
@@ -1289,20 +1305,20 @@ export function ScreenResolveIncident({
                                 <View style={{ gap: 10, flexShrink: 1 }}>
                                     <View className="flex-row items-center self-start" style={{ gap: 6, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 100, backgroundColor: 'rgba(255,255,255,0.18)' }}>
                                         <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: '#4ADE80' }} />
-                                        <Text className="font-outfit-bold" style={{ ...TYPE.caption, color: '#FFFFFF' }}>{t(`${k}.working`)}</Text>
+                                        <Text className="font-outfit-bold" style={{ ...TYPE.caption, color: '#FFFFFF' }}>{tk('working')}</Text>
                                     </View>
                                     <View>
                                         <Text className="font-outfit-bold" style={{ fontSize: 48, lineHeight: 54, letterSpacing: -1, color: '#FFFFFF', fontVariant: ['tabular-nums'] }}>{mm}:{ss}</Text>
-                                        <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>{t(`${k}.timerLabel`)}</Text>
+                                        <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: 'rgba(255,255,255,0.85)', marginTop: 2 }}>{tk('timerLabel')}</Text>
                                     </View>
                                 </View>
-                                <WorkingAnimation label={t(`${k}.working`)} size={112} />
+                                <WorkingAnimation label={tk('working')} size={112} />
                             </View>
                         </LinearGradient>
 
                         {/* A tip under the card: one at a time, a new one every few seconds. */}
                         <View style={{ marginHorizontal: 16, marginTop: 14 }}>
-                            <TipCard />
+                            <TipCard kind={tow ? 'tow' : locksmith ? 'locksmith' : 'repair'} />
                         </View>
 
 
@@ -1311,27 +1327,27 @@ export function ScreenResolveIncident({
 
                 {part === 'proof' ? (
                     <>
-                        <Intro eyebrow={t(`${k}.proofEyebrow`)} title={t(`${k}.stepProofTitle`)} subtitle={t(`${k}.stepProofSub`)} />
+                        <Intro eyebrow={t(`${k}.proofEyebrow`)} title={tk('stepProofTitle')} subtitle={tk('stepProofSub')} />
                         <View style={{ marginTop: 18 }}>
                             <ProofCapture photoKind="proof" videoKind="walkaround_out" />
                         </View>
                         <View className="mx-4" style={{ marginTop: 26 }}>
                             <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 23, color: OS.text }}>
-                                {t(`${k}.workTitle`)}
+                                {tk('workTitle')}
                                 <Text className="font-outfit-medium" style={{ fontSize: 13, color: OS.mutedLight }}>  {t('appointments.onSite.common.optional')}</Text>
                             </Text>
-                            <WorkNotesList value={notes} onChange={setNotes} suggestions={workNoteSuggestions(issue, (bought?.parts ?? []).map((p) => p.label))} />
+                            <WorkNotesList value={notes} onChange={setNotes} tow={tow} locksmith={locksmith} suggestions={tow ? TOW_NOTE_SUGGESTIONS : locksmith ? LOCKSMITH_NOTE_SUGGESTIONS : workNoteSuggestions(issue, (bought?.parts ?? []).map((p) => p.label))} />
                         </View>
                     </>
                 ) : null}
 
                 {part === 'outcome' ? (
                     <>
-                        <Intro eyebrow={t(`${k}.outcomeEyebrow`)} title={t(`${k}.outcomeTitle`)} />
+                        <Intro eyebrow={tk('outcomeEyebrow')} title={tk('outcomeTitle')} />
                         <View className="mx-4 mt-3" style={{ gap: 10 }}>
                             {([
-                                { id: 'resolved' as const, icon: 'checkmark-circle-outline' as const, title: t(`${k}.resolvedTitle`), sub: t(`${k}.resolvedSub`), ink: OS.greenDark, soft: OS.greenSoft },
-                                { id: 'not' as const, icon: 'close-circle-outline' as const, title: t(`${k}.notResolvedTitle`), sub: t(`${k}.notResolvedSub`), ink: OS.red, soft: OS.redSoft },
+                                { id: 'resolved' as const, icon: 'checkmark-circle-outline' as const, title: tk('resolvedTitle'), sub: tk('resolvedSub'), ink: OS.greenDark, soft: OS.greenSoft },
+                                { id: 'not' as const, icon: 'close-circle-outline' as const, title: tk('notResolvedTitle'), sub: tk('notResolvedSub'), ink: OS.red, soft: OS.redSoft },
                             ]).map((o) => {
                                 const on = outcome === o.id;
                                 return (
@@ -1368,9 +1384,9 @@ export function ScreenResolveIncident({
                         {/* What finishing leads to: the maintenance checklist, which has to be filled in before the job can close. */}
                         <View className="flex-row items-center justify-center" style={{ gap: 6 }} testID="resolve-work-next">
                             <Ionicons name="arrow-forward-circle-outline" size={18} color={OS.muted} />
-                            <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: OS.muted }}>{t(`${k}.doneNext`)}</Text>
+                            <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: OS.muted }}>{tk('doneNext')}</Text>
                         </View>
-                        <PrimaryButton label={t(`${k}.done`)} onPress={onWorkDone} testID="resolve-work-done" />
+                        <PrimaryButton label={tk('done')} onPress={onWorkDone} testID="resolve-work-done" />
                     </>
                 ) : part === 'proof' ? (
                     <>

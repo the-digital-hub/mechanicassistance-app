@@ -2,6 +2,7 @@ import { apiClient } from '../api/apiClient';
 import { ApiError } from '../api/types';
 
 export type PartsRequestStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | 'expired';
+export type PartsRequestKind = 'parts' | 'extras';
 
 export interface PartsRequestPart { label: string; partNumber?: string | null; price: number }
 export interface PartsRequestStore { name: string; address: string; latitude: number; longitude: number; phone?: string | null }
@@ -10,8 +11,11 @@ export interface PartsRequest {
     id: string;
     appointmentId: string;
     status: PartsRequestStatus;
+    /** `extras`: what a locksmith adds on site (new keys, an extra service), priced item by item; it has no store. Missing = `parts`. */
+    kind?: PartsRequestKind;
     parts: PartsRequestPart[];
-    store: PartsRequestStore;
+    /** Null for `extras`: nothing is bought anywhere. */
+    store: PartsRequestStore | null;
     total: number;
     reason: string | null;
     createdAt: string;
@@ -25,7 +29,13 @@ export interface PartsRequest {
     mechanicLocation?: { latitude: number; longitude: number; updatedAt?: string } | null;
 }
 
-export interface CreatePartsRequestInput { parts: PartsRequestPart[]; store: PartsRequestStore; total: number }
+export interface CreatePartsRequestInput {
+    parts: PartsRequestPart[];
+    /** Left out for `extras`. */
+    store?: PartsRequestStore;
+    kind?: PartsRequestKind;
+    total: number;
+}
 
 /** The technician's parts purchase that the vehicle owner approves (and pays). Contract: docs/backend-parts-approval-request.md */
 export class PartsRequestDAO {

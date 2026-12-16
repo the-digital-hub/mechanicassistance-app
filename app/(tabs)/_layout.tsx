@@ -31,6 +31,11 @@ import { goBackOr } from "@/lib/navigation/goBackOr";
 import { useTranslation } from "react-i18next";
 import { MechanicStatusSheet } from '@/components/profile/MechanicStatusSheet';
 import { mechanicStatusChip, mechanicStatusColor } from '@/lib/mechanicStatusUi';
+import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
+import { TOWING_OPERATION_ON } from '@/lib/towing/operation';
+import { useLocksmithAvailability } from '@/lib/locksmith/useLocksmithAvailability';
+import { useTowingAvailability } from '@/lib/towing/useTowingAvailability';
+import { appAlert } from '@/lib/ui/appAlert';
 
 /** The brand's isologo, where the technician has their availability badge: the vehicle owner's root screens. Tapping it goes to the dashboard. */
 function BrandMark() {
@@ -55,10 +60,106 @@ function BrandMark() {
   );
 }
 
-/** Top left of the root screens: the technician's availability badge, the owner's isologo. A back arrow replaces either. */
+/** Top left of the root screens: the technician's, tow provider's or locksmith's availability badge, the owner's isologo. A back arrow replaces either. */
 function MechanicStatusHeaderLeft() {
   const { user } = useUser();
-  return user?.role === "mechanic" ? <MechanicStatusBadge /> : <BrandMark />;
+  if (isTowProvider(user) && TOWING_OPERATION_ON) return <TowStatusBadge />;
+  if (isLocksmithProvider(user)) return <LocksmithStatusBadge />;
+  return user?.role === "mechanic" && !isTowProvider(user) && !isLocksmithProvider(user) ? <MechanicStatusBadge /> : <BrandMark />;
+}
+
+/** The tow provider's availability chip, the technician's own: the same look and the same sheet, but it changes the tow availability (MA-719). */
+function TowStatusBadge() {
+  const { t } = useTranslation();
+  const { status, change } = useTowingAvailability();
+  const [showModal, setShowModal] = useState(false);
+  const styles = mechanicStatusChip(status);
+  const options: Array<{ id: 'available' | 'busy' | 'offline'; label: string; description: string }> = [
+    { id: 'available', label: t('profile.availability.available'), description: t('profile.availability.availableDesc') },
+    { id: 'busy', label: t('profile.availability.busy'), description: t('profile.availability.busyDesc') },
+    { id: 'offline', label: t('profile.availability.offline'), description: t('profile.availability.offlineDesc') },
+  ];
+
+  async function pick(id: 'available' | 'busy' | 'offline') {
+    const failure = await change(id);
+    if (failure) {
+      const key = failure === 'role' ? 'errorRole' : failure === 'suspended' ? 'errorSuspended' : 'errorFailed';
+      appAlert(t('towingDashboard.availability.errorTitle'), t(`towingDashboard.availability.${key}`));
+    }
+  }
+
+  return (
+    <>
+      <TouchableOpacity
+        onPress={() => setShowModal(true)}
+        style={{ marginLeft: 16, flexShrink: 1, backgroundColor: styles.bgColor, borderWidth: 1, borderColor: '#E5E7EB' }}
+        className="flex-row items-center gap-2 px-3 py-1.5 rounded-full"
+        accessibilityRole="button"
+        testID="tow-status-badge"
+      >
+        <Circle size={8} color={styles.dotColor} fill={styles.dotColor} />
+        <Text style={{ color: styles.textColor, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="font-outfit-semibold text-[13px]">
+          {t(`profile.availability.${status}`)}
+        </Text>
+      </TouchableOpacity>
+
+      <MechanicStatusSheet
+        visible={showModal}
+        title={t('profile.modals.changeStatus')}
+        current={status}
+        options={options}
+        onPick={(id) => { void pick(id); }}
+        onClose={() => setShowModal(false)}
+      />
+    </>
+  );
+}
+
+/** The locksmith provider's availability chip, the tow provider's own: the same look and sheet, but it changes the locksmith availability (MA-726). */
+function LocksmithStatusBadge() {
+  const { t } = useTranslation();
+  const { status, change } = useLocksmithAvailability();
+  const [showModal, setShowModal] = useState(false);
+  const styles = mechanicStatusChip(status);
+  const options: Array<{ id: 'available' | 'busy' | 'offline'; label: string; description: string }> = [
+    { id: 'available', label: t('profile.availability.available'), description: t('profile.availability.availableDesc') },
+    { id: 'busy', label: t('profile.availability.busy'), description: t('profile.availability.busyDesc') },
+    { id: 'offline', label: t('profile.availability.offline'), description: t('profile.availability.offlineDesc') },
+  ];
+
+  async function pick(id: 'available' | 'busy' | 'offline') {
+    const failure = await change(id);
+    if (failure) {
+      const key = failure === 'role' ? 'errorRole' : failure === 'suspended' ? 'errorSuspended' : 'errorFailed';
+      appAlert(t('locksmithDashboard.availability.errorTitle'), t(`locksmithDashboard.availability.${key}`));
+    }
+  }
+
+  return (
+    <>
+      <TouchableOpacity
+        onPress={() => setShowModal(true)}
+        style={{ marginLeft: 16, flexShrink: 1, backgroundColor: styles.bgColor, borderWidth: 1, borderColor: '#E5E7EB' }}
+        className="flex-row items-center gap-2 px-3 py-1.5 rounded-full"
+        accessibilityRole="button"
+        testID="locksmith-status-badge"
+      >
+        <Circle size={8} color={styles.dotColor} fill={styles.dotColor} />
+        <Text style={{ color: styles.textColor, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="font-outfit-semibold text-[13px]">
+          {t(`profile.availability.${status}`)}
+        </Text>
+      </TouchableOpacity>
+
+      <MechanicStatusSheet
+        visible={showModal}
+        title={t('profile.modals.changeStatus')}
+        current={status}
+        options={options}
+        onPick={(id) => { void pick(id); }}
+        onClose={() => setShowModal(false)}
+      />
+    </>
+  );
 }
 
 function PersonalInfoHeaderLeft() {
@@ -91,7 +192,7 @@ function MechanicStatusBadge() {
   const { mechanicStatus, setMechanicStatus } = useMechanicStatus();
   const [showModal, setShowModal] = useState(false);
 
-  if (user?.role !== 'mechanic') {
+  if (user?.role !== 'mechanic' || isTowProvider(user) || isLocksmithProvider(user)) {
     return null;
   }
 
@@ -261,7 +362,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="assist"
         options={{
-          href: user?.role === "mechanic" ? undefined : null,
+          // The tab of the people who do the work: the technician and the tow provider (whose role may still be the owner's while the tow mode is local).
+          href: isProviderUser(user) ? undefined : null,
           headerShown: !isScheduledQuote,
           sceneStyle: isScheduledQuote ? sceneNoHeader : sceneUnderHeader,
           title: t('tabs.requests'),
@@ -279,7 +381,8 @@ export default function TabLayout() {
       <Tabs.Screen
         name="request-assistance"
         options={{
-          href: user?.role === "mechanic" ? null : undefined,
+          // The people who do the work (technician, tow provider) do not request assistance.
+          href: isProviderUser(user) ? null : undefined,
           title: t('tabs.requests'),
           tabBarIcon: ({ color }) => <Wrench size={24} color={color} />,
           headerShown: isRequestAssistanceRoot,
@@ -461,6 +564,15 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="trucks"
+        options={{
+          tabBarItemStyle: { display: "none" },
+          title: t('profile.menu.trucks'),
+          headerLeft: () => <PersonalInfoHeaderLeft />,
+          headerRight: () => <PersonalInfoHeaderRight />,
+        }}
+      />
+      <Tabs.Screen
         name="promotions"
         options={{
           tabBarItemStyle: { display: "none" },
@@ -565,6 +677,11 @@ export default function TabLayout() {
         name="video-lobby"
         options={{ tabBarItemStyle: { display: "none" }, headerShown: false, sceneStyle: sceneNoHeader }}
       />
+      {/* The tow provider's setup and dashboard, and the identity check they open: each draws its own header and keeps the tab bar under it. */}
+      <Tabs.Screen name="towing-onboarding" options={{ tabBarItemStyle: { display: "none" }, headerShown: false, sceneStyle: sceneNoHeader }} />
+      <Tabs.Screen name="locksmith-onboarding" options={{ tabBarItemStyle: { display: "none" }, headerShown: false, sceneStyle: sceneNoHeader }} />
+      <Tabs.Screen name="towing-dashboard" options={{ tabBarItemStyle: { display: "none" }, headerShown: false, sceneStyle: sceneNoHeader }} />
+      <Tabs.Screen name="verify-identity" options={{ tabBarItemStyle: { display: "none" }, headerShown: false, sceneStyle: sceneNoHeader }} />
       {/* The call is full screen: no tab bar under it (sideways it would take a third of the height). */}
       <Tabs.Screen
         name="video-call"

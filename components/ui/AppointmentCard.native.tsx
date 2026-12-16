@@ -30,6 +30,7 @@ import { chatAvailability } from '@/lib/chat/chatAvailability';
 import { InfoRows } from '@/components/ui/CardInfoRows';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
 import { cancelAction } from '@/lib/appointments/cancelPolicy';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
 import { isTowingRequest } from '@/lib/towing/offers';
 import { isRemoteAddress, localizedAddress } from '@/lib/ui/remoteAddress';
 import { vehicleName } from '@/lib/vehicle';
@@ -142,6 +143,7 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
     const { t: baseT, i18n } = useTranslation();
     // A tow says tow truck and tow provider where the card would say technician: its texts ask for the `_towing` variant of a key.
     const isTow = isTowingRequest(appointment);
+    const isLocksmith = isLocksmithRequest(appointment);
     const t = useMemo<typeof baseT>(() => (isTow ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { ...options, context: 'towing' } as never)) as unknown as typeof baseT) : baseT), [baseT, isTow]);
     const { user } = useUser();
     const isMechanic = user?.role === 'mechanic';
@@ -220,6 +222,10 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
             }
             if (isTowingRequest(appointment)) {
                 router.push({ pathname: '/request-assistance/towing-offers' as any, params: { requestId: appointment.id } });
+                return;
+            }
+            if (isLocksmithRequest(appointment)) {
+                router.push({ pathname: '/request-assistance/locksmith-offers' as any, params: { requestId: appointment.id } });
                 return;
             }
             if (appointment.status === 'offered') {
@@ -358,7 +364,7 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
         ? t('appointments.list.card.viewOffer')
         : state === 'completed'
             ? t('appointments.list.card.viewReceipt')
-            : state === 'pending' && !isMechanic && isTowingRequest(appointment)
+            : state === 'pending' && !isMechanic && (isTowingRequest(appointment) || isLocksmith)
                 ? t('dashboard.user.viewRequest')
                 : t('appointments.list.card.viewDetails');
 
@@ -420,6 +426,8 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
                         // A tow is not waiting for a technician: it waits for a tow provider.
                         : state === 'pending' && !isMechanic && isTowingRequest(appointment)
                             ? t('appointments.list.card.status.pendingTowing')
+                            : state === 'pending' && !isMechanic && isLocksmith
+                                ? t('appointments.list.card.status.pendingLocksmith')
                             : t(`appointments.list.card.status.${stateTextKey(state, isMechanic)}`)}
                 </Text>
             </View>

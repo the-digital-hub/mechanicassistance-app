@@ -10,7 +10,6 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, Vie
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { AvailabilityStep, itemName, LocationStep, ReviewStep, SentStep, ServicesStep, VehicleStep } from '@/components/scheduled/Steps';
 import { Footer, Note, SC, WizardHeader } from '@/components/scheduled/ui';
-import { Timeline } from '@/components/ui/RequestSteps';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { useUser } from '@/context/UserContext';
 import { addressesForRole } from '@/lib/address';
@@ -45,8 +44,7 @@ import {
 } from '@/lib/scheduled/draft';
 import { appAlert } from '@/lib/ui/appAlert';
 import { vehicleLine } from '@/components/ui/VehicleTitle';
-
-const STEP_KEYS = ['vehicle', 'services', 'location', 'availability', 'review'] as const;
+import { asAppRole } from '@/lib/roles/activeRole';
 
 const addressLine = (a: Address) =>
     [a.street, a.apartment, a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
@@ -190,7 +188,7 @@ export default function ScheduledRequestScreen() {
         };
     }, [i18n.language]);
 
-    const addresses = addressesForRole(user?.addresses, user?.role);
+    const addresses = addressesForRole(user?.addresses, asAppRole(user?.role));
 
     // Selected services, with their English base names (what mechanics read) and the app-language names.
     const allServices = useMemo(() => categories.flatMap((c) => c.services), [categories]);
@@ -457,9 +455,8 @@ export default function ScheduledRequestScreen() {
                     ref={scrollRef}
                     className="flex-1"
                     keyboardShouldPersistTaps="handled"
-                    contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28, gap: 20 }}
+                    contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 30, paddingBottom: 28, gap: 20 }}
                 >
-                        <Timeline steps={STEP_KEYS.map((key) => ({ key, label: t(`scheduled.steps.${key}`) }))} current={step - 1} gap={20} flush />
                     {restored ? (
                         <View style={{ gap: 10 }}>
                             <Note tone="blue">{t('scheduled.draftRestored')}</Note>

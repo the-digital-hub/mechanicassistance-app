@@ -244,8 +244,13 @@ export function ScreenDiagnosticsObd({ appointmentId, visit, onVisit, onNext, en
 }
 
 // ─────────── Photos ───────────
-/** `onNext(skipped)`: `skipped` is true when the technician chose to go on without the two required photos. */
-export function ScreenDiagnosticsPhotos({ onNext }: { onNext: (skipped: boolean) => void }) {
+/**
+ * `onNext(skipped)`: `skipped` is true when the technician chose to go on without the required photos.
+ * `dashboardRequired` false (a locksmith, who may not have been able to get into the vehicle): the licence plate is the only required photo.
+ * The backend asks for the plate and the dashboard before it takes the diagnostic, unless it is told the photos were skipped: so with no dashboard
+ * photo to wait for, `onNext` says `true` and the backend lets it through (until it stops asking for the dashboard of a locksmith).
+ */
+export function ScreenDiagnosticsPhotos({ onNext, dashboardRequired = true }: { onNext: (skipped: boolean) => void; dashboardRequired?: boolean }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.photos';
     const plate = useExistingCaptures('plate');
@@ -258,10 +263,11 @@ export function ScreenDiagnosticsPhotos({ onNext }: { onNext: (skipped: boolean)
     const hasWalkaround = Boolean(walkaround[0]);
     React.useEffect(() => { if (hasWalkaround) setExtrasOpen(true); }, [hasWalkaround]);
 
-    const doneCount = Number(plateFilled) + Number(dashFilled);
+    const doneCount = Number(plateFilled) + Number(dashboardRequired && dashFilled);
+    const requiredCount = dashboardRequired ? 2 : 1;
     // The way out if the camera fails: not recommended, so it can be ticked but never pushes itself.
     const [noPhotos, setNoPhotos] = React.useState(false);
-    const ready = doneCount === 2 || noPhotos;
+    const ready = doneCount === requiredCount || noPhotos;
 
     return (
         <>
@@ -269,7 +275,9 @@ export function ScreenDiagnosticsPhotos({ onNext }: { onNext: (skipped: boolean)
                 <Intro eyebrow={t(`${k}.eyebrow`)} title={t(`${k}.title`)} subtitle={t(`${k}.subtitle`)} />
                 <View className="mx-4 flex-row" style={{ gap: 12, marginTop: 20 }}>
                     <MediaSlot tile padded={false} height={170} title={t(`${k}.plate`)} tileHint={t('appointments.onSite.common.addPhoto')} badge={<RequiredPill done={plateFilled} />} placeholder={t(`${k}.platePh`)} captureKind="plate" existing={plate[0]} onChange={setPlateFilled} />
-                    <MediaSlot tile padded={false} height={170} title={t(`${k}.dash`)} tileHint={t('appointments.onSite.common.addPhoto')} badge={<RequiredPill done={dashFilled} />} placeholder={t(`${k}.dashPh`)} captureKind="dashboard" existing={dashboard[0]} onChange={setDashFilled} />
+                    {dashboardRequired ? (
+                        <MediaSlot tile padded={false} height={170} title={t(`${k}.dash`)} tileHint={t('appointments.onSite.common.addPhoto')} badge={<RequiredPill done={dashFilled} />} placeholder={t(`${k}.dashPh`)} captureKind="dashboard" existing={dashboard[0]} onChange={setDashFilled} />
+                    ) : null}
                 </View>
 
                 {/* The optional extras (360° video and more photos) stay folded: tap to add or see them. */}
@@ -298,7 +306,7 @@ export function ScreenDiagnosticsPhotos({ onNext }: { onNext: (skipped: boolean)
                 ) : null}
 
                 {/* Quiet on purpose, same as skipping the VIN: only there in case the photos do not work. */}
-                {doneCount < 2 ? (
+                {doneCount < requiredCount ? (
                     <TouchableOpacity
                         onPress={() => setNoPhotos((v) => !v)}
                         activeOpacity={0.8}
@@ -315,10 +323,10 @@ export function ScreenDiagnosticsPhotos({ onNext }: { onNext: (skipped: boolean)
                         </View>
                     </TouchableOpacity>
                 ) : null}
-                {noPhotos && doneCount < 2 ? <Tip tone="orange">{t(`${k}.skipWarn`)}</Tip> : null}
+                {noPhotos && doneCount < requiredCount ? <Tip tone="orange">{t(`${k}.skipWarn`)}</Tip> : null}
             </Body>
             <ActionBar>
-                <PrimaryButton label={t('appointments.onSite.common.continue')} onPress={() => onNext(noPhotos && doneCount < 2)} disabled={!ready} />
+                <PrimaryButton label={t('appointments.onSite.common.continue')} onPress={() => onNext(!dashboardRequired || (noPhotos && doneCount < requiredCount))} disabled={!ready} />
             </ActionBar>
         </>
     );
@@ -410,12 +418,12 @@ export function ScreenArrived({ appointment, onStart }: { appointment: OnSiteApp
 }
 
 // ─────────── Check-in done: the scanner report is in, the assistance begins ───────────
-export function ScreenCheckinDone({ visit, vin, feasibility, extra, onStart }: { visit: OnSiteVisit | null; /** Shown under the checklist (the parts bought, when there were any). */ extra?: React.ReactNode; /** The VIN given on the VIN step; empty or null when that step was skipped. */ vin?: string | null; /** What the technician answered to "can you resolve it on site?". */ feasibility?: 'yes' | 'parts' | 'no' | null; onStart: () => void }) {
+export function ScreenCheckinDone({ visit, vin, feasibility, extra, noScanner = false, noDashboard = false, onStart }: { visit: OnSiteVisit | null; /** A tow is not read with a scanner: its summary has no scanner row. */ noScanner?: boolean; /** A locksmith may not have got into the vehicle: the dashboard photo is not one the summary waits for. */ noDashboard?: boolean; /** Shown under the checklist (the parts bought, when there were any). */ extra?: React.ReactNode; /** The VIN given on the VIN step; empty or null when that step was skipped. */ vin?: string | null; /** What the technician answered to "can you resolve it on site?". */ feasibility?: 'yes' | 'parts' | 'no' | null; onStart: () => void }) {
     const { t } = useTranslation();
     const k = 'appointments.checkIn.done';
     const media = visit?.media ?? [];
     const photoCount = media.filter((m) => m.mediaType === 'image').length;
-    const photosDone = media.some((m) => m.kind === 'plate') && media.some((m) => m.kind === 'dashboard');
+    const photosDone = media.some((m) => m.kind === 'plate') && (noDashboard || media.some((m) => m.kind === 'dashboard'));
     const codes = visit?.obdCodes ?? [];
     const obd = visit?.obdStatus ?? 'none';
     const obdDone = obd === 'ready' || obd === 'manual';
@@ -424,7 +432,7 @@ export function ScreenCheckinDone({ visit, vin, feasibility, extra, onStart }: {
         { key: 'code', label: t(`${k}.items.code`), sub: t(`${k}.items.code${visit?.checkinMethod === 'qr' ? 'Qr' : 'Pin'}`), done: true },
         { key: 'vin', label: t(`${k}.items.vin`), sub: vin ? vin : t(`${k}.items.vinSkipped`), done: !!vin },
         { key: 'photos', label: t(`${k}.items.photos`), sub: photosDone ? t(`${k}.items.photosCount`, { count: photoCount }) : t(`${k}.items.photosMissing`), done: photosDone },
-        {
+        ...(noScanner ? [] : [{
             key: 'scanner',
             label: t(`${k}.items.scanner`),
             sub: obd === 'manual'
@@ -435,7 +443,7 @@ export function ScreenCheckinDone({ visit, vin, feasibility, extra, onStart }: {
                 ? t(`${k}.items.scannerReading`)
                 : t(`${k}.items.scannerLater`),
             done: obdDone,
-        },
+        }]),
         // The last question of the check-in: what the technician said about fixing it right there.
         ...(feasibility === 'yes' || feasibility === 'parts'
             ? [{ key: 'feasibility', label: t(`${k}.items.feasibility`), sub: t(`${k}.items.feasibility${feasibility === 'yes' ? 'Yes' : 'Parts'}`), done: true }]
@@ -470,7 +478,7 @@ export function ScreenCheckinDone({ visit, vin, feasibility, extra, onStart }: {
 }
 
 // ─────────── Check-out start: the work is done, the last part of the visit begins ───────────
-export function ScreenCheckoutStart({ issue, workStartedAt, checklist, parts, onStart }: { issue: string; workStartedAt: string | null; checklist?: Record<string, boolean>; /** The parts bought and replaced during the job, when there were any. */ parts?: { count: number; total: number } | null; onStart: () => void }) {
+export function ScreenCheckoutStart({ issue, workStartedAt, checklist, parts, noChecklist = false, onStart }: { issue: string; /** A tow has no maintenance checklist to count. */ noChecklist?: boolean; workStartedAt: string | null; checklist?: Record<string, boolean>; /** The parts bought and replaced during the job, when there were any. */ parts?: { count: number; total: number } | null; onStart: () => void }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.checkoutStart';
     const minutes = workStartedAt ? Math.max(1, Math.round((Date.now() - new Date(workStartedAt).getTime()) / 60000)) : null;
@@ -481,7 +489,7 @@ export function ScreenCheckoutStart({ issue, workStartedAt, checklist, parts, on
         { key: 'fixed', label: t(`${k}.items.fixed`), sub: issue, ok: true },
         ...(parts && parts.count > 0 ? [{ key: 'parts', label: t(`${k}.items.parts`), sub: t(`${k}.items.partsSub`, { count: parts.count, total: parts.total }), ok: true }] : []),
         ...(minutes !== null ? [{ key: 'time', label: t(`${k}.items.time`), sub: t(`${k}.minutes`, { count: minutes }), ok: true }] : []),
-        { key: 'check', label: t(`${k}.items.check`), sub: t(`${k}.items.checkCount`, { done: checked, total: MAINTENANCE_ITEMS.length }), ok: allChecked },
+        ...(noChecklist ? [] : [{ key: 'check', label: t(`${k}.items.check`), sub: t(`${k}.items.checkCount`, { done: checked, total: MAINTENANCE_ITEMS.length }), ok: allChecked }]),
     ];
     const next: { key: string; icon: React.ComponentProps<typeof Ionicons>['name']; label: string; sub: string }[] = [
         { key: 'photos', icon: 'camera-outline', label: t(`${k}.next.photos`), sub: t(`${k}.next.photosSub`) },
@@ -560,7 +568,11 @@ export function ScreenValidating({ run, onDone, onFail }: {
 }
 
 // ─────────── Feasibility ───────────
-export function ScreenFeasibility({ onYes, onNeedParts, onNo }: {
+export function ScreenFeasibility({ onYes, onNeedParts, onNo, tow = false, locksmith = false }: {
+    /** A tow asks whether the vehicle can be lifted and taken, and has no parts to buy. */
+    tow?: boolean;
+    /** A locksmith works with its own equipment: it buys no parts, but can add items (new keys, extras) that the owner approves (`onNeedParts` is that). */
+    locksmith?: boolean;
     // The issue, notes and OBD findings were already on the earlier steps: this one only asks the question.
     appointment?: OnSiteAppointment;
     obdCodes?: ObdCode[];
@@ -570,17 +582,22 @@ export function ScreenFeasibility({ onYes, onNeedParts, onNo }: {
 }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.feasibility';
+    const tk = 'appointments.onSite.tow.feasibility';
+    const lk = 'appointments.onSite.locksmith.feasibility';
+    // The keys of the variant that applies: a tow, a locksmith or the repair's own.
+    const vk = tow ? tk : locksmith ? lk : k;
     const [choice, setChoice] = React.useState<'yes' | 'parts' | 'no' | null>(null);
     const options: { id: 'yes' | 'parts' | 'no'; icon: React.ComponentProps<typeof Ionicons>['name']; title: string; sub: string; tone: 'green' | 'blue' | 'red' }[] = [
-        { id: 'yes', icon: 'checkmark-circle-outline', title: t(`${k}.yes`), sub: t(`${k}.yesSub`), tone: 'green' },
-        ...(ON_SITE_PARTS_ENABLED ? [{ id: 'parts' as const, icon: 'cart-outline' as const, title: t(`${k}.needParts`), sub: t(`${k}.needPartsSub`), tone: 'blue' as const }] : []),
-        { id: 'no', icon: 'close-circle-outline', title: t(`${k}.no`), sub: t(`${k}.noSub`), tone: 'red' },
+        { id: 'yes', icon: 'checkmark-circle-outline', title: t(`${vk}.yes`), sub: t(`${vk}.yesSub`), tone: 'green' },
+        ...(locksmith ? [{ id: 'parts' as const, icon: 'pricetag-outline' as const, title: t(`${lk}.extras`), sub: t(`${lk}.extrasSub`), tone: 'blue' as const }]
+            : ON_SITE_PARTS_ENABLED && !tow ? [{ id: 'parts' as const, icon: 'cart-outline' as const, title: t(`${k}.needParts`), sub: t(`${k}.needPartsSub`), tone: 'blue' as const }] : []),
+        { id: 'no', icon: 'close-circle-outline', title: t(`${vk}.no`), sub: t(`${vk}.noSub`), tone: 'red' },
     ];
     const go = () => (choice === 'yes' ? onYes() : choice === 'parts' ? onNeedParts() : choice === 'no' ? onNo() : undefined);
     return (
         <>
             <Body>
-                <Intro eyebrow={t(`${k}.eyebrow`)} title={t(`${k}.title`)} />
+                <Intro eyebrow={t(`${vk}.eyebrow`)} title={t(`${vk}.title`)} />
                 {/* The ways out are options to choose from, in the page; the bar below only confirms the choice. */}
                 <View className="mx-4 mt-3.5" style={{ gap: 10 }}>
                     {options.map((o) => {

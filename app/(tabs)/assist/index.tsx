@@ -1,4 +1,7 @@
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
+import { TowingRequestsView } from '@/components/towing/TowingRequestsView';
+import { isLocksmithProvider, isTowProvider } from '@/lib/roles/activeRole';
+import { LocksmithRequestsView } from '@/components/locksmith/LocksmithRequestsView';
 import { MechanicFeedStatusBanner } from '@/components/MechanicFeedStatusBanner';
 import { useMechanicStatus } from '@/context/MechanicStatusContext';
 import { useSocket } from '@/context/SocketContext';
@@ -10,6 +13,7 @@ import { EmptyStateIcon } from '@/components/ui/EmptyStateIcon';
 import { RequestTypeTabs } from '@/components/dashboard/MechanicHomeBlocks';
 import { QuoteWaitingCard } from '@/components/scheduled/QuoteWaitingCard';
 import { RequestsFilterSheet } from '@/components/scheduled/RequestsFilterSheet';
+import { FilterChip, SearchRow } from '@/components/scheduled/RequestsSearchRow';
 import { hasSentQuote, isOpenForQuotes, quotesWaiting } from '@/lib/scheduled/quotes';
 import { ScheduledCardRows } from '@/components/scheduled/ScheduledCardRows';
 import { VideoCallCardRows } from '@/components/dashboard/VideoCallCardRows';
@@ -20,7 +24,7 @@ import { buildMechanicFeedFilters, feedCache } from '@/lib/mechanic-feed';
 import { pricingDAO } from '@/lib/dao/PricingDAO';
 import { AssistanceRequest, type VehicleIssueSnapshot } from '@/lib/dao/interfaces';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Radar, Search, SlidersHorizontal, X, Zap, Video, Calendar, Clock, Car, Gauge, Wrench, Lock, DollarSign } from 'lucide-react-native';
+import { Radar, Zap, Video, Calendar, Clock, Car, Gauge, Wrench, Lock, DollarSign } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -33,7 +37,7 @@ import { UndoToast } from '@/components/dashboard/UndoToast';
 import { useDismissedRequests } from '@/lib/requests/dismissed';
 import { useScrollPressGuard } from '@/hooks/useScrollPressGuard';
 import { SkeletonCards } from '@/components/ui/SkeletonCards';
-import { Animated, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Animated, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 
 /** "Listening for new requests": a small chip whose dot breathes, so the empty feed feels alive. */
@@ -62,7 +66,14 @@ const QUOTE_SORTS = ['closing', 'closingLate', 'sentNew', 'sentOld', 'highest', 
 type QuoteSort = (typeof QUOTE_SORTS)[number];
 
 
-export default function AssistanceRequestsScreen() {
+/** The Requests tab: a tow provider's is the open towing requests, a locksmith's its own; the technician's is the feed below. */
+export default function RequestsTab() {
+  const { user } = useUser();
+  if (isLocksmithProvider(user)) return <LocksmithRequestsView />;
+  return isTowProvider(user) ? <TowingRequestsView /> : <AssistanceRequestsScreen />;
+}
+
+function AssistanceRequestsScreen() {
   const tabInset = useTabBarInset();
   const router = useRouter();
   const { scrollProps, guard } = useScrollPressGuard();
@@ -645,53 +656,6 @@ export default function AssistanceRequestsScreen() {
         bottom={96}
       />
       {offerDialog}
-    </View>
-  );
-}
-
-/** The search field with, beside it, the button of the filters (red count when some are on). */
-function SearchRow({ value, onChange, placeholder, active, onOpen, label, testID }: { value: string; onChange: (v: string) => void; placeholder: string; active: number; onOpen: () => void; label: string; testID: string }) {
-  return (
-    <View className="flex-row items-center mb-4" style={{ gap: 10 }}>
-      <View className="flex-1 flex-row items-center bg-white rounded-2xl px-4 border border-gray-200" style={{ height: 52 }}>
-        <Search size={20} color="#9CA3AF" />
-        <TextInput
-          placeholder={placeholder}
-          value={value}
-          onChangeText={onChange}
-          className="flex-1 ml-3 font-outfit-regular"
-          style={{ fontSize: 16, letterSpacing: 0, textAlign: 'left' }}
-          placeholderTextColor="#9CA3AF"
-        />
-      </View>
-      <TouchableOpacity
-        onPress={onOpen}
-        activeOpacity={0.8}
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        className="items-center justify-center"
-        style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: active > 0 ? '#1E56E3' : '#EAF1FF' }}
-        testID={testID}
-      >
-        <SlidersHorizontal size={22} color={active > 0 ? '#FFFFFF' : '#1E56E3'} />
-        {active > 0 ? (
-          <View className="items-center justify-center" style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#CF6B6B', borderWidth: 2, borderColor: '#F6F8FC' }}>
-            <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 15, color: '#FFFFFF' }}>{active}</Text>
-          </View>
-        ) : null}
-      </TouchableOpacity>
-    </View>
-  );
-}
-
-/** What the list is filtered by, as a chip that takes it off. */
-function FilterChip({ label, onClear, testID }: { label: string; onClear: () => void; testID: string }) {
-  return (
-    <View className="flex-row flex-wrap items-center mb-4" style={{ gap: 8 }}>
-      <TouchableOpacity onPress={onClear} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ gap: 6, minHeight: 32, paddingLeft: 12, paddingRight: 8, borderRadius: 100, backgroundColor: '#EAF1FF' }} testID={testID}>
-        <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#1E56E3' }}>{label}</Text>
-        <X size={14} color="#1E56E3" />
-      </TouchableOpacity>
     </View>
   );
 }

@@ -64,10 +64,15 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
         router.push({ pathname: '/payment-cards' as never, params: { returnTo: RETURN_TO_BACK } });
     };
 
+    // Extras a locksmith adds on site (a new key, an extra service) have no store: they are asked for with their own words.
+    const extras = request.kind === 'extras' || !request.store;
+    const title = t(`${k}.${extras ? 'extrasTitle' : 'title'}`);
+    const sub = extras ? t(`${k}.extrasSub`) : t(`${k}.sub`, { store: request.store?.name ?? '' });
+
     const body = (
         <View testID="parts-approval-card" style={{ borderRadius: 16, backgroundColor: '#fff', padding: 16, gap: 10, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
-            <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{t(`${k}.title`)}</Text>
-            <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{t(`${k}.sub`, { store: request.store.name })}</Text>
+            <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{title}</Text>
+            <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{sub}</Text>
             {request.parts.map((p, i) => (
                 <View key={`${p.label}-${i}`} className="flex-row items-center" style={{ gap: 12 }}>
                     <View className="flex-1">
@@ -97,8 +102,8 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
             <Modal supportedOrientations={MODAL_ORIENTATIONS} visible={dismissedId !== request.id} transparent animationType="fade" onRequestClose={() => setDismissedId(request.id)}>
                 <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.5)', justifyContent: 'center', padding: 20 }}>
                     <View testID="parts-approval-modal" style={{ borderRadius: 20, backgroundColor: '#fff', padding: 16, gap: 10 }}>
-                        <Text className="font-outfit-bold text-lg" style={{ color: OS.text }}>{t(`${k}.title`)}</Text>
-                        <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{t(`${k}.sub`, { store: request.store.name })}</Text>
+                        <Text className="font-outfit-bold text-lg" style={{ color: OS.text }}>{title}</Text>
+                        <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{sub}</Text>
                         {request.parts.map((p, i) => (
                             <View key={`m-${p.label}-${i}`} className="flex-row justify-between" style={{ gap: 12 }}>
                                 <Text className="flex-1 font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>

@@ -12,6 +12,7 @@ import { ApiError } from '@/lib/api/types';
 import { addressDAO } from '@/lib/dao/AddressDAO';
 import { appAlert } from '@/lib/ui/appAlert';
 import { TYPE } from '@/lib/ui/type';
+import { asAppRole } from '@/lib/roles/activeRole';
 
 /**
  * Working hours → Base location: the work addresses come up from the bottom; tapping one makes it the base the
@@ -31,7 +32,7 @@ export function BaseLocationSheet({ visible, onClose, onPicked }: { visible: boo
     }, [visible]);
 
     // A work address, or one shared between roles: the home of the vehicle owner cannot be a base.
-    const options = addressesForRole(user?.addresses, user?.role).filter((a) => a.id);
+    const options = addressesForRole(user?.addresses, asAppRole(user?.role)).filter((a) => a.id);
 
     const pick = async (id: string) => {
         if (savingId) return;

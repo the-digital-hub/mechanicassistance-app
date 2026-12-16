@@ -12,7 +12,8 @@ import {
 } from '@/lib/auth/session';
 import { addressDAO } from '@/lib/dao/AddressDAO';
 import { userDAO } from '@/lib/dao/UserDAO';
-import { AppRole, OpenWork, UserData } from '@/lib/dao/interfaces';
+import { OpenWork, UserData } from '@/lib/dao/interfaces';
+import type { ActiveRole } from '@/lib/roles/activeRole';
 import { firebaseSignOut } from '@/lib/firebase/auth';
 import { stopBackgroundLocation } from '@/lib/location/backgroundLocationTask';
 import { disablePush, forgetPushToken } from '@/lib/notifications/push';
@@ -43,7 +44,7 @@ interface UserContextType {
      * API error (403 role not held, 409 active jobs) and changes nothing then.
      */
     /** Returns what the role just left still has open, to remind the person. */
-    switchRole: (role: AppRole) => Promise<OpenWork | undefined>;
+    switchRole: (role: ActiveRole) => Promise<OpenWork | undefined>;
     /**
      * Re-reads the account's addresses from the server into the session user.
      * Call it after any write to an address: ids, `role` and `isServiceBase`
@@ -303,7 +304,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
      * (mechanic details, addresses) matches. SocketContext reconnects on the
      * role change, so realtime-gateway moves the socket to the right rooms.
      */
-    const switchRole = useCallback(async (role: AppRole): Promise<OpenWork | undefined> => {
+    const switchRole = useCallback(async (role: ActiveRole): Promise<OpenWork | undefined> => {
         const current = userRef.current;
         if (!current) return undefined;
 
@@ -314,6 +315,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
             ...current,
             ...(fresh ?? {}),
             role: result.primaryRole,
+            // A real switch of the role ends the local tow and locksmith modes.
+            towMode: false,
+            locksmithMode: false,
             roles: result.roles,
             permissions: result.permissions,
         };
