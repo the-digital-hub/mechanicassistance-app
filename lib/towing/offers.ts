@@ -66,10 +66,17 @@ export function providerReputation(offer: Pick<MarketplaceOffer, 'providerRating
 /**
  * What the owner sees as the tow's price: the provider's price with the platform fee folded in, so the fee never shows as a line of its own.
  * Taxes stay apart and the total is untouched. Cents, so 150.10 + 25.20 is exactly 175.30.
+ * When the breakdown does not carry the provider's price (a locksmith's quote came without it), the value is what is left of the total once the
+ * taxes are taken out: it is the same figure, so the line never shows empty next to a total and taxes.
  */
-export function towValue(customerTotal: Pick<NonNullable<MarketplaceOffer['customerTotal']>, 'baseAmount' | 'fees'>): number | null {
+export function towValue(customerTotal: Pick<NonNullable<MarketplaceOffer['customerTotal']>, 'baseAmount' | 'fees'> & Partial<Pick<NonNullable<MarketplaceOffer['customerTotal']>, 'amount' | 'taxes'>>): number | null {
     const base = parseFloat(customerTotal.baseAmount);
-    if (!Number.isFinite(base)) return null;
+    if (!Number.isFinite(base)) {
+        const total = parseFloat(customerTotal.amount ?? '');
+        if (!Number.isFinite(total)) return null;
+        const taxes = parseFloat(customerTotal.taxes ?? '');
+        return Math.round((total - (Number.isFinite(taxes) ? taxes : 0)) * 100) / 100;
+    }
     const fees = parseFloat(customerTotal.fees);
     return Math.round((base + (Number.isFinite(fees) ? fees : 0)) * 100) / 100;
 }

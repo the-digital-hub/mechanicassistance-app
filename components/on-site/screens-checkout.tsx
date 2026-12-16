@@ -23,8 +23,10 @@ function formatAmount(amount: string | null): string {
     return Number.isFinite(n) && n > 0 ? `$${n.toFixed(2)}` : amount;
 }
 
-export function ScreenCloseService({ variant, partsCost, partsList, redirectReason, serviceAmount, checkedInAt, onClose, visit, vehicle, vin, requestCode }: {
+export function ScreenCloseService({ variant, partsCost, partsList, redirectReason, serviceAmount, checkedInAt, onClose, visit, vehicle, vin, requestCode, locksmith = false }: {
     variant: DoneVariant;
+    /** What the owner approved on top is a line of extras (new keys…), not a part that was bought. */
+    locksmith?: boolean;
     partsCost: number;
     /** The parts that were bought and replaced, one line each. */
     partsList?: { label: string; sku?: string; price: number | null }[];
@@ -117,7 +119,7 @@ export function ScreenCloseService({ variant, partsCost, partsList, redirectReas
                                 <View key={`${p.label}-${i}`} className="flex-row items-center justify-between px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
                                     <View className="flex-1">
                                         <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
-                                        <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{p.sku?.trim() ? `${t(`${k}.partLine`)} · #${p.sku.trim()}` : t(`${k}.partLine`)}</Text>
+                                        <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{p.sku?.trim() ? `${t(`${k}.partLine`)} · #${p.sku.trim()}` : t(locksmith ? 'appointments.onSite.locksmith.extraLine' : `${k}.partLine`)}</Text>
                                     </View>
                                     <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price.toFixed(2)}` : '—'}</Text>
                                 </View>

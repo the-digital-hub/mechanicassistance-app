@@ -437,7 +437,7 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
             // Rejected / cancelled / expired: the technician can edit and send again. The list and the store come back as they were sent
             // (once, and only if nothing is picked yet), so "send again" is one tap and not a list to rebuild.
             setApproval('idle');
-            if (restoredFor.current !== r.id) {
+            if (restoredFor.current !== r.id && r.store) {
                 restoredFor.current = r.id;
                 setParts((ps) => (ps.some((p) => p.checked) ? ps : r.parts.map((p, i) => ({ id: `again-${i}`, label: p.label, sku: p.partNumber ?? undefined, price: p.price, checked: true }))));
                 const back: NearbyStore = { id: `again-${r.id}`, name: r.store.name, address: r.store.address, latitude: r.store.latitude, longitude: r.store.longitude, distanceMiles: 0 };
@@ -1104,11 +1104,14 @@ export function workNoteSuggestions(issue: string, partLabels: string[]): { key:
 /** The titles that fit a tow's written record: the vehicle's state, the hook-up, any damage, what was inside and the hand-over. */
 export const TOW_NOTE_SUGGESTIONS: { key: string; kind: 'chip' | 'part' }[] = ['chipCondition', 'chipHookup', 'chipDamage', 'chipBelongings', 'chipDelivery'].map((key) => ({ key, kind: 'chip' as const }));
 
-function WorkNotesList({ value, onChange, suggestions, tow = false }: { value: string; onChange: (next: string) => void; /** A tow's record has its own examples, hint and placeholders. */ tow?: boolean; /** Titles related to the job (see workNoteSuggestions). */ suggestions: { key: string; kind: 'chip' | 'part' }[] }) {
+/** The titles that fit a locksmith's written record: what was found, how it was opened, any damage, the keys and locks, and the hand-over. */
+export const LOCKSMITH_NOTE_SUGGESTIONS: { key: string; kind: 'chip' | 'part' }[] = ['chipSituation', 'chipMethod', 'chipDamage', 'chipKeys', 'chipHandover'].map((key) => ({ key, kind: 'chip' as const }));
+
+function WorkNotesList({ value, onChange, suggestions, tow = false, locksmith = false }: { value: string; onChange: (next: string) => void; /** A tow's record has its own examples, hint and placeholders. */ tow?: boolean; /** So does a locksmith's: no brakes or oil changes. */ locksmith?: boolean; /** Titles related to the job (see workNoteSuggestions). */ suggestions: { key: string; kind: 'chip' | 'part' }[] }) {
     const { t } = useTranslation();
     const k = 'appointments.onSite.resolve';
     // The texts a tow words differently: the hint and the placeholders of the two fields, and the titles it suggests.
-    const nk = (key: string) => (tow ? `appointments.onSite.tow.resolve.${key}` : `${k}.${key}`);
+    const nk = (key: string) => (tow ? `appointments.onSite.tow.resolve.${key}` : locksmith ? `appointments.onSite.locksmith.resolve.${key}` : `${k}.${key}`);
     const entries = parseWorkNotes(value);
     const [title, setTitle] = React.useState('');
     const [body, setBody] = React.useState('');
@@ -1223,10 +1226,12 @@ function WorkNotesList({ value, onChange, suggestions, tow = false }: { value: s
 // ─────────── Resolve the issue ───────────
 export function ScreenResolveIncident({
     issue, bought, workStartedAt, workNotes, onWorkNotesChange,
-    onResolved, onNotResolved, part, onWorkDone, onProofDone, tow = false,
+    onResolved, onNotResolved, part, onWorkDone, onProofDone, tow = false, locksmith = false,
 }: {
     /** A tow reads as hooking up and delivering, not as a repair. */
     tow?: boolean;
+    /** What the owner approved on top (new keys, extras) reads as extras, not as parts bought. */
+    locksmith?: boolean;
     issue: string;
     /** The parts the technician bought for this job, shown under the reported issue. */
     bought?: PartsOrder | null;
@@ -1283,7 +1288,7 @@ export function ScreenResolveIncident({
                         <Card>
                             <InfoRow icon="construct-outline" label={tk('issueLabel')} value={issue} last={!bought} />
                             {bought ? (
-                                <InfoRow icon="cart-outline" label={t(`${k}.boughtLabel`)} value={`${bought.parts.map((p) => p.label).join(', ')} · $${bought.partsTotal.toFixed(2)}`} last />
+                                <InfoRow icon={locksmith ? 'pricetag-outline' : 'cart-outline'} label={t(locksmith ? 'appointments.onSite.locksmith.extrasLabel' : `${k}.boughtLabel`)} value={`${bought.parts.map((p) => p.label).join(', ')} · $${bought.partsTotal.toFixed(2)}`} last />
                             ) : null}
                         </Card>
                         <LinearGradient
@@ -1312,7 +1317,7 @@ export function ScreenResolveIncident({
 
                         {/* A tip under the card: one at a time, a new one every few seconds. */}
                         <View style={{ marginHorizontal: 16, marginTop: 14 }}>
-                            <TipCard />
+                            <TipCard kind={tow ? 'tow' : locksmith ? 'locksmith' : 'repair'} />
                         </View>
 
 
@@ -1330,7 +1335,7 @@ export function ScreenResolveIncident({
                                 {tk('workTitle')}
                                 <Text className="font-outfit-medium" style={{ fontSize: 13, color: OS.mutedLight }}>  {t('appointments.onSite.common.optional')}</Text>
                             </Text>
-                            <WorkNotesList value={notes} onChange={setNotes} tow={tow} suggestions={tow ? TOW_NOTE_SUGGESTIONS : workNoteSuggestions(issue, (bought?.parts ?? []).map((p) => p.label))} />
+                            <WorkNotesList value={notes} onChange={setNotes} tow={tow} locksmith={locksmith} suggestions={tow ? TOW_NOTE_SUGGESTIONS : locksmith ? LOCKSMITH_NOTE_SUGGESTIONS : workNoteSuggestions(issue, (bought?.parts ?? []).map((p) => p.label))} />
                         </View>
                     </>
                 ) : null}

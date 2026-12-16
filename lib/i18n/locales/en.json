@@ -1046,6 +1046,7 @@
       "yourTechnician": "YOUR TECHNICIAN",
       "technicianFallback": "Your technician",
       "technicianFallback_towing": "Your tow provider",
+      "technicianFallback_locksmith": "Your locksmith",
       "technicianLocked": "Ready to help you",
       "technicianLockedHint": "Confirm to see who is coming",
       "servicesCount_one": "{{count}} service",
@@ -1248,7 +1249,7 @@
   "appointments": {
     "cancelWorkingNote": "The provider is already working, so the held amount is kept and a dispute is opened. Support reviews it and decides how much is charged.",
     "partsRun": {"badge": "Getting your parts", "title": "{{name}} went to buy your parts", "theTechnician": "Your technician", "sub": "The job is paused while they are at the store. They will be back soon."},
-    "partsApproval": {"addCard": "Add or change card", "later": "Later","title": "Parts need your approval", "sub": "Your technician wants to buy these at {{store}}", "total": "Total", "approve": "Approve and pay ${{total}}", "decline": "Decline", "paymentFailed": "The payment didn't go through. Check your card and try again.", "failed": "Something went wrong. Try again."},
+    "partsApproval": {"addCard": "Add or change card", "later": "Later","title": "Parts need your approval", "sub": "Your technician wants to buy these at {{store}}", "extrasTitle": "Extras need your approval", "extrasSub": "Your locksmith wants to add these to the job.", "total": "Total", "approve": "Approve and pay ${{total}}", "decline": "Decline", "paymentFailed": "The payment didn't go through. Check your card and try again.", "failed": "Something went wrong. Try again."},
     "filters": {
       "searchPlaceholder": "Code, vehicle or service",
       "clearSearch": "Clear search",
@@ -1352,14 +1353,18 @@
           "quotesClosedHint": "The time to receive offers ended",
           "ready": "Technician hasn't left yet",
           "ready_towing": "Tow truck hasn't left yet",
+          "ready_locksmith": "Locksmith hasn't left yet",
           "readyHint": "Waiting for the technician to head out",
           "readyHint_towing": "Waiting for the tow truck to head out",
+          "readyHint_locksmith": "Waiting for the locksmith to head out",
           "readyMechanic": "Accepted by the vehicle owner",
           "readyMechanicHint": "Head out when you are ready",
           "enRoute": "Technician en route",
           "enRoute_towing": "Tow truck en route",
+          "enRoute_locksmith": "Locksmith en route",
           "enRouteHint": "Technician is on the way",
           "enRouteHint_towing": "The tow truck is on the way",
+          "enRouteHint_locksmith": "The locksmith is on the way",
           "scheduled": "Scheduled",
           "scheduledHint": "Your appointment is confirmed",
           "completed": "Completed",
@@ -1369,11 +1374,13 @@
           "awaitingConfirmation": "Awaiting confirmation",
           "awaitingConfirmationHint": "Technician finished the service",
           "awaitingConfirmationHint_towing": "The tow provider finished the service",
+          "awaitingConfirmationHint_locksmith": "The locksmith finished the service",
           "awaitingConfirmationMechanic": "Awaiting customer confirmation",
           "awaitingConfirmationMechanicHint": "You finished the service: the customer has to confirm it",
           "awaitingConfirmationOwner": "Confirm the finished service",
           "awaitingConfirmationOwnerHint": "The technician finished the service",
           "awaitingConfirmationOwnerHint_towing": "The tow provider finished the service",
+          "awaitingConfirmationOwnerHint_locksmith": "The locksmith finished the service",
           "disputed": "Under review",
           "disputedHint": "Support is reviewing it",
           "notCharged": "Not charged",
@@ -1426,8 +1433,10 @@
           "rating": "Rating",
           "ratingFromCustomer": "Customer's rating of the technician",
           "ratingFromCustomer_towing": "Customer's rating of the tow provider",
+          "ratingFromCustomer_locksmith": "Customer's rating of the locksmith",
           "ratingFromMechanic": "Technician's rating of the customer",
           "ratingFromMechanic_towing": "Tow provider's rating of the customer",
+          "ratingFromMechanic_locksmith": "Locksmith's rating of the customer",
           "duration": "Video call duration",
           "extendedTime": "Extended time",
           "transcript": "Call transcript",
@@ -1448,8 +1457,10 @@
         "viewReceipt": "View receipt",
         "assignedTechnician": "Assigned technician",
         "assignedTechnician_towing": "Assigned tow provider",
+        "assignedTechnician_locksmith": "Assigned locksmith",
         "technician": "Technician",
         "technician_towing": "Tow provider",
+        "technician_locksmith": "Locksmith",
         "ratingValue": "{{rating}} ({{count}})",
         "noRatings": "No ratings yet",
         "distanceExact": "{{miles}} mi",
@@ -1498,6 +1509,7 @@
         "subtitle": "Pick the reason. It helps us improve the service.",
         "infoMessage": "Canceling is free until your technician leaves for your location (plus a few minutes of grace). After that, the charge may go to review.",
         "infoMessage_towing": "Canceling is free until your tow provider heads out to your location (plus a few minutes of grace). After that, the charge may go to review.",
+        "infoMessage_locksmith": "Canceling is free until your locksmith heads out to your location (plus a few minutes of grace). After that, the charge may go to review.",
         "reasons": {
           "solved": "The problem is solved",
           "foundOtherHelp": "I found help somewhere else",
@@ -1523,6 +1535,7 @@
         "assistanceInfo": "Assistance info",
         "mechanicInfo": "Technician info",
         "mechanicInfo_towing": "Tow provider info",
+        "mechanicInfo_locksmith": "Locksmith info",
         "clientInfo": "Client info",
         "assistStatus": "Assist status",
         "budget": "Budget"
@@ -1652,20 +1665,25 @@
     "cancellationModal": {
       "message": "Are you sure you'd like to cancel this request?\nYour technician is already on their way to you.",
       "message_towing": "Are you sure you'd like to cancel this request?\nYour tow truck is already on its way to you.",
+      "message_locksmith": "Are you sure you'd like to cancel this request?\nYour locksmith is already on their way to you.",
       "notDeparted": "Are you sure you'd like to cancel this request?",
       "freeWindow": "Your technician is already on their way, but you can still cancel at no charge for {{time}} more.",
       "freeWindow_towing": "Your tow truck is already on its way, but you can still cancel at no charge for {{time}} more.",
+      "freeWindow_locksmith": "Your locksmith is already on their way, but you can still cancel at no charge for {{time}} more.",
       "chargeReview": "Your technician already left for your location. If you cancel now, the charge goes to review: the amount on hold is kept and the technician may be compensated for the trip.",
-      "chargeReview_towing": "Your tow truck already left for your location. If you cancel now, the charge goes to review: the amount on hold is kept and the tow provider may be compensated for the trip."
+      "chargeReview_towing": "Your tow truck already left for your location. If you cancel now, the charge goes to review: the amount on hold is kept and the tow provider may be compensated for the trip.",
+      "chargeReview_locksmith": "Your locksmith already left for your location. If you cancel now, the charge goes to review: the amount held stays on hold and the locksmith may be compensated for the trip."
     },
     "cancellationDispute": {
       "cancelledTitle": "Request cancelled",
       "ownerReviewTitle": "Charge under review",
       "ownerReviewBody": "The technician had already left when you cancelled. Our team is reviewing the charge; up to {{amount}} is on hold.",
       "ownerReviewBody_towing": "The tow provider had already left when you cancelled. Our team is reviewing the charge; up to {{amount}} is on hold.",
+      "ownerReviewBody_locksmith": "The locksmith had already left when you cancelled. Our team is reviewing the charge; up to {{amount}} is held.",
       "ownerChargedTitle": "Charged {{amount}}",
       "ownerChargedBody": "Charged to your card for the technician's trip. The rest of the hold was released.",
       "ownerChargedBody_towing": "Charged to your card for the tow truck's trip. The rest of the hold was released.",
+      "ownerChargedBody_locksmith": "Charged to your card for the locksmith's trip. The rest of the hold was released.",
       "ownerNoChargeTitle": "No charge",
       "ownerNoChargeBody": "The hold on your card was released.",
       "mechanicReviewTitle": "Compensation under review",
@@ -1934,7 +1952,71 @@
         "stepPhotos": "Reading the photos",
         "stepObd": "Checking the OBD codes",
         "stepReady": "Preparing the diagnostic",
-        "missing": "Add the license plate and dashboard photos to continue."
+        "missing": "Add the license plate and dashboard photos to continue.",
+        "missingPlate": "Add the license plate photo to continue."
+      },
+      "locksmith": {
+        "feasibility": {
+          "eyebrow": "STEP 4 · RESOLVE ON SITE?",
+          "title": "Can you resolve it on-site?",
+          "yes": "Yes, I can resolve it",
+          "yesSub": "Start the job with your own equipment.",
+          "extras": "Yes, and I'll add items",
+          "extrasSub": "A new key or an extra: list it with its price and the owner approves it on the platform.",
+          "no": "No, I can't",
+          "noSub": "End the visit and see the other options."
+        },
+        "extras": {
+          "eyebrow": "ADDITIONAL ITEMS",
+          "title": "Add the items and get approval",
+          "subtitle": "List what you will add (a new key, a programming fee) with its price. The owner approves and pays it on the platform before you start.",
+          "quickAdd": "Add quickly",
+          "suggestions": {
+            "newKey": "New key",
+            "spareKey": "Spare key",
+            "fob": "Key fob programming",
+            "rekey": "Rekey the lock",
+            "lock": "Lock replacement"
+          },
+          "itemPh": "Item (e.g. new key)",
+          "itemLabel": "Item {{n}}",
+          "priceLabel": "Price of {{item}}",
+          "remove": "Remove {{item}}",
+          "addItem": "Add an item",
+          "total": "Total for the owner",
+          "needItem": "Add at least one item.",
+          "needName": "Give every item a name.",
+          "needPrice": "Every item needs a price above zero.",
+          "send": "Send to the owner for approval",
+          "sending": "Sending…",
+          "waiting": "Waiting for the owner",
+          "waitingSub": "The owner was asked to approve {{total}}. You can start as soon as they answer. Changing the list withdraws the request.",
+          "approvedSub": "The owner approved and paid {{total}}. Go ahead with the job.",
+          "continue": "Continue to the job",
+          "declinedSub": "The owner declined. Change the list and send it again, or go on without extras.",
+          "declinedWhy": "The owner declined: {{reason}}. Change the list and send it again, or go on without extras.",
+          "error": "We couldn't send it. Try again.",
+          "skip": "Continue without extras"
+        },
+        "extrasLabel": "Extras approved",
+        "extraLine": "Extra · approved by the owner",
+        "resolve": {
+          "notesHint": "Write down what you did on the job: a title and what happened. This is your written record if anything is questioned.",
+          "notesTitlePh": "Title, e.g. Method used",
+          "notesBodyPh": "What you found and did: how the lock was opened or changed, any damage that was already there, the keys you cut or programmed, who received them…",
+          "chipSituation": "Situation found",
+          "chipMethod": "Method used",
+          "chipDamage": "Damage",
+          "chipKeys": "Keys and locks",
+          "chipHandover": "Hand-over",
+          "tips": {
+            "owner": "Confirm who the owner is and see proof of ownership before you open anything.",
+            "photos": "Photograph the lock and the door before you start, so any earlier damage is on record.",
+            "gentle": "Start with the least invasive method, so the lock and the door are not damaged.",
+            "test": "Test every key and the lock before you hand them over.",
+            "talk": "Tell the owner what you're doing and the price of any extra before you do it."
+          }
+        }
       },
       "tow": {
         "feasibility": {
@@ -1981,6 +2063,13 @@
           "chipDamage": "Damage",
           "chipBelongings": "Belongings",
           "chipDelivery": "Hand-over",
+          "tips": {
+            "photos": "Photograph the vehicle from every side before you hook it up.",
+            "secure": "Check the straps, chains and wheel position before you move.",
+            "belongings": "Note any personal belongings left inside the vehicle.",
+            "safety": "Keep the hazards on and watch the traffic while you load.",
+            "talk": "Tell the owner what you're doing and when you expect to arrive."
+          },
           "outcomeEyebrow": "STEP 3 · OUTCOME",
           "outcomeTitle": "How did the tow go?",
           "resolvedTitle": "Vehicle delivered",
@@ -2401,6 +2490,7 @@
       "title": "Your check-in code",
       "subtitle": "Show this to your technician when they arrive. They will scan the QR or type the PIN.",
       "subtitle_towing": "Show this to your tow provider when they arrive. They will scan the QR or type the PIN.",
+      "subtitle_locksmith": "Show this to your locksmith when they arrive. They will scan the QR or type the PIN.",
       "pin": "PIN",
       "unavailable": "Couldn't load your check-in code."
     },
@@ -2486,12 +2576,14 @@
       "autoConfirmNote": {
         "owner": "If you don't answer, the service is confirmed on {{date}} at {{time}} and the technician is paid.",
         "owner_towing": "If you don't answer, the service is confirmed on {{date}} at {{time}} and the tow provider is paid.",
+        "owner_locksmith": "If you don't answer, the service is confirmed on {{date}} at {{time}} and the locksmith is paid.",
         "ownerShop": "If you don't answer, the service is confirmed on {{date}} at {{time}} and the repair shop is paid.",
         "mechanic": "If the customer doesn't answer, it is confirmed on {{date}} at {{time}} and your payout is released."
       },
       "owner": {
         "awaitingTitle": "The technician marked the service as finished",
         "awaitingTitle_towing": "The tow provider marked the service as finished",
+        "awaitingTitle_locksmith": "The locksmith marked the service as finished",
         "awaitingTitleShop": "The repair shop marked the service as finished",
         "awaitingBody": "Was the work done? Confirm it to complete the service. If it wasn't, let us know: you won't be charged until support reviews it.",
         "confirm": "Confirm",
@@ -2600,6 +2692,7 @@
     "ownerReview": {
       "title": "Rate your technician",
       "title_towing": "Rate your tow provider",
+      "title_locksmith": "Rate your locksmith",
       "subtitle": "How did the assistance go?",
       "tagsTitle": "What stood out?",
       "tags": {
@@ -2621,13 +2714,17 @@
       "error": "Couldn't send your review. Please try again.",
       "cardTitle": "Rate your technician",
       "cardTitle_towing": "Rate your tow provider",
+      "cardTitle_locksmith": "Rate your locksmith",
       "cardBody": "Your review helps other drivers and your technician.",
       "cardBody_towing": "Your review helps other drivers and your tow provider.",
+      "cardBody_locksmith": "Your review helps other drivers and your locksmith.",
       "cardButton": "Leave a review",
       "mechanic": "Your technician",
       "mechanic_towing": "Your tow provider",
+      "mechanic_locksmith": "Your locksmith",
       "promptTitle": "Rate your technician",
       "promptTitle_towing": "Rate your tow provider",
+      "promptTitle_locksmith": "Rate your locksmith",
       "promptBody": "Complete your review in the Status tab."
     },
     "ownerAccepted": {
@@ -2636,12 +2733,14 @@
       "title": "Assistance accepted",
       "assignedTechnician": "ASSIGNED TECHNICIAN",
       "assignedTechnician_towing": "ASSIGNED TOW PROVIDER",
+      "assignedTechnician_locksmith": "ASSIGNED LOCKSMITH",
       "assignedShop": "ASSIGNED REPAIR SHOP",
       "shopDirections": "Get directions",
       "titleShop": "Repair shop confirmed",
       "titleScheduled": "Appointment confirmed",
       "titleImmediate": "Technician assigned",
       "titleImmediate_towing": "Tow provider assigned",
+      "titleImmediate_locksmith": "Locksmith assigned",
       "shopPill": "AT THE SHOP",
       "shopTitle": "Bring your vehicle to {{name}}",
       "shopHint": "Be there on {{date}}, the day and time you both agreed on.",
@@ -2655,6 +2754,7 @@
         "info": "Details",
         "mechanic": "Technician",
         "mechanic_towing": "Provider",
+        "mechanic_locksmith": "Locksmith",
         "shop": "Repair shop",
         "budget": "Budget",
         "obd": "OBD"
@@ -2662,6 +2762,7 @@
       "checkInBannerBold": "Have your check-in code ready.",
       "checkInBannerRest": "The technician will scan it when they arrive.",
       "checkInBannerRest_towing": "The tow provider will scan it when they arrive.",
+      "checkInBannerRest_locksmith": "The locksmith will scan it when they arrive.",
       "enRoute": "EN ROUTE",
       "onSite": "ON SITE",
       "done": "COMPLETED",
@@ -2679,11 +2780,14 @@
       "mapTitle": "Technician's route",
       "waitingPosition": "Waiting for the technician's location",
       "waitingPosition_towing": "Waiting for the tow truck's location",
+      "waitingPosition_locksmith": "Waiting for the locksmith's location",
       "mapTitle_towing": "Tow truck's route",
+      "mapTitle_locksmith": "Locksmith's route",
       "recenter": "Recenter",
       "closeMap": "Close",
       "checkInDone": "Your technician already checked in",
       "checkInDone_towing": "Your tow provider already checked in",
+      "checkInDone_locksmith": "Your locksmith already checked in",
       "checkInDoneShop": "Your repair shop already checked you in",
       "checkInAt": "Checked in",
       "rows": {
@@ -2735,6 +2839,7 @@
       "requestsMade_other": "{{count}} requests",
       "highlyRated": "Highly rated by technicians",
       "highlyRated_towing": "Highly rated by tow providers",
+      "highlyRated_locksmith": "Highly rated by locksmiths",
       "firstRequest": "First request",
       "extendedTimeValueAmount": "+{{minutes}} min · ${{amount}}",
       "extendedTimeValue": "+{{minutes}} min added",
@@ -2752,9 +2857,11 @@
         "accepted": "Assistance accepted",
         "acceptedSub": "Your technician is assigned",
         "acceptedSub_towing": "Your tow provider is assigned",
+        "acceptedSub_locksmith": "Your locksmith is assigned",
         "route": "On the way",
         "routeDone": "The technician reached you",
         "routeDone_towing": "The tow truck reached you",
+        "routeDone_locksmith": "The locksmith reached you",
         "routeMinAway": "{{count}} min away",
         "routeOn": "Heading to you",
         "routeReady": "Getting ready to head out",
@@ -2762,17 +2869,22 @@
         "arrivedSub": "Share your QR or PIN when they arrive",
         "inspecting": "Checking the vehicle",
         "inspecting_towing": "Loading the vehicle",
+        "inspecting_locksmith": "Verifying the vehicle",
         "inspectingNow": "Scanning and photographing the vehicle",
         "inspectingNow_towing": "Securing it on the tow truck",
+        "inspectingNow_locksmith": "Confirming the vehicle and that it is yours",
         "inspectingDone": "Vehicle checked",
         "inspectingDone_towing": "Vehicle loaded",
+        "inspectingDone_locksmith": "Vehicle verified",
         "inspectingLater": "Comes after check-in",
         "fixing": "Fixing the issue",
         "fixing_towing": "Towing to the destination",
+        "fixing_locksmith": "Getting you back in",
         "fixingNow": "Working on it now",
         "fixingNow_towing": "On the road to the destination",
         "fixingDone": "Work done",
         "fixingDone_towing": "Vehicle delivered",
+        "fixingDone_locksmith": "You're back in",
         "fixingLater": "Comes after the check",
         "fixingLater_towing": "Comes after loading",
         "closing": "Service closed",
@@ -6380,18 +6492,117 @@
     "progress": {
       "title": "Finish your setup",
       "steps": "{{done}} of {{total}} steps done",
-      "sub": "Set up your business so you can quote locksmith requests as soon as they open.",
+      "sub": "You can already look at requests; to quote you need it complete.",
       "cta": "Continue setup"
     },
     "requests": {
       "title": "New requests",
-      "empty": "Requests are coming soon",
-      "emptySub": "Locksmith requests will show up here. Finish your setup so you are ready to quote the moment they open."
+      "empty": "No open requests right now",
+      "emptySub": "New locksmith requests near you show up here as soon as they are posted.",
+      "emptyOffline": "You are offline, so new requests do not reach you. Go online to start receiving them.",
+      "waitingCaption_one": "{{count}} request is open near you",
+      "waitingCaption_other": "{{count}} requests are open near you",
+      "seeAll": "See all requests",
+      "loadFailed": "We could not load the requests.",
+      "retry": "Tap to retry."
     },
     "tab": {
       "badge": "LOCKSMITH REQUESTS",
       "title": "Your next job",
-      "subtitle": "Open locksmith requests you can quote."
+      "subtitle": "Open locksmith requests you can quote.",
+      "searchPlaceholder": "Search by vehicle or area",
+      "sortTitle": "Order",
+      "sort": {
+        "newest": "Newest first",
+        "closest": "Closest first"
+      }
+    },
+    "list": {
+      "kind": "Locksmith",
+      "own": "Your request",
+      "empty": "No open requests right now",
+      "emptySub": "New locksmith requests near you show up here as soon as they are posted.",
+      "loadFailed": "We could not load the requests.",
+      "retry": "Tap to retry.",
+      "unknownVehicle": "Vehicle not given",
+      "situation": "SITUATION",
+      "lifeRisk": "Someone may be inside",
+      "vehicle": "VEHICLE",
+      "pickup": "WHERE",
+      "away": "{{distance}} away",
+      "skip": "Not interested"
+    },
+    "viewSetup": "View setup",
+    "summaryRequests_one": "{{count}} new request",
+    "summaryRequests_other": "{{count}} new requests",
+    "summaryQuotes_one": "{{count}} quote sent",
+    "summaryQuotes_other": "{{count}} quotes sent",
+    "summaryJobs_one": "{{count}} active job",
+    "summaryJobs_other": "{{count}} active jobs",
+    "goOnline": {
+      "offlineTitle": "You're offline",
+      "busyTitle": "You're busy",
+      "message": "You won't get new locksmith requests. Go online to start working.",
+      "action": "Go online"
+    },
+    "availabilityTitle": "Locksmith availability",
+    "availability": {
+      "available": "Available",
+      "busy": "Busy",
+      "offline": "Offline",
+      "hint": "Only while you are Available do you get new locksmith requests. It is separate from any technician or tow availability.",
+      "errorTitle": "We could not change it",
+      "errorRole": "Your account does not have the locksmith role active yet. Finish the setup and try again.",
+      "errorSuspended": "Your account is suspended, so it cannot be set to Available.",
+      "errorFailed": "Something went wrong. Please try again."
+    },
+    "nudge": {
+      "offlineLabel": "OFFLINE",
+      "goAvailable": "Go available to start receiving locksmith requests.",
+      "goAvailableCta": "Go available",
+      "liveLabel": "LIVE",
+      "lookout": "On the lookout for locksmith requests near you.",
+      "requests_one": "{{count}} locksmith request is open near you.",
+      "requests_other": "{{count}} locksmith requests are open near you."
+    },
+    "stats": {
+      "done": "Completed"
+    },
+    "coverage": {
+      "title": "Your coverage",
+      "base": "OPERATING BASE",
+      "reach": "REACH",
+      "radius": "Requests within {{miles}} miles of where you are",
+      "noBase": "Add your operating base so requests near it find you.",
+      "edit": "Edit base",
+      "add": "Add base"
+    },
+    "coach": {
+      "title": "Tips for more jobs",
+      "available": {
+        "title": "Stay Available when you can roll",
+        "body": "New locksmith requests only reach you while you are Available."
+      },
+      "read": {
+        "title": "Read the whole request before quoting",
+        "body": "The situation and the vehicle are on every card. A red flag means someone may be inside: quote the real job."
+      },
+      "proof": {
+        "title": "Check ownership before opening",
+        "body": "Ask for the registration or an ID that matches the vehicle. It protects you and the owner."
+      },
+      "documents": {
+        "title": "Keep your papers up to date",
+        "body": "An expired insurance stops you from quoting. We warn you before it lapses."
+      },
+      "base": {
+        "title": "Keep your base current",
+        "body": "If you move, update it so requests match where you really are."
+      }
+    },
+    "recent": {
+      "title": "Recent jobs",
+      "seeAll": "See all"
     }
   },
   "towingDashboard": {

@@ -11,11 +11,13 @@ import { TYPE } from '@/lib/ui/type';
  * "Your quote" on a towing request: the total price and when the provider can arrive. The send button opens the usual confirmation; what
  * goes out is decided by the screen. A provider's own request (they are an owner too) cannot be quoted, so it shows a note instead.
  */
-export function TowingQuoteForm({ price, onPrice, eta, onEta, canSend, busy, onSend, onDecline, declining, own }: {
+export function TowingQuoteForm({ price, onPrice, eta, onEta, etaChoices = ETA_CHOICES, canSend, busy, onSend, onDecline, declining, own }: {
     price: string;
     onPrice: (value: string) => void;
     eta: number | null;
     onEta: (minutes: number) => void;
+    /** The arrival times offered: the tow provider's by default, the locksmith's shorter ones when it is a locksmith. */
+    etaChoices?: readonly number[];
     canSend: boolean;
     busy: boolean;
     onSend: () => void;
@@ -60,7 +62,7 @@ export function TowingQuoteForm({ price, onPrice, eta, onEta, canSend, busy, onS
                 <View style={{ gap: 8 }}>
                     <Text className="font-outfit-semibold tracking-widest" style={{ fontSize: 12, color: '#6B7490' }}>{t('towingDashboard.requests.quote.etaLabel')}</Text>
                     <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-                        {ETA_CHOICES.map((minutes) => (
+                        {etaChoices.map((minutes) => (
                             <Chip key={minutes} on={eta === minutes} onPress={() => onEta(minutes)}>{etaLabel(minutes)}</Chip>
                         ))}
                     </View>

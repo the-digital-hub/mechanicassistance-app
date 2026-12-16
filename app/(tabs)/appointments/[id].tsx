@@ -162,7 +162,10 @@ export default function AppointmentDetailScreen() {
     // A tow says tow provider and tow truck wherever the screen would say technician: its texts ask for the `_towing` variant of a key.
     // Either field says it: the row can carry `towing` in its `type` while `assistanceType` says something else (and the other way round).
     const isTowing = isTowingRequest(appointment);
-    const t = React.useMemo<typeof baseT>(() => (isTowing ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { ...options, context: 'towing' } as never)) as unknown as typeof baseT) : baseT), [baseT, isTowing]);
+    // A locksmith job says locksmith in the same places (`_locksmith` variants of the keys).
+    const isLocksmithJob = !isTowing && isLocksmithRequest(appointment);
+    const textContext = isTowing ? 'towing' : isLocksmithJob ? 'locksmith' : null;
+    const t = React.useMemo<typeof baseT>(() => (textContext ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { ...options, context: textContext } as never)) as unknown as typeof baseT) : baseT), [baseT, textContext]);
 
     const { user } = useUser();
     // The owner's view or the provider's. A tow provider runs the app in a local tow mode while the account role can still be the owner's, so
@@ -1060,7 +1063,7 @@ export default function AppointmentDetailScreen() {
     };
 
     return (
-        <TowProvider tow={isTowing}>
+        <TowProvider tow={isTowing} locksmith={isLocksmithJob}>
         <View
             className="flex-1"
             style={{ backgroundColor: MECH.page }}

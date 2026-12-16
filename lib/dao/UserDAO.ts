@@ -383,9 +383,9 @@ export class UserDAO implements IUserDAO {
     async setPresence(
         id: string,
         status: MechanicStatus,
-        role?: 'mechanic' | 'towing_manager',
+        role?: 'mechanic' | 'towing_manager' | 'locksmith_manager',
     ): Promise<{ status: MechanicStatus; isOnline: boolean }> {
-        // `role` is sent only for the tow provider: without it the call is exactly the technician's, so the existing app does not change.
+        // `role` is sent only for the tow and locksmith providers: without it the call is exactly the technician's, so the existing app does not change.
         return apiClient.patch(`/api/users/${id}/presence`, role ? { status, role } : { status });
     }
 

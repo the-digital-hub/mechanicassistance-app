@@ -33,6 +33,7 @@ import { MechanicStatusSheet } from '@/components/profile/MechanicStatusSheet';
 import { mechanicStatusChip, mechanicStatusColor } from '@/lib/mechanicStatusUi';
 import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
 import { TOWING_OPERATION_ON } from '@/lib/towing/operation';
+import { useLocksmithAvailability } from '@/lib/locksmith/useLocksmithAvailability';
 import { useTowingAvailability } from '@/lib/towing/useTowingAvailability';
 import { appAlert } from '@/lib/ui/appAlert';
 
@@ -59,10 +60,11 @@ function BrandMark() {
   );
 }
 
-/** Top left of the root screens: the technician's availability badge, the owner's isologo. A back arrow replaces either. */
+/** Top left of the root screens: the technician's, tow provider's or locksmith's availability badge, the owner's isologo. A back arrow replaces either. */
 function MechanicStatusHeaderLeft() {
   const { user } = useUser();
   if (isTowProvider(user) && TOWING_OPERATION_ON) return <TowStatusBadge />;
+  if (isLocksmithProvider(user)) return <LocksmithStatusBadge />;
   return user?.role === "mechanic" && !isTowProvider(user) && !isLocksmithProvider(user) ? <MechanicStatusBadge /> : <BrandMark />;
 }
 
@@ -94,6 +96,53 @@ function TowStatusBadge() {
         className="flex-row items-center gap-2 px-3 py-1.5 rounded-full"
         accessibilityRole="button"
         testID="tow-status-badge"
+      >
+        <Circle size={8} color={styles.dotColor} fill={styles.dotColor} />
+        <Text style={{ color: styles.textColor, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="font-outfit-semibold text-[13px]">
+          {t(`profile.availability.${status}`)}
+        </Text>
+      </TouchableOpacity>
+
+      <MechanicStatusSheet
+        visible={showModal}
+        title={t('profile.modals.changeStatus')}
+        current={status}
+        options={options}
+        onPick={(id) => { void pick(id); }}
+        onClose={() => setShowModal(false)}
+      />
+    </>
+  );
+}
+
+/** The locksmith provider's availability chip, the tow provider's own: the same look and sheet, but it changes the locksmith availability (MA-726). */
+function LocksmithStatusBadge() {
+  const { t } = useTranslation();
+  const { status, change } = useLocksmithAvailability();
+  const [showModal, setShowModal] = useState(false);
+  const styles = mechanicStatusChip(status);
+  const options: Array<{ id: 'available' | 'busy' | 'offline'; label: string; description: string }> = [
+    { id: 'available', label: t('profile.availability.available'), description: t('profile.availability.availableDesc') },
+    { id: 'busy', label: t('profile.availability.busy'), description: t('profile.availability.busyDesc') },
+    { id: 'offline', label: t('profile.availability.offline'), description: t('profile.availability.offlineDesc') },
+  ];
+
+  async function pick(id: 'available' | 'busy' | 'offline') {
+    const failure = await change(id);
+    if (failure) {
+      const key = failure === 'role' ? 'errorRole' : failure === 'suspended' ? 'errorSuspended' : 'errorFailed';
+      appAlert(t('locksmithDashboard.availability.errorTitle'), t(`locksmithDashboard.availability.${key}`));
+    }
+  }
+
+  return (
+    <>
+      <TouchableOpacity
+        onPress={() => setShowModal(true)}
+        style={{ marginLeft: 16, flexShrink: 1, backgroundColor: styles.bgColor, borderWidth: 1, borderColor: '#E5E7EB' }}
+        className="flex-row items-center gap-2 px-3 py-1.5 rounded-full"
+        accessibilityRole="button"
+        testID="locksmith-status-badge"
       >
         <Circle size={8} color={styles.dotColor} fill={styles.dotColor} />
         <Text style={{ color: styles.textColor, flexShrink: 1 }} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} className="font-outfit-semibold text-[13px]">

@@ -455,6 +455,8 @@ export interface UserData {
     mechanicStatus?: MechanicStatus;
     /** The tow provider's availability, apart from the technician's (MA-719). */
     towingStatus?: MechanicStatus;
+    /** The locksmith provider's availability, apart from the technician's and the tow provider's (MA-726). */
+    locksmithStatus?: MechanicStatus;
     addresses?: Address[];
     vehicles?: Vehicle[];
     mechanicDetails?: MechanicDetail;

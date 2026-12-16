@@ -45,6 +45,9 @@ describe('buildServiceReport for a tow', () => {
     it('lists no scanner codes and no maintenance checklist', () => {
         expect(lines({ ...(appointment as object), type: 'towing', assistanceType: 'towing' })).toEqual([]);
     });
+    it('lists no scanner codes and no maintenance checklist for a locksmith', () => {
+        expect(lines({ ...(appointment as object), type: 'locksmith', assistanceType: 'locksmith' })).toEqual([]);
+    });
     it('keeps them for a repair', () => {
         expect(lines({ ...(appointment as object), type: 'immediate', assistanceType: 'immediate' }).length).toBeGreaterThan(0);
     });

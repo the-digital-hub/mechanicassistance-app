@@ -40,3 +40,11 @@ describe('buildFinalReport for a tow', () => {
     });
 });
 
+describe('buildFinalReport for a locksmith', () => {
+    const lock = buildFinalReport({ appointment: { ...appointment, assistanceType: 'locksmith' }, visit, clientName: 'Diego M.', t, lang: 'en' });
+
+    it('leaves out the scanner diagnosis and the maintenance checklist, and keeps the rest', () => {
+        expect(lock.sections.map((s) => s.key)).toEqual(['service', 'vehicle', 'timeline', 'work', 'payment']);
+    });
+});
+

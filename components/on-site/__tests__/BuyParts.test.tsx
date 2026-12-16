@@ -214,6 +214,23 @@ describe('ScreenResolveIncident timer', () => {
     });
 });
 
+describe('the written record of the work of a locksmith', () => {
+    const props = { issue: 'Keys locked inside', workNotes: '', onWorkNotesChange: jest.fn(), onResolved: jest.fn(), onNotResolved: jest.fn(), part: 'proof' as const, onWorkDone: jest.fn(), onProofDone: jest.fn(), workStartedAt: null };
+    // The written record is on the proof step of the checkout.
+    it('suggests titles that fit a lock job, never brakes or an oil change', () => {
+        const tree = render(<ScreenResolveIncident {...props} locksmith />);
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.chipSituation')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.chipKeys')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.resolve.chipBrakes')).toBeNull();
+        expect(tree.queryByText('appointments.onSite.resolve.chipOil')).toBeNull();
+    });
+    it('keeps the repair\'s own suggestions for a technician', () => {
+        const tree = render(<ScreenResolveIncident {...props} issue="Squeaking brakes" />);
+        expect(tree.getByText('appointments.onSite.resolve.chipBrakes')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.locksmith.resolve.chipSituation')).toBeNull();
+    });
+});
+
 describe('workNoteSuggestions', () => {
     it('suggests the kind of work the job names, plus the parts bought, and Diagnosis when nothing is recognised', () => {
         expect(workNoteSuggestions('Squeaking brakes', ['Front brake pads']).map((s) => s.key)).toEqual(['chipBrakes', 'Front brake pads']);

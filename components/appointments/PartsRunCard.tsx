@@ -41,7 +41,8 @@ export function PartsRunCard({ appointmentId, enabled, mechanicName, live: liveO
         return () => clearInterval(timer);
     }, [live, out, load]);
 
-    if (!out || !request) return null;
+    // Extras (a locksmith's new keys…) have no store: there is no run to follow.
+    if (!out || !request || !request.store) return null;
     const { store } = request;
     return (
         <View testID="parts-run-card" style={{ borderRadius: 16, backgroundColor: '#fff', padding: 16, gap: 10, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>

@@ -9,12 +9,14 @@ import { OnSiteCaptureProvider } from '@/components/on-site/MediaSlot';
 import { ScreenDiagnosticsVin } from '@/components/on-site/screens-vin';
 import { getVinCapture, saveVinCapture, type VinCapture } from '@/lib/onsite/vin';
 import { isTowingRequest } from '@/lib/towing/offers';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
 import { reportedIssue, ScreenArrived, ScreenCheckIn, ScreenCheckinDone, ScreenCheckoutStart, ScreenDiagnosticsObd, ScreenDiagnosticsPhotos, ScreenFeasibility, ScreenRetry } from '@/components/on-site/screens-checkin';
 import { DoneVariant, ScreenCloseService } from '@/components/on-site/screens-checkout';
 import { ScreenCloseout } from '@/components/on-site/screens-closeout';
 import { ScreenTowRoute } from '@/components/on-site/screens-towing';
 import { tripMapData } from '@/lib/towing/tripMap';
 import { towingTrip } from '@/lib/towing/trip';
+import { ScreenLocksmithExtras } from '@/components/on-site/screens-locksmith';
 import { PartsOrder, PartsSummary, RedirectReason, ScreenBuyParts, ScreenPartsRun, ScreenEvaluateOptions, ScreenFinalCheck, ScreenResolveIncident } from '@/components/on-site/screens-execution';
 import { FlowHeader, OS, Phase, PhaseContext, Spinner } from '@/components/on-site/ui';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
@@ -63,10 +65,10 @@ const BACK_OF: Partial<Record<Screen, Screen>> = {
 };
 
 /** Screen to reopen a saved visit on. */
-function resumeScreen(visit: OnSiteVisit, isTow = false): Screen {
+function resumeScreen(visit: OnSiteVisit, isTow = false, noObd = isTow): Screen {
     if (visit.closedAt) return 'done';
     // "Validating" is a transient check; rerun it from the last capture step (OBD). A tow has no scanner step: that is the photos.
-    if (visit.step === 'validating' || (isTow && visit.step === 'diagnostics-obd')) return isTow ? 'diagnostics-photos' : 'diagnostics-obd';
+    if (visit.step === 'validating' || (noObd && visit.step === 'diagnostics-obd')) return noObd ? 'diagnostics-photos' : 'diagnostics-obd';
     // The "issue details" screen is gone: a visit still at that step starts at the VIN.
     if (visit.step === 'incident') return 'diagnostics-vin';
     // The exit-capture step is gone (its photos are taken on the Resolve screen): a visit left there goes on to close.
@@ -84,6 +86,10 @@ export default function OnSiteFlowScreen() {
     // A tow is not read with a scanner: its check-in goes from the photos straight on, with no OBD step, no scanner row in the summary and no
     // reminder to upload a report. Every other kind of job keeps the flow as it was.
     const isTow = isTowingRequest(appointment);
+    // A locksmith may not have got into the vehicle: the licence plate is the one photo it asks for, not the dashboard.
+    const isLocksmith = !isTow && isLocksmithRequest(appointment);
+    // Neither is read with a scanner: no OBD step, no scanner row in the summary and no reminder to upload a report.
+    const noObd = isTow || isLocksmith;
 
     const [loading, setLoading] = React.useState(true);
     const [visit, setVisit] = React.useState<OnSiteVisit | null>(null);
@@ -163,7 +169,7 @@ export default function OnSiteFlowScreen() {
             .then((v) => {
                 if (cancelled || !v) return;
                 setVisit(v);
-                setScreen(resumeScreen(v, isTow));
+                setScreen(resumeScreen(v, isTow, noObd));
                 if (v.outcome === 'redirected') setDoneVariant('redirected');
             })
             .catch(() => appAlert(t('appointments.onSite.common.error')))
@@ -265,7 +271,8 @@ export default function OnSiteFlowScreen() {
                     go('feasibility');
                     return;
                 }
-                appAlert(t('appointments.onSite.validating.missing'));
+                // The photos the backend still wants: a locksmith is only asked for the plate.
+                appAlert(t(isLocksmith ? 'appointments.onSite.validating.missingPlate' : 'appointments.onSite.validating.missing'));
                 go('diagnostics-photos');
             })
             .finally(() => { submittingDiagnostic.current = false; });
@@ -310,8 +317,9 @@ export default function OnSiteFlowScreen() {
             : screen === 'close'
                 // A resolved repair came through the final check; a redirected one, from the resolve screen.
                 ? () => go(doneVariant === 'completed' ? 'proof' : 'resolve')
-                : screen === 'feasibility' && isTow ? () => go('diagnostics-photos')
+                : screen === 'feasibility' && noObd ? () => go('diagnostics-photos')
                 : screen === 'resolve-outcome' && isTow ? () => go('tow-route')
+                : screen === 'resolve-outcome' && isLocksmith ? () => go('resolve')
                 : BACK_OF[screen] ? () => go(BACK_OF[screen]!) : undefined;
     const checklist = visit?.maintenanceChecklist ?? {};
     const saveChecklist = (c: Record<string, boolean>) => save({ maintenanceChecklist: c });
@@ -334,13 +342,13 @@ export default function OnSiteFlowScreen() {
                 />
             );
             break;
-        case 'diagnostics-photos': body = <ScreenDiagnosticsPhotos onNext={(skipped) => { photosSkipped.current = skipped; if (isTow) submitDiagnostic(); else go('diagnostics-obd'); }} />; break;
+        case 'diagnostics-photos': body = <ScreenDiagnosticsPhotos dashboardRequired={!isLocksmith} onNext={(skipped) => { photosSkipped.current = skipped; if (noObd) submitDiagnostic(); else go('diagnostics-obd'); }} />; break;
         case 'diagnostics-obd':
             body = <ScreenDiagnosticsObd appointmentId={id} visit={visit} onVisit={setVisit} enteredVin={vinCapture?.vin} onNext={submitDiagnostic} />;
             break;
         case 'checkin-done':
             // The close of the check-in: what it covered, and the way into the assistance.
-            body = partsOrder ? <ScreenPartsRun order={partsOrder} onChangeStore={(store) => setPartsOrder({ ...partsOrder, store })} onBack={() => go('resolve')} onDepart={() => tellOwner('depart')} onReturned={() => tellOwner('returned')} /> : <ScreenCheckinDone visit={visit} noScanner={isTow} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} onStart={() => go('resolve')} />;
+            body = partsOrder ? <ScreenPartsRun order={partsOrder} onChangeStore={(store) => setPartsOrder({ ...partsOrder, store })} onBack={() => go('resolve')} onDepart={() => tellOwner('depart')} onReturned={() => tellOwner('returned')} /> : <ScreenCheckinDone visit={visit} noScanner={noObd} noDashboard={isLocksmith} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} onStart={() => go('resolve')} />;
             break;
         case 'feasibility':
             body = (
@@ -351,10 +359,16 @@ export default function OnSiteFlowScreen() {
                     onNeedParts={() => chooseFeasibility('parts', 'buy-parts')}
                     onNo={() => chooseFeasibility('no', 'options-checkin')}
                     tow={isTow}
+                    locksmith={isLocksmith}
                 />
             );
             break;
-        case 'buy-parts': body = <ScreenBuyParts appointmentId={id} obdFilled={obdFilled} vehicle={appointment.car ?? null} vin={requestVin} saved={requestVehicle} jobLocation={jobLocation} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} />; break;
+        case 'buy-parts':
+            // A locksmith buys no parts: this stop is where it lists the items it adds, for the owner to approve.
+            body = isLocksmith
+                ? <ScreenLocksmithExtras appointmentId={id} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} onSkip={() => chooseFeasibility('yes', 'checkin-done')} />
+                : <ScreenBuyParts appointmentId={id} obdFilled={obdFilled} vehicle={appointment.car ?? null} vin={requestVin} saved={requestVehicle} jobLocation={jobLocation} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} />;
+            break;
         case 'options-checkin':
             body = <ScreenEvaluateOptions context="checkin" onSelect={redirect} checklist={checklist} onChecklistChange={saveChecklist} step={optionsStep} onStepChange={setOptionsStep} />;
             break;
@@ -368,8 +382,10 @@ export default function OnSiteFlowScreen() {
                     onWorkNotesChange={(workNotes) => save({ workNotes })}
                     part="work"
                     tow={isTow}
-                    // A tow has no maintenance checklist: delivering it goes straight to how it went.
+                    locksmith={isLocksmith}
+                    // A tow and a locksmith job have no maintenance checklist: finishing the work goes straight to how it went.
                     onWorkDone={() => {
+                        if (isLocksmith) { go('resolve-outcome'); return; }
                         if (!isTow) { go('final-check'); return; }
                         // Hooked up and heading out: the time is kept so the road clock counts from it, and the owner's live map already follows the truck.
                         const at = new Date().toISOString();
@@ -402,7 +418,7 @@ export default function OnSiteFlowScreen() {
             body = <ScreenFinalCheck checklist={checklist} onChecklistChange={saveChecklist} onDone={() => setScreen('resolve-outcome')} />;
             break;
         case 'checkout-start':
-            body = <ScreenCheckoutStart noChecklist={isTow} issue={reportedIssue(appointment)} parts={partsOrder ? { count: partsOrder.parts.length, total: partsOrder.partsTotal } : null} workStartedAt={visit?.workStartedAt ?? null} checklist={checklist} onStart={() => setScreen('proof')} />;
+            body = <ScreenCheckoutStart noChecklist={isTow || isLocksmith} issue={reportedIssue(appointment)} parts={partsOrder ? { count: partsOrder.parts.length, total: partsOrder.partsTotal } : null} workStartedAt={visit?.workStartedAt ?? null} checklist={checklist} onStart={() => setScreen('proof')} />;
             break;
         case 'resolve-outcome':
         case 'proof':
@@ -415,6 +431,7 @@ export default function OnSiteFlowScreen() {
                     onWorkNotesChange={(workNotes) => save({ workNotes })}
                     part={screen === 'proof' ? 'proof' : 'outcome'}
                     tow={isTow}
+                    locksmith={isLocksmith}
                     onWorkDone={() => undefined}
                     onProofDone={() => go('close')}
                     onResolved={() => setScreen('checkout-start')}
@@ -431,6 +448,7 @@ export default function OnSiteFlowScreen() {
                     variant={doneVariant}
                     partsCost={partsOrder?.partsTotal ?? 0}
                     partsList={partsOrder?.parts}
+                    locksmith={isLocksmith}
                     redirectReason={redirectReason}
                     serviceAmount={visit?.serviceAmount ?? null}
                     checkedInAt={visit?.checkedInAt ?? null}
@@ -446,7 +464,7 @@ export default function OnSiteFlowScreen() {
             body = visit ? (
                 <ScreenCloseout
                     visit={visit}
-                    noObd={isTow}
+                    noObd={noObd}
                     requestCode={refLabel(appointment.refCode, appointment.id)}
                     onVisit={setVisit}
                     onBackToDashboard={() => {

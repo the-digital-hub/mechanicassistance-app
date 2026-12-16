@@ -56,4 +56,12 @@ describe('towValue', () => {
         expect(towValue({ baseAmount: '150.00', fees: '' })).toBe(150);
         expect(towValue({ baseAmount: '', fees: '25.00' })).toBeNull();
     });
+
+    it('is what is left of the total after the taxes when the breakdown has no provider price, so the line is never empty', () => {
+        expect(towValue({ baseAmount: '', fees: '', amount: '150.34', taxes: '9.84' })).toBe(140.5);
+        expect(towValue({ baseAmount: undefined as unknown as string, fees: '', amount: '150.34', taxes: '9.84' })).toBe(140.5);
+        expect(towValue({ baseAmount: '', fees: '', amount: '100.00', taxes: '' })).toBe(100);
+        // The price, when there is one, still wins.
+        expect(towValue({ baseAmount: '120.00', fees: '20.50', amount: '150.34', taxes: '9.84' })).toBe(140.5);
+    });
 });

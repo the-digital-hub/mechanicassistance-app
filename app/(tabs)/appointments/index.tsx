@@ -12,6 +12,7 @@ import { useHiddenAppointments } from '@/hooks/useHiddenAppointments';
 import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import { quotesWaiting } from '@/lib/scheduled/quotes';
 import { towQuotesSent } from '@/lib/towing/myQuote';
+import { useLocksmithFeed } from '@/lib/locksmith/useLocksmithFeed';
 import { useTowingFeed } from '@/lib/towing/useTowingFeed';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
 import { ScrollPressGuardContext, useScrollPressGuard } from '@/hooks/useScrollPressGuard';
@@ -25,7 +26,7 @@ import { TYPE } from '@/lib/ui/type';
 import { appAlert } from '@/lib/ui/appAlert';
 import { ApiError } from '@/lib/api/types';
 import { cancelAction } from '@/lib/appointments/cancelPolicy';
-import { isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
+import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
 
 /** How many appointments a page of the list holds. */
 const PAGE_SIZE = 15;
@@ -41,7 +42,8 @@ export default function AppointmentsScreen() {
     const { lastMessage } = useSocket();
     // A technician's quotes waiting for the customer: counted in the summary shown when nothing is coming up.
     const towQuotes = useTowingFeed(isTowProvider(user));
-    const quotesFeed = useMarketplaceFeed(user?.role === 'mechanic' && !isTowProvider(user), lastMessage, user?.id);
+    const locksmithQuotes = useLocksmithFeed(isLocksmithProvider(user));
+    const quotesFeed = useMarketplaceFeed(user?.role === 'mechanic' && !isTowProvider(user) && !isLocksmithProvider(user), lastMessage, user?.id);
 
     // Offers are not a tab: they are pinned on top of Upcoming. The tabs are what is coming and what is over.
     const [selectedTab, setSelectedTab] = useState<'upcoming' | 'past'>('upcoming');
@@ -239,7 +241,7 @@ export default function AppointmentsScreen() {
                         isTow={isTowProvider(user)}
                         completed={pastCount - cancelledCount}
                         cancelled={cancelledCount}
-                        quotes={isTowProvider(user) ? towQuotesSent(towQuotes.items).length : quotesWaiting(quotesFeed.items).length}
+                        quotes={isTowProvider(user) ? towQuotesSent(towQuotes.items).length : isLocksmithProvider(user) ? towQuotesSent(locksmithQuotes.items).length : quotesWaiting(quotesFeed.items).length}
                         onOpenPast={() => setSelectedTab('past')}
                         onOpenQuotes={() => router.push({ pathname: '/(tabs)/assist', params: { filter: 'quotes' } } as never)}
                     />
