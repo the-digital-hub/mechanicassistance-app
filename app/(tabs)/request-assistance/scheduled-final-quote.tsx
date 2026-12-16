@@ -13,6 +13,7 @@ import type { FinalQuoteView } from '@/lib/dao/interfaces';
 import { apiErrorCode, RETURN_TO_BACK } from '@/lib/payments/cardRequired';
 import { money, quoteErrorAction, quoteIsOpen } from '@/lib/scheduled/offers';
 import { appAlert } from '@/lib/ui/appAlert';
+import { serviceAmountOf } from '@/lib/customer-total';
 
 export default function ScheduledFinalQuoteScreen() {
     const { t } = useTranslation();
@@ -169,8 +170,7 @@ export default function ScheduledFinalQuoteScreen() {
                 ) : null}
                 {customerTotal ? (
                     <View style={{ ...CARD_STYLE, padding: 16, gap: 10 }}>
-                        <Line label={t('scheduledOffers.service')} value={money(customerTotal.baseAmount)} />
-                        <Line label={t('scheduledOffers.fees')} value={money(customerTotal.fees)} />
+                        <Line label={t('scheduledOffers.service')} value={money(serviceAmountOf(customerTotal))} />
                         {parseFloat(customerTotal.taxes) > 0 ? <Line label={t('scheduledOffers.taxes')} value={money(customerTotal.taxes)} /> : null}
                         <View style={{ height: 1, backgroundColor: SC.borderSoft }} />
                         <Line label={t('scheduledOffers.total')} value={money(customerTotal.amount)} bold />
