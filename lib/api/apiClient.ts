@@ -148,6 +148,14 @@ export function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Pr
     });
 }
 
+/**
+ * Trades the refresh token for a new pair, so the access token carries the permissions the account has NOW (they travel in the token).
+ * For a 403 that a role or permission change on the server may have fixed. True when a new pair is stored.
+ */
+export function refreshSession(): Promise<boolean> {
+    return ensureFreshSession();
+}
+
 /** True if a usable access token is now stored. */
 async function ensureFreshSession(): Promise<boolean> {
     if (refreshInFlight) return refreshInFlight;

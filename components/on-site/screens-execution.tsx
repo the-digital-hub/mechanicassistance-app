@@ -1253,7 +1253,8 @@ export function ScreenResolveIncident({
     const k = 'appointments.onSite.resolve';
     // The wording a tow changes; everything else keeps the repair texts.
     const TOW_KEYS = ['eyebrow', 'stepWorkTitle', 'stepWorkSub', 'issueLabel', 'working', 'timerLabel', 'done', 'doneNext', 'stepProofTitle', 'stepProofSub', 'workTitle', 'outcomeEyebrow', 'outcomeTitle', 'resolvedTitle', 'resolvedSub', 'notResolvedTitle', 'notResolvedSub'];
-    const tk = (key: string) => t(tow && TOW_KEYS.includes(key) ? `appointments.onSite.tow.resolve.${key}` : `${k}.${key}`);
+    // A locksmith job reads as opening or changing the lock, not as a repair: its own set, over the same keys a tow changes.
+    const tk = (key: string) => t(tow && TOW_KEYS.includes(key) ? `appointments.onSite.tow.resolve.${key}` : locksmith && TOW_KEYS.includes(key) ? `appointments.onSite.locksmith.resolve.${key}` : `${k}.${key}`);
     const [outcome, setOutcome] = React.useState<'resolved' | 'not' | null>(null);
     // When the screen opens with no start time yet, the repair starts now on this phone. The server stamps its own clock a moment later: it
     // is not used for the running timer, or the count would jump by however much the two clocks differ. A screen reopened on a repair that

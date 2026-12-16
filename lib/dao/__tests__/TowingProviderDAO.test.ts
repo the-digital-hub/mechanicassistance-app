@@ -6,12 +6,14 @@ const mockKyc = jest.fn();
 const mockLegal = jest.fn();
 const mockConnect = jest.fn();
 
-jest.mock('../../api/apiClient', () => ({ apiClient: { get: (...a: unknown[]) => mockGet(...a), post: (...a: unknown[]) => mockPost(...a), patch: (...a: unknown[]) => mockPatch(...a) } }));
+const mockRefresh = jest.fn();
+jest.mock('../../api/apiClient', () => ({ refreshSession: (...a: unknown[]) => mockRefresh(...a), apiClient: { get: (...a: unknown[]) => mockGet(...a), post: (...a: unknown[]) => mockPost(...a), patch: (...a: unknown[]) => mockPatch(...a) } }));
 jest.mock('../../auth/session', () => ({ saveTokens: (...a: unknown[]) => mockSaveTokens(...a) }));
 jest.mock('../VerificationDAO', () => ({ verificationDAO: { getStatus: () => mockKyc() } }));
 jest.mock('../LegalDAO', () => ({ legalDAO: { policies: () => mockLegal() } }));
 jest.mock('../ConnectDAO', () => ({ connectDAO: { status: () => mockConnect() } }));
 
+import { ApiError } from '../../api/types';
 import { TowingProviderDAO, locksmithProviderDAO } from '../TowingProviderDAO';
 
 const dao = new TowingProviderDAO();
@@ -78,6 +80,35 @@ describe('writes', () => {
         const [path, body] = mockPost.mock.calls[0];
         expect(path).toBe('/api/insurance-policies');
         expect(body).not.toHaveProperty('insuranceVerified');
+    });
+
+    describe('saveInsurance with a token from before the permission (MA-729)', () => {
+        const policy = { insuredName: 'Lock Co', carrierName: 'Acme', policyNumber: 'P-1', effectiveDate: '2026-01-01', expirationDate: '2027-01-01' };
+
+        it('renews the session on a 403 and tries once more', async () => {
+            mockPost.mockRejectedValueOnce(new ApiError(403, 'Forbidden', null)).mockResolvedValueOnce({ id: 'i1' });
+            mockRefresh.mockResolvedValue(true);
+            await expect(dao.saveInsurance(policy)).resolves.toEqual({ id: 'i1' });
+            expect(mockRefresh).toHaveBeenCalledTimes(1);
+            expect(mockPost).toHaveBeenCalledTimes(2);
+        });
+
+        it('gives the 403 back when the renewal is not possible, and when the second try is refused too', async () => {
+            mockPost.mockRejectedValue(new ApiError(403, 'Forbidden', null));
+            mockRefresh.mockResolvedValueOnce(false);
+            await expect(dao.saveInsurance(policy)).rejects.toMatchObject({ statusCode: 403 });
+            expect(mockPost).toHaveBeenCalledTimes(1);
+            mockPost.mockClear();
+            mockRefresh.mockResolvedValueOnce(true);
+            await expect(dao.saveInsurance(policy)).rejects.toMatchObject({ statusCode: 403 });
+            expect(mockPost).toHaveBeenCalledTimes(2);
+        });
+
+        it('does not renew anything for another error', async () => {
+            mockPost.mockRejectedValue(new ApiError(422, 'Invalid', null));
+            await expect(dao.saveInsurance(policy)).rejects.toMatchObject({ statusCode: 422 });
+            expect(mockRefresh).not.toHaveBeenCalled();
+        });
     });
 
     it('sends the enrollment to review through the organization', async () => {

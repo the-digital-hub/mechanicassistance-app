@@ -231,6 +231,29 @@ describe('the written record of the work of a locksmith', () => {
     });
 });
 
+describe('the work screen of a locksmith job', () => {
+    const props = { issue: 'Keys locked inside', workNotes: '', onWorkNotesChange: jest.fn(), onResolved: jest.fn(), onNotResolved: jest.fn(), part: 'work' as const, onWorkDone: jest.fn(), onProofDone: jest.fn(), workStartedAt: null };
+    it('talks about the lock, not about a repair', () => {
+        const tree = render(<ScreenResolveIncident {...props} locksmith />);
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.stepWorkTitle')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.eyebrow')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.issueLabel')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.done')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.resolve.stepWorkTitle')).toBeNull();
+        expect(tree.queryByText('appointments.onSite.resolve.eyebrow')).toBeNull();
+    });
+    it('asks how the job went in its own words', () => {
+        const tree = render(<ScreenResolveIncident {...props} locksmith part="outcome" />);
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.outcomeTitle')).toBeTruthy();
+        expect(tree.getByText('appointments.onSite.locksmith.resolve.resolvedTitle')).toBeTruthy();
+        expect(tree.queryByText('appointments.onSite.resolve.resolvedTitle')).toBeNull();
+    });
+    it('keeps the repair wording for a technician, and the tow wording for a tow', () => {
+        expect(render(<ScreenResolveIncident {...props} />).getByText('appointments.onSite.resolve.stepWorkTitle')).toBeTruthy();
+        expect(render(<ScreenResolveIncident {...props} tow />).getByText('appointments.onSite.tow.resolve.stepWorkTitle')).toBeTruthy();
+    });
+});
+
 describe('workNoteSuggestions', () => {
     it('suggests the kind of work the job names, plus the parts bought, and Diagnosis when nothing is recognised', () => {
         expect(workNoteSuggestions('Squeaking brakes', ['Front brake pads']).map((s) => s.key)).toEqual(['chipBrakes', 'Front brake pads']);

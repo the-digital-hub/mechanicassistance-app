@@ -1,4 +1,5 @@
-import { apiClient } from '../api/apiClient';
+import { apiClient, refreshSession } from '../api/apiClient';
+import { ApiError } from '../api/types';
 import type { OnboardingSnapshot, OrganizationSnapshot } from '../towing/onboardingEngine';
 import { connectDAO } from './ConnectDAO';
 import { legalDAO } from './LegalDAO';
@@ -124,9 +125,18 @@ export class ProviderOnboardingDAO {
         return apiClient.patch<Obj>(`/api/organization-branches/${id}`, input);
     }
 
-    /** Insurance data only: no file leaves the phone while `PRIVATE_DOC_UPLOAD` is off. */
-    saveInsurance(input: InsuranceInput): Promise<Obj> {
-        return apiClient.post<Obj>('/api/insurance-policies', input);
+    /**
+     * Insurance data only: no file leaves the phone while `PRIVATE_DOC_UPLOAD` is off.
+     * The permission to save the account's own policy (`insurance.write.own`, MA-729) travels in the token, so an account that enrolled before it
+     * existed gets a 403 until the session is renewed: one renewal, one more try. A second 403 is a real refusal.
+     */
+    async saveInsurance(input: InsuranceInput): Promise<Obj> {
+        try {
+            return await apiClient.post<Obj>('/api/insurance-policies', input);
+        } catch (e) {
+            if (!(e instanceof ApiError) || e.statusCode !== 403 || !(await refreshSession())) throw e;
+            return apiClient.post<Obj>('/api/insurance-policies', input);
+        }
     }
 
     /**
