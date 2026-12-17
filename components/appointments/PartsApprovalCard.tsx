@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Modal, Text, View } from 'react-native';
 
 import { useSocket } from '@/context/SocketContext';
+import { serviceAmountOf } from '@/lib/customer-total';
 import { ApiError } from '@/lib/api/types';
 import { PartsRequest, partsRequestDAO } from '@/lib/dao/PartsRequestDAO';
 import { RETURN_TO_BACK } from '@/lib/payments/cardRequired';
@@ -24,7 +25,7 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
     const live = (liveOverride ?? PARTS_APPROVAL_LIVE) && enabled;
     const [request, setRequest] = React.useState<PartsRequest | null>(null);
     const [busy, setBusy] = React.useState(false);
-    const [error, setError] = React.useState<'payment' | 'generic' | null>(null);
+    const [error, setError] = React.useState<'payment' | 'changed' | 'generic' | null>(null);
 
     const load = React.useCallback(async () => {
         if (!live) return;
@@ -49,9 +50,9 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
         setBusy(true);
         setError(null);
         try {
-            setRequest(kind === 'approve' ? await partsRequestDAO.approve(appointmentId, request.id) : await partsRequestDAO.reject(appointmentId, request.id));
+            setRequest(kind === 'approve' ? await partsRequestDAO.approve(appointmentId, request.id, request.customerTotal?.amount) : await partsRequestDAO.reject(appointmentId, request.id));
         } catch (e) {
-            setError(e instanceof ApiError && e.statusCode === 402 ? 'payment' : 'generic');
+            setError(e instanceof ApiError && e.statusCode === 402 ? 'payment' : e instanceof ApiError && e.statusCode === 409 ? 'changed' : 'generic');
             void load();
         } finally {
             setBusy(false);
@@ -69,6 +70,32 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
     const title = t(`${k}.${extras ? 'extrasTitle' : 'title'}`);
     const sub = extras ? t(`${k}.extrasSub`) : t(`${k}.sub`, { store: request.store?.name ?? '' });
 
+    // What the owner pays, closed by the price engine (service with the fee inside, plus the tax): that is what is shown and approved.
+    // Without it the server still charges what the provider typed, and that is what is shown.
+    const ct = request.customerTotal ?? null;
+    const priced = !!ct?.amount;
+    const shownTotal = priced ? ct.amount : request.total;
+    const totalRows = (prefix: string) => (
+        <View style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft, paddingTop: 10, gap: 6 }} testID={`${prefix}parts-totals`}>
+            {priced ? (
+                <>
+                    <View className="flex-row justify-between">
+                        <Text className="font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.service`)}</Text>
+                        <Text className="font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{`$${serviceAmountOf(ct)}`}</Text>
+                    </View>
+                    <View className="flex-row justify-between">
+                        <Text className="font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.taxes`)}</Text>
+                        <Text className="font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{`$${ct.taxes}`}</Text>
+                    </View>
+                </>
+            ) : null}
+            <View className="flex-row justify-between">
+                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
+                <Text className="font-outfit-bold text-sm" style={{ color: OS.blueDark }}>{`$${shownTotal}`}</Text>
+            </View>
+        </View>
+    );
+
     const body = (
         <View testID="parts-approval-card" style={{ borderRadius: 16, backgroundColor: '#fff', padding: 16, gap: 10, shadowColor: '#000', shadowOpacity: 0.06, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 2 }}>
             <Text className="font-outfit-bold text-base" style={{ color: OS.text }}>{title}</Text>
@@ -79,17 +106,15 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
                         <Text className="font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
                         {p.partNumber ? <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{`#${p.partNumber}`}</Text> : null}
                     </View>
-                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{`$${p.price}`}</Text>
+                    {/* With the engine's total the provider's own item prices are not shown: they would not add up to what is charged. */}
+                    {priced ? null : <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{`$${p.price}`}</Text>}
                 </View>
             ))}
-            <View className="flex-row justify-between" style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft, paddingTop: 10 }}>
-                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
-                <Text className="font-outfit-bold text-sm" style={{ color: OS.blueDark }}>{`$${request.total}`}</Text>
-            </View>
-            {error ? <Text className="font-outfit-medium text-[13px]" style={{ color: OS.red }}>{t(`${k}.${error === 'payment' ? 'paymentFailed' : 'failed'}`)}</Text> : null}
+            {totalRows('')}
+            {error ? <Text className="font-outfit-medium text-[13px]" style={{ color: OS.red }}>{t(`${k}.${error === 'payment' ? 'paymentFailed' : error === 'changed' ? 'changed' : 'failed'}`)}</Text> : null}
             {busy ? <ActivityIndicator color={OS.blue} /> : (
                 <View style={{ gap: 8 }}>
-                    <PrimaryButton tone="green" label={t(`${k}.approve`, { total: request.total })} onPress={() => void answer('approve')} testID="parts-approve" />
+                    <PrimaryButton tone="green" label={t(`${k}.approve`, { total: shownTotal })} onPress={() => void answer('approve')} testID="parts-approve" />
                     {error === 'payment' ? <GhostButton label={t(`${k}.addCard`)} onPress={addCard} testID="parts-add-card" /> : null}
                     <GhostButton label={t(`${k}.decline`)} onPress={() => void answer('reject')} />
                 </View>
@@ -107,17 +132,14 @@ export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }
                         {request.parts.map((p, i) => (
                             <View key={`m-${p.label}-${i}`} className="flex-row justify-between" style={{ gap: 12 }}>
                                 <Text className="flex-1 font-outfit-semibold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
-                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{`$${p.price}`}</Text>
+                                {priced ? null : <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{`$${p.price}`}</Text>}
                             </View>
                         ))}
-                        <View className="flex-row justify-between" style={{ borderTopWidth: 1, borderTopColor: OS.borderSoft, paddingTop: 10 }}>
-                            <Text className="font-outfit-bold text-[13px]" style={{ color: OS.muted }}>{t(`${k}.total`)}</Text>
-                            <Text className="font-outfit-bold text-sm" style={{ color: OS.blueDark }}>{`$${request.total}`}</Text>
-                        </View>
-                        {error ? <Text className="font-outfit-medium text-[13px]" style={{ color: OS.red }}>{t(`${k}.${error === 'payment' ? 'paymentFailed' : 'failed'}`)}</Text> : null}
+                        {totalRows('m-')}
+                        {error ? <Text className="font-outfit-medium text-[13px]" style={{ color: OS.red }}>{t(`${k}.${error === 'payment' ? 'paymentFailed' : error === 'changed' ? 'changed' : 'failed'}`)}</Text> : null}
                         {busy ? <ActivityIndicator color={OS.blue} /> : (
                             <View style={{ gap: 8 }}>
-                                <PrimaryButton tone="green" label={t(`${k}.approve`, { total: request.total })} onPress={() => void answer('approve')} testID="parts-modal-approve" />
+                                <PrimaryButton tone="green" label={t(`${k}.approve`, { total: shownTotal })} onPress={() => void answer('approve')} testID="parts-modal-approve" />
                                 {error === 'payment' ? <GhostButton label={t(`${k}.addCard`)} onPress={addCard} testID="parts-modal-add-card" /> : null}
                                 <GhostButton label={t(`${k}.decline`)} onPress={() => void answer('reject')} />
                                 <GhostButton label={t(`${k}.later`)} onPress={() => setDismissedId(request.id)} />

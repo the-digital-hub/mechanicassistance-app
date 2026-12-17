@@ -1,5 +1,6 @@
 import { apiClient } from '../api/apiClient';
 import { ApiError } from '../api/types';
+import type { OfferCustomerTotal } from './interfaces';
 
 export type PartsRequestStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | 'expired';
 export type PartsRequestKind = 'parts' | 'extras';
@@ -17,6 +18,11 @@ export interface PartsRequest {
     /** Null for `extras`: nothing is bought anywhere. */
     store: PartsRequestStore | null;
     total: number;
+    /**
+     * What the owner pays, closed by the price engine: the items with the platform's fee inside, plus the tax (MA-733). Missing while the server
+     * still charges the provider's own `total`; when it is there, it is the figure to show and the `expectedTotal` of the approval.
+     */
+    customerTotal?: OfferCustomerTotal | null;
     reason: string | null;
     createdAt: string;
     respondedAt: string | null;
@@ -56,8 +62,9 @@ export class PartsRequestDAO {
     }
 
     /** Owner: charges the card. Throws ApiError 402 when the payment fails. */
-    approve(appointmentId: string, requestId: string): Promise<PartsRequest> {
-        return apiClient.post<PartsRequest>(`${this.base(appointmentId)}/${requestId}/approve`, {});
+    /** `expectedTotal` goes only when the request carries a `customerTotal`: it is that figure, so a price that moved is a 409 and not a surprise charge. */
+    approve(appointmentId: string, requestId: string, expectedTotal?: string): Promise<PartsRequest> {
+        return apiClient.post<PartsRequest>(`${this.base(appointmentId)}/${requestId}/approve`, expectedTotal ? { expectedTotal } : {});
     }
 
     reject(appointmentId: string, requestId: string, reason?: string): Promise<PartsRequest> {
