@@ -3,7 +3,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { SlidersHorizontal } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Animated, Easing, Linking, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { MAP_PROVIDER } from '@/lib/maps/provider';
@@ -25,7 +24,7 @@ import { DEFAULT_STORES_FILTER, StoresFilter, StoresFilterSheet, storesFilterCou
 import { TipCard, WorkingAnimation } from './WorkingAnimation';
 import {
     ActionBar, Body, Card, cardShadow, Checkbox, Eyebrow, InfoRow, Intro, MaintenanceChecklist, NoteInput, OS,
-    OnSiteDialog, PrimaryButton, GhostButton, StackedBarContext, Tip, useMaintenanceItems,
+    OnSiteDialog, PrimaryButton, GhostButton, StackedBarContext, Tip, useMaintenanceItems, useServiceTranslation,
 } from './ui';
 
 // Parts purchase, "can't resolve" options and the repair itself. All data here is
@@ -114,7 +113,7 @@ function StopPin({ n }: { n: number }) {
 
 /** The store with Call and Directions (the technician goes there, or went there). */
 export function PartsStoreCard({ store, stop }: { store: Store; /** The number of the stop when the parts are bought at more than one store (the same number as its pin on the map). */ stop?: number }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.buyParts';
     return (
         <Card>
@@ -144,7 +143,7 @@ export function PartsStoreCard({ store, stop }: { store: Store; /** The number o
 
 // ─────────── What was bought: the parts, the store and the total ───────────
 export function PartsSummary({ order, onChangeStore }: { order: PartsOrder; /** When given, "Change store" lets the technician fix where the parts were really bought. */ onChangeStore?: (store: Store) => void }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.buyParts';
     const { store } = order;
     const [editing, setEditing] = React.useState(false);
@@ -228,7 +227,7 @@ function PartsRunIcon() {
 }
 
 export function ScreenPartsRun({ order, onChangeStore, onBack, onDepart, onReturned }: { order: PartsOrder; onChangeStore: (store: Store) => void; /** Starts the repair (and its timer). */ onBack: () => void; /** The technician is out for the parts (shown): the owner is told. */ onDepart?: () => void; /** "I'm back" was tapped: the owner is told. */ onReturned?: () => void }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.buyParts.run';
     // First "I'm back at the job"; only then the screen that explains the timer, with the one tap that starts it.
     const [back, setBack] = React.useState(false);
@@ -292,7 +291,7 @@ export function ScreenPartsRun({ order, onChangeStore, onBack, onDepart, onRetur
 
 // ─────────── Buy parts ───────────
 export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, jobLocation, onDone }: { /** Needed for the real owner approval (PARTS_APPROVAL_LIVE). */ appointmentId?: string; obdFilled: boolean; vehicle?: string | null; vin?: string | null; /** What the owner saved with the vehicle (trim, engine, drive...): used before asking the VIN decoder. */ saved?: Parameters<typeof savedVehicleSpecs>[0]; /** Where the job is (the address the technician checked in at): the stores are searched around it. */ jobLocation?: { lat: number; lng: number } | null; onDone: (order: PartsOrder) => void }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useServiceTranslation();
     // While typing the bar is hidden: with the keyboard up it would cover the list the technician is searching.
     const keyboardOpen = useKeyboardOpen();
     const k = 'appointments.onSite.buyParts';
@@ -1004,7 +1003,7 @@ export function ScreenEvaluateOptions({ context, onSelect, checklist: initialChe
     step?: 'why' | 'checklist';
     onStepChange?: (step: 'why' | 'checklist') => void;
 }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.options';
     const [reason, setReason] = React.useState<string | null>(null);
     const [note, setNote] = React.useState('');
@@ -1108,7 +1107,7 @@ export const TOW_NOTE_SUGGESTIONS: { key: string; kind: 'chip' | 'part' }[] = ['
 export const LOCKSMITH_NOTE_SUGGESTIONS: { key: string; kind: 'chip' | 'part' }[] = ['chipSituation', 'chipMethod', 'chipDamage', 'chipKeys', 'chipHandover'].map((key) => ({ key, kind: 'chip' as const }));
 
 function WorkNotesList({ value, onChange, suggestions, tow = false, locksmith = false }: { value: string; onChange: (next: string) => void; /** A tow's record has its own examples, hint and placeholders. */ tow?: boolean; /** So does a locksmith's: no brakes or oil changes. */ locksmith?: boolean; /** Titles related to the job (see workNoteSuggestions). */ suggestions: { key: string; kind: 'chip' | 'part' }[] }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.resolve';
     // The texts a tow words differently: the hint and the placeholders of the two fields, and the titles it suggests.
     const nk = (key: string) => (tow ? `appointments.onSite.tow.resolve.${key}` : locksmith ? `appointments.onSite.locksmith.resolve.${key}` : `${k}.${key}`);
@@ -1249,7 +1248,7 @@ export function ScreenResolveIncident({
     onWorkDone: () => void;
     onProofDone: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.resolve';
     // The wording a tow changes; everything else keeps the repair texts.
     const TOW_KEYS = ['eyebrow', 'stepWorkTitle', 'stepWorkSub', 'issueLabel', 'working', 'timerLabel', 'done', 'doneNext', 'stepProofTitle', 'stepProofSub', 'workTitle', 'outcomeEyebrow', 'outcomeTitle', 'resolvedTitle', 'resolvedSub', 'notResolvedTitle', 'notResolvedSub'];
@@ -1413,7 +1412,7 @@ export function ScreenFinalCheck({ checklist: initialChecklist, onChecklistChang
     onChecklistChange?: (c: Record<string, boolean>) => void;
     onDone: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.finalCheck';
     const w = 'appointments.onSite.resolve';
     const checklist = useMaintenanceItems(initialChecklist, onChecklistChange);
@@ -1461,7 +1460,7 @@ export function ScreenFinalCheck({ checklist: initialChecklist, onChecklistChang
 
 // ─────────── Maintenance (standalone; not linked in the flow, as in the design) ───────────
 export function ScreenMaintenance({ onNext }: { onNext: () => void }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.maintenance';
     const checklist = useMaintenanceItems();
     return (

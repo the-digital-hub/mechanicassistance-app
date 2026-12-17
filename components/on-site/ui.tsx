@@ -47,6 +47,20 @@ export const PhaseContext = React.createContext<Phase | null>(null);
 /** A tow or locksmith job: its middle phase and its start button read "Service", not "Assistance". */
 export const ServiceJobContext = React.createContext<boolean>(false);
 
+/**
+ * `useTranslation()` for the on-site screens: on a tow or a locksmith job every `t(key)` also looks for `key_service`, so the texts say
+ * "service" where a technician's job says "assistance". Falls back to the plain text.
+ */
+export function useServiceTranslation() {
+    const { t: baseT, i18n } = useTranslation();
+    const service = React.useContext(ServiceJobContext);
+    const t = React.useMemo<typeof baseT>(
+        () => (service ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { context: 'service', ...options } as never)) as unknown as typeof baseT) : baseT),
+        [baseT, service],
+    );
+    return { t, i18n };
+}
+
 export function PhaseBar({ phase }: { phase: Phase }) {
     const { t } = useTranslation();
     const service = React.useContext(ServiceJobContext);

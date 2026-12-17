@@ -1,12 +1,11 @@
 import { parseWorkNotes, workNoteText } from '@/lib/onsite/workNotes';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
 import type { OnSiteVisit } from '@/lib/dao/OnSiteDAO';
 import { ObdPanel } from './ObdPanel';
 import type { RedirectReason } from './screens-execution';
-import { ActionBar, Body, Card, Eyebrow, InfoRow, Intro, MAINTENANCE_ITEMS, NoteInput, OS, PrimaryButton, cardShadow } from './ui';
+import { ActionBar, Body, Card, Eyebrow, InfoRow, Intro, MAINTENANCE_ITEMS, NoteInput, OS, PrimaryButton, cardShadow, useServiceTranslation } from './ui';
 import { appAlert } from '@/lib/ui/appAlert';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { refLabel } from '@/lib/refCode';
@@ -43,7 +42,7 @@ export function ScreenCloseService({ variant, partsCost, partsList, redirectReas
     /** The assistance's short code (`AS-4H8TX2`), for support and for the technician's own records. */
     requestCode?: string | null;
 }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.close';
     const completed = variant === 'completed';
     const [closing, setClosing] = React.useState(false);
@@ -198,7 +197,7 @@ export function ScreenDone({ variant, appointmentId, visit, onVisit, clientName,
     onBackToDashboard: () => void;
 }) {
     const { getAppointmentById } = useAppointments();
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.done';
     const completed = variant === 'completed';
     const [rating, setRating] = React.useState(0);

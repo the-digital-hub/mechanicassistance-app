@@ -34,7 +34,7 @@ describe('tow wording on the appointment screen', () => {
 
     it('falls back to the plain text for a key with no tow variant', () => {
         const { result } = renderHook(() => useTowTranslation(), { wrapper: wrap(true) });
-        expect(result.current.t('appointments.ownerAccepted.timeline.title')).toBe('Assistance timeline');
+        expect(result.current.t('appointments.detail.headOutFailed')).toBe("Couldn't start the trip. Check your connection and try again.");
     });
 
     it('says locksmith, never technician or tow, inside a locksmith job', () => {

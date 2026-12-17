@@ -506,7 +506,7 @@ export default function OnSiteFlowScreen() {
     return (
         <KeyboardAvoidingView className="flex-1" style={{ backgroundColor: OS.page }} behavior="padding">
             <FlowHeader
-                title={screen === 'done' ? t('appointments.closeout.title') : t(`appointments.onSite.titles.${TITLE_KEY[screen]}`)}
+                title={screen === 'done' ? t('appointments.closeout.title') : t(`appointments.onSite.titles.${TITLE_KEY[screen]}`, { context: isTow || isLocksmith ? 'service' : undefined })}
                 onBack={loading ? () => goBackOr(router, { pathname: '/appointments/[id]', params: { id } }) : back}
                 closeIcon={screen === 'done'}
             />

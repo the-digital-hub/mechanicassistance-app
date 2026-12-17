@@ -16,7 +16,7 @@ import { OwnerSheet } from '@/components/dashboard/OwnerHomeBlocks';
 import { PendingRatings } from '@/components/dashboard/PendingRatings';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { SHEET } from '@/lib/ui/sheet';
-import { Body, Card, InfoRow, NoteInput, OnSiteDialog, OS, cardShadow } from './ui';
+import { Body, Card, InfoRow, NoteInput, OnSiteDialog, OS, cardShadow, useServiceTranslation } from './ui';
 import { appAlert } from '@/lib/ui/appAlert';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import { TYPE } from '@/lib/ui/type';
@@ -50,7 +50,7 @@ function useFormatters() {
 const PENDING_STAGES: ReadonlySet<OnSiteConfirmationStage> = new Set(['awaiting', 'disputed', 'released']);
 
 function Hero({ redirected, stage, deadline, requestCode }: { redirected: boolean; stage: OnSiteConfirmationStage | null; /** While waiting for the owner: when the service confirms by itself. */ deadline?: string | null; /** The assistance this result is about (`AS-4H8TX2`). */ requestCode?: string | null }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useServiceTranslation();
     const k = 'appointments.closeout';
     // Waiting for the owner / in review / released: not a "charge requested" hero.
     const pending = !redirected && stage !== null && PENDING_STAGES.has(stage);
@@ -106,7 +106,7 @@ function Hero({ redirected, stage, deadline, requestCode }: { redirected: boolea
  * payout and the assistance code, instead of a centred hero and a separate payout card.
  */
 function AwaitingCard({ visit, requestCode }: { visit: OnSiteVisit; requestCode?: string | null }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useServiceTranslation();
     const k = 'appointments.closeout';
     const deadline = visit.confirmDeadline;
     const live = !!deadline && Date.parse(deadline) > Date.now();
@@ -154,7 +154,7 @@ function AwaitingCard({ visit, requestCode }: { visit: OnSiteVisit; requestCode?
 
 // ─────────── Payout ───────────
 function Payout({ visit }: { visit: OnSiteVisit }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.closeout';
     const fmt = useFormatters();
     const settled = visit.payoutStatus === 'settled';
@@ -190,7 +190,7 @@ function Payout({ visit }: { visit: OnSiteVisit }) {
 
 // ─────────── The mechanic rates the owner ───────────
 function RateOwner({ visit, onVisit }: { visit: OnSiteVisit; onVisit: (v: OnSiteVisit) => void }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.closeout';
     const [rating, setRating] = React.useState(0);
     const [comment, setComment] = React.useState('');
@@ -315,7 +315,7 @@ export function ScreenCloseout({ visit, onVisit, onBackToDashboard, requestCode,
     onVisit: (v: OnSiteVisit) => void;
     onBackToDashboard: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.closeout';
     // The OBD report can still be uploaded after the close-out (the reminder push leads here).
     const [obdPending] = React.useState(
