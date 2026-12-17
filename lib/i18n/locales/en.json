@@ -1439,6 +1439,7 @@
           "ratingFromMechanic": "Technician's rating of the customer",
           "ratingFromMechanic_towing": "Tow provider's rating of the customer",
           "ratingFromMechanic_locksmith": "Locksmith's rating of the customer",
+          "extras": "Extras",
           "duration": "Video call duration",
           "extendedTime": "Extended time",
           "transcript": "Call transcript",

@@ -8,7 +8,7 @@ import { useIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { approximateArea, coarseAddress } from '@/lib/maps/approximateLocation';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
-import { Calendar, Car, Clock, FileText, Gauge, MapPin, MessageSquare, Route, Star, Timer, Wallet } from 'lucide-react-native';
+import { Calendar, Car, Clock, FileText, Gauge, KeyRound, MapPin, MessageSquare, Route, Star, Timer, Wallet } from 'lucide-react-native';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +22,7 @@ import { BANNER_COLORS, getCardState, getTypeBar, isPastState, stateTextKey } fr
 import { FixedLocationMap } from './FixedLocationMap';
 import { ScrollPressGuardContext } from '@/hooks/useScrollPressGuard';
 import { AppointmentMechanic, useAppointmentMechanic } from '@/hooks/useAppointmentMechanic';
+import { useApprovedExtras } from '@/hooks/useApprovedExtras';
 import { useCallExtraMinutes } from '@/hooks/useCallExtraMinutes';
 import { TranscriptCard, useHasTranscript } from '@/components/video/TranscriptCard';
 import { Stars } from '@/components/offer/OfferSections';
@@ -356,7 +357,25 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
 
     // The amount is one more item of the card's data, with its icon, like the vehicle or the place: the budget of a job in flight, what was paid
     // (or charged) for a finished or cancelled one.
-    const allRows = [...rows, { icon: Wallet, label: amountLabel, value: amount }];
+    // A finished locksmith job lists the extras the owner approved (a new key, a programming…), each with its value, above what was earned or paid.
+    const extras = useApprovedExtras(appointment.id, isLocksmith && state === 'completed' && appointment.source === 'appointment');
+    const extrasRow = extras.length
+        ? [{
+            icon: KeyRound,
+            label: t('appointments.list.card.rows.extras'),
+            node: (
+                <View style={{ gap: 4 }} testID="card-extras">
+                    {extras.map((x, i) => (
+                        <View key={`${x.label}-${i}`} className="flex-row justify-between" style={{ gap: 12 }}>
+                            <Text className="font-outfit-semibold text-[14px] flex-1" style={{ color: C.text }} numberOfLines={2}>{x.label}</Text>
+                            <Text className="font-outfit-bold text-[14px]" style={{ color: C.text }}>{`$${Number(x.price).toFixed(2)}`}</Text>
+                        </View>
+                    ))}
+                </View>
+            ),
+        }]
+        : [];
+    const allRows = [...rows, ...extrasRow, { icon: Wallet, label: amountLabel, value: amount }];
     const infoRows = compactOffer ? allRows.filter((r) => r.icon === Car || r.icon === Route || r.icon === Wallet) : allRows;
 
     // A tow still waiting for a provider opens its quotes: "View request", as on the dashboard card of the same request.

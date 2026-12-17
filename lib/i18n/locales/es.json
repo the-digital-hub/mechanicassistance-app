@@ -1440,6 +1440,7 @@
           "ratingFromMechanic": "Calificación del mecánico al cliente",
           "ratingFromMechanic_towing": "Calificación del proveedor de grúa al cliente",
           "ratingFromMechanic_locksmith": "Calificación del cerrajero al cliente",
+          "extras": "Extras",
           "duration": "Duración de la videollamada",
           "extendedTime": "Tiempo extendido",
           "transcript": "Transcripción",
