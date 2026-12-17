@@ -20,7 +20,7 @@ import {
     type PushData,
     type RemoteMessage,
 } from '@/lib/notifications/push';
-import { asAppRole } from '@/lib/roles/activeRole';
+import { pushViewerRole } from '@/lib/roles/activeRole';
 
 /**
  * Push notifications, glue side. Renders nothing.
@@ -41,8 +41,8 @@ export function PushNotificationRouter() {
     const { user } = useUser();
     const userId = user?.id;
     const role = user?.role;
-    // Pushes are routed by the two roles the app knows; the tow provider is a provider there.
-    const viewerRole = asAppRole(role);
+    // Pushes are routed by the two roles the app knows; the tow provider and the locksmith are providers there, also in their local modes.
+    const viewerRole = role ? pushViewerRole(user) : undefined;
     const handledInitial = useRef(false);
     const handledMessageIds = useRef(new Set<string>());
     const pendingRoute = useRef<Href | null>(null);
@@ -107,7 +107,7 @@ export function PushNotificationRouter() {
             getInitialNotification(messaging).then(open).catch(() => undefined);
         }
         return onNotificationOpenedApp(messaging, open);
-    }, [userId, role]);
+    }, [userId, role, viewerRole]);
 
     // Pushes that arrive while the app is open: a cancellation-dispute push
     // refreshes the open detail screen's banner. Nothing navigates here.
@@ -137,13 +137,14 @@ export function PushNotificationRouter() {
                 ? { title: i18n.t('inAppAlert.newRequestTitle'), body: i18n.t('inAppAlert.newRequestBody') }
                 : { title: i18n.t('inAppAlert.updateTitle'), body: i18n.t('inAppAlert.updateBody') };
             void showInAppBanner({
-                id: message.messageId ?? `${data.kind}:${data.requestId ?? data.appointmentId ?? ''}:${Date.now()}`,
+                // A new request has one alert, whether it came as a push or was seen in the feed (the same id is not shown twice).
+                id: data.kind === 'new_request' && data.requestId ? `new_request:${data.requestId}` : message.messageId ?? `${data.kind}:${data.requestId ?? data.appointmentId ?? ''}:${Date.now()}`,
                 title: message.notification?.title || fallback.title,
                 body: message.notification?.body || fallback.body,
                 route,
             });
         });
-    }, [userId, role]);
+    }, [userId, role, viewerRole]);
 
     // Navigates to the recorded target once the root navigator is mounted.
     // Deferred one tick so it lands after the start-up <Redirect> in app/index.

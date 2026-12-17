@@ -1,4 +1,4 @@
-import { asAppRole, isLocksmithProvider, isProviderRole, isProviderUser, isTowProvider } from '../activeRole';
+import { asAppRole, isLocksmithProvider, isProviderRole, isProviderUser, isTowProvider, pushViewerRole } from '../activeRole';
 
 describe('active role helpers', () => {
     it('knows the tow provider', () => {
@@ -41,5 +41,14 @@ describe('active role helpers', () => {
         expect(isProviderUser({ role: 'user', locksmithMode: true })).toBe(true);
         expect(isProviderUser({ role: 'user' })).toBe(false);
         expect(asAppRole('locksmith_manager')).toBe('mechanic');
+    });
+
+    it('reads a push from the provider side for a technician and for the local tow and locksmith modes, and from the owner side otherwise', () => {
+        expect(pushViewerRole({ role: 'mechanic' })).toBe('mechanic');
+        expect(pushViewerRole({ role: 'towing_manager' })).toBe('mechanic');
+        expect(pushViewerRole({ role: 'user', towMode: true })).toBe('mechanic');
+        expect(pushViewerRole({ role: 'user', locksmithMode: true })).toBe('mechanic');
+        expect(pushViewerRole({ role: 'user' })).toBe('user');
+        expect(pushViewerRole(null)).toBe('user');
     });
 });

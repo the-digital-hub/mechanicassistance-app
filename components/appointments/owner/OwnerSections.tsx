@@ -177,9 +177,11 @@ function EtaRing({ progress, children }: { progress: number; children: React.Rea
     );
 }
 
-export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaTime, loading, mechanicName, destination, mechanicCoords, polyline, delivering = false, shop = false, shopDate = null, shopInfo = null }: {
+export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaTime, loading, mechanicName, destination, mechanicCoords, polyline, delivering = false, towStage = null, shop = false, shopDate = null, shopInfo = null }: {
     /** A tow carrying the vehicle to the destination: the card follows the truck on the map, with the time to the destination. */
     delivering?: boolean;
+    /** Where a tow is after the check-in: the card says "hooked up" or "delivered" instead of the generic "service initiated". */
+    towStage?: TowStage | null;
     shopInfo?: Shop | null;
     /** In-shop work: the owner brings the vehicle on the agreed day and time. Nobody heads out, so there is no route, map or "getting ready". */
     shop?: boolean;
@@ -207,15 +209,18 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
     // Only a job that is really over reads "finished". Right after the owner picks a quote the appointment is still the open request
     // ('pending' / 'offered') for a moment before it turns 'accepted': that is "getting ready", not a flash of "Service finished".
     const over = ['awaiting_confirmation', 'completed', 'disputed', 'cancelled', 'canceled'].includes(status);
-    const onSite = !delivering && (status === 'started' || status === 'in_progress');
-    const assigned = !over && !onSite && !delivering && (status !== 'accepted' || !departed);
+    const working = status === 'started' || status === 'in_progress';
+    const hooked = !over && working && !delivering && towStage === 'hooked';
+    const delivered = !over && working && towStage === 'delivered';
+    const onSite = !delivering && !hooked && !delivered && working;
+    const assigned = !over && !working && !delivering && (status !== 'accepted' || !departed);
     // Accepted (or just chosen) but not yet headed out: the mechanic is getting ready.
     const upcoming = assigned && status === 'accepted' && !!scheduledFor;
     const preparing = assigned && !upcoming;
     const enRoute = (status === 'accepted' && departed) || delivering;
     const progress = preparing || upcoming ? 0.05 : !enRoute ? 1 : minutesAway === null || !start ? 0.05 : Math.min(1, Math.max(0.05, 1 - minutesAway / start));
 
-    const pill = upcoming ? t(`${K}.upcoming`) : preparing ? t(`${K}.preparing`) : delivering ? t(`${K}.deliveringPill`) : enRoute ? t(`${K}.enRoute`) : onSite ? t(`${K}.onSite`) : t(`${K}.done`);
+    const pill = upcoming ? t(`${K}.upcoming`) : preparing ? t(`${K}.preparing`) : delivering ? t(`${K}.deliveringPill`) : delivered ? t(`${K}.deliveredPill`) : hooked ? t(`${K}.hookedPill`) : enRoute ? t(`${K}.enRoute`) : onSite ? t(`${K}.onSite`) : t(`${K}.done`);
     const live = enRoute || preparing || upcoming;
     const pillColor = live ? AO.blue : AO.greenText;
     const pillBg = live ? AO.blueSoft : AO.greenSoft;
@@ -232,9 +237,13 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
                 : delivering
                     ? t(`${K}.deliveringTitle`)
                     : t(`${K}.onTheWay`)
-        : onSite
-            ? t(`${K}.onSiteTitle`)
-            : t(`${K}.doneTitle`);
+        : delivered
+            ? t(`${K}.deliveredTitle`)
+            : hooked
+                ? t(`${K}.hookedTitle`)
+                : onSite
+                    ? t(`${K}.onSiteTitle`)
+                    : t(`${K}.doneTitle`);
 
     if (shop) {
         const waiting = assigned;

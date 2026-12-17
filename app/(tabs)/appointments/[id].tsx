@@ -838,6 +838,7 @@ export default function AppointmentDetailScreen() {
                             mechanicCoords={mechanicCoords}
                             polyline={polyline}
                             delivering={towDelivering}
+                            towStage={towStage}
                             shop={isShop}
                             shopDate={appointment.date ?? null}
                             shopInfo={offer?.shop ?? null}

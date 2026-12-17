@@ -33,3 +33,11 @@ export function asAppRole(role: ActiveRole | null | undefined): AppRole | undefi
 
 /** The person who does the work in this session: a technician, a tow provider or a locksmith (by role or by the local mode). */
 export const isProviderUser = (user?: RoleHolder): boolean => isProviderRole(user?.role) || isTowProvider(user) || isLocksmithProvider(user);
+
+/**
+ * The side a push is read from: a provider reads as `mechanic`, also in the local tow and locksmith modes (the account's own role is still `user`
+ * there). Without this a new-request push, which is for the provider side, was dropped as "meant for the other role".
+ */
+export function pushViewerRole(user?: RoleHolder): AppRole {
+    return isProviderUser(user) ? 'mechanic' : 'user';
+}

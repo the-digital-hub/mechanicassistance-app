@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { renderHook, waitFor } from '@testing-library/react-native';
+import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import { useLocksmithFeed } from '../useLocksmithFeed';
 
@@ -19,6 +19,8 @@ jest.mock('expo-router', () => {
     const React = require('react');
     return { useFocusEffect: (cb: () => void) => React.useEffect(cb, [cb]) };
 });
+// The on-screen alert for a new request (its own test): here it only must not load the sound player.
+jest.mock('@/lib/notifications/useNewRequestAlert', () => ({ useNewRequestAlert: jest.fn() }));
 jest.mock('@/context/SocketContext', () => ({ useSocket: () => ({ lastMessage: null }) }));
 jest.mock('@/context/UserContext', () => ({ useUser: () => ({ user: { id: 'u1' } }) }));
 jest.mock('@/lib/dao/AssistanceDAO', () => ({
@@ -131,5 +133,40 @@ describe('useLocksmithFeed', () => {
         renderHook(() => useLocksmithFeed(false));
         await new Promise((r) => setTimeout(r, 20));
         expect(mockFeed).not.toHaveBeenCalled();
+    });
+
+    describe('refreshing by itself while the screen is open', () => {
+        beforeEach(() => jest.useFakeTimers());
+        afterEach(() => jest.useRealTimers());
+
+        it('asks again every 15 seconds, quietly: no loader and no error banner', async () => {
+            const { result } = renderHook(() => useLocksmithFeed(true));
+            await waitFor(() => expect(result.current.items).toHaveLength(1));
+            expect(mockFeed).toHaveBeenCalledTimes(1);
+            // The next read fails and takes a while: the list stays, with no loader and no failure shown.
+            mockFeed.mockReturnValue(new Promise((_, reject) => setTimeout(() => reject(new Error('down')), 1000)));
+            await act(async () => { jest.advanceTimersByTime(15000); });
+            expect(mockFeed).toHaveBeenCalledTimes(2);
+            expect(result.current.loading).toBe(false);
+            await act(async () => { jest.advanceTimersByTime(1000); });
+            expect(result.current.failed).toBe(false);
+            expect(result.current.items).toHaveLength(1);
+        });
+
+        it('shows a request that appears between two reads without leaving the screen', async () => {
+            const { result } = renderHook(() => useLocksmithFeed(true));
+            await waitFor(() => expect(result.current.items).toHaveLength(1));
+            mockFeed.mockResolvedValue([{ id: 'a', assistanceType: 'locksmith' }, { id: 'new', assistanceType: 'locksmith' }]);
+            await act(async () => { jest.advanceTimersByTime(15000); });
+            await waitFor(() => expect(result.current.items).toHaveLength(2));
+        });
+
+        it('stops asking when it is turned off', async () => {
+            const { rerender } = renderHook(({ on }: { on: boolean }) => useLocksmithFeed(on), { initialProps: { on: true } });
+            await waitFor(() => expect(mockFeed).toHaveBeenCalledTimes(1));
+            rerender({ on: false });
+            await act(async () => { jest.advanceTimersByTime(45000); });
+            expect(mockFeed).toHaveBeenCalledTimes(1);
+        });
     });
 });

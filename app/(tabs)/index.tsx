@@ -125,11 +125,21 @@ export default function ProfileScreen() {
     const avg = given.length ? Math.round((given.reduce((sum, r) => sum + r, 0) / given.length) * 10) / 10 : null;
     return { avgRating: avg, ratingCount: given.length, completedCount: 0 };
   }, [appointments, isTechnician]);
-  // No rating of a tow provider exists yet: the technician's and the owner's belong to other roles.
-  const profileRating = isTowProvider(user) || isLocksmithProvider(user) ? null : isTechnician ? ratingStats : ownerRating;
+  // A tow or locksmith provider is rated as a company: the stars customers gave its jobs, read off the appointments the app already has.
+  // The server's own list (`GET /reviews/me`) is about the signed-in person as a vehicle owner here, so it is not used (MA-735 will bring the
+  // company's reviews, with comments, from every member).
+  const providerMode = isTowProvider(user) || isLocksmithProvider(user);
+  const providerReviews = useMemo(() => (providerMode ? ratingsFromAppointments(appointments, true) : []), [providerMode, appointments]);
+  const providerRating = useMemo<MechanicStats | null>(() => {
+    if (!providerMode) return null;
+    const n = providerReviews.length;
+    const avg = n ? Math.round((providerReviews.reduce((sum, r) => sum + r.rating, 0) / n) * 10) / 10 : null;
+    return { avgRating: avg, ratingCount: n, completedCount: 0 };
+  }, [providerMode, providerReviews]);
+  const profileRating = providerMode ? providerRating : isTechnician ? ratingStats : ownerRating;
   // Tapping the stars opens the ratings behind them, with dates and comments.
   const [reviewsOpen, setReviewsOpen] = useState(false);
-  const profileReviews = useProfileReviews(reviewsOpen, ratingsFromAppointments(appointments, isTechnician));
+  const profileReviews = useProfileReviews(reviewsOpen && !providerMode, ratingsFromAppointments(appointments, isTechnician));
 
   const currentRole: AddableRole = isLocksmithProvider(user) ? 'locksmith_manager' : isTowProvider(user) ? 'towing_manager' : user?.role === 'mechanic' ? 'mechanic' : 'user';
   const roleName = (role: AddableRole) => t(`profile.switchRole.roles.${role}.label`);
@@ -705,16 +715,17 @@ export default function ProfileScreen() {
       <ReviewsSheet
         visible={reviewsOpen}
         onClose={() => setReviewsOpen(false)}
-        isTechnician={isTechnician}
+        isTechnician={isTechnician || providerMode}
         // The server's own average and count once they are known; the profile's until then.
         average={profileReviews.average ?? (profileRating?.avgRating != null && Number.isFinite(Number(profileRating.avgRating)) ? Number(profileRating.avgRating) : null)}
         count={profileReviews.count ?? profileRating?.ratingCount ?? 0}
-        items={profileReviews.items}
-        loading={profileReviews.loading}
-        failed={profileReviews.failed}
-        failedStatus={profileReviews.failedStatus}
-        partial={profileReviews.partial}
-        hasMore={profileReviews.hasMore}
+        items={providerMode ? providerReviews : profileReviews.items}
+        loading={providerMode ? false : profileReviews.loading}
+        failed={providerMode ? false : profileReviews.failed}
+        failedStatus={providerMode ? null : profileReviews.failedStatus}
+        // A company's list comes from its jobs, with no comments yet.
+        partial={providerMode || profileReviews.partial}
+        hasMore={providerMode ? false : profileReviews.hasMore}
         onLoadMore={profileReviews.loadMore}
       />
 

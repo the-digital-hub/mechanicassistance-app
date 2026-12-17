@@ -1,6 +1,10 @@
 {
   "inAppAlert": {
     "newRequestTitle": "Nueva solicitud",
+    "newTowTitle": "Nuevo pedido de grúa",
+    "newTowBody": "Un vehículo cerca tuyo necesita una grúa. Abrilo para cotizar.",
+    "newLocksmithTitle": "Nuevo pedido de cerrajería",
+    "newLocksmithBody": "Un cliente cerca tuyo necesita un cerrajero. Abrilo para cotizar.",
     "newRequestBody": "Un cliente necesita ayuda cerca.",
     "updateTitle": "Novedad en tu solicitud",
     "updateBody": "Ábrela para ver qué cambió.",
@@ -2801,6 +2805,10 @@
       "eta": "Llega",
       "onSiteTitle": "Servicio iniciado",
       "deliveringPill": "HACIA EL DESTINO",
+      "hookedPill": "ENGANCHADO",
+      "hookedTitle": "Tu vehículo está enganchado",
+      "deliveredPill": "ENTREGADO",
+      "deliveredTitle": "Vehículo entregado",
       "deliveringTitle": "Llevando tu vehículo al destino",
       "destination": "Destino",
       "doneTitle": "Servicio finalizado",

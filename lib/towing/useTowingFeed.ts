@@ -7,11 +7,18 @@ import { useUser } from '@/context/UserContext';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
+import { useNewRequestAlert } from '@/lib/notifications/useNewRequestAlert';
 import { COVERAGE_MAX_MILES, getCoverageRadius } from '@/lib/towing/coverageRadius';
 import { withMyQuotes } from '@/lib/towing/myQuote';
 
 /** The reach the server uses for tow pushes (MA-719); with no radius chosen the feed is asked for the same. */
 export const RADIUS_MILES = COVERAGE_MAX_MILES;
+
+/** How often the list is asked for again while its screen is open. */
+export const FEED_POLL_MS = 15000;
+
+/** Live messages after which the list may have changed. */
+const REFRESH_ON = ['new_request', 'assistance_update', 'socket_connect', 'app_resumed'];
 
 /**
  * Open towing requests for the provider (`GET /assistance?status=pending&assistanceType=towing`). Read again when the screen comes to
@@ -21,7 +28,7 @@ export function useTowingFeed(enabled: boolean): {
     items: AssistanceRequest[];
     loading: boolean;
     failed: boolean;
-    reload: () => Promise<void>;
+    reload: (options?: { silent?: boolean }) => Promise<void>;
 } {
     const { lastMessage } = useSocket();
     const { user } = useUser();
@@ -42,9 +49,10 @@ export function useTowingFeed(enabled: boolean): {
         if (marked && mine === latest.current) setItems(marked);
     }, [scope]);
 
-    const reload = useCallback(async () => {
+    const reload = useCallback(async (options?: { silent?: boolean }) => {
+        const silent = options?.silent === true;
         const mine = ++latest.current;
-        setLoading(true);
+        if (!silent) setLoading(true);
         try {
             const permission = await Location.getForegroundPermissionsAsync().catch(() => null);
             const granted = Boolean(permission?.granted);
@@ -68,7 +76,7 @@ export function useTowingFeed(enabled: boolean): {
                 }
             }
         } catch {
-            if (mine === latest.current) setFailed(true);
+            if (mine === latest.current && !silent) setFailed(true);
         } finally {
             if (mine === latest.current) setLoading(false);
         }
@@ -78,11 +86,22 @@ export function useTowingFeed(enabled: boolean): {
         if (enabled) void reload();
     }, [enabled, reload]));
 
+    // The server does not announce a new request to a tow or locksmith provider (its live connection is only for technicians), so while the
+    // screen is open the list is asked for again every so often, quietly: no loader, no error banner if one read fails.
+    useFocusEffect(useCallback(() => {
+        if (!enabled) return undefined;
+        const id = setInterval(() => { void reload({ silent: true }); }, FEED_POLL_MS);
+        return () => clearInterval(id);
+    }, [enabled, reload]));
+
     useEffect(() => {
         if (lastMessage === handled.current) return;
         handled.current = lastMessage;
-        if (enabled && (lastMessage?.type === 'new_request' || lastMessage?.type === 'assistance_update')) void reload();
+        if (enabled && lastMessage && REFRESH_ON.includes(lastMessage.type)) void reload();
     }, [lastMessage, enabled, reload]);
+
+    // A request that appears while the app is open is announced with the on-screen alert, sound and vibration.
+    useNewRequestAlert(items, loading, enabled, 'towing');
 
     return { items, loading, failed, reload };
 }

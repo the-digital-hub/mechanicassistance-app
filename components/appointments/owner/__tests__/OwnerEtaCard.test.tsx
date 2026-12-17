@@ -80,6 +80,25 @@ describe('OwnerEtaCard', () => {
             expect(mockMap).toHaveBeenCalledWith(expect.objectContaining({ destination: null, mechanic: truck }));
         });
 
+        it('says the vehicle is delivered, not "Service initiated", once it reaches the destination', () => {
+            const tree = render(<OwnerEtaCard {...base} status="in_progress" towStage="delivered" />);
+            expect(tree.getByText(`${K}.deliveredPill`)).toBeTruthy();
+            expect(tree.getByText(`${K}.deliveredTitle`)).toBeTruthy();
+            expect(tree.queryByText(`${K}.onSiteTitle`)).toBeNull();
+        });
+
+        it('says the vehicle is hooked up between the check-in and the road', () => {
+            const tree = render(<OwnerEtaCard {...base} status="in_progress" towStage="hooked" />);
+            expect(tree.getByText(`${K}.hookedPill`)).toBeTruthy();
+            expect(tree.getByText(`${K}.hookedTitle`)).toBeTruthy();
+            expect(tree.queryByText(`${K}.onSiteTitle`)).toBeNull();
+        });
+
+        it('keeps "Service initiated" for a tow with no stage yet, and "finished" once the job is over', () => {
+            expect(render(<OwnerEtaCard {...base} status="in_progress" towStage={null} />).getByText(`${K}.onSiteTitle`)).toBeTruthy();
+            expect(render(<OwnerEtaCard {...base} status="completed" towStage="delivered" />).getByText(`${K}.doneTitle`)).toBeTruthy();
+        });
+
         it('has no map on site once the vehicle is not being carried', () => {
             render(<OwnerEtaCard {...base} status="in_progress" destination={dropoff} mechanicCoords={truck} />);
             expect(mockMap).not.toHaveBeenCalled();
