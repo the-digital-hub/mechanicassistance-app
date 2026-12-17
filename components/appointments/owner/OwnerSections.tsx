@@ -202,11 +202,15 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
     if (minutesAway !== null && (startRef.current === null || minutesAway > startRef.current)) startRef.current = minutesAway;
     const start = startRef.current;
 
-    // Accepted but not yet headed out: the mechanic is getting ready.
-    const upcoming = status === 'accepted' && !departed && !!scheduledFor;
-    const preparing = status === 'accepted' && !departed && !upcoming;
-    const enRoute = status === 'accepted' && departed;
+    // Only a job that is really over reads "finished". Right after the owner picks a quote the appointment is still the open request
+    // ('pending' / 'offered') for a moment before it turns 'accepted': that is "getting ready", not a flash of "Service finished".
+    const over = ['awaiting_confirmation', 'completed', 'disputed', 'cancelled', 'canceled'].includes(status);
     const onSite = status === 'started' || status === 'in_progress';
+    const assigned = !over && !onSite && (status !== 'accepted' || !departed);
+    // Accepted (or just chosen) but not yet headed out: the mechanic is getting ready.
+    const upcoming = assigned && status === 'accepted' && !!scheduledFor;
+    const preparing = assigned && !upcoming;
+    const enRoute = status === 'accepted' && departed;
     const progress = preparing || upcoming ? 0.05 : !enRoute ? 1 : minutesAway === null || !start ? 0.05 : Math.min(1, Math.max(0.05, 1 - minutesAway / start));
 
     const pill = upcoming ? t(`${K}.upcoming`) : preparing ? t(`${K}.preparing`) : enRoute ? t(`${K}.enRoute`) : onSite ? t(`${K}.onSite`) : t(`${K}.done`);
@@ -229,7 +233,7 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
             : t(`${K}.doneTitle`);
 
     if (shop) {
-        const waiting = status === 'accepted';
+        const waiting = assigned;
         return (
             <View style={[card, { padding: 16 }]} testID="owner-eta-card">
                 <View className="flex-row items-center" style={{ gap: 16 }}>
