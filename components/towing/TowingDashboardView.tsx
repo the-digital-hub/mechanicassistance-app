@@ -382,16 +382,16 @@ export function TowingDashboardView() {
                             {base ? (
                                 <>
                                     <CardRow icon={MapPin} label={t('towingDashboard.coverage.base')}>
-                                        <Text className="font-outfit-bold text-gray-900" style={{ fontSize: 19, lineHeight: 26 }}>{base.name}</Text>
-                                        {base.address ? <Text className="font-outfit-regular text-[#6B7490] mt-0.5" style={{ fontSize: 16, lineHeight: 23 }}>{base.address}</Text> : null}
+                                        <Text className="font-outfit-bold text-base text-gray-900">{base.name}</Text>
+                                        {base.address ? <Text className="font-outfit-regular text-[#6B7490] mt-0.5" style={TYPE.helper}>{base.address}</Text> : null}
                                     </CardRow>
                                     <CardRow icon={Radar} label={t('towingDashboard.coverage.reach')} last>
-                                        <Text className="font-outfit-bold text-gray-900" style={{ fontSize: 19, lineHeight: 26 }}>{t('towingDashboard.coverage.radius', { miles: coverage.miles })}</Text>
+                                        <Text className="font-outfit-bold text-base text-gray-900">{t('towingDashboard.coverage.radius', { miles: coverage.miles })}</Text>
                                     </CardRow>
                                 </>
                             ) : (
                                 <View className="p-5">
-                                    <Text className="font-outfit-regular" style={{ fontSize: 16, lineHeight: 23, color: SC.muted }}>{t('towingDashboard.coverage.noBase')}</Text>
+                                    <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted }}>{t('towingDashboard.coverage.noBase')}</Text>
                                 </View>
                             )}
                             <View className="px-5 pb-4" style={{ paddingTop: base ? 4 : 0 }}>
@@ -400,10 +400,10 @@ export function TowingDashboardView() {
                                     activeOpacity={0.8}
                                     accessibilityRole="button"
                                     className="rounded-[14px] items-center justify-center"
-                                    style={{ minHeight: 52, backgroundColor: '#E6EAF2' }}
+                                    style={{ minHeight: 46, backgroundColor: '#E6EAF2' }}
                                     testID="towing-dashboard-coverage-edit"
                                 >
-                                    <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t(base ? 'towingDashboard.coverage.edit' : 'towingDashboard.coverage.add')}</Text>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 15, lineHeight: 20, color: '#4A5470' }}>{t(base ? 'towingDashboard.coverage.edit' : 'towingDashboard.coverage.add')}</Text>
                                 </TouchableOpacity>
                             </View>
                         </View>
