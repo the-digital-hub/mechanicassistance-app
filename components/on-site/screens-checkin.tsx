@@ -14,7 +14,7 @@ import { ObdPanel } from './ObdPanel';
 import { VinCrossCheck } from './screens-vin';
 import { ExtraCaptures, MediaSlot, useExistingCaptures } from './MediaSlot';
 import {
-    ActionBar, Body, Card, CardTitle, Checkbox, GhostButton, InfoRow, Intro, MAINTENANCE_ITEMS, OS, PrimaryButton, Segmented, Tip, cardShadow,
+    ActionBar, Body, Card, CardTitle, Checkbox, GhostButton, InfoRow, Intro, MAINTENANCE_ITEMS, OS, PrimaryButton, Segmented, ServiceJobContext, Tip, cardShadow,
 } from './ui';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 import { isPlaceholderAddress, useReadableAddress } from '@/lib/ui/readableAddress';
@@ -421,6 +421,8 @@ export function ScreenArrived({ appointment, onStart }: { appointment: OnSiteApp
 export function ScreenCheckinDone({ visit, vin, feasibility, extra, noScanner = false, noDashboard = false, onStart }: { visit: OnSiteVisit | null; /** A tow is not read with a scanner: its summary has no scanner row. */ noScanner?: boolean; /** A locksmith may not have got into the vehicle: the dashboard photo is not one the summary waits for. */ noDashboard?: boolean; /** Shown under the checklist (the parts bought, when there were any). */ extra?: React.ReactNode; /** The VIN given on the VIN step; empty or null when that step was skipped. */ vin?: string | null; /** What the technician answered to "can you resolve it on site?". */ feasibility?: 'yes' | 'parts' | 'no' | null; onStart: () => void }) {
     const { t } = useTranslation();
     const k = 'appointments.checkIn.done';
+    // A tow or a locksmith job is a service, not an assistance: its check-in closes with "Start service".
+    const service = React.useContext(ServiceJobContext);
     const media = visit?.media ?? [];
     const photoCount = media.filter((m) => m.mediaType === 'image').length;
     const photosDone = media.some((m) => m.kind === 'plate') && (noDashboard || media.some((m) => m.kind === 'dashboard'));
@@ -453,8 +455,8 @@ export function ScreenCheckinDone({ visit, vin, feasibility, extra, noScanner = 
         <Milestone
             icon={ClipboardCheck}
             title={t(`${k}.title`)}
-            subtitle={t(`${k}.subtitle`)}
-            action={t(`${k}.${extra ? 'startContinue' : 'start'}`)}
+            subtitle={t(`${k}.${service ? 'subtitleService' : 'subtitle'}`)}
+            action={t(`${k}.${extra ? (service ? 'startContinueService' : 'startContinue') : service ? 'startService' : 'start'}`)}
             onAction={onStart}
             testID="check-in-done"
         >

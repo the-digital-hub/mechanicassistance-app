@@ -1736,8 +1736,11 @@
       "done": {
         "title": "Check-in realizado",
         "subtitle": "Todo está listo. Comienza la asistencia.",
+        "subtitleService": "Todo está listo. Comienza el servicio.",
         "start": "Comenzar asistencia",
+        "startService": "Comenzar servicio",
         "startContinue": "Continuar asistencia",
+        "startContinueService": "Continuar servicio",
         "items": {
           "code": "Código del cliente verificado",
           "codeQr": "Escaneaste el QR",
@@ -1783,6 +1786,7 @@
       "phases": {
         "checkin": "Check-in",
         "execution": "Asistencia",
+        "executionService": "Servicio",
         "checkout": "Check-out"
       },
       "common": {

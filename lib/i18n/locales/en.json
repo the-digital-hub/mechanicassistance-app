@@ -1735,8 +1735,11 @@
       "done": {
         "title": "Check-in complete",
         "subtitle": "Everything is in place. The assistance starts now.",
+        "subtitleService": "Everything is in place. The service starts now.",
         "start": "Start assistance",
+        "startService": "Start service",
         "startContinue": "Continue assistance",
+        "startContinueService": "Continue service",
         "items": {
           "code": "Customer's code verified",
           "codeQr": "Scanned the QR",
@@ -1782,6 +1785,7 @@
       "phases": {
         "checkin": "Check-in",
         "execution": "Assistance",
+        "executionService": "Service",
         "checkout": "Check-out"
       },
       "common": {

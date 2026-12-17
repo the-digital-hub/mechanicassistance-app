@@ -20,7 +20,7 @@ import { tripMapData } from '@/lib/towing/tripMap';
 import { towingTrip } from '@/lib/towing/trip';
 import { ScreenLocksmithExtras } from '@/components/on-site/screens-locksmith';
 import { PartsOrder, PartsSummary, RedirectReason, ScreenBuyParts, ScreenPartsRun, ScreenEvaluateOptions, ScreenFinalCheck, ScreenResolveIncident } from '@/components/on-site/screens-execution';
-import { FlowHeader, OS, Phase, PhaseContext, Spinner } from '@/components/on-site/ui';
+import { FlowHeader, OS, Phase, PhaseContext, ServiceJobContext, Spinner } from '@/components/on-site/ui';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
 import type { AssistanceRequest } from '@/lib/dao/interfaces';
 import { goBackOr } from '@/lib/navigation/goBackOr';
@@ -515,10 +515,12 @@ export default function OnSiteFlowScreen() {
             ) : (
                 <OnSiteCaptureProvider value={captureContext}>
                     {/* The phase bar is drawn by each screen's scroll, not pinned here: only the header and the buttons below stay fixed. */}
+                    <ServiceJobContext.Provider value={isTow || isLocksmith}>
                     <PhaseContext.Provider value={screen !== 'done' ? PHASE_OF[screen] : null}>
                         {/* key resets each screen's local state when navigating between steps */}
                         <View key={screen} className="flex-1">{body}</View>
                     </PhaseContext.Provider>
+                    </ServiceJobContext.Provider>
                 </OnSiteCaptureProvider>
             )}
         </KeyboardAvoidingView>

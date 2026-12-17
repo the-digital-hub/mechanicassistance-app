@@ -44,8 +44,12 @@ export type Phase = 'checkin' | 'execution' | 'checkout';
  */
 export const PhaseContext = React.createContext<Phase | null>(null);
 
+/** A tow or locksmith job: its middle phase and its start button read "Service", not "Assistance". */
+export const ServiceJobContext = React.createContext<boolean>(false);
+
 export function PhaseBar({ phase }: { phase: Phase }) {
     const { t } = useTranslation();
+    const service = React.useContext(ServiceJobContext);
     const phases: Phase[] = ['checkin', 'execution', 'checkout'];
     const idx = phases.indexOf(phase);
     return (
@@ -61,7 +65,7 @@ export function PhaseBar({ phase }: { phase: Phase }) {
                     >
                         <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: active ? OS.blue : done ? OS.green : OS.border }} />
                         <Text className="font-outfit-bold text-[13px]" style={{ color: active ? OS.blue : done ? OS.greenDark : OS.mutedLight }}>
-                            {t(`appointments.onSite.phases.${p}`)}
+                            {t(`appointments.onSite.phases.${p === 'execution' && service ? 'executionService' : p}`)}
                         </Text>
                     </View>
                 );

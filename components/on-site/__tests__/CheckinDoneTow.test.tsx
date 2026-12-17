@@ -2,6 +2,7 @@ import { render } from '@testing-library/react-native';
 import React from 'react';
 
 import { ScreenCheckinDone } from '../screens-checkin';
+import { PhaseBar, ServiceJobContext } from '../ui';
 
 jest.mock('@/lib/ui/fonts', () => ({ FONT: { bold: 'x', medium: 'x', regular: 'x', semibold: 'x' } }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }), useFocusEffect: jest.fn(), useLocalSearchParams: () => ({}) }));
@@ -19,6 +20,28 @@ describe('check-in summary', () => {
         expect(tree.queryByTestId('check-in-done-scanner')).toBeNull();
         expect(tree.getByTestId('check-in-done-code')).toBeTruthy();
         expect(tree.getByTestId('check-in-done-photos')).toBeTruthy();
+    });
+});
+
+describe('a tow or locksmith job reads "service", not "assistance"', () => {
+    it('closes the check-in with "Start service" on a service job', () => {
+        const tree = render(<ServiceJobContext.Provider value><ScreenCheckinDone visit={null} vin={null} noScanner onStart={() => undefined} /></ServiceJobContext.Provider>);
+        expect(tree.getByText('appointments.checkIn.done.startService')).toBeTruthy();
+        expect(tree.getByText('appointments.checkIn.done.subtitleService')).toBeTruthy();
+        expect(tree.queryByText('appointments.checkIn.done.start')).toBeNull();
+    });
+
+    it('keeps "Start assistance" for a repair', () => {
+        const tree = render(<ScreenCheckinDone visit={null} vin={null} onStart={() => undefined} />);
+        expect(tree.getByText('appointments.checkIn.done.start')).toBeTruthy();
+        expect(tree.queryByText('appointments.checkIn.done.startService')).toBeNull();
+    });
+
+    it('names the middle phase "Service" on a service job and "Assistance" otherwise', () => {
+        const service = render(<ServiceJobContext.Provider value><PhaseBar phase="checkin" /></ServiceJobContext.Provider>);
+        expect(service.getByText('appointments.onSite.phases.executionService')).toBeTruthy();
+        const repair = render(<PhaseBar phase="checkin" />);
+        expect(repair.getByText('appointments.onSite.phases.execution')).toBeTruthy();
     });
 });
 
