@@ -16,14 +16,19 @@ type Props = {
     testID?: string;
 };
 
-/** "New requests" with nothing in it, in a card: the rounded radar icon, what it means and (while available) that the app is listening. The tow and the technician dashboards share it. */
+/**
+ * "New requests" with nothing in it, in a compact card: the rounded radar icon on the left, and beside it what it means and (while available)
+ * that the app is listening. Half the height of the full-screen empty state. The technician, tow and locksmith dashboards share it.
+ */
 export function EmptyRequestsCard({ title, body, listeningLabel, testID }: Props) {
     return (
-        <View style={{ ...CARD, paddingTop: 28, paddingBottom: 24, paddingHorizontal: 20, alignItems: 'center' }} testID={testID}>
-            <EmptyStateIcon icon={Radar} />
-            <Text className="font-outfit-bold text-center" style={{ ...TYPE.cardTitle, fontSize: 20, lineHeight: 26, color: '#0B1530', marginTop: 20 }}>{title}</Text>
-            <Text className="font-outfit-regular text-center" style={{ fontSize: 15, lineHeight: 22, color: '#4A5470', marginTop: 8, maxWidth: 300 }}>{body}</Text>
-            {listeningLabel ? <ListeningChip label={listeningLabel} /> : null}
+        <View style={{ ...CARD, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16, paddingHorizontal: 16 }} testID={testID}>
+            <EmptyStateIcon icon={Radar} size={76} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+                <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: '#0B1530' }}>{title}</Text>
+                <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: '#4A5470', marginTop: 2 }}>{body}</Text>
+                {listeningLabel ? <ListeningChip label={listeningLabel} compact /> : null}
+            </View>
         </View>
     );
 }

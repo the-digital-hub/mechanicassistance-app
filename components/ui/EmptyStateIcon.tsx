@@ -9,8 +9,10 @@ import { Animated, Easing, View } from 'react-native';
  * turns in on it, and a soft ring breathes out once so the eye lands there.
  * With `loop` it keeps going after the entrance: the ring breathes out again and again and the white disc swells and settles, so the
  * screen reads as alive (for a board that is waiting for something to arrive).
+ * `size` is the halo's diameter (112 by default); the disc and the icon keep their proportion, for a compact card.
  */
-export function EmptyStateIcon({ icon: Icon, loop = false }: { icon: LucideIcon; loop?: boolean }) {
+export function EmptyStateIcon({ icon: Icon, loop = false, size = 112 }: { icon: LucideIcon; loop?: boolean; size?: number }) {
+    const k = size / 112;
     const halo = useRef(new Animated.Value(0)).current;
     const disc = useRef(new Animated.Value(0)).current;
     const glyph = useRef(new Animated.Value(0)).current;
@@ -44,13 +46,13 @@ export function EmptyStateIcon({ icon: Icon, loop = false }: { icon: LucideIcon;
     );
 
     return (
-        <View className="items-center justify-center" style={{ width: 112, height: 112 }}>
+        <View className="items-center justify-center" style={{ width: size, height: size }}>
             <Animated.View
                 style={{
                     position: 'absolute',
-                    width: 112,
-                    height: 112,
-                    borderRadius: 56,
+                    width: size,
+                    height: size,
+                    borderRadius: size / 2,
                     backgroundColor: '#EAF1FF',
                     opacity: halo,
                     transform: [{ scale: halo.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) }],
@@ -61,9 +63,9 @@ export function EmptyStateIcon({ icon: Icon, loop = false }: { icon: LucideIcon;
                 pointerEvents="none"
                 style={{
                     position: 'absolute',
-                    width: 112,
-                    height: 112,
-                    borderRadius: 56,
+                    width: size,
+                    height: size,
+                    borderRadius: size / 2,
                     borderWidth: 2,
                     borderColor: '#BFD3FA',
                     opacity: ring.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 0.8, 0] }),
@@ -73,9 +75,9 @@ export function EmptyStateIcon({ icon: Icon, loop = false }: { icon: LucideIcon;
             <Animated.View
                 className="items-center justify-center"
                 style={{
-                    width: 76,
-                    height: 76,
-                    borderRadius: 38,
+                    width: Math.round(76 * k),
+                    height: Math.round(76 * k),
+                    borderRadius: Math.round(38 * k),
                     backgroundColor: '#FFFFFF',
                     shadowColor: '#0E2F8A',
                     shadowOffset: { width: 0, height: 4 },
@@ -98,7 +100,7 @@ export function EmptyStateIcon({ icon: Icon, loop = false }: { icon: LucideIcon;
                         ],
                     }}
                 >
-                    <Icon size={34} color="#1E56E3" />
+                    <Icon size={Math.round(34 * k)} color="#1E56E3" />
                 </Animated.View>
             </Animated.View>
         </View>
