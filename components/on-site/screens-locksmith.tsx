@@ -6,6 +6,7 @@ import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'reac
 import { ApiError } from '@/lib/api/types';
 import { PartsRequest, partsRequestDAO } from '@/lib/dao/PartsRequestDAO';
 import { EXTRA_SUGGESTIONS, ExtraItem, MAX_EXTRA_ITEMS, extrasBlocker, extrasOrder, extrasPayload, extrasTotal } from '@/lib/locksmith/extras';
+import { TOW_EXTRA_SUGGESTIONS } from '@/lib/towing/extras';
 import { TYPE } from '@/lib/ui/type';
 
 import type { PartsOrder } from './screens-execution';
@@ -27,15 +28,17 @@ const EXTRAS_BAR_ROOM = 190;
  * "I can do it, and I'll add items": what a locksmith adds on site (a new key, a key programmed) with its price. The owner approves and pays it on
  * the platform through the same request as the technician's parts, with no store (`kind: 'extras'`). Approved, the visit goes on to the work.
  */
-export function ScreenLocksmithExtras({ appointmentId, onDone, onSkip }: {
+export function ScreenLocksmithExtras({ appointmentId, tow = false, onDone, onSkip }: {
     appointmentId: string;
+    /** A tow provider adds extras the same way (a winch-out, waiting time): its own words and its own quick items. */
+    tow?: boolean;
     /** The owner approved: the extras as an order the close-out knows. */
     onDone: (order: PartsOrder) => void;
     /** Go on without any extra. */
     onSkip: () => void;
 }) {
     const { t } = useTranslation();
-    const k = 'appointments.onSite.locksmith.extras';
+    const k = tow ? 'appointments.onSite.tow.extras' : 'appointments.onSite.locksmith.extras';
     const [items, setItems] = React.useState<ExtraItem[]>([]);
     const [request, setRequest] = React.useState<PartsRequest | null>(null);
     const [sending, setSending] = React.useState(false);
@@ -112,7 +115,7 @@ export function ScreenLocksmithExtras({ appointmentId, onDone, onSkip }: {
     };
 
     const used = new Set(items.map((it) => it.label.trim().toLowerCase()));
-    const suggestions = EXTRA_SUGGESTIONS.map((id) => ({ id, label: t(`${k}.suggestions.${id}`) })).filter((sg) => !used.has(sg.label.toLowerCase()));
+    const suggestions = (tow ? TOW_EXTRA_SUGGESTIONS : EXTRA_SUGGESTIONS).map((id) => ({ id, label: t(`${k}.suggestions.${id}`) })).filter((sg) => !used.has(sg.label.toLowerCase()));
 
     return (
         <>

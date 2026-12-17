@@ -18,6 +18,7 @@ import {
 } from './ui';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
 import { isPlaceholderAddress, useReadableAddress } from '@/lib/ui/readableAddress';
+import { TOW_EXTRAS_LIVE } from '@/lib/towing/extras';
 
 // Phase 1 of the on-site flow: check-in, issue review and diagnostic.
 
@@ -571,7 +572,7 @@ export function ScreenValidating({ run, onDone, onFail }: {
 
 // ─────────── Feasibility ───────────
 export function ScreenFeasibility({ onYes, onNeedParts, onNo, tow = false, locksmith = false }: {
-    /** A tow asks whether the vehicle can be lifted and taken, and has no parts to buy. */
+    /** A tow asks whether the vehicle can be lifted and taken, and has no parts to buy (it can add extras the owner approves, like a locksmith). */
     tow?: boolean;
     /** A locksmith works with its own equipment: it buys no parts, but can add items (new keys, extras) that the owner approves (`onNeedParts` is that). */
     locksmith?: boolean;
@@ -591,7 +592,7 @@ export function ScreenFeasibility({ onYes, onNeedParts, onNo, tow = false, locks
     const [choice, setChoice] = React.useState<'yes' | 'parts' | 'no' | null>(null);
     const options: { id: 'yes' | 'parts' | 'no'; icon: React.ComponentProps<typeof Ionicons>['name']; title: string; sub: string; tone: 'green' | 'blue' | 'red' }[] = [
         { id: 'yes', icon: 'checkmark-circle-outline', title: t(`${vk}.yes`), sub: t(`${vk}.yesSub`), tone: 'green' },
-        ...(locksmith ? [{ id: 'parts' as const, icon: 'pricetag-outline' as const, title: t(`${lk}.extras`), sub: t(`${lk}.extrasSub`), tone: 'blue' as const }]
+        ...(locksmith || (tow && TOW_EXTRAS_LIVE) ? [{ id: 'parts' as const, icon: 'pricetag-outline' as const, title: t(`${vk}.extras`), sub: t(`${vk}.extrasSub`), tone: 'blue' as const }]
             : ON_SITE_PARTS_ENABLED && !tow ? [{ id: 'parts' as const, icon: 'cart-outline' as const, title: t(`${k}.needParts`), sub: t(`${k}.needPartsSub`), tone: 'blue' as const }] : []),
         { id: 'no', icon: 'close-circle-outline', title: t(`${vk}.no`), sub: t(`${vk}.noSub`), tone: 'red' },
     ];

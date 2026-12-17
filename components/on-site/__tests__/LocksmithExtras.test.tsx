@@ -40,6 +40,35 @@ describe('the feasibility question of a locksmith', () => {
     });
 });
 
+describe('the extras a tow provider adds', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        mockDao.getCurrent.mockResolvedValue(null);
+        mockDao.cancel.mockResolvedValue({});
+    });
+
+    it('offers the tow\'s own quick items and words, not the locksmith\'s', async () => {
+        const tree = render(<ScreenLocksmithExtras appointmentId="a1" tow onDone={jest.fn()} onSkip={jest.fn()} />);
+        await act(async () => {});
+        expect(tree.getByText('appointments.onSite.tow.extras.title')).toBeTruthy();
+        expect(tree.getByTestId('extras-suggest-winch')).toBeTruthy();
+        expect(tree.getByTestId('extras-suggest-waiting')).toBeTruthy();
+        expect(tree.queryByTestId('extras-suggest-newKey')).toBeNull();
+        expect(tree.queryByText('appointments.onSite.locksmith.extras.title')).toBeNull();
+    });
+
+    it('sends them as extras with no store, like a locksmith, and goes on when the owner approves', async () => {
+        mockDao.create.mockResolvedValue(sent({ parts: [{ label: 'Winch', price: 120 }], total: 120 }));
+        const onDone = jest.fn();
+        const tree = render(<ScreenLocksmithExtras appointmentId="a1" tow onDone={onDone} onSkip={jest.fn()} />);
+        await act(async () => {});
+        fireEvent.press(tree.getByTestId('extras-suggest-winch'));
+        fireEvent.changeText(tree.getByTestId('extras-price-0'), '120');
+        await act(async () => { fireEvent.press(tree.getByTestId('extras-send')); });
+        expect(mockDao.create).toHaveBeenCalledWith('a1', { kind: 'extras', parts: [{ label: 'appointments.onSite.tow.extras.suggestions.winch', price: 120 }], total: 120 });
+    });
+});
+
 describe('the items a locksmith adds', () => {
     beforeEach(() => {
         jest.clearAllMocks();

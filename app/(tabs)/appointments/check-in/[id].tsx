@@ -364,7 +364,7 @@ export default function OnSiteFlowScreen() {
         case 'checkin-done':
             // The close of the check-in: what it covered, and the way into the assistance. The "out getting the parts" stop is only for a
             // technician who went to buy them: a locksmith carries its materials, and what it lists here are extras asked of the owner.
-            body = partsOrder && !isLocksmith ? <ScreenPartsRun order={partsOrder} onChangeStore={(store) => setPartsOrder({ ...partsOrder, store })} onBack={() => go('resolve')} onDepart={() => tellOwner('depart')} onReturned={() => tellOwner('returned')} /> : <ScreenCheckinDone visit={visit} noScanner={noObd} noDashboard={isLocksmith} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} onStart={() => go('resolve')} />;
+            body = partsOrder && !isLocksmith && !isTow ? <ScreenPartsRun order={partsOrder} onChangeStore={(store) => setPartsOrder({ ...partsOrder, store })} onBack={() => go('resolve')} onDepart={() => tellOwner('depart')} onReturned={() => tellOwner('returned')} /> : <ScreenCheckinDone visit={visit} noScanner={noObd} noDashboard={isLocksmith} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} onStart={() => go('resolve')} />;
             break;
         case 'feasibility':
             body = (
@@ -380,9 +380,9 @@ export default function OnSiteFlowScreen() {
             );
             break;
         case 'buy-parts':
-            // A locksmith buys no parts: this stop is where it lists the items it adds, for the owner to approve.
-            body = isLocksmith
-                ? <ScreenLocksmithExtras appointmentId={id} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} onSkip={() => chooseFeasibility('yes', 'checkin-done')} />
+            // A locksmith or a tow buys no parts: this stop is where it lists the items it adds, for the owner to approve.
+            body = isLocksmith || isTow
+                ? <ScreenLocksmithExtras appointmentId={id} tow={isTow} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} onSkip={() => chooseFeasibility('yes', 'checkin-done')} />
                 : <ScreenBuyParts appointmentId={id} obdFilled={obdFilled} vehicle={appointment.car ?? null} vin={requestVin} saved={requestVehicle} jobLocation={jobLocation} onDone={(order) => { setPartsOrder(order); go('checkin-done'); }} />;
             break;
         case 'options-checkin':

@@ -1,6 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Modal, Text, View } from 'react-native';
 
 import { useSocket } from '@/context/SocketContext';
@@ -12,13 +11,15 @@ import { PARTS_APPROVAL_LIVE } from '@/lib/parts';
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
 import { GhostButton, OS, PrimaryButton } from '@/components/on-site/ui';
 
+import { useTowTranslation } from './owner/towContext';
+
 /**
  * Owner side of the parts purchase: when the technician asks for approval, shows the parts, the store and the total with Approve
  * (charges the card) and Decline. Renders nothing when there is no pending request or the flag is off.
  * Contract: docs/backend-parts-approval-request.md
  */
 export function PartsApprovalCard({ appointmentId, enabled, live: liveOverride }: { appointmentId: string; enabled: boolean; /** Tests only. */ live?: boolean }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     const router = useRouter();
     const k = 'appointments.partsApproval';
     const { lastMessage } = useSocket();

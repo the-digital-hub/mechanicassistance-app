@@ -47,6 +47,14 @@ describe('the on-site screens of a tow or a locksmith say "service"', () => {
         await i18next.changeLanguage('en');
     });
 
+    it('says tow provider on the owner\'s extras card for a tow, locksmith for a locksmith', () => {
+        const t = i18next.t.bind(i18next);
+        expect(t('appointments.partsApproval.extrasSub', { context: 'towing' })).toBe('Your tow provider wants to add these to the job.');
+        expect(t('appointments.partsApproval.extrasSub', { context: 'locksmith' })).toBe('Your locksmith wants to add these to the job.');
+        expect(t('appointments.onSite.tow.extras.suggestions.winch')).toBe('Winch / recovery');
+        expect(t('appointments.onSite.tow.feasibility.extras')).toBe("Yes, and I'll add extras");
+    });
+
     it('has the service variant of every "assistance" text that the head out and the close-out show', () => {
         const t = i18next.t.bind(i18next);
         // The head-out button and the accepted card, for a tow and for a locksmith (the appointment screen asks for the job's context).

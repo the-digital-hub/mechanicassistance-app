@@ -359,7 +359,7 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
     // The amount is one more item of the card's data, with its icon, like the vehicle or the place: the budget of a job in flight, what was paid
     // (or charged) for a finished or cancelled one.
     // A finished locksmith job lists the extras the owner approved (a new key, a programming…), each with its value, above what was earned or paid.
-    const extras = useApprovedExtras(appointment.id, isLocksmith && state === 'completed' && appointment.source === 'appointment');
+    const extras = useApprovedExtras(appointment.id, (isLocksmith || isTowingRequest(appointment)) && state === 'completed' && appointment.source === 'appointment');
     const extrasRow = extras.length
         ? [{
             icon: KeyRound,

@@ -1256,7 +1256,7 @@
     "cancelWorkingNote": "El mecánico ya está trabajando: se mantiene el monto retenido y se abre una disputa. Soporte la revisa y decide cuánto se cobra.",
     "partsRun": {"badge": "Buscando tus repuestos", "title": "{{name}} salió a comprar tus repuestos", "theTechnician": "Tu mecánico", "sub": "El trabajo está en pausa mientras está en la tienda. Vuelve pronto."},
     "scopeChange": {"title": "El precio necesita tu aprobación", "subTowing": "Tu proveedor de grúa encontró algo que cambia el precio del trabajo.", "subLocksmith": "Tu cerrajero encontró algo que cambia el precio del trabajo.", "reasonLabel": "Motivo", "current": "Precio actual", "proposed": "Precio nuevo", "difference": "Diferencia a retener", "timeLeft": "Respondé antes de {{time}}", "approve": "Aprobar y pagar ${{amount}}", "approveNoAmount": "Aprobar el precio nuevo", "decline": "Mantener el precio original", "paymentFailed": "Tu tarjeta no alcanzó para la diferencia. Agregá otra y probá de nuevo.", "addCard": "Agregar o cambiar tarjeta", "expired": "La propuesta venció. El trabajo sigue al precio original.", "failed": "Algo salió mal. Probá de nuevo."},
-    "partsApproval": {"addCard": "Agregar o cambiar tarjeta", "later": "Más tarde","title": "Repuestos para aprobar", "sub": "Tu mecánico quiere comprar estos repuestos en {{store}}", "extrasTitle": "Extras para aprobar", "extrasSub": "Tu cerrajero quiere sumar esto al trabajo.", "total": "Total", "service": "Servicio", "taxes": "Impuestos", "approve": "Aprobar y pagar ${{total}}", "decline": "Rechazar", "paymentFailed": "El pago no se pudo procesar. Revisá tu tarjeta y probá de nuevo.", "changed": "El total cambió. Revisalo y aprobá de nuevo.", "failed": "Algo salió mal. Probá de nuevo."},
+    "partsApproval": {"addCard": "Agregar o cambiar tarjeta", "later": "Más tarde","title": "Repuestos para aprobar", "sub": "Tu mecánico quiere comprar estos repuestos en {{store}}", "extrasTitle": "Extras para aprobar", "extrasSub": "Tu cerrajero quiere sumar esto al trabajo.", "extrasSub_towing": "Tu proveedor de grúa quiere sumar esto al trabajo.", "total": "Total", "service": "Servicio", "taxes": "Impuestos", "approve": "Aprobar y pagar ${{total}}", "decline": "Rechazar", "paymentFailed": "El pago no se pudo procesar. Revisá tu tarjeta y probá de nuevo.", "changed": "El total cambió. Revisalo y aprobá de nuevo.", "failed": "Algo salió mal. Probá de nuevo."},
     "filters": {
       "searchPlaceholder": "Código, vehículo o servicio",
       "clearSearch": "Borrar búsqueda",
@@ -2055,11 +2055,45 @@
         }
       },
       "tow": {
+        "extras": {
+          "eyebrow": "ÍTEMS ADICIONALES",
+          "title": "Sumá los extras y pedí la aprobación",
+          "subtitle": "Listá lo que vas a sumar (un rescate con cabrestante, tiempo de espera, peajes) con su precio. El dueño lo aprueba y lo paga en la plataforma antes de que sigas.",
+          "quickAdd": "Agregar rápido",
+          "suggestions": {
+            "winch": "Cabrestante / rescate",
+            "labor": "Mano de obra extra",
+            "waiting": "Tiempo de espera",
+            "tolls": "Peajes",
+            "dolly": "Carritos de ruedas"
+          },
+          "itemPh": "Ítem (ej. cabrestante)",
+          "itemLabel": "Ítem {{n}}",
+          "priceLabel": "Precio de {{item}}",
+          "remove": "Quitar {{item}}",
+          "addItem": "Agregar un ítem",
+          "total": "Total para el dueño",
+          "needItem": "Agregá al menos un ítem.",
+          "needName": "Poné un nombre a cada ítem.",
+          "needPrice": "Cada ítem necesita un precio mayor a cero.",
+          "send": "Enviar al dueño para su aprobación",
+          "sending": "Enviando…",
+          "waiting": "Esperando al dueño",
+          "waitingSub": "Se le pidió al dueño que apruebe {{total}}. Podés seguir apenas responda. Si cambiás la lista, se retira el pedido.",
+          "approvedSub": "El dueño aprobó y pagó {{total}}. Seguí con el remolque.",
+          "continue": "Seguir con el remolque",
+          "declinedSub": "El dueño lo rechazó. Cambiá la lista y enviala de nuevo, o seguí sin extras.",
+          "declinedWhy": "El dueño lo rechazó: {{reason}}. Cambiá la lista y enviala de nuevo, o seguí sin extras.",
+          "error": "No pudimos enviarlo. Probá de nuevo.",
+          "skip": "Seguir sin extras"
+        },
         "feasibility": {
           "eyebrow": "PASO 3 · ¿PODÉS REMOLCARLO?",
           "title": "¿Podés levantar y llevar el vehículo?",
           "yes": "Sí, puedo remolcarlo",
           "yesSub": "Lo enganchás y lo llevás al destino.",
+          "extras": "Sí, y voy a agregar extras",
+          "extrasSub": "Un rescate con cabrestante, tiempo de espera o peajes: los listás con su precio y el dueño los aprueba en la plataforma.",
           "no": "No, no puedo",
           "noSub": "Terminás la visita y ves las otras opciones."
         },

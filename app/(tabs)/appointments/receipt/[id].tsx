@@ -21,6 +21,7 @@ import { walletDAO, type PaymentHistoryItem } from '@/lib/dao/WalletDAO';
 import { mechanicReceiptTotals } from '@/lib/receipt/mechanicReceipt';
 import { extrasSum, useApprovedExtras } from '@/hooks/useApprovedExtras';
 import { isLocksmithRequest } from '@/lib/locksmith/draft';
+import { isTowingRequest } from '@/lib/towing/offers';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 
 // A mechanic's receipt for one finished job: what the customer paid, what the
@@ -80,9 +81,10 @@ function OwnerReceipt({ id }: { id: string }) {
     const isVideoCall = appointment?.type === 'videocall';
     // A locksmith's extras are charged as `parts`: on its receipt that line reads "Extras", and the items are listed under it.
     const isLocksmith = isLocksmithRequest(appointment);
-    const extras = useApprovedExtras(id, isLocksmith);
+    const providerJob = isLocksmith || isTowingRequest(appointment);
+    const extras = useApprovedExtras(id, providerJob);
     const purposeLabel = (purpose: string) => {
-        if (purpose === 'parts' && isLocksmith) return t(`${k}.extras`);
+        if (purpose === 'parts' && providerJob) return t(`${k}.extras`);
         const key = purpose === 'scope_change' ? 'scopeChange' : purpose === 'service' ? 'service' : null;
         if (key) return t(`${k}.owner.purposes.${key}${isVideoCall ? 'Video' : ''}`, { defaultValue: t(`${k}.owner.purposes.${key}`) });
         return purpose.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -194,7 +196,7 @@ function MechanicReceipt({ id }: { id: string }) {
     // The technician sees only what is theirs: the value of the service, the extra time and the sum. Never what was withheld.
     const { total: serviceTotal, extension } = mechanicReceiptTotals(breakdown, appointment?.budget, earning?.netAmount);
     // A locksmith's approved extras come on top of the service value: listed one by one, and added into the total.
-    const extras = useApprovedExtras(id, isLocksmithRequest(appointment));
+    const extras = useApprovedExtras(id, isLocksmithRequest(appointment) || isTowingRequest(appointment));
     const total = serviceTotal + extrasSum(extras);
     const when = formatLocalDateTime(appointment?.completedAt ?? appointment?.updatedAt, i18n.language);
     const statusKey = earning?.status;

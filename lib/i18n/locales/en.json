@@ -1255,7 +1255,7 @@
     "cancelWorkingNote": "The provider is already working, so the held amount is kept and a dispute is opened. Support reviews it and decides how much is charged.",
     "partsRun": {"badge": "Getting your parts", "title": "{{name}} went to buy your parts", "theTechnician": "Your technician", "sub": "The job is paused while they are at the store. They will be back soon."},
     "scopeChange": {"title": "The price needs your approval", "subTowing": "Your tow provider found something that changes the price of the job.", "subLocksmith": "Your locksmith found something that changes the price of the job.", "reasonLabel": "Why", "current": "Current price", "proposed": "New price", "difference": "Difference to hold", "timeLeft": "Answer within {{time}}", "approve": "Approve and pay ${{amount}}", "approveNoAmount": "Approve the new price", "decline": "Keep the original price", "paymentFailed": "Your card could not cover the difference. Add another one and try again.", "addCard": "Add or change card", "expired": "This proposal expired. The job continues at the original price.", "failed": "Something went wrong. Try again."},
-    "partsApproval": {"addCard": "Add or change card", "later": "Later","title": "Parts need your approval", "sub": "Your technician wants to buy these at {{store}}", "extrasTitle": "Extras need your approval", "extrasSub": "Your locksmith wants to add these to the job.", "total": "Total", "service": "Service", "taxes": "Taxes", "approve": "Approve and pay ${{total}}", "decline": "Decline", "paymentFailed": "The payment didn't go through. Check your card and try again.", "changed": "The total changed. Check it and approve again.", "failed": "Something went wrong. Try again."},
+    "partsApproval": {"addCard": "Add or change card", "later": "Later","title": "Parts need your approval", "sub": "Your technician wants to buy these at {{store}}", "extrasTitle": "Extras need your approval", "extrasSub": "Your locksmith wants to add these to the job.", "extrasSub_towing": "Your tow provider wants to add these to the job.", "total": "Total", "service": "Service", "taxes": "Taxes", "approve": "Approve and pay ${{total}}", "decline": "Decline", "paymentFailed": "The payment didn't go through. Check your card and try again.", "changed": "The total changed. Check it and approve again.", "failed": "Something went wrong. Try again."},
     "filters": {
       "searchPlaceholder": "Code, vehicle or service",
       "clearSearch": "Clear search",
@@ -2054,11 +2054,45 @@
         }
       },
       "tow": {
+        "extras": {
+          "eyebrow": "ADDITIONAL ITEMS",
+          "title": "Add the extras and get approval",
+          "subtitle": "List what you will add (a winch-out, waiting time, tolls) with its price. The owner approves and pays it on the platform before you go on.",
+          "quickAdd": "Add quickly",
+          "suggestions": {
+            "winch": "Winch / recovery",
+            "labor": "Extra labor",
+            "waiting": "Waiting time",
+            "tolls": "Tolls",
+            "dolly": "Wheel dollies"
+          },
+          "itemPh": "Item (e.g. winch)",
+          "itemLabel": "Item {{n}}",
+          "priceLabel": "Price of {{item}}",
+          "remove": "Remove {{item}}",
+          "addItem": "Add an item",
+          "total": "Total for the owner",
+          "needItem": "Add at least one item.",
+          "needName": "Give every item a name.",
+          "needPrice": "Every item needs a price above zero.",
+          "send": "Send to the owner for approval",
+          "sending": "Sending…",
+          "waiting": "Waiting for the owner",
+          "waitingSub": "The owner was asked to approve {{total}}. You can go on as soon as they answer. Changing the list withdraws the request.",
+          "approvedSub": "The owner approved and paid {{total}}. Go ahead with the tow.",
+          "continue": "Continue with the tow",
+          "declinedSub": "The owner declined. Change the list and send it again, or go on without extras.",
+          "declinedWhy": "The owner declined: {{reason}}. Change the list and send it again, or go on without extras.",
+          "error": "We couldn't send it. Try again.",
+          "skip": "Continue without extras"
+        },
         "feasibility": {
           "eyebrow": "STEP 3 · CAN YOU TOW IT?",
           "title": "Can you lift and tow the vehicle?",
           "yes": "Yes, I can tow it",
           "yesSub": "Hook it up and take it to the destination.",
+          "extras": "Yes, and I'll add extras",
+          "extrasSub": "A winch-out, waiting time or tolls: list them with their price and the owner approves them on the platform.",
           "no": "No, I can't",
           "noSub": "End the visit and see the other options."
         },

@@ -49,11 +49,13 @@ describe('feasibility question', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { ScreenFeasibility } = require('../screens-checkin');
 
-    it('asks a tow whether it can lift and take the vehicle, with no parts to buy', () => {
+    it('asks a tow whether it can lift and take the vehicle, with no parts to buy but extras to add', () => {
         const tree = render(<ScreenFeasibility tow onYes={() => undefined} onNeedParts={() => undefined} onNo={() => undefined} />);
         expect(tree.getByText('appointments.onSite.tow.feasibility.title')).toBeTruthy();
         expect(tree.getByText('appointments.onSite.tow.feasibility.yes')).toBeTruthy();
-        expect(tree.queryByTestId('feasibility-parts')).toBeNull();
+        // No auto parts to buy; the third option is the extras the owner approves, as for a locksmith.
+        expect(tree.queryByText('appointments.onSite.feasibility.needParts')).toBeNull();
+        expect(tree.getByText('appointments.onSite.tow.feasibility.extras')).toBeTruthy();
         expect(tree.getByTestId('feasibility-no')).toBeTruthy();
     });
 
