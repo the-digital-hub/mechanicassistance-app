@@ -98,8 +98,9 @@
             "buildReactNativeFromSource": true
           },
           "android": {
-            "enableMinifyInReleaseBuilds": false,
-            "extraProguardRules": "-dontwarn com.stripe.android.pushProvisioning.**"
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "-dontwarn com.stripe.android.pushProvisioning.**\n-keep class co.daily.** { *; }\n-keep class com.oney.WebRTCModule.** { *; }\n-keep class org.webrtc.** { *; }\n-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod"
           }
         }
       ],
