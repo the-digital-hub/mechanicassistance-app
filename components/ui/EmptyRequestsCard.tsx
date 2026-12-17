@@ -23,7 +23,7 @@ type Props = {
 export function EmptyRequestsCard({ title, body, listeningLabel, testID }: Props) {
     return (
         <View style={{ ...CARD, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 16, paddingHorizontal: 16 }} testID={testID}>
-            <EmptyStateIcon icon={Radar} size={76} />
+            <EmptyStateIcon icon={Radar} size={76} flat />
             <View style={{ flex: 1, minWidth: 0 }}>
                 <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: '#0B1530' }}>{title}</Text>
                 <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: '#4A5470', marginTop: 2 }}>{body}</Text>

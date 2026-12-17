@@ -10,8 +10,9 @@ import { Animated, Easing, View } from 'react-native';
  * With `loop` it keeps going after the entrance: the ring breathes out again and again and the white disc swells and settles, so the
  * screen reads as alive (for a board that is waiting for something to arrive).
  * `size` is the halo's diameter (112 by default); the disc and the icon keep their proportion, for a compact card.
+ * `flat`: the white disc has no drop shadow, for an icon that sits inside a flat card (like the dashboards' other cards).
  */
-export function EmptyStateIcon({ icon: Icon, loop = false, size = 112 }: { icon: LucideIcon; loop?: boolean; size?: number }) {
+export function EmptyStateIcon({ icon: Icon, loop = false, size = 112, flat = false }: { icon: LucideIcon; loop?: boolean; size?: number; flat?: boolean }) {
     const k = size / 112;
     const halo = useRef(new Animated.Value(0)).current;
     const disc = useRef(new Animated.Value(0)).current;
@@ -81,9 +82,9 @@ export function EmptyStateIcon({ icon: Icon, loop = false, size = 112 }: { icon:
                     backgroundColor: '#FFFFFF',
                     shadowColor: '#0E2F8A',
                     shadowOffset: { width: 0, height: 4 },
-                    shadowOpacity: 0.12,
+                    shadowOpacity: flat ? 0 : 0.12,
                     shadowRadius: 12,
-                    elevation: 4,
+                    elevation: flat ? 0 : 4,
                     opacity: disc,
                     transform: [
                         { scale: disc.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) },
