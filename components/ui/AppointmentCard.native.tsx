@@ -22,7 +22,7 @@ import { BANNER_COLORS, getCardState, getTypeBar, isPastState, stateTextKey } fr
 import { FixedLocationMap } from './FixedLocationMap';
 import { ScrollPressGuardContext } from '@/hooks/useScrollPressGuard';
 import { AppointmentMechanic, useAppointmentMechanic } from '@/hooks/useAppointmentMechanic';
-import { useApprovedExtras } from '@/hooks/useApprovedExtras';
+import { extrasSum, useApprovedExtras } from '@/hooks/useApprovedExtras';
 import { useCallExtraMinutes } from '@/hooks/useCallExtraMinutes';
 import { TranscriptCard, useHasTranscript } from '@/components/video/TranscriptCard';
 import { Stars } from '@/components/offer/OfferSections';
@@ -350,7 +350,8 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
         ? t('appointments.list.card.budgetLabel')
         : notCharged
             ? t('appointments.list.card.chargedLabel')
-            : t(isMechanic ? 'appointments.list.card.earnedLabel' : 'appointments.list.card.paidLabel');
+            // A finished job reads "Service value" for the provider (it is the value of the service, with the extras and a total under it when there are any).
+            : t(isMechanic ? 'appointments.list.card.rows.serviceValue' : 'appointments.list.card.paidLabel');
     // No price yet (a request still waiting for a technician): say so instead of leaving the box empty.
     const hasPrice = !!appointment.budget && !/^\s*(\$?\s*0(\.0+)?|pending|-+)\s*$/i.test(appointment.budget);
     const amount = notCharged ? '$0' : hasPrice ? appointment.budget : t('appointments.list.card.pricePending');
@@ -364,18 +365,26 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
             icon: KeyRound,
             label: t('appointments.list.card.rows.extras'),
             node: (
-                <View style={{ gap: 4 }} testID="card-extras">
+                // The row's value slot shrinks to its content, so each extra is one text line, left-aligned like the other values: "$120.00 · New key".
+                <View style={{ flex: 1, gap: 2 }} testID="card-extras">
                     {extras.map((x, i) => (
-                        <View key={`${x.label}-${i}`} className="flex-row justify-between" style={{ gap: 12 }}>
-                            <Text className="font-outfit-semibold text-[14px] flex-1" style={{ color: C.text }} numberOfLines={2}>{x.label}</Text>
-                            <Text className="font-outfit-bold text-[14px]" style={{ color: C.text }}>{`$${Number(x.price).toFixed(2)}`}</Text>
-                        </View>
+                        <Text key={`${x.label}-${i}`} className="font-outfit-bold" style={{ color: C.text, fontSize: 15, lineHeight: 20 }}>{`$${Number(x.price).toFixed(2)} · ${x.label}`}</Text>
                     ))}
                 </View>
             ),
         }]
         : [];
-    const allRows = [...rows, ...extrasRow, { icon: Wallet, label: amountLabel, value: amount }];
+    // With extras the amount stops being "Earned"/"Paid": it is the service value, then the extras, then a total of both.
+    const budgetNumber = Number(String(appointment.budget ?? '').replace(/[^0-9.]/g, ''));
+    const withExtras = extras.length > 0 && hasPrice && !notCharged && Number.isFinite(budgetNumber);
+    const amountRows = withExtras
+        ? [
+            { icon: Wallet, label: t('appointments.list.card.rows.serviceValue'), value: amount },
+            ...extrasRow,
+            { icon: Wallet, label: t('appointments.list.card.rows.total'), value: `$${(budgetNumber + extrasSum(extras)).toFixed(2)}` },
+        ]
+        : [...extrasRow, { icon: Wallet, label: amountLabel, value: amount }];
+    const allRows = [...rows, ...amountRows];
     const infoRows = compactOffer ? allRows.filter((r) => r.icon === Car || r.icon === Route || r.icon === Wallet) : allRows;
 
     // A tow still waiting for a provider opens its quotes: "View request", as on the dashboard card of the same request.

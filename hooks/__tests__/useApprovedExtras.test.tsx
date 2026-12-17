@@ -12,6 +12,15 @@ const approvedExtras = {
 let n = 0;
 const nextId = () => `appt-${++n}`;
 
+describe('extrasSum', () => {
+    it('adds the extras up, to the cent, and ignores a price that is not a number', () => {
+        const { extrasSum } = require('../useApprovedExtras');
+        expect(extrasSum([{ label: 'New key', price: 120 }, { label: 'Programming', price: 45.5 }])).toBeCloseTo(165.5, 2);
+        expect(extrasSum([{ label: 'x', price: Number.NaN }, { label: 'y', price: 10 }])).toBe(10);
+        expect(extrasSum([])).toBe(0);
+    });
+});
+
 describe('useApprovedExtras', () => {
     beforeEach(() => jest.clearAllMocks());
 

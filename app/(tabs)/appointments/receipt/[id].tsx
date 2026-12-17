@@ -19,6 +19,8 @@ import { earningsDAO } from '@/lib/dao/EarningsDAO';
 import type { MechanicEarning, ProviderBreakdown } from '@/lib/dao/interfaces';
 import { walletDAO, type PaymentHistoryItem } from '@/lib/dao/WalletDAO';
 import { mechanicReceiptTotals } from '@/lib/receipt/mechanicReceipt';
+import { extrasSum, useApprovedExtras } from '@/hooks/useApprovedExtras';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 
 // A mechanic's receipt for one finished job: what the customer paid, what the
@@ -76,7 +78,11 @@ function OwnerReceipt({ id }: { id: string }) {
     const refunded = refundedTotal > 0;
     // What each charge was for, in the words of this job: on a video call the extra charge is the time that was added.
     const isVideoCall = appointment?.type === 'videocall';
+    // A locksmith's extras are charged as `parts`: on its receipt that line reads "Extras", and the items are listed under it.
+    const isLocksmith = isLocksmithRequest(appointment);
+    const extras = useApprovedExtras(id, isLocksmith);
     const purposeLabel = (purpose: string) => {
+        if (purpose === 'parts' && isLocksmith) return t(`${k}.extras`);
         const key = purpose === 'scope_change' ? 'scopeChange' : purpose === 'service' ? 'service' : null;
         if (key) return t(`${k}.owner.purposes.${key}${isVideoCall ? 'Video' : ''}`, { defaultValue: t(`${k}.owner.purposes.${key}`) });
         return purpose.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -107,6 +113,11 @@ function OwnerReceipt({ id }: { id: string }) {
                                         ...(when ? [{ key: 'date', label: t(`${k}.owner.date`), value: when }] : []),
                                     ],
                                 },
+                                ...(extras.length > 0 ? [{
+                                    key: 'extras',
+                                    title: t(`${k}.extras`),
+                                    rows: extras.map((x, i) => ({ key: `x${i}`, label: x.label, value: money(String(x.price)) })),
+                                }] : []),
                                 {
                                     key: 'pay',
                                     title: t(`${k}.owner.payment`),
@@ -181,7 +192,10 @@ function MechanicReceipt({ id }: { id: string }) {
     // breakdown holds the call alone: its lines are the price before fees and its `total` is already net of them, so
     // the difference is shown as one "fees and taxes" line, and the extra time (already net) comes after the call.
     // The technician sees only what is theirs: the value of the service, the extra time and the sum. Never what was withheld.
-    const { total, extension } = mechanicReceiptTotals(breakdown, appointment?.budget, earning?.netAmount);
+    const { total: serviceTotal, extension } = mechanicReceiptTotals(breakdown, appointment?.budget, earning?.netAmount);
+    // A locksmith's approved extras come on top of the service value: listed one by one, and added into the total.
+    const extras = useApprovedExtras(id, isLocksmithRequest(appointment));
+    const total = serviceTotal + extrasSum(extras);
     const when = formatLocalDateTime(appointment?.completedAt ?? appointment?.updatedAt, i18n.language);
     const statusKey = earning?.status;
     // The job, in the technician's words: its kind, where it was, when it started and ended and how long it took.
@@ -233,6 +247,7 @@ function MechanicReceipt({ id }: { id: string }) {
                 rows: [
                     { key: 'val', label: t(`${k}.serviceValue`), value: money(breakdown.total) },
                     ...(extension > 0 ? [{ key: 'ext', label: t(`${k}.extendedTime`), value: money(extension.toFixed(2)) }] : []),
+                    ...extras.map((x, i) => ({ key: `x${i}`, label: `${t(`${k}.extras`)} · ${x.label}`, value: money(String(x.price)) })),
                 ],
             }]
             : []),

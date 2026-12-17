@@ -3,6 +3,11 @@ import { useEffect, useState } from 'react';
 
 export interface ApprovedExtra { label: string; price: number }
 
+/** The extras added up, in dollars. */
+export function extrasSum(items: readonly ApprovedExtra[]): number {
+    return items.reduce((sum, x) => sum + (Number.isFinite(Number(x.price)) ? Number(x.price) : 0), 0);
+}
+
 /**
  * Resolved extras by appointment id, shared by every card: the list re-renders on every focus, and a finished job's extras do not change,
  * so without this each refresh would ask the backend once per card (same idea as `useAppointmentMechanic`). Failures are not cached.
