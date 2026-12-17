@@ -10,6 +10,7 @@ import { RevealNotice, useRevealLeft } from '@/components/scheduled/RevealNotice
 import { RequestAgainButton } from '@/components/scheduled/RequestAgainButton';
 import { FinalQuoteBanner } from '@/components/scheduled/FinalQuoteBanner';
 import { PartsApprovalCard } from '@/components/appointments/PartsApprovalCard';
+import { ScopeChangeCard } from '@/components/appointments/ScopeChangeCard';
 import { PartsRunCard } from '@/components/appointments/PartsRunCard';
 import { usePartsStage } from '@/components/appointments/usePartsStage';
 import { useTowStage } from '@/components/appointments/useTowStage';
@@ -1124,6 +1125,7 @@ export default function AppointmentDetailScreen() {
                                 <FinalQuoteBanner requestId={appointment.id} enabled={appointment.type === 'scheduled' && !isCancelled} />
 
                                 <PartsApprovalCard appointmentId={appointment.id} enabled={!isCancelled && !isVideoCall} />
+                                {isTowing || isLocksmithJob ? <ScopeChangeCard requestId={appointment.id} provider={isTowing ? 'towing' : 'locksmith'} enabled={isUserRole && !isCancelled && !isVideoCall} /> : null}
                                 <PartsRunCard appointmentId={appointment.id} enabled={!isCancelled && !isVideoCall} mechanicName={offer?.mechanic?.displayName ?? null} />
 
                                 <OwnerMechanicCard

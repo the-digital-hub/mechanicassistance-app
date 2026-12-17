@@ -375,3 +375,9 @@ async function searchGooglePlaces(key: string, lat: number, lng: number): Promis
         return [];
     }
 }
+
+/**
+ * When on, the owner of a tow or a locksmith job approves or declines a price change the provider proposed (`POST /assistance/:id/scope-changes/:id/approve|reject`,
+ * `assistance_update` with `reason: scope_change_*`). The backend is in production (MA-728).
+ */
+export const SCOPE_CHANGE_LIVE = true;

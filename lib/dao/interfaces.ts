@@ -201,6 +201,8 @@ export interface AssistanceRequest {
     towingDetails?: TowingDetails | string | null;
     /** Locksmith requests only: the situation and the 911 safety check. */
     locksmithDetails?: LocksmithDetails | string | null;
+    /** A price change the provider proposed during the job (tow / locksmith), with the owner's answer. */
+    scopeChange?: import('./ScopeChangeDAO').ScopeChange | null;
     /** Odometer reading when the request was created. Snapshot: `Vehicle.mileage` gets overwritten, this doesn't. */
     mileage?: number;
     /** True when the account holder is the one in the vehicle; the driver fields below are then left empty. */
