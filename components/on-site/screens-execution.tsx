@@ -973,10 +973,10 @@ export function ScreenBuyParts({ appointmentId, obdFilled, vehicle, vin, saved, 
                 {sendError ? <Text className="font-outfit-medium text-[13px] mx-5 mt-3" style={{ color: OS.red }}>{t(`${k}.sendFailed`)}</Text> : null}
             </Body>
             {keyboardOpen ? null : (
-                <ActionBar>
+                <ActionBar stacked>
                     {/* A disabled button says nothing: tell the technician the one thing still missing, and what it unlocks. */}
                     {sendBlocker ? (
-                        <View testID="send-blocker" className="flex-row items-center justify-center" style={{ gap: 6, marginBottom: 10 }}>
+                        <View testID="send-blocker" className="flex-row items-center justify-center" style={{ gap: 6 }}>
                             <Ionicons name="information-circle" size={18} color={OS.blueDark} />
                             <Text className="font-outfit-medium" style={{ ...TYPE.helper, color: OS.blueDark, flexShrink: 1 }}>{t(`${k}.${sendBlocker}`)}</Text>
                         </View>
