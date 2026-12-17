@@ -362,8 +362,9 @@ export default function OnSiteFlowScreen() {
             body = <ScreenDiagnosticsObd appointmentId={id} visit={visit} onVisit={setVisit} enteredVin={vinCapture?.vin} onNext={submitDiagnostic} />;
             break;
         case 'checkin-done':
-            // The close of the check-in: what it covered, and the way into the assistance.
-            body = partsOrder ? <ScreenPartsRun order={partsOrder} onChangeStore={(store) => setPartsOrder({ ...partsOrder, store })} onBack={() => go('resolve')} onDepart={() => tellOwner('depart')} onReturned={() => tellOwner('returned')} /> : <ScreenCheckinDone visit={visit} noScanner={noObd} noDashboard={isLocksmith} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} onStart={() => go('resolve')} />;
+            // The close of the check-in: what it covered, and the way into the assistance. The "out getting the parts" stop is only for a
+            // technician who went to buy them: a locksmith carries its materials, and what it lists here are extras asked of the owner.
+            body = partsOrder && !isLocksmith ? <ScreenPartsRun order={partsOrder} onChangeStore={(store) => setPartsOrder({ ...partsOrder, store })} onBack={() => go('resolve')} onDepart={() => tellOwner('depart')} onReturned={() => tellOwner('returned')} /> : <ScreenCheckinDone visit={visit} noScanner={noObd} noDashboard={isLocksmith} vin={vinCapture?.vin ?? null} feasibility={feasibilityChoice ?? visit?.feasibility ?? null} onStart={() => go('resolve')} />;
             break;
         case 'feasibility':
             body = (
