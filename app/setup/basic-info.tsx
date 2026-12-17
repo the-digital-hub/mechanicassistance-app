@@ -1,4 +1,5 @@
 import { DatePicker } from "@/components/ui/DatePicker";
+import { minAgeFor, isOldEnough } from "@/lib/setup/age";
 import { Input } from "@/components/ui/Input";
 import { useEmailAvailability } from "@/hooks/useEmailAvailability";
 import { mediaDAO } from "@/lib/dao/MediaDAO";
@@ -38,6 +39,7 @@ export default function BasicInfoScreen() {
   // already exists, so there is no password to set, and its own email is not
   // "taken".
   const [isAddRole, setIsAddRole] = useState(false);
+  const [setupRole, setSetupRole] = useState<string | undefined>();
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const checkedEmailStatus = useEmailAvailability(formData.email);
   const isOwnEmail =
@@ -48,6 +50,7 @@ export default function BasicInfoScreen() {
   // Add-role only: shows what the pre-fill seeded from the account.
   useEffect(() => {
     getSetupProgress().then((progress) => {
+      setSetupRole(progress?.role?.role);
       const addRole = getAddRoleState(progress);
       if (!addRole) return;
       setIsAddRole(true);
@@ -162,19 +165,20 @@ export default function BasicInfoScreen() {
     formData.confirmPassword.length > 0 &&
     formData.password === formData.confirmPassword;
 
+  const minAge = minAgeFor(setupRole);
   const emailText = formData.email.trim();
   const errors = {
     name: formData.name.trim() ? null : t("setup.basicInfo.errorName"),
     surname: formData.surname.trim() ? null : t("setup.basicInfo.errorSurname"),
     email: !emailText ? t("setup.basicInfo.errorEmail") : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailText) ? null : t("setup.basicInfo.errorEmailInvalid"),
-    dob: formData.dob ? null : t("setup.basicInfo.errorDob"),
+    dob: !formData.dob ? t("setup.basicInfo.errorDob") : isOldEnough(formData.dob, minAge) ? null : t("setup.basicInfo.errorAge", { age: minAge }),
     password: isAddRole || pwResult.success ? null : t("setup.basicInfo.errorPassword"),
     confirm: isAddRole || (formData.confirmPassword.length > 0 && ruleMatch) ? null : t("setup.basicInfo.errorConfirm"),
   };
   const shown = (key: keyof typeof errors) => (attempted ? errors[key] : null);
-  const errorBox = "bg-white border border-[#DC2626] rounded-[14px]";
+  const errorBox = "bg-white border border-[#CF6B6B] rounded-[14px]";
   const fieldError = (message: string | null) =>
-    message ? <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#DC2626' }}>{message}</Text> : null;
+    message ? <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{message}</Text> : null;
 
   const handleContinue = async () => {
     setAttempted(true);
@@ -300,7 +304,7 @@ export default function BasicInfoScreen() {
                 <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#6B7490' }}>{t("setup.basicInfo.checkingAvailability")}</Text>
               )}
               {emailStatus === 'taken' && (
-                <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#DC2626' }}>{t("setup.basicInfo.emailTaken")}</Text>
+                <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{t("setup.basicInfo.emailTaken")}</Text>
               )}
               {emailStatus === 'available' && (
                 <Text className="font-outfit-regular mt-1" style={{ ...TYPE.helper, color: '#10B981' }}>{t("setup.basicInfo.emailAvailable")}</Text>
@@ -317,7 +321,8 @@ export default function BasicInfoScreen() {
               <DatePicker
                 value={formData.dob}
                 onChange={(date) => setFormData((p) => ({ ...p, dob: date }))}
-                placeholder="MM / DD / YYYY"
+                minAge={minAge}
+                placeholder={t("setup.basicInfo.dobPlaceholder")}
                 containerClassName={shown("dob") ? errorBox : inputBox}
               />
               {fieldError(shown("dob"))}

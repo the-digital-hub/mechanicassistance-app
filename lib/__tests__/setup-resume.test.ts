@@ -11,6 +11,13 @@ describe('getSetupResumeRoute', () => {
         expect(getSetupResumeRoute(progress)).toBe('/setup/credentials');
     });
 
+    it('sends a technician from the address to the ASE certification, and a locksmith past it to its availability', () => {
+        const technician = { lastStep: 'address', role: { role: 'mechanic' as const }, address: {} };
+        expect(getSetupResumeRoute(technician)).toBe('/setup/credentials');
+        const locksmith = { ...technician, addRole: { roles: ['user'], primaryRole: 'user', targetRole: 'locksmith_technician' } };
+        expect(getSetupResumeRoute(locksmith)).toBe('/setup/availability');
+    });
+
     it('has nothing to resume without a recorded step', () => {
         expect(getSetupResumeRoute({ lastStep: '' })).toBeNull();
     });

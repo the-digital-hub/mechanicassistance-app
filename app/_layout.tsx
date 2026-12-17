@@ -32,6 +32,7 @@ import { ConfigService } from "@/lib/config/ConfigService";
 import { errorSummary, installGlobalErrorHandler, recordFatalError, shareErrorReport } from "@/lib/errors/globalErrorHandler";
 import i18n from "@/lib/i18n";
 import { lockPortrait } from "@/lib/orientation";
+import { TabletFrame } from "@/components/layout/TabletFrame";
 // Defines the background location task at startup, including headless relaunches.
 import "@/lib/location/backgroundLocationTask";
 import "../global.css";
@@ -103,6 +104,7 @@ function AppShell() {
       <PushNotificationRouter />
       <LiveActivitySync />
       <InAppRequestBanner />
+      <TabletFrame>
       <Stack screenOptions={{ gestureEnabled: false, fullScreenGestureEnabled: false, headerShown: false }}>
         {/* Every (tabs) screen has its own back arrow. With the edge swipe on,
             a second (tabs) entry on this stack could be dragged aside and
@@ -119,12 +121,12 @@ function AppShell() {
             handed the gesture to this one, which popped the whole setup flow.
             Every setup screen has its own back arrow in the header. */}
         <Stack.Screen name="setup" options={{ gestureEnabled: false, animation: "fade" }} />
-        <Stack.Screen name="verify-identity" />
         <Stack.Screen
           name="modal"
           options={{ presentation: "modal", title: "Modal", headerShown: true }}
         />
       </Stack>
+      </TabletFrame>
       <StatusBar style={showSplash ? "light" : "dark"} />
       {showSplash ? (
         <AnimatedSplash

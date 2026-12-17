@@ -109,7 +109,7 @@ export function SearchableSelect<T extends SearchableSelectOption>({
                         {selected && renderLeading?.(selected)}
                         <Text
                             numberOfLines={1}
-                            className={`font-outfit-regular flex-1 ${fieldText ? 'text-[#0F172A]' : 'text-gray-400'}`}
+                            className={`font-outfit-regular flex-1 ${fieldText ? 'text-[#0F172A]' : 'text-[#6B7490]'}`}
                         >
                             {fieldText ?? placeholder}
                         </Text>

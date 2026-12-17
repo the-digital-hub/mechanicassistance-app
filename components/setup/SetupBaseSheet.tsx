@@ -79,7 +79,7 @@ export function SetupBaseSheet({ visible, address, onPick, onEdit, onClose }: {
                     activeOpacity={0.85}
                     accessibilityRole="button"
                     className="flex-row items-center justify-center"
-                    style={{ gap: 8, minHeight: 52, borderRadius: 16, backgroundColor: '#E6EAF2', marginTop: 12 }}
+                    style={{ gap: 8, minHeight: 52, borderRadius: 14, backgroundColor: '#E6EAF2', marginTop: 12 }}
                     testID="setup-base-edit-addresses"
                 >
                     <Ionicons name="create-outline" size={20} color="#4A5470" />

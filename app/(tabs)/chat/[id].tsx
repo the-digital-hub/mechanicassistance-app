@@ -10,11 +10,12 @@ import { userDAO } from '@/lib/dao/UserDAO';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { goBackOr } from '@/lib/navigation/goBackOr';
 import * as ImagePicker from 'expo-image-picker';
-import { ChevronLeft, Lock, Paperclip, Send } from 'lucide-react-native';
+import { ChevronLeft, Flag, Lock, Paperclip, Send } from 'lucide-react-native';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
     ActivityIndicator,
+    Alert,
     Image,
     KeyboardAvoidingView,
     NativeScrollEvent,
@@ -26,12 +27,13 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 
 export default function ChatScreen() {
     const { id } = useLocalSearchParams<{ id: string }>();
     const conversationId = Array.isArray(id) ? id[0] : id;
     const router = useRouter();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { user } = useUser();
     const { getAppointmentById } = useAppointments();
     const { chatHistory, mergeChatMessages } = useSocket();
@@ -47,6 +49,12 @@ export default function ChatScreen() {
     const scrollViewRef = useRef<ScrollView>(null);
     // Only jump to the bottom for new messages, not when older ones are prepended.
     const stickToBottom = useRef(true);
+
+    // Guideline 1.2: a way to report objectionable content. It writes to support with the conversation's reference filled in.
+    const reportConversation = () => {
+        const other = `${recipient?.name ?? ''} ${recipient?.surname ?? ''}`.trim();
+        router.push({ pathname: '/(tabs)/report', params: { ref: String(conversationId), who: other } } as never);
+    };
 
     const messages = chatHistory[conversationId] || [];
     // Once the assistance is finished (even before the owner confirms it) the chat is history only, whatever the server still says.
@@ -176,8 +184,8 @@ export default function ChatScreen() {
 
     if (isLoading) {
         return (
-            <View className="flex-1 bg-white justify-center items-center">
-                <ActivityIndicator size="large" color="#0047AB" />
+            <View className="flex-1 bg-white" style={{ padding: 20 }}>
+                <SkeletonCards count={3} />
             </View>
         );
     }
@@ -208,6 +216,16 @@ export default function ChatScreen() {
                         </View>
                     </View>
                 </View>
+                <TouchableOpacity
+                    onPress={reportConversation}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('report.button')}
+                    testID="chat-report-button"
+                    className="ml-2"
+                >
+                    <Flag size={22} color="white" />
+                </TouchableOpacity>
             </View>
 
             <ScrollView
@@ -221,22 +239,22 @@ export default function ChatScreen() {
                 }}
             >
                 {loadingOlder && (
-                    <Text className="text-gray-400 text-[13px] text-center mb-4 font-outfit-regular">{t('chat.loadingOlder')}</Text>
+                    <Text className="text-[#6B7490] text-[13px] text-center mb-4 font-outfit-regular">{t('chat.loadingOlder')}</Text>
                 )}
                 {loadError && (
                     <TouchableOpacity onPress={load} className="items-center mt-6">
-                        <Text className="text-red-500 font-outfit-regular text-[13px] text-center">{t('chat.loadFailed')}</Text>
+                        <Text className="text-[#CF6B6B] font-outfit-regular text-[13px] text-center">{t('chat.loadFailed')}</Text>
                     </TouchableOpacity>
                 )}
                 {!loadError && messages.length === 0 && (
                     <View className="items-center justify-center mt-10">
-                        <Text className="text-gray-400 font-outfit-regular text-sm">{t('chat.noMessages')}</Text>
+                        <Text className="text-[#6B7490] font-outfit-regular text-sm">{t('chat.noMessages')}</Text>
                         <Text className="text-gray-300 text-[13px] mt-2 italic">{t('chat.savedNotice')}</Text>
                     </View>
                 )}
                 {messages.map((msg) => {
                     const isMe = msg.senderId === user?.id;
-                    const time = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    const time = new Date(msg.timestamp).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
                     const failed = msg.status === 'failed';
 
                     return (
@@ -263,7 +281,7 @@ export default function ChatScreen() {
                                         </Text>
                                     ) : null}
                                 </View>
-                                <Text className={`text-[13px] mt-1 font-outfit-medium ${failed ? 'text-red-500' : 'text-gray-400'} ${isMe ? 'text-right' : 'text-left'}`}>
+                                <Text className={`text-[13px] mt-1 font-outfit-medium ${failed ? 'text-[#CF6B6B]' : 'text-[#6B7490]'} ${isMe ? 'text-right' : 'text-left'}`}>
                                     {failed ? t('chat.sendFailed') : time}
                                 </Text>
                             </View>
@@ -275,7 +293,7 @@ export default function ChatScreen() {
             {/* Input Area */}
             <View className="px-4 pb-10 pt-4 border-t border-gray-100">
                 {notice && (
-                    <Text className="text-red-500 text-[13px] font-outfit-regular mb-2 text-center">{notice}</Text>
+                    <Text className="text-[#CF6B6B] text-[13px] font-outfit-regular mb-2 text-center">{notice}</Text>
                 )}
                 {conversation && !canWrite ? (
                     <View className="flex-row items-center bg-gray-50 rounded-2xl px-4 py-3 border border-gray-200">

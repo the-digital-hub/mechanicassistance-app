@@ -89,11 +89,11 @@ export function MechanicArrivalCard({ onStartCheckIn, inProgress }: MechanicArri
             <View className="px-4 pt-4">
                 <TouchableOpacity onPress={onStartCheckIn} activeOpacity={0.85} testID="start-check-in" accessibilityRole="button">
                     <LinearGradient
-                        colors={['#1E56E3', '#0B2A8E']}
+                        colors={['#2B66F8', '#081E72']}
                         start={{ x: 0, y: 0 }}
                         end={{ x: 1, y: 1 }}
                         style={{
-                            borderRadius: 16,
+                            borderRadius: 14,
                             minHeight: 56,
                             paddingHorizontal: 16,
                             flexDirection: 'row',

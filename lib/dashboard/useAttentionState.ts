@@ -17,13 +17,12 @@ const HIDDEN_THIS_SESSION: Record<string, string[]> = {};
 
 /**
  * Per-account state of "Needs your attention": which alerts were hidden (until the app is reopened, or until a different alert shows up, see
- * `visibleAttention`) and whether the section is collapsed (this one survives restarts). Hidden alerts can be brought back (`restore`) and
- * their list opened (`showHidden`).
+ * `visibleAttention`) and whether the section is collapsed (this one survives restarts). Hidden alerts can be brought back, one (`restore`,
+ * the notice's "Undo") or all of them (`restoreAll`, "Show hidden").
  */
 export function useAttentionState(scope: string | undefined) {
     const [dismissed, setDismissed] = useState<string[]>(() => (scope ? HIDDEN_THIS_SESSION[scope] ?? [] : []));
     const [collapsed, setCollapsed] = useState(false);
-    const [showHidden, setShowHidden] = useState(false);
     const latest = useRef<Stored>({ collapsed: false });
 
     useEffect(() => {
@@ -61,8 +60,8 @@ export function useAttentionState(scope: string | undefined) {
         if (scope) AsyncStorage.setItem(`${KEY}.${scope}`, JSON.stringify(next)).catch(() => undefined);
     }, [scope]);
 
-    const toggleShowHidden = useCallback(() => setShowHidden((v) => !v), []);
+    const restoreAll = useCallback(() => store([]), [store]);
 
     const dismissedSet = useMemo(() => new Set(dismissed), [dismissed]);
-    return { dismissed: dismissedSet, collapsed, dismiss, restore, showHidden, toggleShowHidden, toggleCollapsed };
+    return { dismissed: dismissedSet, collapsed, dismiss, restore, restoreAll, toggleCollapsed };
 }

@@ -1,14 +1,15 @@
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { AttentionTimer } from '@/components/dashboard/AttentionExtras';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
 import { FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ban, Calendar, Car, Check, Clock, DollarSign, Hourglass, Lock, MessageSquare, Send, ShieldCheck, Wrench, X, type LucideIcon } from 'lucide-react-native';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
-import { CARD_STYLE, Note, SC, StepHead, TextField, WizardHeader } from '@/components/scheduled/ui';
+import { CARD_STYLE, Note, SC, StepHead, TextField, VehicleIdsRow, WizardHeader } from '@/components/scheduled/ui';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import type { MarketplaceRequest } from '@/lib/dao/interfaces';
 import { parseAttachments } from '@/lib/media/attachments';
@@ -16,6 +17,7 @@ import { apiErrorCode } from '@/lib/payments/cardRequired';
 import { declineRequest } from '@/lib/scheduled/declined';
 import { dateFromKey, formatMinutes } from '@/lib/scheduled/draft';
 import { money, parseSentQuote, splitQuoteDescription } from '@/lib/scheduled/offers';
+import { TYPE } from '@/lib/ui/type';
 import { refLabel } from '@/lib/refCode';
 import {
     amountOf,
@@ -39,47 +41,59 @@ type ViewId = 'details' | 'quote' | 'review' | 'sent' | 'decline' | 'declined' |
 const DECLINE_REASONS = ['far', 'dates', 'services', 'other'] as const;
 const BORDER = '#E4EAF5';
 
+/**
+ * The tab navigator keeps a screen it already has and only swaps its params, so a second "Quote this job" would have landed on whatever the
+ * first visit left (details, a sent quote). Keyed by what it was opened with, the screen starts over every time it is opened.
+ */
+export default function ScheduledRequestRoute() {
+    const { requestId, quote, decline } = useLocalSearchParams<{ requestId: string; decline?: string; quote?: string }>();
+    return <ScheduledRequestScreen key={`${requestId ?? ''}|${quote ?? ''}|${decline ?? ''}`} />;
+}
+
 /** Provider side of a scheduled request, as in the design: details → quote → review → sent, plus the outcomes. */
-export default function ScheduledRequestScreen() {
+function ScheduledRequestScreen() {
     // The fixed bar (total + Review) steps aside while typing: behind the keyboard it was only a blur.
     const keyboardOpen = useKeyboardOpen();
     const { t, i18n } = useTranslation();
     const router = useRouter();
-    const { requestId, decline } = useLocalSearchParams<{ requestId: string; decline?: string }>();
+    const { requestId, decline, quote } = useLocalSearchParams<{ requestId: string; decline?: string; quote?: string }>();
+    // Coming from "Send quote" on a card: the quote opens by itself, once.
+    const quoteOpened = useRef(false);
 
     const [request, setRequest] = useState<MarketplaceRequest | null>(null);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
-    const [view, setView] = useState<ViewId>('details');
+    // From "Send quote" on a card it starts on the quote itself, so no other screen (or title) shows first.
+    const [view, setView] = useState<ViewId>(quote ? 'quote' : 'details');
     const [q, setQ] = useState<QuoteDraft | null>(null);
     const [confirmed, setConfirmed] = useState(false);
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
+    // The parts choices are all shown until one is picked; then only that one stays, with the amount under it, until it is tapped again.
+    const [partsOpen, setPartsOpen] = useState(true);
     const [reason, setReason] = useState<(typeof DECLINE_REASONS)[number] | null>(null);
     const [sentTotal, setSentTotal] = useState<number | null>(null);
 
     const notes = useMemo(() => parseRequestNotes(request?.notes, request?.date), [request]);
     const days = useMemo(() => requestDays(notes.days, request?.date), [notes.days, request?.date]);
-    const times = useMemo(() => arrivalTimes(notes.window), [notes.window]);
+    const times = useMemo(() => arrivalTimes(notes.window, notes.startTime), [notes.window, notes.startTime]);
 
     /** A quote to start from: every requested service on, nothing priced, the first arrival that is still ahead. */
     const blankQuote = useCallback((r: MarketplaceRequest): QuoteDraft => {
         const n = parseRequestNotes(r.notes, r.date);
         const ds = requestDays(n.days, r.date);
-        const ts = arrivalTimes(n.window);
+        const ts = arrivalTimes(n.window, n.startTime);
         const names = (r.services ?? []).map((s) => s.name).filter(Boolean);
-        const today = new Date();
-        const dayKey = ds[0] ?? '';
-        const firstAhead = ts.find((m) => {
-            if (!dayKey) return false;
-            const d = dateFromKey(dayKey);
-            d.setHours(Math.floor(m / 60), m % 60, 0, 0);
-            return d.getTime() > today.getTime();
-        });
+        const now = Date.now();
+        const aheadAt = (key: string, m: number) => { const d = dateFromKey(key); d.setHours(Math.floor(m / 60), m % 60, 0, 0); return d.getTime() > now; };
+        // The first day that still has an arrival ahead (a day that is over is not offered); else the first day of the request.
+        const dayKey = ds.find((k) => ts.some((m) => aheadAt(k, m))) ?? ds[0] ?? '';
+        const firstAhead = dayKey ? ts.find((m) => aheadAt(dayKey, m)) : undefined;
         return {
             lines: (names.length ? names : [r.title || t('scheduledProvider.title')]).map((name) => ({ name, on: true, price: '' })),
+            // No parts option picked yet: the technician has to choose one.
             partsIncluded: true,
-            travelFee: '',
+            partsPrice: '',
             day: dayKey,
             time: firstAhead ?? ts[0] ?? null,
             durationId: '2h',
@@ -97,12 +111,14 @@ export default function ScheduledRequestScreen() {
             setQ((prev) => prev ?? (r ? blankQuote(r) : null));
             const status = r?.myOffer?.status;
             setView((cur) => {
-                if (cur !== 'details') return cur;
+                // Still on the screen it started on: "details", or the quote it opened with.
+                if (cur !== 'details' && !(cur === 'quote' && quote && !quoteOpened.current)) return cur;
                 if (!r) return 'closed';
                 if (status === 'accepted') return 'awarded';
                 if (status === 'not_selected') return 'notselected';
                 if (status === 'expired' || status === 'withdrawn') return 'closed';
                 if (status === 'submitted') return decline ? 'decline' : 'sent';
+                if (quote && !quoteOpened.current) { quoteOpened.current = true; return 'quote'; }
                 return cur;
             });
         } catch (error) {
@@ -128,7 +144,8 @@ export default function ScheduledRequestScreen() {
         notselected: t('scheduledProvider.titles.closed'),
         closed: t('scheduledProvider.titles.closed'),
     };
-    const BACK: Partial<Record<ViewId, ViewId>> = { quote: 'details', review: 'quote', decline: 'details' };
+    // Opened straight on the quote ("Quote this job" on a card): there is no summary screen behind it to go back to, back leaves.
+    const BACK: Partial<Record<ViewId, ViewId>> = { ...(quote ? {} : { quote: 'details' as ViewId }), review: 'quote', decline: 'details' };
     const onBack = () => {
         setNotice(null);
         const prev = BACK[view];
@@ -167,7 +184,7 @@ export default function ScheduledRequestScreen() {
         return (
             <View className="flex-1" style={{ backgroundColor: SC.page }}>
                 {header}
-                <View className="flex-1 items-center justify-center"><ActivityIndicator color={SC.blue} /></View>
+                <View className="flex-1" style={{ padding: 20 }}><SkeletonCards count={3} /></View>
             </View>
         );
     }
@@ -193,7 +210,8 @@ export default function ScheduledRequestScreen() {
     const whenLabel = notes.days || (calendarDate(request.date)?.toLocaleDateString(i18n.language, { weekday: 'short', month: 'short', day: 'numeric' }) ?? '');
     const mine = request.myOffer;
     const totals = quoteTotals(q);
-    const problem = quoteProblem(q);
+    // Besides what the quote itself needs, the technician has to say how the parts are handled before going on.
+    const problem = quoteProblem(q) ?? (q.partsMode ? null : 'partsChoice');
     const dayLabel = (key: string) => dateFromKey(key).toLocaleDateString(i18n.language, { weekday: 'short', month: 'short', day: 'numeric' });
     const sentSplit = splitQuoteDescription(mine?.description);
     const sent = parseSentQuote(mine?.description);
@@ -202,6 +220,14 @@ export default function ScheduledRequestScreen() {
         : null;
     const sentDuration = sentMinutes && sentMinutes > 0 ? `${+(sentMinutes / 60).toFixed(1)} h` : '—';
     const sentPrice = mine?.price ? amountOf(String(mine.price)) : sentTotal;
+    /** Is this arrival (a day of the request at a time of day) still ahead? One that has passed cannot be proposed. */
+    const slotAhead = (dayKey: string, minutes: number) => {
+        const d = dateFromKey(dayKey);
+        d.setHours(Math.floor(minutes / 60), minutes % 60, 0, 0);
+        return d.getTime() > Date.now();
+    };
+    // The quote was sent with an arrival that has since gone by: the customer could no longer take it as it is.
+    const sentArrivalPassed = !!mine?.proposedStart && Date.parse(mine.proposedStart) <= Date.now();
     const slotOf = (iso?: string | null) => {
         const d = iso ? new Date(iso) : null;
         return d && !isNaN(d.getTime())
@@ -235,7 +261,7 @@ export default function ScheduledRequestScreen() {
                             </View>
                         </View>
                     </View>
-                    <SummaryRow icon={Calendar} label={t('scheduledProvider.when')} value={whenLabel || '—'} sub={notes.window ? t('scheduledProvider.between', { window: notes.window }) : undefined} />
+                    <SummaryRow icon={Calendar} label={t('scheduledProvider.when')} value={whenLabel || '—'} sub={notes.window ? t('scheduledProvider.between', { window: notes.window }) : notes.startTime ? t('scheduledProvider.startingAt', { time: notes.startTime }) : undefined} />
                     <SummaryRow icon={Lock} label={notes.mode === 'workshop' ? t('scheduledProvider.locationShop') : t('scheduledProvider.locationClient')} value={request.zip || '—'} sub={t('scheduledProvider.areaHint')} last={!dist} />
                     {dist ? <SummaryRow icon={Clock} label={t('scheduledProvider.distance')} value={dist} last /> : null}
                 </View>
@@ -295,11 +321,37 @@ export default function ScheduledRequestScreen() {
         );
     }
     if (view === 'closed') {
+        // The technician's own quote expired (the server expires a quote when the arrival it proposed begins) while the request may still take quotes.
+        const ownExpired = mine?.status === 'expired';
+        const windowOpen = !!closes && closes.getTime() > Date.now();
+        const withdrawn = mine?.status === 'withdrawn';
+        const title = withdrawn ? t('scheduledProvider.withdrawn.title') : ownExpired ? t('scheduledProvider.expiredQuote.title') : t('scheduledProvider.expired.title');
+        const sub = withdrawn ? t('scheduledProvider.withdrawn.sub') : ownExpired ? t(windowOpen ? 'scheduledProvider.expiredQuote.subOpen' : 'scheduledProvider.expiredQuote.sub') : t('scheduledProvider.expired.sub');
+        const rows: [string, string][] = ownExpired
+            ? [
+                ...(mine?.proposedStart ? [[t('scheduledProvider.sentRows.arrival'), slotOf(mine.proposedStart)] as [string, string]] : []),
+                ...(mine?.price ? [[t('scheduledProvider.sentRows.quote'), money(mine.price)] as [string, string]] : []),
+                [t('scheduledProvider.expired.request'), refLabel(request.refCode, request.id)],
+            ]
+            : [[t('scheduledProvider.expired.closed'), closesLabel], [t('scheduledProvider.expired.request'), refLabel(request.refCode, request.id)]];
         return (
             <View className="flex-1" style={{ backgroundColor: SC.page }}>
                 {header}
-                <Outcome icon={Hourglass} tone="amber" title={mine?.status === 'withdrawn' ? t('scheduledProvider.withdrawn.title') : t('scheduledProvider.expired.title')} sub={mine?.status === 'withdrawn' ? t('scheduledProvider.withdrawn.sub') : t('scheduledProvider.expired.sub')} footer={<Primary label={t('scheduledProvider.back')} onPress={toRequests} />}>
-                    <KV rows={[[t('scheduledProvider.expired.closed'), closesLabel], [t('scheduledProvider.expired.request'), refLabel(request.refCode, request.id)]]} />
+                <Outcome
+                    icon={Hourglass}
+                    tone="amber"
+                    title={title}
+                    sub={sub}
+                    footer={ownExpired && windowOpen ? (
+                        <View style={{ gap: 10 }}>
+                            <Primary label={t('scheduledProvider.expiredQuote.sendNew')} onPress={() => setView('quote')} />
+                            <TouchableOpacity onPress={toRequests} activeOpacity={0.8} accessibilityRole="button" className="items-center justify-center" style={{ minHeight: 56, borderRadius: 14, backgroundColor: '#E6EAF2' }}>
+                                <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#4A5470' }}>{t('scheduledProvider.back')}</Text>
+                            </TouchableOpacity>
+                        </View>
+                    ) : <Primary label={t('scheduledProvider.back')} onPress={toRequests} />}
+                >
+                    <KV rows={rows} />
                 </Outcome>
             </View>
         );
@@ -320,16 +372,31 @@ export default function ScheduledRequestScreen() {
                                 <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted }}>{t('scheduledProvider.sent.sub')}</Text>
                             </View>
                         </View>
-                        <View className="flex-row items-center" style={{ gap: 12, padding: 12, borderRadius: 14, backgroundColor: SC.blueSoft }}>
-                            <View className="items-center justify-center" style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: '#FFFFFF' }}><Clock size={18} color={SC.blue} /></View>
-                            <View className="flex-1" style={{ minWidth: 0 }}>
-                                <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.9, color: SC.blue }}>{t('scheduledProvider.sent.decidesBy')}</Text>
-                                <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: SC.blueDark }}>{closesLabel}</Text>
+                        {/* The deadline and the time left in one panel: the day it closes with its status, and under it how long is left. */}
+                        <View style={{ padding: 12, borderRadius: 14, backgroundColor: SC.blueSoft }}>
+                            <View className="flex-row items-center" style={{ gap: 12 }}>
+                                <View className="items-center justify-center" style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: '#FFFFFF' }}><Clock size={18} color={SC.blue} /></View>
+                                <View className="flex-1" style={{ minWidth: 0 }}>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.9, color: SC.blue }}>{t('scheduledProvider.sent.decidesBy')}</Text>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: SC.blueDark }}>{closesLabel}</Text>
+                                </View>
+                                <Pill bg={SC.amberSoft} fg={SC.amberText}>{t('scheduledProvider.sent.waiting')}</Pill>
                             </View>
-                            <Pill bg={SC.amberSoft} fg={SC.amberText}>{t('scheduledProvider.sent.waiting')}</Pill>
+                            {/* The time left lines up with the text above (icon 38 + gap 12), not with the icon. */}
+                            {request.offersCloseAt ? (
+                                <View style={{ marginTop: 10, paddingTop: 2, paddingLeft: 50, borderTopWidth: 1, borderTopColor: 'rgba(30,86,227,0.15)' }}>
+                                    <AttentionTimer inline spec={{ deadline: request.offersCloseAt, urgentUnderMinutes: 120, label: (time) => t('scheduledProvider.quoteCard.decides', { time }) }} />
+                                </View>
+                            ) : null}
                         </View>
-                        {request.offersCloseAt ? <AttentionTimer spec={{ deadline: request.offersCloseAt, urgentUnderMinutes: 120, label: (time) => t('scheduledProvider.quoteCard.decides', { time }) }} /> : null}
                     </View>
+
+                    {sentArrivalPassed ? (
+                        <View className="flex-row" style={{ gap: 10, padding: 12, borderRadius: 14, backgroundColor: SC.amberSoft }} testID="sent-arrival-passed">
+                            <Clock size={18} color={SC.amberText} style={{ marginTop: 2 }} />
+                            <Text className="font-outfit-semibold flex-1" style={{ fontSize: 14, lineHeight: 20, color: SC.amberText }}>{t('scheduledProvider.sent.arrivalPassed')}</Text>
+                        </View>
+                    ) : null}
 
                     {/* The quote: each line with its icon, name over amount, then the total in its own block. */}
                     {/* The title sits above the card, like "Request details" below. */}
@@ -337,7 +404,7 @@ export default function ScheduledRequestScreen() {
                         <Text className="font-outfit-bold flex-1" style={{ fontSize: 12, letterSpacing: 1.2, color: SC.muted }}>{t('scheduledProvider.sent.yourQuote').toUpperCase()}</Text>
                         {sentItems.length > 0 ? (
                             <Text className="font-outfit-semibold" style={{ fontSize: 13, color: SC.muted }}>
-                                {t('scheduledProvider.sent.servicesCount', { quoted: sentItems.filter((i) => i.quoted && i.name !== 'Travel fee').length, total: sentItems.filter((i) => i.name !== 'Travel fee').length })}
+                                {t('scheduledProvider.sent.servicesCount', { quoted: sentItems.filter((i) => i.quoted && i.name !== 'Travel fee' && i.name !== 'Parts').length, total: sentItems.filter((i) => i.name !== 'Travel fee' && i.name !== 'Parts').length })}
                             </Text>
                         ) : null}
                     </View>
@@ -346,7 +413,7 @@ export default function ScheduledRequestScreen() {
                             <View key={item.name} className="flex-row items-center" style={{ gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: SC.borderSoft }}>
                                 <IconBox icon={item.name === 'Travel fee' ? Car : Wrench} size={36} />
                                 <View className="flex-1" style={{ minWidth: 0 }}>
-                                    <Text className="font-outfit-medium" style={{ fontSize: 14, lineHeight: 19, color: SC.muted }}>{item.name === 'Travel fee' ? t('scheduledProvider.sent.travel') : item.name}</Text>
+                                    <Text className="font-outfit-medium" style={{ fontSize: 14, lineHeight: 19, color: SC.muted }}>{item.name === 'Travel fee' ? t('scheduledProvider.sent.travel') : item.name === 'Parts' ? t('scheduledProvider.quote.partsPrice') : item.name}</Text>
                                     <Text className="font-outfit-bold" style={{ fontSize: 18, lineHeight: 24, color: item.quoted ? SC.text : SC.muted }}>
                                         {item.quoted ? money(item.total ?? 0) : t('scheduledProvider.sent.notQuoted')}
                                     </Text>
@@ -359,7 +426,7 @@ export default function ScheduledRequestScreen() {
                             <IconBox icon={DollarSign} size={36} />
                             <View className="flex-1" style={{ minWidth: 0 }}>
                                 <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 19, color: SC.text }}>{t('scheduledProvider.sent.total')}</Text>
-                                <Text className="font-outfit-bold" style={{ fontSize: 18, lineHeight: 24, color: SC.text }}>{money(sentPrice)}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 18, lineHeight: 24, color: SC.blueDark }}>{money(sentPrice)}</Text>
                             </View>
                         </View>
                     </View>
@@ -386,8 +453,8 @@ export default function ScheduledRequestScreen() {
                     {requestDetails}
                     {/* A small red link, not a button, above the ID. */}
                     <TouchableOpacity onPress={() => setView('decline')} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 16, right: 16 }} className="self-center flex-row items-center" style={{ gap: 6, paddingVertical: 8, marginBottom: 8 }} testID="sent-cancel-quote">
-                        <X size={14} color="#DC2626" />
-                        <Text className="font-outfit-semibold" style={{ fontSize: 14, color: '#DC2626' }}>{t('scheduledProvider.sent.cancelQuote')}</Text>
+                        <X size={14} color="#CF6B6B" />
+                        <Text className="font-outfit-semibold" style={{ fontSize: 14, color: '#CF6B6B' }}>{t('scheduledProvider.sent.cancelQuote')}</Text>
                     </TouchableOpacity>
                     <Text className="font-outfit-regular text-center" style={{ fontSize: 13, lineHeight: 19, color: SC.mutedLight }}>{t('scheduledProvider.id', { id: refLabel(request.refCode, request.id) })}</Text>
                 </ScrollView>
@@ -446,89 +513,136 @@ export default function ScheduledRequestScreen() {
                 <View className="flex-1">
                     {view === 'quote' ? (
                         // Makes room for the keyboard and brings the field being typed in to the top, so what is under it can be reached.
-                        <KeyboardAwareScrollView contentContainerStyle={{ padding: 16, paddingTop: 18, gap: 14 }}>
-                            <StepHead eyebrow={t('scheduledProvider.quote.eyebrow1')} title={t('scheduledProvider.quote.title')} sub={t('scheduledProvider.quote.sub')} />
+                        <KeyboardAwareScrollView contentContainerStyle={{ padding: 16, paddingTop: 18, paddingBottom: 28, gap: 24 }}>
+                            {/* One title for the step (the stepper above already says which step it is). */}
+                            <StepHead title={t('scheduledProvider.quote.title')} sub={t('scheduledProvider.quote.sub')} />
 
-                            <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
-                                <SummaryRow icon={Calendar} label={t('scheduledProvider.quote.request')} value={t('scheduledProvider.scheduledAssistance')} sub={`ID: ${refLabel(request.refCode, request.id)}`} />
-                                <SummaryRow icon={Wrench} label={t('scheduledProvider.quote.needed')} value={q.lines.map((l) => l.name).join(' · ')} />
-                                <SummaryRow icon={Car} label={t('scheduledProvider.vehicle')} value={vehicle} sub={request.vehicle?.vin ? `VIN ${request.vehicle.vin}` : undefined} last />
+                            {/* What the quote is for: the vehicle. The services are the list right below, so they are not repeated here. */}
+                            <View className="flex-row items-center" style={{ ...CARD_STYLE, padding: 14, gap: 12 }}>
+                                <IconBox icon={Car} size={44} />
+                                <View className="flex-1" style={{ minWidth: 0 }}>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, letterSpacing: -0.3, color: SC.text }} numberOfLines={2}>{vehicle}</Text>
+                                    {/* The VIN as a badge, like the vehicle cards elsewhere (the plate is never shown to the technician). */}
+                                    <VehicleIdsRow plate={null} vin={request.vehicle?.vin} plateLabel="" />
+                                </View>
                             </View>
 
-                            <View style={{ paddingHorizontal: 4 }}>
-                                <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: SC.muted }}>{t('scheduledProvider.quote.servicesPrices')}</Text>
-                                <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 19, color: SC.muted, marginTop: 4 }}>{t('scheduledProvider.quote.servicesHint')}</Text>
-                            </View>
-                            {q.lines.map((l, i) => (
-                                <View key={`${l.name}-${i}`} style={{ ...CARD_STYLE, padding: 14 }}>
-                                    <View className="flex-row items-center" style={{ gap: 12 }}>
-                                        <View className="flex-1">
-                                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: l.on ? SC.text : SC.muted }}>{l.name}</Text>
-                                            <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.muted, marginTop: 2 }}>{l.on ? t('scheduledProvider.quote.canDo') : t('scheduledProvider.quote.cantDo')}</Text>
+                            {/* Every block is a section: its label (and what it asks) above, its card under it, the same on all of them. */}
+                            <Section
+                                label={t('scheduledProvider.quote.servicesPrices')}
+                                hint={t('scheduledProvider.quote.servicesHint')}
+                                right={q.lines.some((l) => l.on) ? (
+                                    <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 100, backgroundColor: totals.priced.length >= q.lines.filter((l) => l.on).length ? '#E7F8F1' : SC.blueSoft }} testID="priced-progress">
+                                        <Text className="font-outfit-bold" style={{ fontSize: 13, color: totals.priced.length >= q.lines.filter((l) => l.on).length ? '#0E8A5F' : SC.blue }}>{t('scheduledProvider.quote.pricedCount', { done: totals.priced.length, total: q.lines.filter((l) => l.on).length })}</Text>
+                                    </View>
+                                ) : null}
+                            >
+                                {problem ? <Note tone="amber">{t(`scheduledProvider.quote.problems.${problem}`)}</Note> : null}
+                                <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
+                                    {q.lines.map((l, i) => (
+                                        <View key={`${l.name}-${i}`} style={{ padding: 14, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: SC.borderSoft }}>
+                                            <View className="flex-row items-center" style={{ gap: 12 }}>
+                                                <View className="flex-1" style={{ gap: 5 }}>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, letterSpacing: -0.2, color: l.on ? SC.text : SC.muted }}>{l.name}</Text>
+                                                    <View className="self-start" style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: l.on ? '#E7F8F1' : '#EBEEF4' }}>
+                                                        <Text className="font-outfit-bold" style={{ fontSize: 13, color: l.on ? '#0E8A5F' : SC.muted }}>{l.on ? t('scheduledProvider.quote.canDo') : t('scheduledProvider.quote.cantDo')}</Text>
+                                                    </View>
+                                                </View>
+                                                <Switch on={l.on} label={t('scheduledProvider.quote.quoteService', { name: l.name })} onChange={(on) => setLine(i, { on })} />
+                                            </View>
+                                            {notes.serviceNotes[l.name] ? (
+                                                <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 10 }}>{t('scheduledProvider.customerNote', { note: notes.serviceNotes[l.name] })}</Text>
+                                            ) : null}
+                                            {l.on ? <View style={{ marginTop: 12 }}>{money2(l.price, (price) => setLine(i, { price }), t('scheduledProvider.quote.priceOf', { name: l.name }))}</View> : null}
                                         </View>
-                                        <Switch on={l.on} label={t('scheduledProvider.quote.quoteService', { name: l.name })} onChange={(on) => setLine(i, { on })} />
-                                    </View>
-                                    {notes.serviceNotes[l.name] ? (
-                                        <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 18, color: SC.muted, marginTop: 10, padding: 10, borderRadius: 10, backgroundColor: SC.blueSofter }}>{t('scheduledProvider.customerNote', { note: notes.serviceNotes[l.name] })}</Text>
-                                    ) : null}
-                                    {l.on ? <View style={{ marginTop: 12 }}>{money2(l.price, (price) => setLine(i, { price }), t('scheduledProvider.quote.priceOf', { name: l.name }))}</View> : null}
+                                    ))}
                                 </View>
-                            ))}
+                                {totals.notIncluded.length > 0 && totals.priced.length > 0 ? (
+                                    <Note tone="amber"><Text className="font-outfit-bold">{t('scheduledProvider.quote.partialTitle')} </Text>{t('scheduledProvider.quote.partialBody', { list: totals.notIncluded.join(', ') })}</Note>
+                                ) : null}
+                            </Section>
 
-                            {totals.notIncluded.length > 0 && totals.priced.length > 0 ? (
-                                <Note tone="amber"><Text className="font-outfit-bold">{t('scheduledProvider.quote.partialTitle')} </Text>{t('scheduledProvider.quote.partialBody', { list: totals.notIncluded.join(', ') })}</Note>
-                            ) : null}
-
-                            <View style={{ ...CARD_STYLE, paddingHorizontal: 14 }}>
-                                <View className="flex-row items-center" style={{ gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: SC.borderSoft }}>
-                                    <View className="flex-1">
-                                        <Text className="font-outfit-bold" style={{ fontSize: 14, color: SC.text }}>{t('scheduledProvider.quote.parts')}</Text>
-                                        <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.muted, marginTop: 2 }}>{t('scheduledProvider.quote.partsHint')}</Text>
+                            {/* Parts, one choice: inside the prices, charged on their own (then the amount) or supplied by the customer. */}
+                            <Section label={t('scheduledProvider.quote.partsTitle').toUpperCase()} hint={t('scheduledProvider.quote.partsHint')}>
+                                <View style={{ ...CARD_STYLE, padding: 14, gap: 10 }}>
+                                <View style={{ gap: 10 }} accessibilityRole="radiogroup">
+                                    {(['included', 'separate', 'customer'] as const).map((mode) => {
+                                        const current = q.partsMode ?? null;
+                                        const on = current === mode;
+                                        if (!partsOpen && !on) return null;
+                                        return (
+                                            <TouchableOpacity
+                                                key={mode}
+                                                onPress={() => {
+                                                    // Tapping the one that is left opens the list again; tapping another picks it and folds the list.
+                                                    if (!partsOpen && on) { setPartsOpen(true); return; }
+                                                    patch({ partsMode: mode, partsIncluded: mode === 'included', partsPrice: mode === 'separate' ? q.partsPrice : '' });
+                                                    setPartsOpen(false);
+                                                }}
+                                                activeOpacity={0.8}
+                                                accessibilityRole="radio"
+                                                accessibilityState={{ selected: on }}
+                                                className="flex-row items-center"
+                                                style={{ gap: 12, padding: 12, borderRadius: 14, borderWidth: 1.5, borderColor: on ? SC.blue : SC.border, backgroundColor: on ? SC.blueSofter : '#FFFFFF' }}
+                                            >
+                                                <View className="items-center justify-center" style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? SC.blue : '#B8C2D8' }}>
+                                                    {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SC.blue }} /> : null}
+                                                </View>
+                                                <View className="flex-1">
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 16, lineHeight: 22, color: SC.text }}>{t(`scheduledProvider.quote.partsMode.${mode}`)}</Text>
+                                                    <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 1 }}>{t(`scheduledProvider.quote.partsModeHint.${mode}`)}</Text>
+                                                </View>
+                                                {!partsOpen && on ? <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.blue }}>{t('scheduledProvider.quote.partsChange')}</Text> : null}
+                                            </TouchableOpacity>
+                                        );
+                                    })}
+                                </View>
+                                {q.partsMode === 'separate' ? (
+                                    <View>
+                                        <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted }}>{t('scheduledProvider.quote.partsPriceHint')}</Text>
+                                        <View style={{ marginTop: 8 }}>{money2(q.partsPrice ?? '', (partsPrice) => patch({ partsPrice }), t('scheduledProvider.quote.partsPrice'))}</View>
                                     </View>
-                                    <Switch on={q.partsIncluded} label={t('scheduledProvider.quote.parts')} onChange={(partsIncluded) => patch({ partsIncluded })} />
+                                ) : null}
                                 </View>
-                                <View style={{ paddingVertical: 12 }}>
-                                    <Text className="font-outfit-bold" style={{ fontSize: 14, color: SC.text }}>{t('scheduledProvider.quote.travel')} <Text className="font-outfit-regular" style={{ color: SC.mutedLight }}>{t('scheduledProvider.optional')}</Text></Text>
-                                    <View style={{ marginTop: 8 }}>{money2(q.travelFee, (travelFee) => patch({ travelFee }), t('scheduledProvider.quote.travel'))}</View>
-                                </View>
+                            </Section>
+
+                            {/* The total of everything priced above, closing that part. */}
+                            <View className="flex-row items-center justify-between" style={{ ...CARD_STYLE, paddingVertical: 16, paddingHorizontal: 18, backgroundColor: SC.blueSoft, borderColor: SC.blueSoft }}>
+                                <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 23, color: SC.text }}>{t('scheduledProvider.sent.yourQuote')}</Text>
+                                <Text className="font-outfit-bold" style={{ fontSize: 28, lineHeight: 34, letterSpacing: -0.7, color: SC.blue }}>{money(totals.total)}</Text>
                             </View>
 
-                            <SectionLabel>{t('scheduledProvider.quote.arriveTitle')}</SectionLabel>
-                            <View style={{ ...CARD_STYLE, padding: 14 }}>
-                                <View style={{ marginBottom: 14, padding: 12, borderRadius: 14, backgroundColor: SC.blueSofter, gap: 8 }}>
-                                    <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: SC.muted }}>{t('scheduledProvider.quote.customerAvailable')}</Text>
-                                    <View className="flex-row items-center" style={{ gap: 10 }}>
-                                        <IconBox icon={Calendar} size={30} />
-                                        <Text className="font-outfit-bold flex-1" style={{ fontSize: 15, color: SC.text }}>{whenLabel || '—'}</Text>
-                                    </View>
-                                    {notes.window ? (
-                                        <View className="flex-row items-center" style={{ gap: 10 }}>
-                                            <IconBox icon={Clock} size={30} />
-                                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: SC.text }}>{notes.window}</Text>
+                            <Section label={t('scheduledProvider.quote.arriveTitle')}>
+                                <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
+                                    {/* When the customer is free: the header band of the card (no box inside the box). */}
+                                    <View style={{ paddingVertical: 12, paddingHorizontal: 14, backgroundColor: SC.blueSofter, borderBottomWidth: 1, borderBottomColor: SC.borderSoft, gap: 4 }}>
+                                        <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: SC.muted }}>{t('scheduledProvider.quote.customerAvailable')}</Text>
+                                        <View className="flex-row items-center" style={{ gap: 8 }}>
+                                            <Calendar size={17} color={SC.blue} />
+                                            <Text className="font-outfit-bold flex-1" style={{ fontSize: 16, lineHeight: 22, color: SC.text }}>
+                                                {`${whenLabel || '—'}${notes.window ? ` · ${notes.window}` : notes.startTime ? ` · ${t('scheduledProvider.startingAt', { time: notes.startTime })}` : ''}`}
+                                            </Text>
                                         </View>
-                                    ) : null}
+                                    </View>
+                                    <View style={{ padding: 14 }}>
+                                        <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginBottom: 6 }}>{t('scheduledProvider.quote.day')}</Text>
+                                        <Chips>{days.map((d) => <ChipBtn key={d} on={q.day === d} disabled={!times.some((m) => slotAhead(d, m))} onPress={() => patch({ day: d })}>{dayLabel(d)}</ChipBtn>)}</Chips>
+                                        <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 14, marginBottom: 6 }}>{t('scheduledProvider.quote.arrivalTime')}</Text>
+                                        <Chips>{times.map((m) => <ChipBtn key={m} on={q.time === m} disabled={!!q.day && !slotAhead(q.day, m)} onPress={() => patch({ time: m })}>{formatMinutes(m)}</ChipBtn>)}</Chips>
+                                        {!notes.window ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted, marginTop: 8 }}>{t('scheduledProvider.quote.noWindowHint')}</Text> : null}
+                                        <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 14, marginBottom: 6 }}>{t('scheduledProvider.quote.duration')}</Text>
+                                        <Chips>{DURATIONS.map((d) => <ChipBtn key={d.id} on={q.durationId === d.id} onPress={() => patch({ durationId: d.id })}>{d.label}</ChipBtn>)}</Chips>
+                                        {/* The warranty is one more choice of the same card, not a card of its own. */}
+                                        <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 20, color: SC.text, marginTop: 14, marginBottom: 6 }}>{t('scheduledProvider.quote.warrantyLabel')}</Text>
+                                        <Chips>{WARRANTIES.map((w) => <ChipBtn key={w.id} on={q.warrantyId === w.id} onPress={() => patch({ warrantyId: w.id })}>{t(`scheduledProvider.warranties.${w.id}`)}</ChipBtn>)}</Chips>
+                                    </View>
                                 </View>
-                                <Text className="font-outfit-bold" style={{ fontSize: 15, color: SC.text }}>{t('scheduledProvider.quote.setArrival')}</Text>
-                                <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 19, color: SC.muted, marginTop: 3, marginBottom: 14 }}>{t('scheduledProvider.quote.setArrivalHint')}</Text>
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginBottom: 8 }}>{t('scheduledProvider.quote.day')}</Text>
-                                <Chips>{days.map((d) => <ChipBtn key={d} on={q.day === d} onPress={() => patch({ day: d })}>{dayLabel(d)}</ChipBtn>)}</Chips>
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 14, marginBottom: 8 }}>{t('scheduledProvider.quote.arrivalTime')}</Text>
-                                <Chips>{times.map((m) => <ChipBtn key={m} on={q.time === m} onPress={() => patch({ time: m })}>{formatMinutes(m)}</ChipBtn>)}</Chips>
-                                {!notes.window ? <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 19, color: SC.muted, marginTop: 8 }}>{t('scheduledProvider.quote.noWindowHint')}</Text> : null}
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted, marginTop: 14, marginBottom: 8 }}>{t('scheduledProvider.quote.duration')}</Text>
-                                <Chips>{DURATIONS.map((d) => <ChipBtn key={d.id} on={q.durationId === d.id} onPress={() => patch({ durationId: d.id })}>{d.label}</ChipBtn>)}</Chips>
-                            </View>
+                            </Section>
 
-                            <SectionLabel>{t('scheduledProvider.quote.warrantyTitle')}</SectionLabel>
-                            <View style={{ ...CARD_STYLE, padding: 14 }}>
-                                <Chips>{WARRANTIES.map((w) => <ChipBtn key={w.id} on={q.warrantyId === w.id} onPress={() => patch({ warrantyId: w.id })}>{t(`scheduledProvider.warranties.${w.id}`)}</ChipBtn>)}</Chips>
-                            </View>
-
-                            <SectionLabel>{t('scheduledProvider.quote.messageTitle')} <Text className="font-outfit-regular" style={{ letterSpacing: 0 }}>{t('scheduledProvider.optional')}</Text></SectionLabel>
-                            <View style={{ ...CARD_STYLE, padding: 14 }}>
+                            <Section label={<>{t('scheduledProvider.quote.messageTitle').toUpperCase()} <Text className="font-outfit-regular" style={{ letterSpacing: 0 }}>{t('scheduledProvider.optional')}</Text></>}>
                                 <TextField multiline value={q.message} onChangeText={(message) => patch({ message })} placeholder={t('scheduledProvider.quote.messagePlaceholder')} maxLength={300} />
-                                <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.mutedLight, textAlign: 'right', marginTop: 4 }}>{q.message.length}/300</Text>
-                            </View>
+                                <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.mutedLight, textAlign: 'right', marginTop: -2 }}>{q.message.length}/300</Text>
+                            </Section>
                             <Note>{t('scheduledProvider.quote.protect')}</Note>
                         </KeyboardAwareScrollView>
                     ) : (
@@ -542,15 +656,11 @@ export default function ScheduledRequestScreen() {
                                 {q.lines.map((l) => (
                                     <ReviewLine key={l.name} label={l.name} value={l.on ? money(amountOf(l.price)) : t('scheduledProvider.review.notIncluded')} dim={!l.on} />
                                 ))}
-                                {totals.travel > 0 ? <ReviewLine icon={Car} label={t('scheduledProvider.quote.travel')} value={money(totals.travel)} /> : null}
-                                {/* Same total as in the sent quote: a firm rule, then the row with its icon. */}
-                                <View style={{ marginHorizontal: 16, height: 2, borderRadius: 1, backgroundColor: '#C9D2E3' }} />
-                                <View className="flex-row items-center" style={{ gap: 12, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 }}>
-                                    <IconBox icon={DollarSign} size={36} />
-                                    <View className="flex-1" style={{ minWidth: 0 }}>
-                                        <Text className="font-outfit-bold" style={{ fontSize: 14, lineHeight: 19, color: SC.text }}>{t('scheduledProvider.sent.total')}</Text>
-                                        <Text className="font-outfit-bold" style={{ fontSize: 18, lineHeight: 24, color: SC.text }}>{money(totals.total)}</Text>
-                                    </View>
+                                {totals.parts > 0 ? <ReviewLine icon={Wrench} label={t('scheduledProvider.quote.partsPrice')} value={money(totals.parts)} /> : null}
+                                {/* The total on its own band, apart from the lines above: the label, and the amount big and in colour. */}
+                                <View className="flex-row items-center justify-between" style={{ paddingHorizontal: 18, paddingVertical: 18, backgroundColor: SC.blueSoft }}>
+                                    <Text className="font-outfit-bold uppercase" style={{ fontSize: 14, letterSpacing: 1.2, color: SC.text }}>{t('scheduledProvider.sent.total')}</Text>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 32, lineHeight: 38, letterSpacing: -0.8, color: SC.blue }}>{money(totals.total)}</Text>
                                 </View>
                             </View>
                             <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 17, color: SC.muted, paddingHorizontal: 4, marginTop: -6 }}>{t('scheduledProvider.review.feesNote')}</Text>
@@ -558,8 +668,9 @@ export default function ScheduledRequestScreen() {
                             <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
                                 <SummaryRow icon={Calendar} label={t('scheduledProvider.review.arrival')} value={`${slotDay} · ${q.time !== null ? formatMinutes(q.time) : '—'}`} />
                                 <SummaryRow icon={Clock} label={t('scheduledProvider.review.duration')} value={DURATIONS.find((d) => d.id === q.durationId)?.label ?? ''} />
-                                <SummaryRow icon={ShieldCheck} label={t('scheduledProvider.review.warranty')} value={t(`scheduledProvider.warranties.${q.warrantyId}`)} />
-                                <SummaryRow icon={Wrench} label={t('scheduledProvider.review.parts')} value={q.partsIncluded ? t('scheduledProvider.review.partsIn') : t('scheduledProvider.review.partsCustomer')} last />
+                                <SummaryRow icon={ShieldCheck} label={t('scheduledProvider.review.warranty')} value={t(`scheduledProvider.warranties.${q.warrantyId}`)} last={totals.parts > 0} />
+                                {/* With a price the amount is already in the lines above; this row is for when parts have none: included, or supplied by the customer. */}
+                                {totals.parts > 0 ? null : <SummaryRow icon={Wrench} label={t('scheduledProvider.review.parts')} value={q.partsIncluded ? t('scheduledProvider.review.partsIn') : t('scheduledProvider.review.partsCustomer')} last />}
                             </View>
                             {q.message.trim() ? (
                                 <View style={{ ...CARD_STYLE, padding: 14 }}>
@@ -579,12 +690,7 @@ export default function ScheduledRequestScreen() {
                 </View>
                 {view === 'quote' ? (keyboardOpen ? null : (
                     <View style={{ ...FLOATING_FOOTER }}>
-                        <View className="flex-row items-baseline justify-between" style={{ marginBottom: 10 }}>
-                            <Text className="font-outfit-bold" style={{ fontSize: 13, color: SC.muted }}>{t('scheduledProvider.sent.yourQuote')}</Text>
-                            <Text className="font-outfit-bold" style={{ fontSize: 24, letterSpacing: -0.6, color: SC.blueDark }}>{money(totals.total)}</Text>
-                        </View>
-                        {problem ? <Text className="font-outfit-regular" style={{ fontSize: 13, color: SC.amberText, marginBottom: 8 }}>{t(`scheduledProvider.quote.problems.${problem}`)}</Text> : null}
-                        <View className="flex-row"><Primary label={t('scheduledProvider.quote.reviewCta')} disabled={!!problem} onPress={() => setView('review')} /></View>
+                        <Primary label={t('scheduledProvider.quote.reviewCta')} disabled={!!problem} onPress={() => setView('review')} />
                     </View>
                 )) : (
                     <ActionBar>
@@ -693,18 +799,30 @@ function Pill({ children, bg, fg, icon }: { children: ReactNode; bg: string; fg:
     );
 }
 
-function SectionLabel({ children }: { children: ReactNode }) {
-    return <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: SC.muted, paddingHorizontal: 4 }}>{children}</Text>;
+/** A block of the quote: its label (and, if it asks something, the hint) above, whatever it holds under it. The label sits closer to its own card than to the previous one. */
+function Section({ label, hint, right, children }: { label: ReactNode; hint?: string; right?: ReactNode; children?: ReactNode }) {
+    return (
+        <View style={{ gap: 10 }}>
+            <View style={{ paddingHorizontal: 4, gap: 3 }}>
+                <View className="flex-row items-center justify-between" style={{ gap: 10, minHeight: 22 }}>
+                    <Text className="font-outfit-bold flex-1" style={{ fontSize: 12, letterSpacing: 1.2, color: SC.muted }}>{label}</Text>
+                    {right}
+                </View>
+                {hint ? <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: SC.muted }}>{hint}</Text> : null}
+            </View>
+            {children}
+        </View>
+    );
 }
 
 function Chips({ children }: { children: ReactNode }) {
     return <View className="flex-row flex-wrap" style={{ gap: 8 }}>{children}</View>;
 }
 
-function ChipBtn({ on, onPress, children }: { on: boolean; onPress: () => void; children: ReactNode }) {
+function ChipBtn({ on, onPress, children, disabled }: { on: boolean; onPress: () => void; children: ReactNode; disabled?: boolean }) {
     return (
-        <TouchableOpacity onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} activeOpacity={0.8} style={{ paddingHorizontal: 13, paddingVertical: 9, borderRadius: 100, backgroundColor: on ? SC.blue : '#FFFFFF', borderWidth: on ? 0 : 1.5, borderColor: BORDER }}>
-            <Text className="font-outfit-bold" style={{ fontSize: 13, color: on ? '#FFFFFF' : SC.text }}>{children}</Text>
+        <TouchableOpacity onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ selected: on, disabled }} activeOpacity={0.8} style={{ paddingHorizontal: 13, paddingVertical: 9, borderRadius: 100, backgroundColor: on && !disabled ? SC.blue : '#FFFFFF', borderWidth: on && !disabled ? 0 : 1.5, borderColor: BORDER, opacity: disabled ? 0.4 : 1 }}>
+            <Text className="font-outfit-bold" style={{ fontSize: 13, color: on && !disabled ? '#FFFFFF' : SC.text }}>{children}</Text>
         </TouchableOpacity>
     );
 }
@@ -712,7 +830,7 @@ function ChipBtn({ on, onPress, children }: { on: boolean; onPress: () => void; 
 function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
     return (
         <TouchableOpacity onPress={() => onChange(!on)} accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }} activeOpacity={0.8} style={{ width: 44, height: 26, borderRadius: 13, backgroundColor: on ? SC.blue : '#D5DBE8' }}>
-            <View style={{ position: 'absolute', top: 3, left: on ? 21 : 3, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }} />
+            <View style={{ position: 'absolute', top: 3, left: on ? 21 : 3, width: 20, height: 20, borderRadius: 10, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOpacity: 0.25, shadowRadius: 2, shadowOffset: { width: 0, height: 1 } }} />
         </TouchableOpacity>
     );
 }
@@ -756,7 +874,8 @@ function Outcome({ icon: Icon, tone = 'blue', title, sub, children, footer }: { 
     const c = { blue: [SC.blueSoft, SC.blue], green: [SC.greenSoft, SC.greenText], amber: [SC.amberSoft, SC.amberText] }[tone];
     return (
         <View className="flex-1">
-            <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 32, paddingBottom: 20, alignItems: 'center', gap: 16 }}>
+            {/* Centered in the space above the footer, so a short message does not hang from the top. */}
+            <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 32, alignItems: 'center', gap: 16 }}>
                 <View className="items-center justify-center" style={{ width: 76, height: 76, borderRadius: 38, backgroundColor: c[0] }}><Icon size={34} color={c[1]} /></View>
                 <View>
                     <Text className="font-outfit-bold text-center" style={{ fontSize: 24, letterSpacing: -0.6, lineHeight: 29, color: SC.text }}>{title}</Text>

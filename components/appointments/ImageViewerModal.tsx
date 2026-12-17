@@ -5,6 +5,7 @@ import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
+import { useTranslation } from 'react-i18next';
 
 export interface ViewerImage {
     uri: string;
@@ -21,6 +22,7 @@ export function ImageViewerModal({ images, startIndex, onClose }: {
     startIndex: number | null;
     onClose: () => void;
 }) {
+    const { t } = useTranslation();
     const { width, height } = useWindowDimensions();
     const insets = useSafeAreaInsets();
     const [index, setIndex] = React.useState(startIndex ?? 0);
@@ -56,7 +58,7 @@ export function ImageViewerModal({ images, startIndex, onClose }: {
                     <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 100, backgroundColor: 'rgba(255,255,255,0.16)', opacity: images.length > 1 ? 1 : 0 }}>
                         <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#FFFFFF' }} testID="image-viewer-counter">{index + 1} / {images.length}</Text>
                     </View>
-                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.16)' }} testID="image-viewer-close">
+                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.16)' }} testID="image-viewer-close">
                         <X size={22} color="#FFFFFF" />
                     </TouchableOpacity>
                 </View>

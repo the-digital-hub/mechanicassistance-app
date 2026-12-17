@@ -1,5 +1,6 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { LayoutAnimation } from 'react-native';
 
 import { RatingFields } from '../RatingFields';
 
@@ -24,5 +25,22 @@ describe('RatingFields', () => {
         expect(base.onTags).toHaveBeenLastCalledWith([]);
         fireEvent.changeText(tree.getByPlaceholderText('Comment'), 'Great');
         expect(base.onComment).toHaveBeenCalledWith('Great');
+    });
+
+    it('animates the reveal of the options and the comment on the first star, and only then', () => {
+        const spy = jest.spyOn(LayoutAnimation, 'configureNext').mockImplementation(() => undefined);
+        const first = render(<RatingFields {...base} revealAfterRating />);
+        fireEvent.press(first.getByTestId('rating-star-3'));
+        expect(spy).toHaveBeenCalledTimes(1);
+        expect(base.onRating).toHaveBeenCalledWith(3);
+        // Already rated: changing the stars moves nothing.
+        const rated = render(<RatingFields {...base} rating={3} revealAfterRating />);
+        fireEvent.press(rated.getByTestId('rating-star-5'));
+        expect(spy).toHaveBeenCalledTimes(1);
+        // Not a form that waits for the stars: nothing to reveal.
+        const plain = render(<RatingFields {...base} />);
+        fireEvent.press(plain.getByTestId('rating-star-2'));
+        expect(spy).toHaveBeenCalledTimes(1);
+        spy.mockRestore();
     });
 });

@@ -64,7 +64,11 @@ export function useHeadOut() {
             setDepartedNow(res.departedAt);
             refreshAppointments();
         } catch (error) {
-            const message = error instanceof ApiError && error.apiMessage ? error.apiMessage : t('appointments.detail.headOutFailed');
+            const code = error instanceof ApiError && error.apiError && typeof error.apiError === 'object' ? (error.apiError as { code?: unknown }).code : undefined;
+            // A far scheduled job opens its address and customer 2 h before the arrival (MA-677): the server says so with details_not_open.
+            const message = code === 'details_not_open'
+                ? t('appointments.detail.headOutTooEarly')
+                : error instanceof ApiError && error.apiMessage ? error.apiMessage : t('appointments.detail.headOutFailed');
             appAlert(t('appointments.videoCall.errorTitle'), message);
         } finally {
             setHeadingOut(false);

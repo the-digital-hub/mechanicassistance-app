@@ -6,8 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTranslation } from 'react-i18next';
 import { getSetupProgress } from '@/lib/storage';
-import { Timeline } from '@/components/ui/RequestSteps';
-import { setupFlow, type SetupScreen } from '@/lib/setup-steps';
+import { setupFlow, type SetupFlowRole, type SetupScreen } from '@/lib/setup-steps';
+import { getAddRoleState } from '@/lib/setup-add-role';
 import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
 import { FONT } from '@/lib/ui/fonts';
 import { ROUNDED_HEADER } from '@/lib/ui/header';
@@ -24,13 +24,17 @@ export const SETUP_BG = '#F6F8FC';
 export const SETUP_GRADIENT = ['#2B66F8', '#081E72'] as const;
 
 /** The role chosen on the role step, once there is one (it decides how many steps the registration has). */
-function useSetupRole(): 'user' | 'mechanic' | null {
-    const [role, setRole] = React.useState<'user' | 'mechanic' | null>(null);
+function useSetupRole(): SetupFlowRole | null {
+    const [role, setRole] = React.useState<SetupFlowRole | null>(null);
     React.useEffect(() => {
         let cancelled = false;
         getSetupProgress().then((progress) => {
             const chosen = progress?.role?.role;
-            if (!cancelled && (chosen === 'user' || chosen === 'mechanic')) setRole(chosen);
+            // A locksmith is added on the technician's path, so the role really being added decides which steps it has.
+            const adding = getAddRoleState(progress)?.targetRole;
+            if (cancelled) return;
+            if (chosen === 'mechanic' && adding?.startsWith('locksmith')) setRole('locksmith');
+            else if (chosen === 'user' || chosen === 'mechanic') setRole(chosen);
         });
         return () => { cancelled = true; };
     }, []);
@@ -46,16 +50,10 @@ export function SetupBadge({ screen, label }: { screen?: SetupScreen; label?: st
     const role = useSetupRole();
     const flow = setupFlow(role);
     const index = screen ? flow.indexOf(screen) : -1;
-    const text = index >= 0 ? t('requestSteps.eyebrow', { n: index + 1, name: t(`setup.stepNames.${screen}`) }) : label;
+    const text = index >= 0 ? t('requestSteps.eyebrow', { n: index + 1, total: flow.length, name: t(`setup.stepNames.${screen}`) }) : label;
     if (!text) return null;
     return (
         <View testID="setup-badge">
-            {/* The screens leave 18 under the header, the timeline brings 18 of its own and the rounded header runs 14 over the page: this trims the rest so it sits as it does in the request wizards. */}
-            {index >= 0 ? (
-                <View style={{ marginTop: -4 }}>
-                    <Timeline steps={flow.map((key) => ({ key, label: t(`setup.stepNames.${key}`) }))} current={index} flush />
-                </View>
-            ) : null}
             <View className="flex-row items-center self-start" style={{ gap: 6, marginBottom: 14, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: '#E9F1FF' }}>
                 <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#0047AB' }} />
                 <Text className="font-outfit-semibold" style={{ ...TYPE.eyebrow, color: '#1E56E3' }}>{text.toUpperCase()}</Text>

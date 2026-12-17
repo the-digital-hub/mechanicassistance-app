@@ -1,3 +1,4 @@
+import { AMOUNT_STYLE, DATE_COLOR, REF_COLOR, paymentStatusColor } from '@/components/payments/statusTone';
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import { useFocusEffect } from 'expo-router';
 import * as Sharing from 'expo-sharing';
@@ -113,13 +114,13 @@ export default function PaymentActivityScreen() {
     return (
         <ScrollView
             style={{ backgroundColor: '#F4F6FC' }}
-            contentContainerStyle={{ padding: 24, paddingTop: 32, paddingBottom: 40 + tabInset }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingTop: 32, paddingBottom: 40 + tabInset }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#0047AB" />}
             testID="payment-activity-screen"
         >
             <Text className="text-gray-900 font-outfit-medium text-3xl mb-6">{t(`${K}.activity.title`)}</Text>
 
-            {error && <Text className="font-outfit-semibold text-sm mb-3" style={{ color: '#B91C1C' }}>{t(`${K}.activity.loadFailed`)}</Text>}
+            {error && <Text className="font-outfit-semibold text-sm mb-3" style={{ color: '#CF6B6B' }}>{t(`${K}.activity.loadFailed`)}</Text>}
 
             <EarningsFiltersBar value={filters} onChange={setFilters} statement={{ onDownload: downloadStatement, busy: downloading, failed: statementError, withStatus: false }} />
 
@@ -135,12 +136,12 @@ export default function PaymentActivityScreen() {
                             <View className="flex-row items-center">
                                 <View className="flex-1">
                                     <Text className="text-gray-900 font-outfit-semibold text-sm">
-                                        {statusLabel(p.status)} · {methodLabel(p.method)}
+                                        <Text style={{ color: paymentStatusColor(p.status) }}>{statusLabel(p.status)}</Text> · {methodLabel(p.method)}
                                     </Text>
-                                    <Text className="text-gray-500 font-outfit-regular text-[13px]">{formatLocalDateTime(p.createdAt, i18n.language)}</Text>
-                                    {info.payments[p.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 12, lineHeight: 16 }} numberOfLines={1} selectable>{info.payments[p.id].ref}</Text>}
+                                    <Text className="font-outfit-regular text-[13px]" style={{ color: DATE_COLOR }}>{formatLocalDateTime(p.createdAt, i18n.language)}</Text>
+                                    {info.payments[p.id] && <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 16, color: REF_COLOR }} numberOfLines={1} selectable>{info.payments[p.id].ref}</Text>}
                                 </View>
-                                <Text className="font-outfit-bold text-sm text-gray-900">{formatMoney(paymentHeadline(p))}</Text>
+                                <Text className="font-outfit-bold" style={{ ...AMOUNT_STYLE, color: '#0B1530' }}>{formatMoney(paymentHeadline(p))}</Text>
                             </View>
                             {Number(p.amountRefunded) > 0 && Number(p.amountCharged) > 0 && (
                                 <Text className="text-gray-500 font-outfit-regular text-[13px] mt-1">
@@ -182,10 +183,10 @@ export default function PaymentActivityScreen() {
                                 {info.movements[m.id]?.title ? (
                                     <Text className="text-gray-600 font-outfit-regular text-[13px]" numberOfLines={1}>{info.movements[m.id].title}</Text>
                                 ) : null}
-                                <Text className="text-gray-500 font-outfit-regular text-[13px]">{formatLocalDateTime(m.createdAt, i18n.language)}</Text>
-                                {info.movements[m.id] && <Text className="text-gray-400 font-outfit-regular" style={{ fontSize: 12, lineHeight: 16 }} numberOfLines={1} selectable>{info.movements[m.id].ref}</Text>}
+                                <Text className="font-outfit-regular text-[13px]" style={{ color: DATE_COLOR }}>{formatLocalDateTime(m.createdAt, i18n.language)}</Text>
+                                {info.movements[m.id] && <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 16, color: REF_COLOR }} numberOfLines={1} selectable>{info.movements[m.id].ref}</Text>}
                             </View>
-                            <Text className="font-outfit-bold text-sm" style={{ color: credit ? '#15803D' : '#111827' }}>
+                            <Text className="font-outfit-bold" style={{ ...AMOUNT_STYLE, color: credit ? '#15803D' : '#0B1530' }}>
                                 {credit ? '+' : '−'}
                                 {formatMoney(Math.abs(Number(m.amount)))}
                             </Text>

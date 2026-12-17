@@ -2,76 +2,25 @@ import { AddressNameField, addressNamePayload, type AddressNameValue } from '@/c
 import { AddressAutocomplete } from '@/components/ui/AddressAutocomplete';
 import { Input } from '@/components/ui/Input';
 import { useUser } from '@/context/UserContext';
-import { useMechanicStatus } from '@/context/MechanicStatusContext';
 import { addressDAO } from '@/lib/dao/AddressDAO';
-import type { MechanicStatus } from '@/lib/dao/interfaces';
 import { US_STATES } from '@/lib/address';
 import type { ParsedAddress } from '@/lib/places';
 import { useRouter } from 'expo-router';
-import { ChevronLeft, ChevronRight, Circle, Bell } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Bell } from 'lucide-react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View, Modal, Platform } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { appAlert } from '@/lib/ui/appAlert';
-import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 
 export default function CreateAddressScreen() {
     const router = useRouter();
     const { t } = useTranslation();
     const { user, refreshAddresses } = useUser();
-    const { mechanicStatus, setMechanicStatus } = useMechanicStatus();
     const [isLoading, setIsLoading] = useState(false);
     const [showStateModal, setShowStateModal] = useState(false);
-    const [showStatusModal, setShowStatusModal] = useState(false);
 
-    const isMechanic = user?.role?.toLowerCase().trim() === 'mechanic';
-
-    const getStatusStyles = () => {
-        switch (mechanicStatus) {
-            case 'available':
-                return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-            case 'busy':
-                return { bgColor: '#FEF3C7', textColor: '#111827', dotColor: '#F97316' };
-            case 'offline':
-                return { bgColor: '#F3F4F6', textColor: '#6B7280', dotColor: '#9CA3AF' };
-            default:
-                return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-        }
-    };
-
-    const getStatusLabel = () => {
-        if (mechanicStatus === 'available') return t('profile.availability.available');
-        if (mechanicStatus === 'busy') return t('profile.availability.busy');
-        return t('profile.availability.offline');
-    };
-
-    const getStatusColor = (status: 'available' | 'busy' | 'offline') => {
-        if (status === 'available') return '#10B981';
-        if (status === 'busy') return '#F97316';
-        return '#9CA3AF';
-    };
-
-    const statusOptions: Array<{ id: MechanicStatus; label: string; description: string }> = [
-        {
-            id: 'available',
-            label: t('profile.availability.available'),
-            description: t('profile.availability.availableDesc')
-        },
-        {
-            id: 'busy',
-            label: t('profile.availability.busy'),
-            description: t('profile.availability.busyDesc')
-        },
-        {
-            id: 'offline',
-            label: t('profile.availability.offline'),
-            description: t('profile.availability.offlineDesc')
-        },
-    ];
-
-    const styles = getStatusStyles();
 
     const [formData, setFormData] = useState<{
         street: string;
@@ -149,7 +98,7 @@ export default function CreateAddressScreen() {
 
     return (
         <View className="flex-1 bg-white">
-            <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 24, paddingBottom: 40 }}>
+            <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 }}>
                 {/* Section Badge */}
                 <View style={{ marginTop: 8 }}>
                   <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -173,7 +122,7 @@ export default function CreateAddressScreen() {
                     <AddressNameField value={name} onChange={setName} />
 
                     <View>
-                        <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.street')} <Text className="text-red-500">*</Text></Text>
+                        <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.street')} <Text className="text-[#CF6B6B]">*</Text></Text>
                         <AddressAutocomplete
                             value={formData.street}
                             onChangeText={handleStreetChange}
@@ -195,7 +144,7 @@ export default function CreateAddressScreen() {
 
                     <View className="flex-row gap-4">
                         <View className="flex-1">
-                            <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.city')} <Text className="text-red-500">*</Text></Text>
+                            <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.city')} <Text className="text-[#CF6B6B]">*</Text></Text>
                             <Input
                                 value={formData.city}
                                 onChangeText={(text) => setFormData({ ...formData, city: text })}
@@ -208,7 +157,7 @@ export default function CreateAddressScreen() {
                                 onPress={() => setShowStateModal(true)}
                                 className="bg-white border border-gray-300 rounded-2xl h-[52px] justify-center px-4"
                             >
-                                <Text className={`font-outfit-medium text-[17px] ${formData.state ? 'text-gray-900' : 'text-gray-400'}`}>
+                                <Text className={`font-outfit-medium text-[17px] ${formData.state ? 'text-gray-900' : 'text-[#6B7490]'}`}>
                                     {formData.state || 'FL'}
                                 </Text>
                             </TouchableOpacity>
@@ -216,7 +165,7 @@ export default function CreateAddressScreen() {
                     </View>
 
                     <View>
-                        <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.zip')} <Text className="text-red-500">*</Text></Text>
+                        <Text className="font-outfit-medium text-base mb-2 text-gray-900">{t('addressForm.zip')} <Text className="text-[#CF6B6B]">*</Text></Text>
                         <Input
                             value={formData.zip}
                             onChangeText={(text) => {
@@ -296,51 +245,6 @@ export default function CreateAddressScreen() {
                 </View>
             )}
 
-            {/* Status Modal */}
-            {isMechanic && (
-                <Modal supportedOrientations={MODAL_ORIENTATIONS} transparent visible={showStatusModal} animationType="fade">
-                    <View className="flex-1 bg-black/50 justify-center items-center px-6">
-                        <View className="bg-white w-full rounded-2xl p-6 items-center">
-                            <Text className="text-lg font-outfit-bold text-gray-900 mb-6 text-center">
-                                Change your status
-                            </Text>
-
-                            <View className="w-full gap-3">
-                                {statusOptions.map((option) => (
-                                    <TouchableOpacity
-                                        key={option.id}
-                                        onPress={() => {
-                                            setMechanicStatus(option.id);
-                                            setShowStatusModal(false);
-                                        }}
-                                        activeOpacity={0.8}
-                                        className={`flex-row items-start gap-3 p-4 rounded-xl border ${
-                                            mechanicStatus === option.id ? 'bg-blue-50 border-blue-200' : 'border-gray-200'
-                                        }`}
-                                    >
-                                        <View className="mt-0.5">
-                                            <Circle size={10} color={getStatusColor(option.id)} fill={getStatusColor(option.id)} />
-                                        </View>
-                                        <View className="flex-1">
-                                            <Text className={`font-outfit-semibold text-base ${
-                                                mechanicStatus === option.id ? 'text-blue-600' : 'text-gray-900'
-                                            }`}>
-                                                {option.label}
-                                            </Text>
-                                            <Text className="text-gray-600 font-outfit-regular text-[13px] mt-1">
-                                                {option.description}
-                                            </Text>
-                                        </View>
-                                        {mechanicStatus === option.id && (
-                                            <View className="w-5 h-5 rounded-full bg-blue-600 mt-0.5" />
-                                        )}
-                                    </TouchableOpacity>
-                                ))}
-                            </View>
-                        </View>
-                    </View>
-                </Modal>
-            )}
         </View>
     );
 }

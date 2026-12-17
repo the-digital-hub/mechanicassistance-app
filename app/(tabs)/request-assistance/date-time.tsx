@@ -19,7 +19,7 @@ import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
  * native dependency plus a dev-client rebuild. Fixed slots also match scheduling
  * against mechanic availability better than a free-form time.
  */
-const DAYS_AHEAD = 14;
+const DAYS_AHEAD = 15;
 const SLOT_START_HOUR = 8;
 const SLOT_END_HOUR = 20;
 const SLOT_STEP_MINUTES = 30;
@@ -98,13 +98,13 @@ export default function DateTimeScreen() {
     return (
         <View className="flex-1" style={{ backgroundColor: '#F4F6FC' }}>
             <View
-                className="px-6 pt-20 pb-2 flex-row items-center justify-between"
+                className="px-[20px] pt-20 pb-2 flex-row items-center justify-between"
                 style={[ROUNDED_HEADER, { paddingTop: 63 }]}
             >
                 <TouchableOpacity onPress={() => router.back()}>
                     <View
                         className="rounded-full justify-center items-center"
-                        style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}
+                        style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}
                     >
                         <ChevronLeft size={16} color="#0047AB" />
                     </View>
@@ -115,7 +115,7 @@ export default function DateTimeScreen() {
                 <HeaderBell />
             </View>
 
-            <ScrollView className="flex-1 px-6" contentContainerStyle={{ paddingTop: 32, paddingBottom: 24 }}>
+            <ScrollView className="flex-1 px-[20px]" contentContainerStyle={{ paddingTop: 32, paddingBottom: 24 }}>
                 <View
                     className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full"
                     style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}
@@ -133,7 +133,7 @@ export default function DateTimeScreen() {
                     {t('requestAssistance.dateTime.subtitle')}
                 </Text>
 
-                <Text className="text-gray-400 font-outfit-medium text-sm uppercase tracking-wide mb-2">
+                <Text className="text-[#6B7490] font-outfit-medium text-sm uppercase tracking-wide mb-2">
                     {t('requestAssistance.dateTime.dayLabel')}
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-6">
@@ -170,7 +170,7 @@ export default function DateTimeScreen() {
                     })}
                 </ScrollView>
 
-                <Text className="text-gray-400 font-outfit-medium text-sm uppercase tracking-wide mb-2">
+                <Text className="text-[#6B7490] font-outfit-medium text-sm uppercase tracking-wide mb-2">
                     {t('requestAssistance.dateTime.timeLabel')}
                 </Text>
                 {slots.length === 0 ? (

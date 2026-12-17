@@ -13,7 +13,7 @@ export const VC = {
   cyan: '#5CD6F2',
   green: '#22C55E',
   orange: '#F59E0B',
-  red: '#EF4444',
+  red: '#CF6B6B',
 };
 
 const K = 'appointments.videoCall.live';

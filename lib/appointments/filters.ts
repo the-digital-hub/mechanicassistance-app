@@ -1,15 +1,20 @@
 import type { Appointment } from '@/context/AppointmentsContext';
 
-// Filtering of the Appointments list: a search (code, id, vehicle, service, address), the Completed / Cancelled status of past ones, a date
-// (a preset or a range) and the order. Pure, so the screen only wires it up.
+// Filtering of the Appointments list: a search (code, id, vehicle, service, address), the kind of assistance, the Completed / Cancelled status of
+// past ones, a date (a preset or a range) and the order. Pure, so the screen only wires it up.
 
 export type DatePreset = 'any' | 'today' | '7d' | '30d' | 'month' | 'custom';
 export type StatusFilter = 'all' | 'completed' | 'cancelled';
+/** The kind of assistance: the three the owner asks for (a tow, an accident or any other service counts as immediate). */
+export type KindFilter = 'all' | 'immediate' | 'scheduled' | 'videocall';
+export const KIND_FILTERS: readonly KindFilter[] = ['all', 'immediate', 'scheduled', 'videocall'];
 /** Which list is being filtered: what is coming (and in flight) or what is over. */
 export type FilterScope = 'upcoming' | 'past';
 
 export interface AppointmentFilters {
     query: string;
+    /** The kind of assistance (both lists). */
+    kind: KindFilter;
     /** Past only. */
     status: StatusFilter;
     preset: DatePreset;
@@ -20,7 +25,13 @@ export interface AppointmentFilters {
     reversed: boolean;
 }
 
-export const DEFAULT_FILTERS: AppointmentFilters = { query: '', status: 'all', preset: 'any', from: null, to: null, reversed: false };
+export const DEFAULT_FILTERS: AppointmentFilters = { query: '', kind: 'all', status: 'all', preset: 'any', from: null, to: null, reversed: false };
+
+/** Which kind of assistance an appointment is: a video call, a scheduled one, and everything else is immediate. */
+export function appointmentKind(a: Pick<Appointment, 'assistanceType' | 'type'>): Exclude<KindFilter, 'all'> {
+    const kind = a.assistanceType ?? a.type;
+    return kind === 'videocall' || a.type === 'videocall' ? 'videocall' : kind === 'scheduled' || a.type === 'scheduled' ? 'scheduled' : 'immediate';
+}
 
 const isCancelled = (status: string) => status === 'cancelled' || status === 'canceled';
 
@@ -87,6 +98,7 @@ export function applyFilters(list: readonly Appointment[], f: AppointmentFilters
     const window = dateWindow(f, now);
     const filtered = list.filter((a) => {
         if (!matchesQuery(a, f.query)) return false;
+        if (f.kind !== 'all' && appointmentKind(a) !== f.kind) return false;
         if (scope === 'past' && f.status !== 'all' && (f.status === 'cancelled') !== isCancelled(a.status)) return false;
         if (window) {
             const t = appointmentTime(a, scope);
@@ -101,7 +113,7 @@ export function applyFilters(list: readonly Appointment[], f: AppointmentFilters
 
 /** How many filters the sheet has set (the search is visible on its own and does not count). */
 export function activeFilterCount(f: AppointmentFilters, scope: FilterScope): number {
-    return (scope === 'past' && f.status !== 'all' ? 1 : 0) + (dateWindow(f) ? 1 : 0) + (f.reversed ? 1 : 0);
+    return (f.kind !== 'all' ? 1 : 0) + (scope === 'past' && f.status !== 'all' ? 1 : 0) + (dateWindow(f) ? 1 : 0) + (f.reversed ? 1 : 0);
 }
 
 /** Whether anything narrows the list at all (search included). */

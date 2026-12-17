@@ -45,7 +45,7 @@ export function RequestsFilterSheet({ visible, onClose, options, value, onApply,
             <View style={{ ...SHEET, paddingTop: 16 }} testID="requests-filter-sheet">
                 <View className="flex-row items-center justify-between" style={{ paddingHorizontal: 20 }}>
                     <Text className="font-outfit-bold" style={{ fontSize: 22, letterSpacing: -0.4, color: C.text }}>{t('appointments.filters.sheetTitle')}</Text>
-                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
+                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
                         <X size={16} color="#4B5563" />
                     </TouchableOpacity>
                 </View>

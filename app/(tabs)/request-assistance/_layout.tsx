@@ -36,6 +36,10 @@ export default function RequestAssistanceLayout() {
             (the header has the back arrow). */}
         <Stack.Screen name="scheduled" options={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false }} />
         <Stack.Screen name="scheduled-offers" options={{ headerShown: false }} />
+        <Stack.Screen name="towing" options={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false }} />
+        <Stack.Screen name="towing-offers" options={{ headerShown: false }} />
+        <Stack.Screen name="locksmith" options={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false }} />
+        <Stack.Screen name="locksmith-offers" options={{ headerShown: false }} />
         <Stack.Screen name="searching"options={{ headerShown: false }} />
         <Stack.Screen name="mechanic-found" options={{ headerShown: false }} />
         <Stack.Screen name="confirmation" options={{ headerShown: false }} />

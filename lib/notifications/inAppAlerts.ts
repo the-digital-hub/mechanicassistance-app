@@ -69,7 +69,11 @@ export function routeIsCurrent(route: Href | null, pathname: string): boolean {
     if (typeof route === 'string') target = route.split('?')[0];
     else {
         const params = (route as { params?: Record<string, unknown> }).params ?? {};
-        target = String((route as { pathname: string }).pathname).replace(/\[(\w+)\]/g, (_, key: string) => String(params[key] ?? ''));
+        const path = String((route as { pathname: string }).pathname);
+        // One screen for many requests (the scheduled quote screen takes the id as a param, not in its path): the pathname alone
+        // does not say whether it is the same request, so an alert about another one must still show.
+        if (path.endsWith('/assist/scheduled-request') && params.requestId !== undefined) return false;
+        target = path.replace(/\[(\w+)\]/g, (_, key: string) => String(params[key] ?? ''));
     }
     return clean(target) === clean(pathname);
 }

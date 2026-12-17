@@ -4,10 +4,13 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
     removeItem: jest.fn(),
 }));
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import {
     bookableDates,
     buildNotes,
     daysLabel,
+    availabilityOf,
     buildScheduledPayload,
     draftFromRequest,
     earliestMinutes,
@@ -15,6 +18,10 @@ import {
     firstIncompleteStep,
     formatMinutes,
     isSameDay,
+    isShopOnly,
+    loadDraft,
+    modesFor,
+    serviceModes,
     MAX_SERVICES,
     parseMileage,
     requestTitle,
@@ -58,11 +65,11 @@ describe('time helpers', () => {
         expect(formatMinutes(0)).toBe('12:00 AM');
     });
 
-    it('lists today plus the next seven days', () => {
+    it('lists today plus the next fourteen days', () => {
         const days = bookableDates(NOW);
-        expect(days).toHaveLength(8);
+        expect(days).toHaveLength(15);
         expect(days[0]).toBe('2026-11-11');
-        expect(days[7]).toBe('2026-11-18');
+        expect(days[14]).toBe('2026-11-25');
     });
 
     it('applies the one-hour lead time only on the same day', () => {
@@ -88,17 +95,17 @@ describe('step validation', () => {
 
     it('needs a location, and a contact when someone else is in the vehicle', () => {
         const d = complete();
-        expect(stepIsValid(2, d, NOW)).toBe(true);
-        expect(stepIsValid(2, { ...d, location: null }, NOW)).toBe(false);
-        expect(stepIsValid(2, { ...d, contactIsOwner: false }, NOW)).toBe(false);
-        expect(stepIsValid(2, { ...d, contactIsOwner: false, contactFirst: 'Ana', contactLast: 'Diaz', contactPhone: '9545550100' }, NOW)).toBe(true);
+        expect(stepIsValid(3, d, NOW)).toBe(true);
+        expect(stepIsValid(3, { ...d, location: null }, NOW)).toBe(false);
+        expect(stepIsValid(3, { ...d, contactIsOwner: false }, NOW)).toBe(false);
+        expect(stepIsValid(3, { ...d, contactIsOwner: false, contactFirst: 'Ana', contactLast: 'Diaz', contactPhone: '9545550100' }, NOW)).toBe(true);
     });
 
     it('needs at least one service and at most the backend limit', () => {
         const d = complete();
-        expect(stepIsValid(3, { ...d, services: [] }, NOW)).toBe(false);
-        expect(stepIsValid(3, { ...d, services: Array.from({ length: MAX_SERVICES + 1 }, (_, i) => `s${i}`) }, NOW)).toBe(false);
-        expect(stepIsValid(3, d, NOW)).toBe(true);
+        expect(stepIsValid(2, { ...d, services: [] }, NOW)).toBe(false);
+        expect(stepIsValid(2, { ...d, services: Array.from({ length: MAX_SERVICES + 1 }, (_, i) => `s${i}`) }, NOW)).toBe(false);
+        expect(stepIsValid(2, d, NOW)).toBe(true);
     });
 
     it('needs a day and a window that ends after it starts', () => {
@@ -116,7 +123,7 @@ describe('step validation', () => {
 
     it('finds the first step with missing data', () => {
         expect(firstIncompleteStep(emptyDraft(), NOW)).toBe(1);
-        expect(firstIncompleteStep({ ...complete(), services: [] }, NOW)).toBe(3);
+        expect(firstIncompleteStep({ ...complete(), services: [] }, NOW)).toBe(2);
         expect(firstIncompleteStep(complete(), NOW)).toBeNull();
     });
 });
@@ -124,8 +131,8 @@ describe('step validation', () => {
 describe('repair shop, date range and service details', () => {
     it('needs a mode, and no contact for a repair shop', () => {
         const d = complete();
-        expect(stepIsValid(2, { ...d, mode: null }, NOW)).toBe(false);
-        expect(stepIsValid(2, { ...d, mode: 'workshop', contactIsOwner: false }, NOW)).toBe(true);
+        expect(stepIsValid(3, { ...d, mode: null }, NOW)).toBe(false);
+        expect(stepIsValid(3, { ...d, mode: 'workshop', contactIsOwner: false }, NOW)).toBe(true);
     });
 
     it('needs a range that does not end before it starts', () => {
@@ -242,5 +249,68 @@ describe('draftFromRequest', () => {
     it('has no location when the request had no coordinates', () => {
         expect(draftFromRequest({ address: 'x' }).location).toBeNull();
         expect(draftFromRequest({}).contactIsOwner).toBe(true);
+    });
+});
+
+describe('what the request says as data', () => {
+    it('says where the work happens: a technician comes (home) or the owner goes to a shop', () => {
+        const base = { userId: 'u', serviceNames: ['Tire Rotation'], photos: [] };
+        expect(buildScheduledPayload({ ...base, draft: complete() }).serviceMode).toBe('home');
+        expect(buildScheduledPayload({ ...base, draft: { ...complete(), mode: 'workshop' } }).serviceMode).toBe('shop');
+    });
+
+    it('sends the availability: days, hours window and zone', () => {
+        const a = availabilityOf(complete());
+        expect(a).toMatchObject({ from: '2026-11-13', to: '2026-11-13', windowStart: '13:00', windowEnd: '16:00' });
+        expect(typeof a?.timezone).toBe('string');
+        const range = availabilityOf({ ...complete(), dateMode: 'range', dateTo: '2026-11-15' });
+        expect(range).toMatchObject({ from: '2026-11-13', to: '2026-11-15' });
+    });
+
+    it('sends no availability until the window is complete', () => {
+        expect(availabilityOf({ ...complete(), toMin: null })).toBeNull();
+        expect(availabilityOf({ ...complete(), date: '' })).toBeNull();
+        const payload = buildScheduledPayload({ draft: { ...complete(), fromMin: null }, userId: 'u', serviceNames: [], photos: [] });
+        expect(payload.availability).toBeUndefined();
+    });
+});
+
+describe('where a service can be done', () => {
+    it('reads availableModes; missing or empty means both', () => {
+        expect(serviceModes({})).toEqual(['onsite', 'workshop']);
+        expect(serviceModes({ availableModes: [] })).toEqual(['onsite', 'workshop']);
+        expect(serviceModes({ availableModes: ['shop'] })).toEqual(['workshop']);
+        expect(serviceModes({ availableModes: ['home'] })).toEqual(['onsite']);
+        expect(serviceModes({ availableModes: ['home', 'shop'] })).toEqual(['onsite', 'workshop']);
+        expect(isShopOnly({ availableModes: ['shop'] })).toBe(true);
+        expect(isShopOnly({ availableModes: ['home', 'shop'] })).toBe(false);
+        expect(isShopOnly({})).toBe(false);
+    });
+
+    it('allows only the modes every picked service admits, and names the ones that rule a mode out', () => {
+        const both = { name: 'Oil change' };
+        const lift = { name: 'Alignment', availableModes: ['shop'] };
+        const mobile = { name: 'Battery swap', availableModes: ['home'] };
+        expect(modesFor([both]).allowed).toEqual(['onsite', 'workshop']);
+        expect(modesFor([both, lift])).toEqual({ allowed: ['workshop'], shopOnly: ['Alignment'], homeOnly: [] });
+        expect(modesFor([both, mobile])).toEqual({ allowed: ['onsite'], shopOnly: [], homeOnly: ['Battery swap'] });
+        expect(modesFor([lift, mobile]).allowed).toEqual([]);
+    });
+});
+
+describe('a draft saved before the services moved ahead of the location', () => {
+    const load = async (saved: object) => {
+        (AsyncStorage.getItem as jest.Mock).mockResolvedValueOnce(JSON.stringify(saved));
+        return loadDraft('u1');
+    };
+
+    it('swaps the saved step 2 and 3', async () => {
+        expect((await load({ step: 2 }))?.step).toBe(3);
+        expect((await load({ step: 3 }))?.step).toBe(2);
+        expect((await load({ step: 4 }))?.step).toBe(4);
+    });
+
+    it('leaves a draft saved with the new order alone', async () => {
+        expect((await load({ step: 2, flow: 2 }))?.step).toBe(2);
     });
 });

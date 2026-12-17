@@ -8,7 +8,7 @@ import { AO } from '@/components/offer/OfferSections';
 import { Footer } from '@/components/scheduled/ui';
 import { ConfirmationModal } from '@/components/ui/ConfirmationModal';
 import { certificationsDAO, formatExpiry, isExpired, type Certification } from '@/lib/dao/CertificationsDAO';
-import { Trash2 } from 'lucide-react-native';
+import { Trash2, X } from 'lucide-react-native';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 
 const K = 'certifications';
@@ -64,12 +64,12 @@ export default function OtherCertificationsScreen() {
                 icon={Trash2}
                 confirmText={t(`${K}.remove`)}
                 cancelText={t(`${K}.cancel`)}
-                confirmButtonColor="#EF4444"
+                confirmButtonColor="#CF6B6B"
                 onConfirm={confirmRemove}
                 onClose={() => setRemoving(null)}
             />
 
-            <KeyboardAwareScrollView  className="flex-1" contentContainerStyle={{ padding: 24, paddingBottom: 28, gap: 12 }}>
+            <KeyboardAwareScrollView  className="flex-1" contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 28, gap: 12 }}>
                 <View style={{ marginTop: 8 }}>
 <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
                     <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
@@ -91,7 +91,7 @@ export default function OtherCertificationsScreen() {
                     items.map((c) => {
                         const expired = isExpired(c.expiresAt);
                         const status = c.status === 'verified' ? chip(t(`${K}.status.verified`), AO.greenSoft, AO.greenText)
-                            : c.status === 'declined' ? chip(t(`${K}.status.declined`), '#FDECEC', '#B42318')
+                            : c.status === 'declined' ? chip(t(`${K}.status.declined`), '#FBEDED', '#B42318')
                             : chip(t(`${K}.status.pending`), '#FFF4E5', '#B25E09');
                         return (
                             <TouchableOpacity
@@ -116,7 +116,7 @@ export default function OtherCertificationsScreen() {
                                             {status}
                                             {c.expiresAt
                                                 ? expired
-                                                    ? chip(t(`${K}.expired`, { date: formatExpiry(c.expiresAt) }), '#FDECEC', '#B42318')
+                                                    ? chip(t(`${K}.expired`, { date: formatExpiry(c.expiresAt) }), '#FBEDED', '#B42318')
                                                     : chip(t(`${K}.validUntil`, { date: formatExpiry(c.expiresAt) }), AO.blueSoft, AO.blue)
                                                 : null}
                                         </View>
@@ -124,8 +124,8 @@ export default function OtherCertificationsScreen() {
                                             <Text className="font-outfit-regular" style={{ fontSize: 14, color: '#B42318', marginTop: 8 }}>{c.declineReason}</Text>
                                         ) : null}
                                     </View>
-                                    <TouchableOpacity onPress={() => setRemoving(c)} hitSlop={10} accessibilityLabel={t(`${K}.remove`)}>
-                                        <Trash2 size={20} color="#EF4444" />
+                                    <TouchableOpacity onPress={() => setRemoving(c)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${K}.remove`)} className="items-center justify-center" style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(11,21,48,0.07)' }}>
+                                        <X size={17} color="#4B5563" />
                                     </TouchableOpacity>
                                 </View>
                             </TouchableOpacity>

@@ -22,6 +22,14 @@ interface AddressAutocompleteProps {
     autoFocus?: boolean;
     /** Don't hit the API until the query is at least this long. */
     minChars?: number;
+    /** Fired when the field is focused (a screen can scroll it into view). */
+    onFocus?: () => void;
+    /**
+     * Open the suggestions upward, over what is above the field, instead of pushing the content down: for a field near the
+     * keyboard, so nothing has to scroll out of the way.
+     */
+    dropUp?: boolean;
+    testID?: string;
 }
 
 const DEBOUNCE_MS = 300;
@@ -44,6 +52,9 @@ export function AddressAutocomplete({
     containerClassName,
     autoFocus,
     minChars = 3,
+    onFocus,
+    dropUp,
+    testID,
 }: AddressAutocompleteProps) {
     const { t } = useTranslation();
     const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
@@ -114,15 +125,17 @@ export function AddressAutocomplete({
     );
 
     return (
-        <View>
+        <View style={dropUp ? { zIndex: 20 } : undefined}>
             <Input
                 value={value}
                 onChangeText={handleChangeText}
+                onFocus={onFocus}
                 placeholder={placeholder ?? t('addressAutocomplete.searchPlaceholder')}
                 containerClassName={containerClassName}
                 autoFocus={autoFocus}
                 autoCorrect={false}
                 autoCapitalize="words"
+                testID={testID}
             />
 
             {isSearching && (
@@ -132,11 +145,14 @@ export function AddressAutocomplete({
             )}
 
             {error && (
-                <Text className="font-outfit-regular text-red-500 text-[13px] mt-2">{error}</Text>
+                <Text className="font-outfit-regular text-[#CF6B6B] text-[13px] mt-2">{error}</Text>
             )}
 
             {suggestions.length > 0 && (
-                <View className="mt-2 bg-white rounded-2xl border border-gray-200 overflow-hidden">
+                <View
+                    className={`bg-white rounded-2xl border border-gray-200 overflow-hidden ${dropUp ? '' : 'mt-2'}`}
+                    style={dropUp ? { position: 'absolute', left: 0, right: 0, bottom: '100%', marginBottom: 8, zIndex: 20, elevation: 6 } : undefined}
+                >
                     {suggestions.map((suggestion, index) => (
                         <TouchableOpacity
                             key={suggestion.placeId}

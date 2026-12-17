@@ -10,7 +10,7 @@ import { TYPE } from '@/lib/ui/type';
 
 const K = 'payments.summary';
 
-const SHADOW = { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.12, shadowRadius: 8, elevation: 6 };
+const SHADOW = { shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 6 };
 
 /** One state of the money (pending, ready, paid out): icon, name with its detail under it, and the amount. */
 function Row({
@@ -26,7 +26,7 @@ function Row({
 }: {
     icon: LucideIcon;
     title: string;
-    hint: string;
+    hint?: string;
     value: string;
     iconBg: string;
     iconColor: string;
@@ -45,7 +45,7 @@ function Row({
             </View>
             <View className="flex-1" style={{ minWidth: 0 }}>
                 <Text className="font-outfit-bold" style={{ ...TYPE.body, color: '#0B1530' }} numberOfLines={1}>{title}</Text>
-                <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: '#6B7490', marginTop: 2 }} numberOfLines={2}>{hint}</Text>
+                {hint ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: '#6B7490', marginTop: 2 }} numberOfLines={2}>{hint}</Text> : null}
             </View>
             <Text className="font-outfit-bold" style={{ fontSize: 22, lineHeight: 28, color: valueColor }} numberOfLines={1} adjustsFontSizeToFit>
                 {value}
@@ -56,9 +56,11 @@ function Row({
 
 /**
  * Total earned (big), then pending, ready and paid out. Always net of fees and
- * for the whole account: the activity filters below do not change these.
+ * for the whole account: the activity filters below do not change these. The
+ * totals of a single role come with `partial`, which leaves out the payouts'
+ * line: transfers are of the account, not of a role.
  */
-export function EarningsSummaryCards({ summary }: { summary: EarningsSummary | null }) {
+export function EarningsSummaryCards({ summary, partial = false }: { summary: EarningsSummary | null; partial?: boolean }) {
     const { t } = useTranslation();
 
     return (
@@ -109,7 +111,7 @@ export function EarningsSummaryCards({ summary }: { summary: EarningsSummary | n
                     <Row
                         icon={CheckCircle2}
                         title={t(`${K}.paidOutTitle`)}
-                        hint={summary.payoutsCount > 0 ? t(`${K}.paidOutHint`, { count: summary.payoutsCount }) : t(`${K}.noPayouts`)}
+                        hint={partial ? undefined : summary.payoutsCount > 0 ? t(`${K}.paidOutHint`, { count: summary.payoutsCount }) : t(`${K}.noPayouts`)}
                         value={formatMoney(summary.paidOut)}
                         iconBg="#DCFCE7"
                         iconColor="#15803D"
