@@ -9,7 +9,7 @@ const complete = (over: Partial<TowingDraft> = {}): TowingDraft => ({
     vehicleId: 'v1',
     vehicleName: '2020 Ford F-150',
     pickup: place('8400 NW 36th St'),
-    destinationTBD: true,
+    destination: place('9500 NW 41st St'),
     triage: answered(false),
     ...over,
 });
@@ -26,12 +26,13 @@ describe('towing draft', () => {
         expect(stepIsValid(2, { ...scheduled, timeMin: 13 * 60 }, now)).toBe(true);
     });
 
-    it('needs the pickup, and the destination unless it is decided on scene', () => {
+    it('needs the pickup and the destination, always: "I don\'t know it yet" is not an answer', () => {
         expect(stepIsValid(3, complete({ pickup: null }))).toBe(false);
-        expect(stepIsValid(3, complete({ destinationTBD: null }))).toBe(false);
-        expect(stepIsValid(3, complete({ destinationTBD: false, destination: null }))).toBe(false);
-        expect(stepIsValid(3, complete({ destinationTBD: false, destination: place('9500 NW 41st St') }))).toBe(true);
-        expect(stepIsValid(3, complete({ destinationTBD: true }))).toBe(true);
+        expect(stepIsValid(3, complete({ destination: null }))).toBe(false);
+        expect(stepIsValid(3, complete({ destination: null, destinationTBD: null }))).toBe(false);
+        // A draft saved before the option was removed, still marked "to be agreed", has to pick a destination.
+        expect(stepIsValid(3, complete({ destination: null, destinationTBD: true }))).toBe(false);
+        expect(stepIsValid(3, complete({ destination: place('9500 NW 41st St') }))).toBe(true);
     });
 
     it('needs every one of the seven questions answered, never a default', () => {
@@ -41,18 +42,19 @@ describe('towing draft', () => {
         expect(firstIncompleteStep(complete())).toBeNull();
     });
 
-    it('sends exactly the official towingDetails keys, with no destination fields when it is decided on scene', () => {
+    it('sends exactly the official towingDetails keys, with the destination', () => {
         const payload = buildTowingPayload({ draft: complete({ triage: { ...answered(false), canMove: true } }), userId: 'u1', photos: [], title: 'Towing' });
         expect(payload.assistanceType).toBe('towing');
         expect(payload.date).toBeUndefined();
         expect(payload.towingDetails).toEqual({
             canMove: true, canShiftToNeutral: false, wheelsLocked: false, hasHeightRestriction: false, needsWinch: false, isRolledOver: false, keysAvailable: false,
-            destinationTBD: true,
+            destinationTBD: false,
+            destinationAddress: '9500 NW 41st St', destinationCity: 'Doral', destinationState: 'FL', destinationZip: '33166', destinationLat: 25.8, destinationLng: -80.3,
         });
     });
 
     it('sends the destination when it is known, and the date only for a scheduled tow', () => {
-        const draft = complete({ destinationTBD: false, destination: place('9500 NW 41st St'), modality: 'scheduled', date: '2026-12-15', timeMin: 9 * 60 });
+        const draft = complete({ modality: 'scheduled', date: '2026-12-15', timeMin: 9 * 60 });
         const payload = buildTowingPayload({ draft, userId: 'u1', photos: [], title: 'Towing', paymentMethodId: 'card1' });
         expect(payload.towingDetails).toMatchObject({ destinationTBD: false, destinationAddress: '9500 NW 41st St', destinationLat: 25.8, destinationLng: -80.3, destinationState: 'FL' });
         expect(typeof payload.date).toBe('string');

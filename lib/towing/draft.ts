@@ -95,9 +95,8 @@ export function stepIsValid(step: number, d: TowingDraft, now: Date = new Date()
             if (d.modality === 'immediate') return true;
             return !!d.date && d.timeMin != null && d.timeMin >= earliestMinutes(d.date, now);
         case 3:
-            if (!hasCoords(d.pickup)) return false;
-            if (d.destinationTBD === null) return false;
-            return d.destinationTBD || hasCoords(d.destination);
+            // The pickup and the destination are both required: a tow is quoted by the miles between them (a draft saved with "I don't know it yet" must pick one).
+            return hasCoords(d.pickup) && hasCoords(d.destination);
         case 4:
             return TRIAGE_KEYS.every((k) => d.triage[k] !== null);
         default:
@@ -116,12 +115,12 @@ export function firstIncompleteStep(d: TowingDraft, now: Date = new Date()): num
 /** The `towingDetails` object, with exactly the keys the backend accepts. Unanswered questions are never sent as `false`. */
 export function buildTowingDetails(d: TowingDraft): TowingDetails {
     const answers = Object.fromEntries(TRIAGE_KEYS.map((k) => [k, d.triage[k] === true])) as Record<TriageKey, boolean>;
-    const tbd = d.destinationTBD === true;
     const dest = d.destination;
     return {
         ...answers,
-        destinationTBD: tbd,
-        ...(!tbd && dest
+        // The destination is always known now; the flag stays for the backend's shape (older requests carry it as true).
+        destinationTBD: false,
+        ...(dest
             ? {
                   destinationAddress: dest.line,
                   destinationCity: dest.city || undefined,
@@ -200,7 +199,7 @@ export async function clearDraft(scope: string): Promise<void> {
 
 /** True when the owner has entered something worth restoring. */
 export function hasProgress(d: TowingDraft): boolean {
-    return d.step > 1 || !!d.vehicleId || !!d.pickup || d.destinationTBD !== null || TRIAGE_KEYS.some((k) => d.triage[k] !== null) || !!d.notes.trim();
+    return d.step > 1 || !!d.vehicleId || !!d.pickup || !!d.destination || TRIAGE_KEYS.some((k) => d.triage[k] !== null) || !!d.notes.trim();
 }
 
 /**

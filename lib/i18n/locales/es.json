@@ -915,6 +915,7 @@
       "chipWontStart": "No arranca"
     },
     "locationMap": {
+      "adjustOnMap": "Ajustar el pin en el mapa",
       "myCurrentLocation": "Mi ubicación actual",
       "selectedLocation": "Ubicación seleccionada",
       "customLocation": "Ubicación personalizada",
@@ -5661,10 +5662,9 @@
       "destination": "Destino",
       "knownDestination": "Sé a dónde llevarlo",
       "knownDestinationSub": "Un taller, tu casa u otra dirección.",
-      "tbd": "Todavía no sé el destino",
-      "tbdSub": "Lo podés acordar con el conductor cuando llegue.",
       "searchDestination": "Buscar la dirección de destino",
-      "tbdNote": "Sin un destino todavía, la cotización no es final: solo se pueden cobrar millas extra si las aceptás antes.",
+      "savedDestinations": "O ELEGÍ UNA DE TUS DIRECCIONES",
+      "savedOther": "Dirección guardada",
       "noCoords": "No pudimos ubicar esa dirección en el mapa. Buscala.",
       "permissionDenied": "Permití la ubicación para usar donde estás ahora, o buscá una dirección.",
       "unavailable": "No pudimos obtener tu ubicación. Probá de nuevo o buscá una dirección.",
@@ -5727,7 +5727,6 @@
       "when": "CUÁNDO",
       "pickup": "RETIRO",
       "destination": "DESTINO",
-      "destinationTbd": "Sin definir (se acuerda con el conductor)",
       "answers": "ESTADO DEL VEHÍCULO",
       "notes": "NOTAS",
       "photos": "FOTOS",

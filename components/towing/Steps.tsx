@@ -1,4 +1,4 @@
-import { Calendar, Camera, Car, Check, CircleHelp, Clock, Cog, FileText, Flag, ImageIcon, KeyRound, Lock, MapPin, Mountain, RefreshCcw, RotateCw, ShieldCheck, Truck, Warehouse, X, Zap } from 'lucide-react-native';
+import { Briefcase, Calendar, Camera, Car, Check, Clock, Cog, FileText, Flag, Home, ImageIcon, KeyRound, Lock, MapPin, Mountain, RefreshCcw, RotateCw, ShieldCheck, Truck, Warehouse, X, Zap } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Image, Platform, Text, TouchableOpacity, View } from 'react-native';
@@ -10,6 +10,7 @@ import { CARD_STYLE, ChoiceCard, Chip, FieldLabel, Note, SC, StepHead, TextField
 import { AddressAutocomplete } from '@/components/ui/AddressAutocomplete';
 import { LocationMapPicker } from '@/components/location/LocationMapPicker';
 import { ChangeBadge } from '@/components/ui/ChangeBadge';
+import { addressDisplayName } from '@/lib/address';
 import type { Address } from '@/lib/dao/interfaces';
 import type { PendingAttachment } from '@/lib/media/attachments';
 import type { ParsedAddress } from '@/lib/places';
@@ -22,6 +23,14 @@ type Patch = (p: Partial<TowingDraft>) => void;
 /** "STEP 3 · PLACES", like the badges of the immediate request. */
 export function towEyebrow(t: (key: string, options?: Record<string, unknown>) => string, n: number, key: 'vehicle' | 'when' | 'places' | 'triage' | 'review'): string {
     return t('requestSteps.eyebrow', { n, total: TOWING_STEPS, name: t(`towing.${key}.eyebrow`) }).toUpperCase();
+}
+
+/** A place from one of the owner's saved addresses: only when it has coordinates (a tow is quoted by the miles). */
+export function placeFromSaved(a: Address): TowPlace | null {
+    if (typeof a.locationLat !== 'number' || typeof a.locationLng !== 'number') return null;
+    const line = [a.street, a.city].filter(Boolean).join(', ');
+    if (!line) return null;
+    return { source: 'saved', line, lat: a.locationLat, lng: a.locationLng, zip: a.zip ?? '', city: a.city ?? '', state: a.state ?? '' };
 }
 
 /** A place from a Places suggestion. */
@@ -105,6 +114,11 @@ export function PlacesStep({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [jumpToDestination]);
     const [destQuery, setDestQuery] = useState('');
+    // The saved addresses that can be the destination: with coordinates, and not the place the vehicle is picked up from.
+    const savedDestinations = addresses
+        .map((address) => ({ address, place: placeFromSaved(address) }))
+        .filter((x): x is { address: Address; place: TowPlace } => x.place !== null && !(draft.pickup && Math.abs(x.place.lat - draft.pickup.lat) < 0.0005 && Math.abs(x.place.lng - draft.pickup.lng) < 0.0005))
+        .slice(0, 4);
     return (
         <View style={{ gap: 22 }}>
             <StepHead eyebrow={towEyebrow(t, 3, 'places')} title={t('towing.places.title')} sub={t('towing.places.sub')} />
@@ -117,12 +131,10 @@ export function PlacesStep({
 
             <View ref={destSection} collapsable={false} style={{ gap: 10 }}>
                 <Text className="font-outfit-bold" style={{ ...TYPE.group, color: SC.text }} accessibilityRole="header">{t('towing.places.destination')}</Text>
-                {draft.destinationTBD === true ? (
-                    <ChoiceCard on onPress={() => patch({ destinationTBD: null, destination: null })} icon={CircleHelp} title={t('towing.places.tbd')} sub={t('towing.places.tbdSub')} action={<ChangeBadge label={t('towing.places.change')} />} />
-                ) : draft.destination ? (
+                {draft.destination ? (
                     <ChoiceCard on onPress={() => patch({ destinationTBD: null, destination: null })} icon={Flag} title={draft.destination.line} compact action={<ChangeBadge label={t('towing.places.change')} />} />
                 ) : (
-                    // Nothing chosen: type the address right here, or leave it for the scene. One tap or one search, no detour.
+                    // The destination is required: type it right here, or take one of the owner's saved addresses with one tap (so an address is not typed twice).
                     <>
                         <View ref={destField} collapsable={false}>
                             <AddressAutocomplete
@@ -140,10 +152,28 @@ export function PlacesStep({
                                 placeholder={t('towing.places.searchDestination')}
                             />
                         </View>
-                        <ChoiceCard on={false} onPress={() => patch({ destinationTBD: true, destination: null })} icon={CircleHelp} title={t('towing.places.tbd')} sub={t('towing.places.tbdSub')} />
+                        {savedDestinations.length > 0 ? (
+                            <View style={{ gap: 8 }} testID="tow-destination-saved">
+                                <FieldLabel>{t('towing.places.savedDestinations')}</FieldLabel>
+                                {savedDestinations.map(({ address, place }) => {
+                                    const name = addressDisplayName(address, t) ?? t('towing.places.savedOther');
+                                    const Icon = address.type === 'work' ? Briefcase : address.type === 'home' ? Home : MapPin;
+                                    return (
+                                        <ChoiceCard
+                                            key={address.id ?? place.line}
+                                            on={false}
+                                            compact
+                                            icon={Icon}
+                                            title={name}
+                                            sub={place.line}
+                                            onPress={() => patch({ destination: place, destinationTBD: false })}
+                                        />
+                                    );
+                                })}
+                            </View>
+                        ) : null}
                     </>
                 )}
-                {draft.destinationTBD === true ? <Note tone="amber">{t('towing.places.tbdNote')}</Note> : null}
             </View>
         </View>
     );
@@ -307,12 +337,11 @@ export function ReviewStep({ draft, photoCount, whenText, goTo }: { draft: Towin
                 <ReviewRow icon={Car} label={t('towing.review.vehicle')} value={draft.vehicleName || '—'} onEdit={() => goTo(1)} />
                 <ReviewRow icon={draft.modality === 'immediate' ? Zap : Clock} label={t('towing.review.when')} value={whenText} onEdit={() => goTo(2)} />
                 <ReviewRow icon={MapPin} label={t('towing.review.pickup')} value={draft.pickup?.line ?? '—'} onEdit={() => goTo(3)} />
-                <ReviewRow icon={Flag} label={t('towing.review.destination')} value={draft.destinationTBD ? t('towing.review.destinationTbd') : draft.destination?.line ?? '—'} onEdit={() => goTo(3, 'destination')} />
+                <ReviewRow icon={Flag} label={t('towing.review.destination')} value={draft.destination?.line ?? '—'} onEdit={() => goTo(3, 'destination')} />
                 <ReviewRow icon={Truck} label={t('towing.review.answers')} value={answers} onEdit={() => goTo(4)} />
                 <ReviewRow icon={FileText} label={t('towing.review.notes')} value={draft.notes.trim() || t('towing.review.none')} onEdit={() => goTo(4)} />
                 <ReviewRow icon={Camera} label={t('towing.review.photos')} value={photoCount > 0 ? t('towing.review.photoCount', { count: photoCount }) : t('towing.review.none')} onEdit={() => goTo(4)} last />
             </View>
-            {draft.destinationTBD ? <Note tone="amber">{t('towing.places.tbdNote')}</Note> : null}
             <View className="flex-row" style={{ gap: 10, padding: 12, borderRadius: 12, backgroundColor: SC.blueSofter, borderWidth: 1, borderColor: SC.blueSoft }}>
                 <ShieldCheck size={18} color={SC.blue} style={{ marginTop: 1 }} />
                 <Text className="font-outfit-regular flex-1" style={{ ...TYPE.helper, color: SC.text }}>

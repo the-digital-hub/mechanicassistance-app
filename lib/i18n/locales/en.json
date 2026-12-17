@@ -914,6 +914,7 @@
       "chipWontStart": "Won't start"
     },
     "locationMap": {
+      "adjustOnMap": "Adjust the pin on the map",
       "myCurrentLocation": "My Current Location",
       "selectedLocation": "Selected Location",
       "customLocation": "Custom Location",
@@ -5660,10 +5661,9 @@
       "destination": "Destination",
       "knownDestination": "I know where to take it",
       "knownDestinationSub": "A repair shop, your home or another address.",
-      "tbd": "I don't know the destination yet",
-      "tbdSub": "You can agree on it with the driver when they arrive.",
       "searchDestination": "Search the destination address",
-      "tbdNote": "Without a destination yet, the quote is not final: extra miles may be charged only if you agree to them first.",
+      "savedDestinations": "OR TAKE ONE OF YOUR ADDRESSES",
+      "savedOther": "Saved address",
       "noCoords": "We could not place that address on the map. Search for it instead.",
       "permissionDenied": "Allow location to use where you are now, or search an address.",
       "unavailable": "We could not get your location. Try again or search an address.",
@@ -5726,7 +5726,6 @@
       "when": "WHEN",
       "pickup": "PICKUP",
       "destination": "DESTINATION",
-      "destinationTbd": "Not set yet (agreed with the driver)",
       "answers": "VEHICLE STATE",
       "notes": "NOTES",
       "photos": "PHOTOS",

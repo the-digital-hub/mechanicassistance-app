@@ -53,6 +53,9 @@ export function LocationMapPicker({
     const [marker, setMarker] = useState<Coords | null>(value ? { latitude: value.lat, longitude: value.lng } : null);
     const [label, setLabel] = useState(value?.line ?? t('requestAssistance.locationMap.myCurrentLocation'));
     const [loading, setLoading] = useState(!value);
+    // The map is for the phone's own position (and for fine-tuning the pin): a typed or saved address closes it, so the next field is in reach; "My current
+    // location" opens it again. A restored place that came from a search or a saved address starts closed.
+    const [mapOpen, setMapOpen] = useState(!value || value.source === 'current');
     const [pickerOpen, setPickerOpen] = useState(false);
     const [pickedId, setPickedId] = useState<string | null>(null);
     const [query, setQuery] = useState('');
@@ -165,6 +168,7 @@ export function LocationMapPicker({
         const line = address.formatted || `${address.street}, ${address.city} ${address.zip}`.trim();
         Keyboard.dismiss();
         setQuery(line);
+        setMapOpen(false);
         if (address.locationLat !== undefined && address.locationLng !== undefined) {
             moveTo({ latitude: address.locationLat, longitude: address.locationLng }, 'search', line, { zip: address.zip, city: address.city, state: address.state });
         } else {
@@ -192,6 +196,7 @@ export function LocationMapPicker({
         const parsed = { zip: a.zip ?? '', city: a.city ?? '', state: a.state ?? '' };
         setPickedId(a.id ?? null);
         setPickerOpen(false);
+        setMapOpen(false);
         if (a.locationLat !== undefined && a.locationLng !== undefined) {
             moveTo({ latitude: a.locationLat, longitude: a.locationLng }, 'saved', line, parsed);
         } else {
@@ -208,6 +213,15 @@ export function LocationMapPicker({
             return;
         }
         moveTo(fix.coords, 'current', t('requestAssistance.locationMap.myCurrentLocation'));
+        suppressSync(1000);
+        setMapOpen(true);
+    };
+
+    /** Opens the map on the place already chosen, to move the pin: the map's first region event must not replace it with a "custom location". */
+    const adjustOnMap = () => {
+        Keyboard.dismiss();
+        suppressSync(1000);
+        setMapOpen(true);
     };
 
     return (
@@ -223,7 +237,7 @@ export function LocationMapPicker({
                 />
             </View>
 
-            {loading || !region ? (
+            {!mapOpen ? null : loading || !region ? (
                 <View className="h-64 justify-center items-center">
                     <ActivityIndicator size="large" color="#0047AB" />
                 </View>
@@ -288,6 +302,13 @@ export function LocationMapPicker({
                     <Text className="text-gray-900 font-outfit-semibold text-base" numberOfLines={2}>{label}</Text>
                 </View>
             </TouchableOpacity>
+
+            {!mapOpen ? (
+                <TouchableOpacity onPress={adjustOnMap} accessibilityRole="button" activeOpacity={0.7} style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 2 }} testID="adjust-on-map">
+                    <MapPin size={16} color="#1E56E3" />
+                    <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#1E56E3' }}>{t('requestAssistance.locationMap.adjustOnMap')}</Text>
+                </TouchableOpacity>
+            ) : null}
 
             <OwnerSheet visible={pickerOpen} title={t('requestAssistance.locationMap.pickTitle')} subtitle={t('requestAssistance.locationMap.pickSubtitle')} onClose={() => setPickerOpen(false)}>
                 <View style={{ gap: 10 }} testID="location-picker">
