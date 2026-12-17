@@ -1,4 +1,4 @@
-import { ETA_CHOICES, etaLabel, parseQuotePrice, towingOffer } from '../quote';
+import { cleanQuoteNote, ETA_CHOICES, etaLabel, parseQuotePrice, QUOTE_NOTE_MAX, TOWING_QUOTE_NOTE_LIVE, towingOffer } from '../quote';
 
 describe('parseQuotePrice', () => {
     it.each([
@@ -34,5 +34,29 @@ describe('towingOffer', () => {
     it('is nothing while one is missing', () => {
         expect(towingOffer('', 45)).toBeNull();
         expect(towingOffer('180', null)).toBeNull();
+    });
+
+    it('carries the note only when there is one, so the body stays what the server takes today', () => {
+        expect(towingOffer('180', 45, 'Includes the winch')).toEqual({ price: '180.00', eta: '45 min', note: 'Includes the winch' });
+        expect(towingOffer('180', 45, '   ')).toEqual({ price: '180.00', eta: '45 min' });
+        expect(towingOffer('180', 45, null)).not.toHaveProperty('note');
+    });
+});
+
+describe('cleanQuoteNote', () => {
+    it('trims, joins the lines and cuts it to the limit', () => {
+        expect(cleanQuoteNote('  Includes\n the   programmed key  ')).toBe('Includes the programmed key');
+        expect(cleanQuoteNote('x'.repeat(QUOTE_NOTE_MAX + 50))).toHaveLength(QUOTE_NOTE_MAX);
+    });
+
+    it('is nothing when it is empty', () => {
+        expect(cleanQuoteNote('')).toBeNull();
+        expect(cleanQuoteNote(undefined)).toBeNull();
+    });
+});
+
+describe('the quote note flag', () => {
+    it('is off until the server accepts the field (MA-732): any other field in the offer is a 400', () => {
+        expect(TOWING_QUOTE_NOTE_LIVE).toBe(false);
     });
 });

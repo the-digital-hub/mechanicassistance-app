@@ -38,6 +38,19 @@ describe('TowingQuoteForm', () => {
         expect(base.onDecline).toHaveBeenCalledTimes(1);
     });
 
+    it('offers no note while the server does not accept it', () => {
+        const tree = render(<TowingQuoteForm {...base} />);
+        expect(tree.queryByTestId('towing-quote-note')).toBeNull();
+    });
+
+    it('offers a note, with its counter, once it is on, and reports what is typed', () => {
+        const onNote = jest.fn();
+        const tree = render(<TowingQuoteForm {...base} noteEnabled note="Includes the key" onNote={onNote} />);
+        fireEvent.changeText(tree.getByTestId('towing-quote-note'), 'Includes the programmed key');
+        expect(onNote).toHaveBeenCalledWith('Includes the programmed key');
+        expect(tree.getByText('16/280')).toBeTruthy();
+    });
+
     it('does not let the provider quote their own request', () => {
         const tree = render(<TowingQuoteForm {...base} own />);
         expect(tree.getByTestId('towing-quote-own')).toBeTruthy();

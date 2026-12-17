@@ -125,13 +125,13 @@ export class AssistanceDAO implements IAssistanceDAO {
     }
 
     /** A tow provider's quote: one total price and when they can arrive. The towing offers endpoint takes nothing else yet. */
-    async submitTowingOffer(id: string, offer: { price: string; eta: string }): Promise<void> {
-        await apiClient.post(`/api/assistance/${id}/offers`, { price: offer.price, eta: offer.eta });
+    async submitTowingOffer(id: string, offer: { price: string; eta: string; note?: string }): Promise<void> {
+        await apiClient.post(`/api/assistance/${id}/offers`, { price: offer.price, eta: offer.eta, ...(offer.note ? { note: offer.note } : {}) });
     }
 
     /** A locksmith's quote: the same body and endpoint as the tow provider's (`{ price, eta }`), for a locksmith request (MA-726). */
-    async submitLocksmithOffer(id: string, offer: { price: string; eta: string }): Promise<void> {
-        await apiClient.post(`/api/assistance/${id}/offers`, { price: offer.price, eta: offer.eta });
+    async submitLocksmithOffer(id: string, offer: { price: string; eta: string; note?: string }): Promise<void> {
+        await apiClient.post(`/api/assistance/${id}/offers`, { price: offer.price, eta: offer.eta, ...(offer.note ? { note: offer.note } : {}) });
     }
 
     /**

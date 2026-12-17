@@ -33,8 +33,8 @@ import { useSocket } from '@/context/SocketContext';
 import { useRequestRoute } from '@/hooks/useRequestRoute';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 import { TowingQuoteForm } from '@/components/towing/TowingQuoteForm';
-import { towingOffer } from '@/lib/towing/quote';
-import { LOCKSMITH_ETA_CHOICES, locksmithOffer } from '@/lib/locksmith/quote';
+import { TOWING_QUOTE_NOTE_LIVE, towingOffer } from '@/lib/towing/quote';
+import { LOCKSMITH_ETA_CHOICES, LOCKSMITH_QUOTE_NOTE_LIVE, locksmithOffer } from '@/lib/locksmith/quote';
 import { locksmithDetailsOf } from '@/lib/locksmith/request';
 
 // Distance / ETA (and video-call time) card: a quiet white card, with the brand blue only on the icons.
@@ -202,7 +202,10 @@ export default function RequestDetailScreen() {
     // A towing quote: the total price (as typed) and the minutes to arrive.
     const [towPrice, setTowPrice] = useState('');
     const [towEta, setTowEta] = useState<number | null>(null);
-    const towQuote = isLocksmith ? locksmithOffer(towPrice, towEta) : towingOffer(towPrice, towEta);
+    const [towNote, setTowNote] = useState('');
+    // The note goes with the quote only once the server accepts it (MA-732); until then the field is not offered.
+    const quoteNoteLive = isLocksmith ? LOCKSMITH_QUOTE_NOTE_LIVE : TOWING_QUOTE_NOTE_LIVE;
+    const towQuote = isLocksmith ? locksmithOffer(towPrice, towEta, quoteNoteLive ? towNote : null) : towingOffer(towPrice, towEta, quoteNoteLive ? towNote : null);
     // How long the call lasts: what the owner chose (`durationMinutes` on the request), else the
     // hub's default; the fallback covers older requests, older backends and offline.
     const [loadedMinutes, setLoadedMinutes] = useState<number | null>(null);
@@ -769,6 +772,9 @@ export default function RequestDetailScreen() {
                             eta={towEta}
                             onEta={setTowEta}
                             etaChoices={isLocksmith ? LOCKSMITH_ETA_CHOICES : undefined}
+                            noteEnabled={quoteNoteLive}
+                            note={towNote}
+                            onNote={setTowNote}
                             canSend={!!towQuote}
                             busy={submitting}
                             onSend={handleAccept}

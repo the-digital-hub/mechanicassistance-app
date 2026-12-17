@@ -1018,6 +1018,8 @@ export interface MarketplaceOffer {
     /** The same count for every kind of service (tows, locksmith jobs…): the one to read first (MA-728). In a tow offer it equals `providerCompletedTows`. */
     providerCompletedJobs?: number | null;
     providerMemberSince?: string | null;
+    /** A short note the provider added to the quote (tow, locksmith). Never carries who they are. */
+    note?: string | null;
     diagnosticFee?: string | null;
     description?: string | null;
     parts?: { name: string; quantity?: number | null; price?: string | null }[] | null;

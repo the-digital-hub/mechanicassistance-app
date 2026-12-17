@@ -387,6 +387,13 @@ function OfferCard({ ns, offer, selectable, onSelect }: { ns: OfferService; offe
                 </View>
             ) : null}
 
+            {offer.note ? (
+                <View style={{ gap: 2, padding: 12, borderRadius: 12, backgroundColor: SC.blueSoft }} testID={`tow-offer-note-${offer.id}`}>
+                    <Text className="font-outfit-bold tracking-widest" style={{ fontSize: 12, color: SC.blue }}>{t(`${ns}.offers.note`).toUpperCase()}</Text>
+                    <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.text }}>{offer.note}</Text>
+                </View>
+            ) : null}
+
             <View className="flex-row items-end justify-between">
                 <View>
                     <Text className="font-outfit-bold" style={{ fontSize: 28, letterSpacing: -0.6, color: total === null ? SC.mutedLight : SC.text }}>{total === null ? '—' : money(total)}</Text>

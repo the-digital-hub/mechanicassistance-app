@@ -24,9 +24,25 @@ export function etaLabel(minutes: number): string {
     return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
-/** The body of the offer, or null while the price or the arrival is missing. */
-export function towingOffer(priceRaw: string, etaMinutes: number | null): { price: string; eta: string } | null {
+/** The longest note a provider can add to a quote. */
+export const QUOTE_NOTE_MAX = 280;
+
+/**
+ * When on, the quote form of a tow provider offers a note and sends it with the offer (`{ price, eta, note }`). Off until the server accepts it
+ * (MA-732): the endpoint rejects any other field with a 400, which would fail the whole quote.
+ */
+export const TOWING_QUOTE_NOTE_LIVE = false;
+
+/** The note as it is sent: one line of text, trimmed and cut to `QUOTE_NOTE_MAX`; null when there is nothing. */
+export function cleanQuoteNote(raw: string | null | undefined): string | null {
+    const text = (raw ?? '').replace(/\s+/g, ' ').trim().slice(0, QUOTE_NOTE_MAX).trim();
+    return text || null;
+}
+
+/** The body of the offer, or null while the price or the arrival is missing. The note is left out of the body when there is none. */
+export function towingOffer(priceRaw: string, etaMinutes: number | null, note?: string | null): { price: string; eta: string; note?: string } | null {
     const price = parseQuotePrice(priceRaw);
     if (!price || etaMinutes == null) return null;
-    return { price, eta: etaLabel(etaMinutes) };
+    const clean = cleanQuoteNote(note);
+    return { price, eta: etaLabel(etaMinutes), ...(clean ? { note: clean } : {}) };
 }

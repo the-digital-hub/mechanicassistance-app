@@ -4,20 +4,24 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { Chip, SC, TextField } from '@/components/scheduled/ui';
-import { ETA_CHOICES, etaLabel } from '@/lib/towing/quote';
+import { ETA_CHOICES, etaLabel, QUOTE_NOTE_MAX } from '@/lib/towing/quote';
 import { TYPE } from '@/lib/ui/type';
 
 /**
  * "Your quote" on a towing request: the total price and when the provider can arrive. The send button opens the usual confirmation; what
  * goes out is decided by the screen. A provider's own request (they are an owner too) cannot be quoted, so it shows a note instead.
  */
-export function TowingQuoteForm({ price, onPrice, eta, onEta, etaChoices = ETA_CHOICES, canSend, busy, onSend, onDecline, declining, own }: {
+export function TowingQuoteForm({ price, onPrice, eta, onEta, etaChoices = ETA_CHOICES, noteEnabled = false, note = '', onNote, canSend, busy, onSend, onDecline, declining, own }: {
     price: string;
     onPrice: (value: string) => void;
     eta: number | null;
     onEta: (minutes: number) => void;
     /** The arrival times offered: the tow provider's by default, the locksmith's shorter ones when it is a locksmith. */
     etaChoices?: readonly number[];
+    /** Offers a short note with the quote. Off until the server accepts it (MA-732). */
+    noteEnabled?: boolean;
+    note?: string;
+    onNote?: (value: string) => void;
     canSend: boolean;
     busy: boolean;
     onSend: () => void;
@@ -67,6 +71,21 @@ export function TowingQuoteForm({ price, onPrice, eta, onEta, etaChoices = ETA_C
                         ))}
                     </View>
                 </View>
+                {noteEnabled && onNote ? (
+                    <View style={{ gap: 8 }}>
+                        <Text className="font-outfit-semibold tracking-widest" style={{ fontSize: 12, color: '#6B7490' }}>{t('towingDashboard.requests.quote.noteLabel')}</Text>
+                        <TextField
+                            value={note}
+                            onChangeText={onNote}
+                            multiline
+                            maxLength={QUOTE_NOTE_MAX}
+                            placeholder={t('towingDashboard.requests.quote.notePlaceholder')}
+                            testID="towing-quote-note"
+                            accessibilityLabel={t('towingDashboard.requests.quote.noteLabel')}
+                        />
+                        <Text className="font-outfit-regular self-end" style={{ ...TYPE.caption, color: '#6B7490' }}>{`${note.length}/${QUOTE_NOTE_MAX}`}</Text>
+                    </View>
+                ) : null}
             </View>
             <TouchableOpacity onPress={onSend} disabled={!canSend || busy || declining} activeOpacity={0.8} accessibilityRole="button" accessibilityState={{ disabled: !canSend }} testID="towing-quote-send">
                 {canSend ? (
