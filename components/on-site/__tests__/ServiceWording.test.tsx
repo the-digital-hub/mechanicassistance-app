@@ -55,6 +55,13 @@ describe('the on-site screens of a tow or a locksmith say "service"', () => {
         expect(t('appointments.onSite.tow.feasibility.extras')).toBe("Yes, and I'll add extras");
     });
 
+    it('says on whose behalf the provider came, in both languages', async () => {
+        expect(i18next.t('appointments.ownerReview.onBehalfOf', { company: 'DM Towing LLC' })).toBe('On behalf of DM Towing LLC');
+        await i18next.changeLanguage('es');
+        expect(i18next.t('appointments.ownerReview.onBehalfOf', { company: 'DM Towing LLC' })).toBe('En representación de DM Towing LLC');
+        await i18next.changeLanguage('en');
+    });
+
     it('has the service variant of every "assistance" text that the head out and the close-out show', () => {
         const t = i18next.t.bind(i18next);
         // The head-out button and the accepted card, for a tow and for a locksmith (the appointment screen asks for the job's context).

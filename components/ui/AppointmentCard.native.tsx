@@ -8,7 +8,7 @@ import { useIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { approximateArea, coarseAddress } from '@/lib/maps/approximateLocation';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
-import { Calendar, Car, Clock, FileText, Gauge, KeyRound, MapPin, MessageSquare, Route, Star, Timer, Wallet } from 'lucide-react-native';
+import { Building2, Calendar, Car, Clock, FileText, Gauge, KeyRound, MapPin, MessageSquare, Route, Star, Timer, Wallet } from 'lucide-react-native';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -21,7 +21,7 @@ import { useOpenOfferCount } from '@/hooks/useOpenOfferCount';
 import { BANNER_COLORS, getCardState, getTypeBar, isPastState, stateTextKey } from './appointmentCardTheme';
 import { FixedLocationMap } from './FixedLocationMap';
 import { ScrollPressGuardContext } from '@/hooks/useScrollPressGuard';
-import { AppointmentMechanic, useAppointmentMechanic } from '@/hooks/useAppointmentMechanic';
+import { AppointmentMechanic, useAppointmentCompany, useAppointmentMechanic } from '@/hooks/useAppointmentMechanic';
 import { extrasSum, useApprovedExtras } from '@/hooks/useApprovedExtras';
 import { useCallExtraMinutes } from '@/hooks/useCallExtraMinutes';
 import { TranscriptCard, useHasTranscript } from '@/components/video/TranscriptCard';
@@ -77,7 +77,9 @@ function OfferHeldBanner({ expiresAt }: { expiresAt: string }) {
 
 const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
-function TechnicianRow({ mechanic, label, onMessage, messageLabel, chatClosed = false }: {
+function TechnicianRow({ mechanic, label, onMessage, messageLabel, chatClosed = false , company = null }: {
+    /** The company a tow or locksmith provider works through, shown under the person. */
+    company?: string | null;
     mechanic: AppointmentMechanic;
     label: string;
     onMessage?: () => void;
@@ -117,6 +119,12 @@ function TechnicianRow({ mechanic, label, onMessage, messageLabel, chatClosed = 
                         <Text className="font-outfit-semibold text-[13px]" style={{ color: C.muted }}>{t('appointments.list.card.noRatings')}</Text>
                     )}
                 </View>
+                {company ? (
+                    <View className="flex-row items-center" style={{ gap: 5, marginTop: 1 }} testID="card-provider-company">
+                        <Building2 size={14} color={C.muted} />
+                        <Text className="font-outfit-semibold text-[13px] flex-shrink" style={{ color: C.muted }} numberOfLines={1}>{company}</Text>
+                    </View>
+                ) : null}
             </View>
             {onMessage && (
                 <TouchableOpacity
@@ -402,6 +410,8 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
 
     // The offer summary is owner-only, and needs a mechanic on the request.
     const mechanic = useAppointmentMechanic(appointment.id, !isMechanic && !!appointment.mechanicId);
+    // A tow or locksmith provider works through a company: its name goes under the person's.
+    const company = useAppointmentCompany(appointment.id, !isMechanic && !!appointment.mechanicId && (isLocksmith || isTowingRequest(appointment)));
 
     // A finished job: its service report as a PDF, next to the receipt.
     const [makingPdf, setMakingPdf] = useState(false);
@@ -495,6 +505,7 @@ export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 
                 <View className="mt-3">
                     <TechnicianRow
                         mechanic={mechanic}
+                        company={company}
                         label={t(isPast ? 'appointments.list.card.technician' : 'appointments.list.card.assignedTechnician')}
                         onMessage={canMessage ? openChat : undefined}
                         chatClosed={isPast || chatAvailability(appointment.status) === 'closed'}

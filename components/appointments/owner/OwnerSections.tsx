@@ -67,8 +67,18 @@ function ChatButton({ onPress, availability, label, testID }: { onPress: () => v
     );
 }
 
+/** The company a provider works through, under the person's name. */
+function CompanyLine({ name, testID }: { name: string; testID?: string }) {
+    return (
+        <View className="flex-row items-center" style={{ gap: 5, marginTop: 1 }} testID={testID}>
+            <Ionicons name="business-outline" size={14} color={AO.muted} />
+            <Text className="font-outfit-semibold" numberOfLines={1} style={{ fontSize: 13, color: AO.muted, flexShrink: 1 }}>{name}</Text>
+        </View>
+    );
+}
+
 /** The assigned technician, with a chat button: contact goes through the in-app chat, there is no call button. */
-export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open', shop = false, shopInfo = null }: { mechanic: Mechanic | null; onMessage: () => void; chat?: ChatAvailability; /** The work is done at the provider's shop: it is the repair shop that was assigned. */ shop?: boolean; shopInfo?: Shop | null }) {
+export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open', shop = false, shopInfo = null, company = null }: { mechanic: Mechanic | null; /** The company a tow or locksmith provider works through, shown under the person. */ company?: string | null; onMessage: () => void; chat?: ChatAvailability; /** The work is done at the provider's shop: it is the repair shop that was assigned. */ shop?: boolean; shopInfo?: Shop | null }) {
     const { t } = useTowTranslation();
     return (
         <View style={[card, { borderRadius: 16, padding: 10, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }]} testID="owner-mechanic-card">
@@ -92,6 +102,7 @@ export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open', shop = f
                     </Text>
                     {!(shop && shopInfo?.name) && mechanic?.avgRating != null && <Stars rating={mechanic.avgRating} />}
                 </View>
+                {!shop && company ? <CompanyLine name={company} testID="owner-provider-company" /> : null}
                 {shop && shopInfo?.name && mechanic?.displayName ? (
                     <View className="flex-row items-center" style={{ gap: 6, marginTop: 1 }}>
                         <Text className="font-outfit-semibold" numberOfLines={1} style={{ fontSize: 13, color: AO.muted, flexShrink: 1 }} testID="owner-shop-person">{mechanic.displayName}</Text>
@@ -475,7 +486,7 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
     );
 }
 
-export function OwnerTechnicianPanel({ mechanic }: { mechanic: Mechanic | null }) {
+export function OwnerTechnicianPanel({ mechanic, company = null }: { mechanic: Mechanic | null; /** The company a tow or locksmith provider works through. */ company?: string | null }) {
     const { t, i18n } = useTowTranslation();
     if (!mechanic) return null;
 
@@ -491,6 +502,7 @@ export function OwnerTechnicianPanel({ mechanic }: { mechanic: Mechanic | null }
         : null;
 
     const rows: (SummaryRow | null)[] = [
+        company ? { icon: 'business-outline', label: t(`${K}.rows.company`), value: company } : null,
         {
             icon: 'star-outline',
             label: t(`${K}.rows.rating`),

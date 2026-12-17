@@ -98,6 +98,7 @@ import { localizedAddress } from '@/lib/ui/remoteAddress';
 import { parseTowingDetails } from '@/lib/towing/draft';
 import { towingTrip } from '@/lib/towing/trip';
 import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
+import { providerCompanyName } from '@/lib/reviews/providerCompany';
 import { TowProvider } from '@/components/appointments/owner/towContext';
 import { isLocksmithRequest } from '@/lib/locksmith/draft';
 import { isTowingRequest } from '@/lib/towing/offers';
@@ -781,6 +782,8 @@ export default function AppointmentDetailScreen() {
             ? { latitude: dropoff.destinationLat, longitude: dropoff.destinationLng }
             : null;
     const ownerMechanicName = offer?.mechanic.displayName ?? t('requestAssistance.mechanicFound.technicianFallback');
+    // A tow or locksmith provider did the job on behalf of a company: its name goes next to the person's wherever the person is shown.
+    const providerCompany = isTowing || isLocksmithJob ? providerCompanyName(offer) : null;
     // Technician, scheduled job still far away: no address, no client, no "Head out" yet (so the two sides cannot meet outside the app).
     const startsAt = appointment.date ? new Date(appointment.date) : null;
     // Only the area (city, state, zip), never the street: the address itself stays locked until it opens.
@@ -926,7 +929,7 @@ export default function AppointmentDetailScreen() {
                     </View>
                 );
             case 'mechanic':
-                return <OwnerTechnicianPanel mechanic={offer?.mechanic ?? null} />;
+                return <OwnerTechnicianPanel mechanic={offer?.mechanic ?? null} company={providerCompany} />;
             case 'budget':
                 return (
                     <OwnerBudgetPanel
@@ -1141,6 +1144,7 @@ export default function AppointmentDetailScreen() {
                                 <PartsRunCard appointmentId={appointment.id} enabled={!isCancelled && !isVideoCall} mechanicName={offer?.mechanic?.displayName ?? null} />
 
                                 <OwnerMechanicCard
+                                    company={providerCompany}
                                     shop={isShop}
                                     shopInfo={offer?.shop ?? null}
                                     mechanic={offer?.mechanic ?? null}

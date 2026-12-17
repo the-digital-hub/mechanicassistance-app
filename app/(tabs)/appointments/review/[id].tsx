@@ -3,14 +3,19 @@ import { Ionicons } from '@expo/vector-icons';
 import { useGlobalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { ActionBar, Body, FlowHeader, OS, PrimaryButton, cardShadow } from '@/components/on-site/ui';
+import { ProviderIdentity } from '@/components/reviews/ProviderIdentity';
 import { RatingFields } from '@/components/reviews/RatingFields';
 import { OWNER_REVIEW_TAGS } from '@/lib/reviews/tags';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { ApiError } from '@/lib/api/types';
+import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import { reviewDAO } from '@/lib/dao/ReviewDAO';
 import { userDAO } from '@/lib/dao/UserDAO';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
+import { providerCompanyName } from '@/lib/reviews/providerCompany';
+import { isTowingRequest } from '@/lib/towing/offers';
 import { appAlert } from '@/lib/ui/appAlert';
 
 // The vehicle owner rates the mechanic after the job. Reached from the
@@ -29,6 +34,8 @@ export default function OwnerReviewScreen() {
     const [loading, setLoading] = React.useState(true);
     const [alreadyReviewed, setAlreadyReviewed] = React.useState(false);
     const [mechanic, setMechanic] = React.useState<{ name: string; photo?: string } | null>(null);
+    // The company a tow or locksmith provider did the job on behalf of, shown under the person.
+    const [company, setCompany] = React.useState<string | null>(null);
     const [rating, setRating] = React.useState(0);
     const [tags, setTags] = React.useState<string[]>([]);
     const [comment, setComment] = React.useState('');
@@ -58,6 +65,16 @@ export default function OwnerReviewScreen() {
             .catch(() => { /* keep the placeholder */ });
         return () => { cancelled = true; };
     }, [appointment?.mechanicId, t]);
+
+    const onBehalf = !!appointment && (isTowingRequest(appointment) || isLocksmithRequest(appointment));
+    React.useEffect(() => {
+        if (!id || !onBehalf) return;
+        let cancelled = false;
+        assistanceDAO.getOfferSummary(id)
+            .then((summary) => !cancelled && setCompany(providerCompanyName(summary)))
+            .catch(() => { /* no company line: the person is shown alone */ });
+        return () => { cancelled = true; };
+    }, [id, onBehalf]);
 
     const submit = async () => {
         setSending(true);
@@ -98,15 +115,7 @@ export default function OwnerReviewScreen() {
                 <>
                     <Body>
                         <View className="mx-4 mt-4 items-center px-5 py-6" style={cardShadow}>
-                            {mechanic?.photo ? (
-                                <Image source={{ uri: mechanic.photo }} style={{ width: 64, height: 64, borderRadius: 32 }} />
-                            ) : (
-                                <View className="items-center justify-center" style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: OS.blueSoft }}>
-                                    <Ionicons name="person" size={28} color={OS.blue} />
-                                </View>
-                            )}
-                            <Text className="font-outfit-bold text-[17px] mt-2.5" style={{ color: OS.text }}>{mechanic?.name ?? t(`${k}.mechanic`)}</Text>
-                            <Text className="font-outfit-regular text-[13px] mt-1" style={{ color: OS.muted }}>{t(`${k}.subtitle`)}</Text>
+                            <ProviderIdentity name={mechanic?.name ?? t(`${k}.mechanic`)} photo={mechanic?.photo} company={company} subtitle={t(`${k}.subtitle`)} />
                         </View>
 
                         <View className="mx-4 mt-3.5 px-4 py-4" style={cardShadow}>

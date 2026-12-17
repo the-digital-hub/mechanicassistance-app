@@ -706,6 +706,11 @@ export interface AssistanceOfferSummary {
         /** Verified, current certifications besides ASE (manufacturer, industry, other). Optional: older backends don't send it. */
         certifications?: { name?: string | null; issuer?: string | null }[];
     };
+    /**
+     * The company the provider works through (a tow company, a locksmith company), when the job went to one: the person in `mechanic` does the job
+     * on its behalf. Optional: the backend does not send it yet (MA-738). Never filled in from the person's name.
+     */
+    providerOrganization?: { name?: string | null; tradeName?: string | null } | null;
     /** In-shop work only: where the owner takes the vehicle. Optional: the backend does not send it yet (MA-684). */
     shop?: {
         name?: string | null;
