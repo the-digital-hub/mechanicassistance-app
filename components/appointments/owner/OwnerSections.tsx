@@ -177,7 +177,9 @@ function EtaRing({ progress, children }: { progress: number; children: React.Rea
     );
 }
 
-export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaTime, loading, mechanicName, destination, mechanicCoords, polyline, shop = false, shopDate = null, shopInfo = null }: {
+export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaTime, loading, mechanicName, destination, mechanicCoords, polyline, delivering = false, shop = false, shopDate = null, shopInfo = null }: {
+    /** A tow carrying the vehicle to the destination: the card follows the truck on the map, with the time to the destination. */
+    delivering?: boolean;
     shopInfo?: Shop | null;
     /** In-shop work: the owner brings the vehicle on the agreed day and time. Nobody heads out, so there is no route, map or "getting ready". */
     shop?: boolean;
@@ -205,15 +207,15 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
     // Only a job that is really over reads "finished". Right after the owner picks a quote the appointment is still the open request
     // ('pending' / 'offered') for a moment before it turns 'accepted': that is "getting ready", not a flash of "Service finished".
     const over = ['awaiting_confirmation', 'completed', 'disputed', 'cancelled', 'canceled'].includes(status);
-    const onSite = status === 'started' || status === 'in_progress';
-    const assigned = !over && !onSite && (status !== 'accepted' || !departed);
+    const onSite = !delivering && (status === 'started' || status === 'in_progress');
+    const assigned = !over && !onSite && !delivering && (status !== 'accepted' || !departed);
     // Accepted (or just chosen) but not yet headed out: the mechanic is getting ready.
     const upcoming = assigned && status === 'accepted' && !!scheduledFor;
     const preparing = assigned && !upcoming;
-    const enRoute = status === 'accepted' && departed;
+    const enRoute = (status === 'accepted' && departed) || delivering;
     const progress = preparing || upcoming ? 0.05 : !enRoute ? 1 : minutesAway === null || !start ? 0.05 : Math.min(1, Math.max(0.05, 1 - minutesAway / start));
 
-    const pill = upcoming ? t(`${K}.upcoming`) : preparing ? t(`${K}.preparing`) : enRoute ? t(`${K}.enRoute`) : onSite ? t(`${K}.onSite`) : t(`${K}.done`);
+    const pill = upcoming ? t(`${K}.upcoming`) : preparing ? t(`${K}.preparing`) : delivering ? t(`${K}.deliveringPill`) : enRoute ? t(`${K}.enRoute`) : onSite ? t(`${K}.onSite`) : t(`${K}.done`);
     const live = enRoute || preparing || upcoming;
     const pillColor = live ? AO.blue : AO.greenText;
     const pillBg = live ? AO.blueSoft : AO.greenSoft;
@@ -227,7 +229,9 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
             ? t(`${K}.calculating`)
             : minutesAway !== null
                 ? t(`${K}.minAway`, { count: minutesAway })
-                : t(`${K}.onTheWay`)
+                : delivering
+                    ? t(`${K}.deliveringTitle`)
+                    : t(`${K}.onTheWay`)
         : onSite
             ? t(`${K}.onSiteTitle`)
             : t(`${K}.doneTitle`);
@@ -307,7 +311,7 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
                     )}
                 </View>
             </View>
-            {status === 'accepted' ? (<>
+            {status === 'accepted' || delivering ? (<>
             <View style={{ marginTop: 14 }}>
                 <OwnerRouteMap destination={destination} mechanic={preparing || upcoming ? null : mechanicCoords} polyline={preparing || upcoming ? null : polyline} waitingPosition={enRoute && !mechanicCoords && !loading} />
             </View>
@@ -319,7 +323,7 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
                 <View style={{ flex: 1, height: 1, backgroundColor: AO.border }} />
                 <View className="flex-row items-center" style={{ gap: 4 }}>
                     <Ionicons name="location-outline" size={15} color={AO.red} />
-                    <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted }}>{t(`${K}.yourLocation`)}</Text>
+                    <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted }}>{t(delivering ? `${K}.destination` : `${K}.yourLocation`)}</Text>
                 </View>
             </View>
             </>) : null}

@@ -35,13 +35,15 @@ function useFitRoute(mapRef: React.RefObject<MapView | null>, destination: LatLn
 }
 
 /** Road route, red pin for the customer, live dot for the mechanic: shared by the card and the full-screen map. */
-function RouteLayers({ destination, mechanic, route }: { destination: LatLng; mechanic: LatLng | null; route: LatLng[] }) {
+function RouteLayers({ destination, mechanic, route }: { destination: LatLng | null; mechanic: LatLng | null; route: LatLng[] }) {
     return (
         <>
             {route.length > 1 && <Polyline coordinates={route} strokeColor={AO.blue} strokeWidth={4} />}
-            <Marker coordinate={destination} anchor={{ x: 0.5, y: 1 }} tracksViewChanges={false}>
-                <Ionicons name="location" size={30} color={AO.red} />
-            </Marker>
+            {destination && (
+                <Marker coordinate={destination} anchor={{ x: 0.5, y: 1 }} tracksViewChanges={false}>
+                    <Ionicons name="location" size={30} color={AO.red} />
+                </Marker>
+            )}
             {mechanic && (
                 <Marker coordinate={mechanic} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false}>
                     <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(30,86,227,0.22)', alignItems: 'center', justifyContent: 'center' }}>
@@ -60,7 +62,7 @@ const floating = { backgroundColor: 'rgba(255,255,255,0.95)', shadowColor: '#0E2
  * without leaving the app: pan and zoom freely; tapping outside closes it.
  * It keeps refitting as the mechanic moves until the owner pans; recenter resumes that.
  */
-function RouteMapSheet({ destination, mechanic, route, onClose, showOpenInMaps }: { destination: LatLng; mechanic: LatLng | null; route: LatLng[]; onClose: () => void; showOpenInMaps: boolean }) {
+function RouteMapSheet({ destination, focus, mechanic, route, onClose, showOpenInMaps }: { destination: LatLng | null; /** Where the map opens: the destination, or the truck when there is none. */ focus: LatLng; mechanic: LatLng | null; route: LatLng[]; onClose: () => void; showOpenInMaps: boolean }) {
     const { t } = useTowTranslation();
     const insets = useSafeAreaInsets();
     const mapRef = React.useRef<MapView | null>(null);
@@ -113,13 +115,13 @@ function RouteMapSheet({ destination, mechanic, route, onClose, showOpenInMaps }
                         }}
                         toolbarEnabled={false}
                         showsCompass={false}
-                        initialRegion={{ ...destination, latitudeDelta: 0.04, longitudeDelta: 0.04 }}
+                        initialRegion={{ ...focus, latitudeDelta: 0.04, longitudeDelta: 0.04 }}
                     >
                         <RouteLayers destination={destination} mechanic={mechanic} route={route} />
                     </MapView>
 
-                    <View style={{ position: 'absolute', bottom: 12, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: showOpenInMaps ? 'space-between' : 'flex-end' }}>
-                        {showOpenInMaps && (
+                    <View style={{ position: 'absolute', bottom: 12, left: 12, right: 12, flexDirection: 'row', alignItems: 'center', justifyContent: showOpenInMaps && destination ? 'space-between' : 'flex-end' }}>
+                        {showOpenInMaps && destination && (
                         <Pressable
                             onPress={() => Linking.openURL(googleDirectionsUrl(mechanic, destination))}
                             accessibilityRole="link"
@@ -164,7 +166,9 @@ export function OwnerRouteMap({ destination, mechanic, polyline, height = 190, s
 
     const frame = { height, borderRadius: 14, overflow: 'hidden' as const, borderWidth: 1, borderColor: AO.border, backgroundColor: '#E8EDF5' };
 
-    if (!destination) {
+    // The pin, or the truck when the destination is still to be agreed: the owner follows it either way.
+    const focus = destination ?? mechanic;
+    if (!focus) {
         return (
             <View style={[frame, { alignItems: 'center', justifyContent: 'center' }]}>
                 <Ionicons name="map-outline" size={28} color={AO.mutedLight} />
@@ -196,7 +200,7 @@ export function OwnerRouteMap({ destination, mechanic, polyline, height = 190, s
                         pitchEnabled={false}
                         toolbarEnabled={false}
                         showsCompass={false}
-                        initialRegion={{ ...destination, latitudeDelta: 0.04, longitudeDelta: 0.04 }}
+                        initialRegion={{ ...focus, latitudeDelta: 0.04, longitudeDelta: 0.04 }}
                     >
                         <RouteLayers destination={destination} mechanic={mechanic} route={route} />
                     </MapView>
@@ -217,7 +221,7 @@ export function OwnerRouteMap({ destination, mechanic, polyline, height = 190, s
                 </View>
             </Pressable>
             <Modal supportedOrientations={MODAL_ORIENTATIONS} visible={expanded} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setExpanded(false)}>
-                <RouteMapSheet destination={destination} mechanic={mechanic} route={route} onClose={() => setExpanded(false)} showOpenInMaps={showOpenInMaps} />
+                <RouteMapSheet destination={destination} focus={focus} mechanic={mechanic} route={route} onClose={() => setExpanded(false)} showOpenInMaps={showOpenInMaps} />
             </Modal>
         </>
     );

@@ -95,6 +95,7 @@ import { RequestVinCheckModal } from '@/components/video/RequestVinCheckModal';
 import { useVisitObdVinCheck } from '@/hooks/useRequestObdVinCheck';
 import { parseAttachments } from '@/lib/media/attachments';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
+import { parseTowingDetails } from '@/lib/towing/draft';
 import { towingTrip } from '@/lib/towing/trip';
 import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
 import { TowProvider } from '@/components/appointments/owner/towContext';
@@ -229,9 +230,14 @@ export default function AppointmentDetailScreen() {
     // Lifted here so the socket listener stays alive regardless of active tab.
     // An accepted job is only tracked once the mechanic heads out.
     const ownerTracks = isUserRole && !isVideoCall && (appointment?.status !== 'accepted' || departed);
+    // Where a tow is after the check-in (hooked, on the road to the destination, delivered), for the owner's timeline.
+    const towStage = useTowStage(appointment?.id, isUserRole && isTowing && !isVideoCall, appointment?.status);
+    // The truck left for the destination with the vehicle on board: the map follows it there (MA-725).
+    const towDelivering = isUserRole && isTowing && !isVideoCall && appointment?.status === 'in_progress' && towStage === 'en_route_dropoff';
     const { minutesAway, etaTime, loading: etaLoading, mechanicCoords, polyline } = useAppointmentEta(
         ownerTracks ? appointment?.id : undefined,
         ownerTracks ? appointment?.status : undefined,
+        towDelivering,
     );
 
     const ownerVisit = useOnSiteProgress(
@@ -241,8 +247,6 @@ export default function AppointmentDetailScreen() {
     );
 
     const partsStage = usePartsStage(appointment?.id, isUserRole && !isVideoCall, appointment?.status);
-    // Where a tow is after the check-in (hooked, on the road to the destination, delivered), for the owner's timeline.
-    const towStage = useTowStage(appointment?.id, isUserRole && isTowing && !isVideoCall, appointment?.status);
 
     const headOut = () => {
         if (appointment) departNow(appointment.id);
@@ -770,6 +774,12 @@ export default function AppointmentDetailScreen() {
         appointment.locationLat != null && appointment.locationLng != null
             ? { latitude: appointment.locationLat, longitude: appointment.locationLng }
             : null;
+    // With the vehicle on board the map goes to the tow's destination, not to the pickup. A destination still "to be agreed" has no pin.
+    const dropoff = towDelivering ? parseTowingDetails(appointment.towingDetails) : null;
+    const dropoffPin =
+        typeof dropoff?.destinationLat === 'number' && typeof dropoff?.destinationLng === 'number'
+            ? { latitude: dropoff.destinationLat, longitude: dropoff.destinationLng }
+            : null;
     const ownerMechanicName = offer?.mechanic.displayName ?? t('requestAssistance.mechanicFound.technicianFallback');
     // Technician, scheduled job still far away: no address, no client, no "Head out" yet (so the two sides cannot meet outside the app).
     const startsAt = appointment.date ? new Date(appointment.date) : null;
@@ -824,9 +834,10 @@ export default function AppointmentDetailScreen() {
                             etaTime={etaTime}
                             loading={etaLoading}
                             mechanicName={ownerMechanicName}
-                            destination={ownerDestination}
+                            destination={towDelivering ? dropoffPin : ownerDestination}
                             mechanicCoords={mechanicCoords}
                             polyline={polyline}
+                            delivering={towDelivering}
                             shop={isShop}
                             shopDate={appointment.date ?? null}
                             shopInfo={offer?.shop ?? null}

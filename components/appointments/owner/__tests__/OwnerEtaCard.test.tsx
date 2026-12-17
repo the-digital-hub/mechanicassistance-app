@@ -5,7 +5,8 @@ import { OwnerEtaCard } from '../OwnerSections';
 
 jest.mock('@/hooks/useAppointmentEta', () => ({ formatEtaTime: () => '' }));
 jest.mock('@/components/appointments/MechanicArrivalCard', () => ({ PulseDot: () => null }));
-jest.mock('../OwnerRouteMap', () => ({ OwnerRouteMap: () => null }));
+const mockMap = jest.fn();
+jest.mock('../OwnerRouteMap', () => ({ OwnerRouteMap: (props: unknown) => { mockMap(props); return null; } }));
 jest.mock('react-i18next', () => ({
     useTranslation: () => ({ i18n: { language: 'en' }, t: (key: string) => key }),
 }));
@@ -51,5 +52,37 @@ describe('OwnerEtaCard', () => {
     it('keeps a shop job waiting for the drop-off, not finished, right after the quote is chosen', () => {
         const tree = render(<OwnerEtaCard {...base} status="pending" shop shopInfo={{ name: 'Weston Auto Care', address: null }} />);
         expect(tree.getByText(`${K}.shopPill`)).toBeTruthy();
+    });
+
+    describe('a tow carrying the vehicle to the destination', () => {
+        const truck = { latitude: 26.01, longitude: -80.2 };
+        const dropoff = { latitude: 26.1, longitude: -80.3 };
+
+        beforeEach(() => mockMap.mockClear());
+
+        it('reads "to the destination", not "Service initiated", and keeps the map', () => {
+            const tree = render(<OwnerEtaCard {...base} status="in_progress" delivering destination={dropoff} mechanicCoords={truck} polyline="abc" />);
+            expect(tree.getByText(`${K}.deliveringPill`)).toBeTruthy();
+            expect(tree.getByText(`${K}.deliveringTitle`)).toBeTruthy();
+            expect(tree.queryByText(`${K}.onSiteTitle`)).toBeNull();
+            expect(tree.getByText(`${K}.destination`)).toBeTruthy();
+            expect(mockMap).toHaveBeenCalledWith(expect.objectContaining({ destination: dropoff, mechanic: truck, polyline: 'abc' }));
+        });
+
+        it('shows the minutes to the destination when the server sends them', () => {
+            const tree = render(<OwnerEtaCard {...base} status="in_progress" delivering minutesAway={18} destination={dropoff} mechanicCoords={truck} />);
+            expect(tree.getByText(`${K}.minAway`)).toBeTruthy();
+            expect(tree.getByText('18')).toBeTruthy();
+        });
+
+        it('still follows the truck when the destination is to be agreed (no pin)', () => {
+            render(<OwnerEtaCard {...base} status="in_progress" delivering destination={null} mechanicCoords={truck} />);
+            expect(mockMap).toHaveBeenCalledWith(expect.objectContaining({ destination: null, mechanic: truck }));
+        });
+
+        it('has no map on site once the vehicle is not being carried', () => {
+            render(<OwnerEtaCard {...base} status="in_progress" destination={dropoff} mechanicCoords={truck} />);
+            expect(mockMap).not.toHaveBeenCalled();
+        });
     });
 });
