@@ -42,7 +42,7 @@ export function LocksmithRequestCard({ item, own = false, onOpen, onDismiss }: {
                         <Text className="text-gray-900 font-outfit-bold text-lg" numberOfLines={1}>{t('locksmithDashboard.list.kind')}</Text>
                         {own ? (
                             <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#E6EAF2' }} testID={`locksmith-request-own-${item.id}`}>
-                                <Text className="font-outfit-bold text-[12px]" style={{ color: '#4A5470' }}>{t('locksmithDashboard.list.own')}</Text>
+                                <Text className="font-outfit-bold text-[13px]" style={{ color: '#4A5470' }}>{t('locksmithDashboard.list.own')}</Text>
                             </View>
                         ) : null}
                         {item.type === 'immediate' ? (

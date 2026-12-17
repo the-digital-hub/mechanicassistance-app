@@ -45,7 +45,7 @@ export function TowingRequestCard({ item, own = false, onOpen, onDismiss }: { it
                         <Text className="text-gray-900 font-outfit-bold text-lg" numberOfLines={1}>{t('towingDashboard.requests.kind')}</Text>
                         {own ? (
                             <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#E6EAF2' }} testID={`towing-request-own-${item.id}`}>
-                                <Text className="font-outfit-bold text-[12px]" style={{ color: '#4A5470' }}>{t('towingDashboard.requests.own')}</Text>
+                                <Text className="font-outfit-bold text-[13px]" style={{ color: '#4A5470' }}>{t('towingDashboard.requests.own')}</Text>
                             </View>
                         ) : null}
                         {item.type === 'immediate' ? (

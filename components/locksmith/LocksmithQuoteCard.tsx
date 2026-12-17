@@ -36,7 +36,7 @@ export function LocksmithQuoteCard({ item, onOpen }: { item: AssistanceRequest; 
                     <View className="flex-row items-center gap-2">
                         <Text className="text-gray-900 font-outfit-bold text-lg" numberOfLines={1}>{t('locksmithDashboard.list.kind')}</Text>
                         <View className="px-2 py-0.5 rounded-md" style={{ backgroundColor: '#EAF1FF' }}>
-                            <Text className="font-outfit-bold text-[12px]" style={{ color: '#1E56E3' }}>{t('towingDashboard.quoteCard.sent')}</Text>
+                            <Text className="font-outfit-bold text-[13px]" style={{ color: '#1E56E3' }}>{t('towingDashboard.quoteCard.sent')}</Text>
                         </View>
                     </View>
                     {sent || item.refCode ? (

@@ -42,7 +42,18 @@ const STATUSES: MechanicStatus[] = ['available', 'busy', 'offline'];
 const PREVIEW = 6;
 /** Same as the technician's feed: each card is as wide as the screen's content, the next one waits off to the side. */
 const REQUEST_CARD_GAP = 24;
-const CARD = { backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#E4EAF5' };
+// Same subtle shadow as the technician's dashboard cards (MechanicHomeBlocks), so every card on a dashboard reads the same.
+const CARD = {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#EEF2FA',
+    shadowColor: '#0E2F8A',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 3,
+} as const;
 
 const TIP_ICONS: Record<SetupTipKey, LucideIcon> = {
     identity: ShieldCheck,
@@ -378,7 +389,7 @@ export function TowingDashboardView() {
                 {/* Where the provider covers: the base they work from and how far the requests reach. */}
                 <View testID="towing-dashboard-coverage">
                     <Section collapse={collapse} id="coverage" title={t('towingDashboard.coverage.title')}>
-                        <View style={{ ...CARD, overflow: 'hidden' }}>
+                        <View style={CARD}>
                             {base ? (
                                 <>
                                     <CardRow icon={MapPin} label={t('towingDashboard.coverage.base')}>
@@ -413,7 +424,7 @@ export function TowingDashboardView() {
                 {/* A few tips, as a list: what a provider does to get tows and keep them. */}
                 <View testID="towing-dashboard-coach">
                     <Section collapse={collapse} id="coach" title={t('towingDashboard.coach.title')}>
-                        <View style={{ ...CARD, overflow: 'hidden' }}>
+                        <View style={CARD}>
                             {COACH.map(({ key, icon: Icon, tint, color }, i) => (
                                 <View
                                     key={key}

@@ -6,7 +6,18 @@ import { ListeningChip } from '@/components/towing/ListeningChip';
 import { EmptyStateIcon } from '@/components/ui/EmptyStateIcon';
 import { TYPE } from '@/lib/ui/type';
 
-const CARD = { backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#E4EAF5' };
+// Same subtle shadow as the technician's dashboard cards (MechanicHomeBlocks), so every card on a dashboard reads the same.
+const CARD = {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#EEF2FA',
+    shadowColor: '#0E2F8A',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 3,
+} as const;
 
 type Props = {
     title: string;
