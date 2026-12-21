@@ -7,8 +7,9 @@ describe('tabletColumnWidth', () => {
         expect(tabletColumnWidth(TABLET_MIN_WIDTH - 1)).toBeNull();
     });
 
-    it('is the column width in a tablet-sized window, never wider than the window', () => {
-        expect(tabletColumnWidth(820)).toBe(TABLET_COLUMN_WIDTH);
+    it('fills a tablet-sized window up to the maximum width, never wider than the window', () => {
+        expect(tabletColumnWidth(820)).toBe(820);
+        expect(tabletColumnWidth(1032)).toBe(1032);
         expect(tabletColumnWidth(1366)).toBe(TABLET_COLUMN_WIDTH);
         expect(tabletColumnWidth(TABLET_MIN_WIDTH)).toBe(Math.min(TABLET_COLUMN_WIDTH, TABLET_MIN_WIDTH));
     });

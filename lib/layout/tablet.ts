@@ -1,9 +1,9 @@
 import { Dimensions } from 'react-native';
 
-/** From this window width (points) the app draws its phone-sized column in the middle instead of stretching across the screen. */
+/** From this window width (points) the app is capped at TABLET_COLUMN_WIDTH and centred; narrower windows (Split View, Slide Over) get the phone layout. */
 export const TABLET_MIN_WIDTH = 700;
-/** Width of that column: a large phone (the app is designed for 390 to 440), a little wider so it breathes. */
-export const TABLET_COLUMN_WIDTH = 600;
+/** Widest the app gets on a tablet: it fills an iPad held upright and stays centred (not stretched) on a wider window, like a landscape iPad Pro. */
+export const TABLET_COLUMN_WIDTH = 1100;
 
 /**
  * The width of the centred column for a window this wide, or null when the window is phone-sized and the app fills it. It follows the

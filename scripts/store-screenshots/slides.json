@@ -1,0 +1,99 @@
+{
+  "_doc": "One entry per store image. `raw` is the file name inside raw/<device>/<lang>/ (a simulator screenshot). Titles are short on purpose: they are read at thumbnail size.",
+  "slides": [
+    {
+      "raw": "01-request.png",
+      "en": {
+        "title": "Get help when you need it",
+        "sub": "Technician, tow or locksmith"
+      },
+      "es": {
+        "title": "Ayuda cuando la necesitás",
+        "sub": "Técnico, grúa o cerrajero"
+      }
+    },
+    {
+      "raw": "05-dashboard.png",
+      "en": {
+        "title": "Everything in one place",
+        "sub": "Your requests, alerts and vehicle care"
+      },
+      "es": {
+        "title": "Todo en un solo lugar",
+        "sub": "Tus pedidos, avisos y cuidado del vehículo"
+      }
+    },
+    {
+      "raw": "05-tow-when.png",
+      "en": {
+        "title": "Need a tow?",
+        "sub": "Ask now or schedule it"
+      },
+      "es": {
+        "title": "¿Necesitás una grúa?",
+        "sub": "Pedila ya o agendala"
+      }
+    },
+    {
+      "raw": "02-tow-places.png",
+      "en": {
+        "title": "Pickup and destination",
+        "sub": "Saved addresses, one tap"
+      },
+      "es": {
+        "title": "Origen y destino",
+        "sub": "Direcciones guardadas, un toque"
+      }
+    },
+    {
+      "raw": "04-tow-quotes.png",
+      "en": {
+        "title": "Compare quotes",
+        "sub": "Quotes arrive in real time"
+      },
+      "es": {
+        "title": "Compará cotizaciones",
+        "sub": "Las cotizaciones llegan en vivo"
+      }
+    },
+    {
+      "raw": "03-locksmith.png",
+      "en": {
+        "title": "Locked out?",
+        "sub": "Tell the locksmith what happened"
+      },
+      "es": {
+        "title": "¿Te quedaste afuera?",
+        "sub": "Contale al cerrajero qué pasó"
+      }
+    }
+  ],
+  "devices": {
+    "iphone-6.9": {
+      "canvas": [
+        1290,
+        2796
+      ],
+      "raw": [
+        1320,
+        2868
+      ],
+      "phoneWidth": 1010,
+      "radius": 132,
+      "bezel": 26
+    },
+    "ipad-13": {
+      "canvas": [
+        2064,
+        2752
+      ],
+      "raw": [
+        2064,
+        2752
+      ],
+      "phoneWidth": 1500,
+      "radius": 70,
+      "bezel": 30
+    }
+  }
+}

@@ -4,8 +4,8 @@ import { useWindowDimensions, View } from 'react-native';
 import { tabletColumnWidth } from '@/lib/layout/tablet';
 
 /**
- * On a tablet the app is a phone-sized column in the middle of the window (the screens are designed for a phone's width and look stretched
- * when they fill an iPad), over a soft background. On a phone, or in a narrow window of a tablet, it is the app as it always was.
+ * On a tablet the app fills the window up to a maximum width (see lib/layout/tablet.ts) and is centred beyond it, over a soft background.
+ * On a phone, or in a narrow window of a tablet, it is the app as it always was.
  * Full-screen modals still cover the whole window.
  */
 export function TabletFrame({ children }: { children: React.ReactNode }) {

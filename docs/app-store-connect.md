@@ -471,7 +471,16 @@ Si hay una versión nueva de una política (Términos, Privacidad…) para el ro
 ### iPad otra vez (29-nov-2026)
 
 `ios.supportsTablet` vuelve a `true` (`app.json`) y la app se adapta a la **ventana**, no al dispositivo:
-- `components/layout/TabletFrame.tsx` (en `app/_layout.tsx`): desde 700 puntos de ancho de ventana, la app es una columna de 600 centrada sobre un fondo suave, en vez de estirarse; en un teléfono o en una ventana angosta de iPad (Split View, Slide Over) queda como siempre (`lib/layout/tablet.ts`). Los modales de pantalla completa siguen cubriendo toda la ventana.
+- `components/layout/TabletFrame.tsx` (en `app/_layout.tsx`): desde 700 puntos de ancho de ventana, la app ocupa toda la ventana hasta un máximo de 1100 puntos y, si la ventana es más ancha (iPad en horizontal), queda centrada sobre un fondo suave; en un teléfono o en una ventana angosta de iPad (Split View, Slide Over) queda como siempre (`lib/layout/tablet.ts`). Un iPad en vertical (820 a 1032 puntos) se llena entero; antes quedaba una columna de 600 y se veía cortada. Los modales de pantalla completa siguen cubriendo toda la ventana.
 - `lockPortrait()` (`lib/orientation.ts`) no hace nada en una tablet: iPadOS pide todas las orientaciones y la ventana se puede redimensionar.
 - **Apple:** con iPad habilitado, App Store Connect pide **capturas de iPad 13"** (2064×2752 o 2048×2732) para la versión que use un build con este cambio. La versión en revisión usa el build 146 (solo iPhone).
-- Pendiente: probar en un iPad o simulador cada pantalla (modales y hojas, el selector de fotos, el escáner del VIN en horizontal, las videollamadas).
+- Probado en el simulador iPad Pro 13" (21-dic-2026), vertical, cuenta de dueño: panel, Solicitudes, asistencia inmediata (pasos 1 y 2), grúa (retiro y destino, cotizaciones), cerrajero, Citas (próximas, pasadas, recibo), Perfil, Información personal con el selector de fotos, Direcciones, Vehículos (con el formulario), Billetera (actividad, tarjetas, «Add funds»), Ayuda, Ajustes, Notificaciones y Membresía. Sin problemas de layout.
+- Pendiente: el escáner del VIN (el simulador no tiene cámara; probar en un iPad real), la vista horizontal, las videollamadas y el seguimiento en vivo.
+
+### Imágenes de la tienda (21-dic-2026)
+
+`scripts/store-screenshots/` genera las capturas con marco de la ficha, 5 por idioma y dispositivo (iPhone 6.9" 1290×2796 e iPad 13" 2064×2752, en inglés y español):
+- `slides.json`: los 6 slides posibles, sus títulos en/es y las medidas de cada dispositivo. Un slide sin captura cruda se salta.
+- Capturas crudas del simulador en `raw/<dispositivo>/<idioma>/` (`xcrun simctl io <udid> screenshot …`). `clean-badge.mjs <carpeta>` borra la campana con el contador de avisos y el arco de carga del simulador; `fix-draft-banner.mjs <archivo>` quita el aviso «Guardamos lo que habías cargado» de una captura de iPad.
+- `node scripts/store-screenshots/compose.mjs <iphone-6.9|ipad-13> <en|es>` escribe `out/<dispositivo>/<idioma>/01.png…05.png`. Usa Google Chrome instalado (Playwright con `channel: 'chrome'`, sin descargar nada) y la fuente Outfit de `@expo-google-fonts`.
+- `raw/` y `out/` no se versionan (`.gitignore`).
