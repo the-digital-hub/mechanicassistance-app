@@ -10,6 +10,7 @@ export function useMechanicLocationBroadcast({
   role,
   isVideoCall = false,
   departed = false,
+  partsRun = false,
 }: {
   appointmentId: string;
   status: AppointmentStatus;
@@ -18,6 +19,8 @@ export function useMechanicLocationBroadcast({
   isVideoCall?: boolean;
   /** Tapped "Head out". An accepted job shares no position before that. */
   departed?: boolean;
+  /** Out buying approved parts (approved request, departed, not back): followed while the job itself is `in_progress`. */
+  partsRun?: boolean;
 }): void {
   const { sendMessage } = useSocket();
   const subscriptionRef = useRef<Location.LocationSubscription | null>(null);
@@ -32,7 +35,7 @@ export function useMechanicLocationBroadcast({
     const followed =
       !isVideoCall &&
       role === 'mechanic' &&
-      (status === 'started' || (status === 'accepted' && departed));
+      (status === 'started' || (status === 'accepted' && departed) || (status === 'in_progress' && partsRun));
     if (!followed) {
       // Only on a real change (the job finished or was cancelled, or the
       // mechanic switched role). An empty list while the app is still loading — or was
@@ -86,5 +89,5 @@ export function useMechanicLocationBroadcast({
       subscriptionRef.current?.remove();
       subscriptionRef.current = null;
     };
-  }, [appointmentId, status, role, isVideoCall, departed]);
+  }, [appointmentId, status, role, isVideoCall, departed, partsRun]);
 }

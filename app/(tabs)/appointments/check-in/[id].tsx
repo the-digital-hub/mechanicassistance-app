@@ -3,6 +3,7 @@ import { useAppointments } from '@/context/AppointmentsContext';
 import { useSocket } from '@/context/SocketContext';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import { partsRequestDAO } from '@/lib/dao/PartsRequestDAO';
+import { notifyPartsRunChanged } from '@/lib/parts/partsRunSignal';
 import { PARTS_APPROVAL_LIVE } from '@/lib/parts';
 import { onSiteDAO, OnSiteStep, OnSiteVisit, RedirectReasonId } from '@/lib/dao/OnSiteDAO';
 import { OnSiteCaptureProvider } from '@/components/on-site/MediaSlot';
@@ -145,7 +146,7 @@ export default function OnSiteFlowScreen() {
     // The owner follows the parts run: tell the server when the technician heads out and when they are back (once the approval is live).
     const tellOwner = (what: 'depart' | 'returned') => {
         if (!PARTS_APPROVAL_LIVE) return;
-        void partsRequestDAO.getCurrent(id).then((r) => (r && r.status === 'approved' ? partsRequestDAO[what](id, r.id) : null)).catch(() => undefined);
+        void partsRequestDAO.getCurrent(id).then((r) => (r && r.status === 'approved' ? partsRequestDAO[what](id, r.id) : null)).then(() => notifyPartsRunChanged()).catch(() => undefined);
     };
     const partsKey = `partsOrder:${id}`;
     const [partsOrder, setPartsOrderState] = React.useState<PartsOrder | null>(null);

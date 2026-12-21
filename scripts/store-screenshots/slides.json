@@ -2,69 +2,111 @@
   "_doc": "One entry per store image. `raw` is the file name inside raw/<device>/<lang>/ (a simulator screenshot). Titles are short on purpose: they are read at thumbnail size.",
   "slides": [
     {
-      "raw": "01-request.png",
+      "raw": "06-on-demand.png",
       "en": {
-        "title": "Get help when you need it",
-        "sub": "Technician, tow or locksmith"
+        "title": "Vehicle assistance on demand",
+        "sub": "Certified technicians, right when you need them",
+        "pill": "Expert care for your car. Your way.",
+        "note": "Certified technician|Flexible hours"
       },
       "es": {
-        "title": "Ayuda cuando la necesitás",
-        "sub": "Técnico, grúa o cerrajero"
+        "title": "Asistencia vehicular a demanda",
+        "sub": "Mecánicos certificados, justo cuando los necesitás",
+        "pill": "Cuidado experto para tu auto. A tu manera.",
+        "note": "Mecánico certificado|Horarios flexibles"
+      }
+    },
+    {
+      "en": {
+        "title": "Video call with a certified technician",
+        "sub": "Show the problem and get answers in minutes",
+        "pill": "Live video · Certified technician"
+      },
+      "es": {
+        "title": "Videollamada con un mecánico certificado",
+        "sub": "Mostrale el problema y resolvé en minutos",
+        "pill": "Video en vivo · Mecánico certificado"
+      },
+      "duo": [
+        "customer.png"
+      ]
+    },
+    {
+      "raw": "01-request.png",
+      "en": {
+        "title": "Vehicle help when you need it",
+        "sub": "Technician, tow truck or locksmith, on demand",
+        "pill": "Certified technicians near you"
+      },
+      "es": {
+        "title": "Ayuda vehicular cuando la necesitás",
+        "sub": "Mecánico, grúa o cerrajero, a demanda",
+        "pill": "Mecánicos certificados cerca tuyo"
       }
     },
     {
       "raw": "05-dashboard.png",
       "en": {
-        "title": "Everything in one place",
-        "sub": "Your requests, alerts and vehicle care"
+        "title": "Follow every request in your app",
+        "sub": "Status, alerts and vehicle care at a glance",
+        "pill": "Your vehicle, one app"
       },
       "es": {
-        "title": "Todo en un solo lugar",
-        "sub": "Tus pedidos, avisos y cuidado del vehículo"
+        "title": "Seguí cada pedido desde tu app",
+        "sub": "Estado, avisos y cuidado de tu vehículo",
+        "pill": "Tu vehículo, en una app"
       }
     },
     {
       "raw": "05-tow-when.png",
       "en": {
-        "title": "Need a tow?",
-        "sub": "Ask now or schedule it"
+        "title": "Need a tow truck?",
+        "sub": "Ask for one now or schedule it",
+        "pill": "Towing, hassle-free"
       },
       "es": {
         "title": "¿Necesitás una grúa?",
-        "sub": "Pedila ya o agendala"
-      }
-    },
-    {
-      "raw": "02-tow-places.png",
-      "en": {
-        "title": "Pickup and destination",
-        "sub": "Saved addresses, one tap"
-      },
-      "es": {
-        "title": "Origen y destino",
-        "sub": "Direcciones guardadas, un toque"
+        "sub": "Pedila ya o agendala",
+        "pill": "Grúa, sin complicaciones"
       }
     },
     {
       "raw": "04-tow-quotes.png",
       "en": {
-        "title": "Compare quotes",
-        "sub": "Quotes arrive in real time"
+        "title": "Get quotes in real time",
+        "sub": "Providers near you answer in minutes",
+        "pill": "Transparent pricing"
       },
       "es": {
-        "title": "Compará cotizaciones",
-        "sub": "Las cotizaciones llegan en vivo"
+        "title": "Recibí cotizaciones en vivo",
+        "sub": "Los prestadores cercanos responden en minutos",
+        "pill": "Precios claros"
+      }
+    },
+    {
+      "raw": "06-match-candidate.png",
+      "en": {
+        "title": "Confirm your match in one tap",
+        "sub": "Fixed price and arrival time upfront",
+        "pill": "You're in control"
+      },
+      "es": {
+        "title": "Confirmá tu mecánico en un toque",
+        "sub": "Precio fijo y hora de llegada, de entrada",
+        "pill": "Vos tenés el control"
       }
     },
     {
       "raw": "03-locksmith.png",
       "en": {
-        "title": "Locked out?",
-        "sub": "Tell the locksmith what happened"
+        "title": "Need vehicle locksmith service?",
+        "sub": "Tell us what happened and get a quote",
+        "pill": "Locksmith on call"
       },
       "es": {
-        "title": "¿Te quedaste afuera?",
-        "sub": "Contale al cerrajero qué pasó"
+        "title": "¿Necesitás cerrajería vehicular?",
+        "sub": "Contanos qué pasó y recibí tu cotización",
+        "pill": "Cerrajero a demanda"
       }
     }
   ],
@@ -80,7 +122,19 @@
       ],
       "phoneWidth": 1010,
       "radius": 132,
-      "bezel": 26
+      "bezel": 26,
+      "duo": {
+        "pw": 0.42,
+        "margin": 0.04,
+        "topA": 0.2,
+        "topB": 0.265,
+        "singlePw": 0.783,
+        "singleTop": 0.185
+      },
+      "bleed": {
+        "pw": 0.88,
+        "top": 0.285
+      }
     },
     "ipad-13": {
       "canvas": [
@@ -93,7 +147,21 @@
       ],
       "phoneWidth": 1500,
       "radius": 70,
-      "bezel": 30
+      "bezel": 30,
+      "duo": {
+        "pw": 0.34,
+        "margin": 0.08,
+        "topA": 0.2,
+        "topB": 0.26,
+        "singlePw": 0.42,
+        "singleTop": 0.2
+      },
+      "bleed": {
+        "pw": 0.86,
+        "top": 0.245,
+        "duoPw": 0.56,
+        "ts": 0.8
+      }
     },
     "iphone-6.3": {
       "canvas": [
@@ -106,7 +174,19 @@
       ],
       "phoneWidth": 944,
       "radius": 123,
-      "bezel": 24
+      "bezel": 24,
+      "duo": {
+        "pw": 0.42,
+        "margin": 0.04,
+        "topA": 0.2,
+        "topB": 0.265,
+        "singlePw": 0.783,
+        "singleTop": 0.185
+      },
+      "bleed": {
+        "pw": 0.88,
+        "top": 0.285
+      }
     }
   }
 }
