@@ -94,6 +94,19 @@
       "phoneWidth": 1500,
       "radius": 70,
       "bezel": 30
+    },
+    "iphone-6.3": {
+      "canvas": [
+        1206,
+        2622
+      ],
+      "raw": [
+        1320,
+        2868
+      ],
+      "phoneWidth": 944,
+      "radius": 123,
+      "bezel": 24
     }
   }
 }
