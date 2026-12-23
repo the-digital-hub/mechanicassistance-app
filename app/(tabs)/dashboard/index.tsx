@@ -38,6 +38,7 @@ import { useMechanicStatus } from '@/context/MechanicStatusContext';
 import type { MechanicStatus } from '@/lib/dao/interfaces';
 import { useSocket } from '@/context/SocketContext';
 import { assistanceTypeRoute, codeFor, i18nKeyFor, iconFor, useAssistanceTypeCatalog } from '@/lib/assistance-types';
+import { TIRE_CENTER_ENABLED } from '@/lib/tires/flag';
 import { isLocksmithRequest } from '@/lib/locksmith/draft';
 import { isTowingRequest } from '@/lib/towing/offers';
 import { useUser } from '@/context/UserContext';
@@ -1139,7 +1140,7 @@ function StandardDashboardScreen() {
     const MAIN_CODES = ['immediate', 'scheduled', 'videocall'];
     const mainTypes = assistanceTypes.filter((i) => MAIN_CODES.includes(codeFor(i) ?? ''));
     // Secondary services (towing, locksmith) sit under the three main ways, quieter. Accident has no flow of its own yet, so it is not offered here.
-    const additionalTypes = assistanceTypes.filter((i) => i.type === 'additional' && ['towing', 'locksmith'].includes(codeFor(i) ?? ''));
+    const additionalTypes = assistanceTypes.filter((i) => i.type === 'additional' && [...(TIRE_CENTER_ENABLED ? ['tires'] : []), 'towing', 'locksmith'].includes(codeFor(i) ?? ''));
     const SHEET_SUBTITLE: Record<string, string> = {
         immediate: t('dashboard.user.sheet.immediate'),
         scheduled: t('dashboard.user.sheet.scheduled'),

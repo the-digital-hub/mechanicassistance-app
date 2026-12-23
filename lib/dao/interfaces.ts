@@ -10,6 +10,7 @@ export type AssistanceType =
     | 'videocall'
     | 'witness'
     | 'towing'
+    | 'tires'
     | 'locksmith';
 
 /** The seven situations of a locksmith request (`locksmithDetails.situation`), exactly as the backend names them. */
