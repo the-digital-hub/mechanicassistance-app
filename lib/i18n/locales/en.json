@@ -452,6 +452,7 @@
       },
       "recent": {
         "kind": {
+          "tires": "Tire Center",
           "immediate": "Immediate assistance",
           "scheduled": "Scheduled service",
           "video": "Video call"
@@ -470,7 +471,8 @@
         "additional": "Additional services",
         "additionalSub": {
           "towing": "A tow truck to move your vehicle.",
-          "locksmith": "Locked out or lost your keys."
+          "locksmith": "Locked out or lost your keys.",
+          "tires": "Quotes from tire shops near you"
         },
         "newBadge": "New"
       },
@@ -784,6 +786,7 @@
         "description": "Insurance support and on-scene response.",
         "badge": "24H"
       },
+      "tires": {"title": "Tire Center", "description": "Quotes from tire shops near you", "badge": "SCHEDULED"},
       "additionalServices": "ADDITIONAL SERVICES"
     },
     "selectVehicle": {
@@ -1395,6 +1398,7 @@
           "inProgressHint": "The service is under way"
         },
         "type": {
+          "tires": "Tire Center",
           "immediate": "Immediate Assistance",
           "scheduled": "Scheduled Assistance",
           "videocall": "Video Call Assistance",
@@ -1566,6 +1570,7 @@
       "onTheWayTitle": "You're on the way.",
       "idLabel": "ID: {{id}}",
       "types": {
+        "tires": "Tire Center",
         "immediate": "Immediate Assistance",
         "scheduled": "Scheduled Assistance",
         "videocall": "Video Call Assistance",
@@ -7269,6 +7274,161 @@
           "body": "Each tow truck needs its license plate. A unit number tells similar tow trucks apart."
         }
       }
+    }
+  },
+  "tires": {
+    "offers": {
+      "new": "NEW",
+      "used": "USED",
+      "unitPrice": "Price per tire",
+      "availability": "Availability",
+      "manufactured": "Manufactured",
+      "tread": "Tread depth",
+      "condition": "Visible condition",
+      "repairs": "Previous repairs",
+      "inspection": "Inspection",
+      "labor": "Labor",
+      "otherFees": "Other charges",
+      "warranty": "Warranty",
+      "inShop": "At the Tire Center",
+      "mobile": "Mobile service at your location",
+      "compareSub": "Tire Center names are shared once you accept and your payment is secured.",
+      "hubSub": "Eligible Tire Centers are reviewing your request. Accept a valid offer anytime, no need to wait.",
+      "reviewing": "Tire Centers are reviewing your request",
+      "where": {
+        "front_left": "Front left",
+        "front_right": "Front right",
+        "rear_left": "Rear left",
+        "rear_right": "Rear right",
+        "front_axle": "Front axle",
+        "rear_axle": "Rear axle",
+        "all_wheels": "All four"
+      },
+      "stock": {
+        "in_stock_mobile": "In stock, mobile unit",
+        "in_stock_shop": "In stock at the Tire Center",
+        "same_day_warehouse": "From the warehouse, same day",
+        "repair_only": "Repair only"
+      }
+    },
+    "title": "Tire Center",
+    "eyebrow": "STEP {{n}}/{{total}} · {{name}}",
+    "steps": {
+      "1": "VEHICLE",
+      "2": "SERVICES",
+      "3": "TIRES",
+      "4": "LOCATION",
+      "5": "AVAILABILITY",
+      "6": "REVIEW"
+    },
+    "categories": {
+      "sales": "Tire sales",
+      "repair": "Repair and replacement",
+      "maintenance": "Maintenance and diagnostics"
+    },
+    "catalog": {
+      "new_tire_sale": "New tire sales and installation",
+      "used_tire_sale": "Used tire sales and installation",
+      "tire_replacement": "Tire replacement and mounting",
+      "puncture_repair": "Puncture repair",
+      "tire_repair": "Technical tire repair",
+      "spare_installation": "Spare tire installation",
+      "tire_rotation": "Tire rotation",
+      "wheel_balancing": "Wheel balancing",
+      "wheel_alignment": "Wheel alignment",
+      "tpms_service": "TPMS sensor service",
+      "valve_replacement": "Valve replacement",
+      "tire_inspection": "Tire inspection",
+      "other_tire_service": "Other tire service"
+    },
+    "services": {
+      "title": "What do your tires need?",
+      "sub": "Select every service you want quoted.",
+      "scheduledOnly": "Tire Center works with scheduled service only.",
+      "inShopOnly": "At the Tire Center only",
+      "usedNote": "Used tires are subject to inspection and safety criteria. The quote must show DOT code, tread depth and photos."
+    },
+    "details": {
+      "title": "Tell us about your tires",
+      "sub": "Check the sizes for this request. Your saved vehicle is not changed.",
+      "frontSize": "FRONT SIZE",
+      "rearSize": "REAR SIZE",
+      "badSize": "Write the size as on the tire, for example 225/50R17.",
+      "sizesUnknown": "I don't know the exact size",
+      "wheelsLabel": "WHICH WHEELS?",
+      "allWheels": "All four",
+      "notSure": "Not sure",
+      "conditionLabel": "NEW OR USED?",
+      "brandLabel": "PREFERRED BRAND (OPTIONAL)",
+      "mobilityLabel": "CAN THE VEHICLE BE DRIVEN?",
+      "safetyLabel": "IS IT IN A SAFE PLACE?",
+      "unsafeNote": "Tire Center only takes scheduled service, so no one is sent right away. If there is immediate danger call 911. To move the vehicle now, ask for towing.",
+      "call911": "Call 911",
+      "towing": "Ask for towing"
+    },
+    "wheels": {
+      "front_left": "Front left",
+      "front_right": "Front right",
+      "rear_left": "Rear left",
+      "rear_right": "Rear right"
+    },
+    "condition": {
+      "new": "New",
+      "used": "Used",
+      "not_sure": "Not sure"
+    },
+    "mobility": {
+      "movable": "Yes",
+      "immobile": "No",
+      "unknown": "Not sure"
+    },
+    "safety": {
+      "safe": "Yes",
+      "unsafe": "No",
+      "unknown": "Not sure"
+    },
+    "location": {
+      "title": "Where should the service happen?",
+      "sub": "At a Tire Center, or a mobile unit comes to your vehicle.",
+      "modeOnsite": "Mobile tire service",
+      "modeOnsiteSub": "A Tire Center comes to your vehicle on the day you book.",
+      "modeShop": "At the Tire Center",
+      "modeShopSub": "You take your vehicle in. Tire Centers near you send quotes.",
+      "needsShop": "Only at the Tire Center: {{services}}",
+      "needsHome": "Only as a mobile service: {{services}}",
+      "noCommonMode": "Some of these services can only be done at the Tire Center. Go back and request them separately.",
+      "searchNear": "SEARCH TIRE CENTERS NEAR",
+      "radiusLook": "Look for Tire Centers within",
+      "shopNote_one": "We'll invite Tire Centers within {{count}} mile of this address to send you a quote. You choose which one to book.",
+      "shopNote_other": "We'll invite Tire Centers within {{count}} miles of this address to send you a quote. You choose which one to book."
+    },
+    "availability": {
+      "sub": "Choose your preferred date and time window. A Tire Center may confirm it or propose another time.",
+      "sameDayBody": "Offers close 1 hour before your requested time. Same-day availability depends on the Tire Centers in your area.",
+      "windowBody": "Offers stay open for up to 48 hours, or until 1 hour before your requested time if that comes first.",
+      "detailsSub": "Anything that helps the Tire Center quote.",
+      "symptomsPlaceholder": "What happened, what you noticed…",
+      "evidenceHint": "A photo of the tire or its sidewall helps to quote."
+    },
+    "review": {
+      "condition": "New or used: {{value}}",
+      "sub": "Check everything before it's sent to Tire Centers for quotes.",
+      "tires": "TIRES",
+      "notes": "NOTES",
+      "sizesUnknown": "Size unknown",
+      "centerWithin_one": "Tire Center within {{count}} mi of {{place}}",
+      "centerWithin_other": "Tire Center within {{count}} mi of {{place}}",
+      "mobileAt": "Mobile service · {{place}}",
+      "assessment": "A Tire Center has to see the tire before saying whether it can be repaired.",
+      "noCharge": "You won't be charged now. Publishing only requests quotes.",
+      "send": "Request quotes"
+    },
+    "sent": {
+      "body": "Nothing has been charged. Eligible Tire Centers can now quote, and you'll be notified as each offer arrives."
+    },
+    "errors": {
+      "unavailableTitle": "Tire Center is not available yet",
+      "unavailableMessage": "We could not publish your request. Your progress is saved as a draft."
     }
   }
 }

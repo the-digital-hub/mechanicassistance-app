@@ -135,6 +135,7 @@ function assistanceTypeKey(appointment: { assistanceType?: string; type?: string
     if (kind === 'videocall') return 'appointments.detail.types.videocall';
     if (kind === 'towing' || isTowingRequest(appointment)) return 'appointments.detail.types.towing';
     if (kind === 'locksmith' || isLocksmithRequest(appointment)) return 'appointments.detail.types.locksmith';
+    if (kind === 'tires' || appointment.assistanceType === 'tires') return 'appointments.detail.types.tires';
     return 'appointments.detail.types.scheduled';
 }
 

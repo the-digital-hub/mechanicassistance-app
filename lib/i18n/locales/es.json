@@ -452,6 +452,7 @@
       },
       "recent": {
         "kind": {
+          "tires": "Gomería",
           "immediate": "Asistencia inmediata",
           "scheduled": "Servicio programado",
           "video": "Videollamada"
@@ -470,7 +471,8 @@
         "additional": "Servicios adicionales",
         "additionalSub": {
           "towing": "Una grúa para mover tu vehículo.",
-          "locksmith": "Te quedaste afuera o perdiste las llaves."
+          "locksmith": "Te quedaste afuera o perdiste las llaves.",
+          "tires": "Cotizaciones de gomerías cercanas"
         },
         "newBadge": "Nuevo"
       },
@@ -784,6 +786,7 @@
         "description": "Soporte de seguro y respuesta en el lugar.",
         "badge": "24H"
       },
+      "tires": {"title": "Gomería", "description": "Cotizaciones de gomerías cercanas", "badge": "CON TURNO"},
       "additionalServices": "SERVICIOS ADICIONALES"
     },
     "selectVehicle": {
@@ -1396,6 +1399,7 @@
           "inProgressHint": "El servicio está en marcha"
         },
         "type": {
+          "tires": "Gomería",
           "immediate": "Asistencia inmediata",
           "scheduled": "Asistencia agendada",
           "videocall": "Asistencia por videollamada",
@@ -1567,6 +1571,7 @@
       "onTheWayTitle": "Vas en camino.",
       "idLabel": "ID: {{id}}",
       "types": {
+        "tires": "Gomería",
         "immediate": "Asistencia inmediata",
         "scheduled": "Asistencia programada",
         "videocall": "Asistencia por videollamada",
@@ -7269,6 +7274,161 @@
           "body": "Cada grúa necesita su patente. El número de unidad distingue grúas parecidas."
         }
       }
+    }
+  },
+  "tires": {
+    "offers": {
+      "new": "NUEVO",
+      "used": "USADO",
+      "unitPrice": "Precio por neumático",
+      "availability": "Disponibilidad",
+      "manufactured": "Fabricación",
+      "tread": "Profundidad del dibujo",
+      "condition": "Estado visible",
+      "repairs": "Reparaciones previas",
+      "inspection": "Inspección",
+      "labor": "Mano de obra",
+      "otherFees": "Otros cargos",
+      "warranty": "Garantía",
+      "inShop": "En la gomería",
+      "mobile": "Servicio móvil donde estés",
+      "compareSub": "Los nombres de las gomerías se comparten cuando aceptás y tu pago queda asegurado.",
+      "hubSub": "Las gomerías elegibles están revisando tu solicitud. Aceptá una oferta válida cuando quieras, no hace falta esperar.",
+      "reviewing": "Las gomerías están revisando tu solicitud",
+      "where": {
+        "front_left": "Delantera izquierda",
+        "front_right": "Delantera derecha",
+        "rear_left": "Trasera izquierda",
+        "rear_right": "Trasera derecha",
+        "front_axle": "Eje delantero",
+        "rear_axle": "Eje trasero",
+        "all_wheels": "Las cuatro"
+      },
+      "stock": {
+        "in_stock_mobile": "En stock en la unidad móvil",
+        "in_stock_shop": "En stock en la gomería",
+        "same_day_warehouse": "Desde el depósito, en el día",
+        "repair_only": "Solo reparación"
+      }
+    },
+    "title": "Gomería",
+    "eyebrow": "PASO {{n}}/{{total}} · {{name}}",
+    "steps": {
+      "1": "VEHÍCULO",
+      "2": "SERVICIOS",
+      "3": "NEUMÁTICOS",
+      "4": "UBICACIÓN",
+      "5": "DISPONIBILIDAD",
+      "6": "REVISIÓN"
+    },
+    "categories": {
+      "sales": "Venta de neumáticos",
+      "repair": "Reparación y reemplazo",
+      "maintenance": "Mantenimiento y diagnóstico"
+    },
+    "catalog": {
+      "new_tire_sale": "Venta e instalación de neumáticos nuevos",
+      "used_tire_sale": "Venta e instalación de neumáticos usados",
+      "tire_replacement": "Reemplazo e instalación de neumáticos",
+      "puncture_repair": "Reparación de pinchaduras",
+      "tire_repair": "Reparación técnica de neumáticos",
+      "spare_installation": "Instalación de rueda de auxilio",
+      "tire_rotation": "Rotación de neumáticos",
+      "wheel_balancing": "Balanceo",
+      "wheel_alignment": "Alineación",
+      "tpms_service": "Servicio de sensores TPMS",
+      "valve_replacement": "Reemplazo de válvulas",
+      "tire_inspection": "Inspección de neumáticos",
+      "other_tire_service": "Otro servicio de neumáticos"
+    },
+    "services": {
+      "title": "¿Qué necesitan tus neumáticos?",
+      "sub": "Elegí todos los servicios que querés cotizar.",
+      "scheduledOnly": "La gomería trabaja solo con turnos programados.",
+      "inShopOnly": "Solo en la gomería",
+      "usedNote": "Los neumáticos usados tienen criterios de inspección y seguridad. La cotización debe mostrar el código DOT, la profundidad del dibujo y fotos."
+    },
+    "details": {
+      "title": "Contanos de tus neumáticos",
+      "sub": "Revisá las medidas para este pedido. Tu vehículo guardado no cambia.",
+      "frontSize": "MEDIDA DELANTERA",
+      "rearSize": "MEDIDA TRASERA",
+      "badSize": "Escribí la medida como figura en el neumático, por ejemplo 225/50R17.",
+      "sizesUnknown": "No sé la medida exacta",
+      "wheelsLabel": "¿QUÉ RUEDAS?",
+      "allWheels": "Las cuatro",
+      "notSure": "No sé",
+      "conditionLabel": "¿NUEVOS O USADOS?",
+      "brandLabel": "MARCA PREFERIDA (OPCIONAL)",
+      "mobilityLabel": "¿EL VEHÍCULO PUEDE CIRCULAR?",
+      "safetyLabel": "¿ESTÁ EN UN LUGAR SEGURO?",
+      "unsafeNote": "La gomería solo toma turnos programados, así que no sale nadie en el momento. Si hay peligro inmediato llamá al 911. Para mover el vehículo ahora, pedí una grúa.",
+      "call911": "Llamar al 911",
+      "towing": "Pedir una grúa"
+    },
+    "wheels": {
+      "front_left": "Delantera izquierda",
+      "front_right": "Delantera derecha",
+      "rear_left": "Trasera izquierda",
+      "rear_right": "Trasera derecha"
+    },
+    "condition": {
+      "new": "Nuevos",
+      "used": "Usados",
+      "not_sure": "No sé"
+    },
+    "mobility": {
+      "movable": "Sí",
+      "immobile": "No",
+      "unknown": "No sé"
+    },
+    "safety": {
+      "safe": "Sí",
+      "unsafe": "No",
+      "unknown": "No sé"
+    },
+    "location": {
+      "title": "¿Dónde querés el servicio?",
+      "sub": "En la gomería, o una unidad móvil va hasta tu vehículo.",
+      "modeOnsite": "Gomería móvil",
+      "modeOnsiteSub": "Una gomería va hasta tu vehículo el día que reserves.",
+      "modeShop": "En la gomería",
+      "modeShopSub": "Llevás tu vehículo. Las gomerías cercanas te envían cotizaciones.",
+      "needsShop": "Solo en la gomería: {{services}}",
+      "needsHome": "Solo como servicio móvil: {{services}}",
+      "noCommonMode": "Algunos de estos servicios solo se hacen en la gomería. Volvé y pedilos por separado.",
+      "searchNear": "BUSCAR GOMERÍAS CERCA DE",
+      "radiusLook": "Buscar gomerías a menos de",
+      "shopNote_one": "Invitaremos a las gomerías a menos de {{count}} milla de esta dirección a cotizar. Vos elegís con cuál reservar.",
+      "shopNote_other": "Invitaremos a las gomerías a menos de {{count}} millas de esta dirección a cotizar. Vos elegís con cuál reservar."
+    },
+    "availability": {
+      "sub": "Elegí la fecha y la franja horaria que preferís. La gomería puede confirmarla o proponer otro horario.",
+      "sameDayBody": "Las ofertas cierran 1 hora antes del horario pedido. La disponibilidad en el día depende de las gomerías de tu zona.",
+      "windowBody": "Las ofertas quedan abiertas hasta 48 horas, o hasta 1 hora antes del horario pedido si llega primero.",
+      "detailsSub": "Lo que ayude a la gomería a cotizar.",
+      "symptomsPlaceholder": "Qué pasó, qué notaste…",
+      "evidenceHint": "Una foto del neumático o de su costado ayuda a cotizar."
+    },
+    "review": {
+      "condition": "Nuevos o usados: {{value}}",
+      "sub": "Revisá todo antes de enviarlo a las gomerías para que coticen.",
+      "tires": "NEUMÁTICOS",
+      "notes": "OBSERVACIONES",
+      "sizesUnknown": "Medida desconocida",
+      "centerWithin_one": "Gomería a menos de {{count}} mi de {{place}}",
+      "centerWithin_other": "Gomería a menos de {{count}} mi de {{place}}",
+      "mobileAt": "Servicio móvil · {{place}}",
+      "assessment": "La gomería tiene que ver el neumático antes de decir si se puede reparar.",
+      "noCharge": "No se te cobra ahora. Publicar solo pide cotizaciones.",
+      "send": "Solicitar cotizaciones"
+    },
+    "sent": {
+      "body": "No se cobró nada. Las gomerías elegibles ya pueden cotizar y te avisamos cuando llegue cada oferta."
+    },
+    "errors": {
+      "unavailableTitle": "La gomería todavía no está disponible",
+      "unavailableMessage": "No pudimos publicar tu pedido. Tu avance quedó guardado como borrador."
     }
   }
 }
