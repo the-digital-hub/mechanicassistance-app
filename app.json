@@ -3,9 +3,9 @@
     "name": "Mechanic Assistance",
     "slug": "mechanic-assistance",
     "owner": "elpixel",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "default",
-    "icon": "./assets/images/mechanic-icon.png",
+    "icon": "./assets/images/app-icon.png",
     "scheme": "mechanic",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -30,10 +30,9 @@
     "android": {
       "googleServicesFile": "./firebase/google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/mechanic-icon.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#2948C8",
+        "foregroundImage": "./assets/images/app-icon-android-foreground.png",
+        "monochromeImage": "./assets/images/app-icon-android-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.mechanicassistance.app"
