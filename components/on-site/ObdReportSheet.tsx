@@ -48,7 +48,7 @@ function IdRow({ icon: Icon, children }: { icon: typeof Car; children: React.Rea
 }
 
 /** One assistance of the pager: which one it is (kind, what was wrong, vehicle, code) and its own OBD panel. */
-function ObdPage({ appointment, width, onVisit, onHeight }: { appointment: Appointment; width: number; onVisit: (visit: OnSiteVisit) => void; onHeight: (height: number) => void }) {
+function ObdPage({ appointment, width, onVisit, onSkipped, onHeight }: { appointment: Appointment; width: number; onVisit: (visit: OnSiteVisit) => void; onSkipped: () => void; onHeight: (height: number) => void }) {
     const { t, i18n } = useTranslation();
     const [visit, setVisit] = React.useState<OnSiteVisit | null>(null);
     const [failed, setFailed] = React.useState(false);
@@ -105,12 +105,12 @@ function ObdPage({ appointment, width, onVisit, onHeight }: { appointment: Appoi
                         <VehicleIdsRow plate={ids.plate} vin={ids.vin} plateLabel={t('requestAssistance.selectVehicle.plate')} />
                     </IdRow>
                 ) : null}
-                <Text className="font-outfit-regular" style={{ fontSize: 12, lineHeight: 16, color: '#9CA3AF' }} selectable>{refLabel(appointment.refCode, appointment.id)}</Text>
+                <Text className="font-outfit-regular" style={{ fontSize: 13, lineHeight: 16, color: '#9CA3AF' }} selectable>{refLabel(appointment.refCode, appointment.id)}</Text>
             </View>
             {/* The panel carries its own 16 px side margins (it was made for a full-width screen): the page already has its own, so they are taken back. */}
             <View style={{ marginHorizontal: -16, marginTop: 12 }}>
                 {visit ? (
-                    <ObdPanel dense appointmentId={id} visit={visit} onVisit={(v) => { setVisit(v); onVisit(v); }} />
+                    <ObdPanel dense replaceManualWithSkip onSkipChange={(skipped) => { if (skipped) onSkipped(); }} appointmentId={id} visit={visit} onVisit={(v) => { setVisit(v); onVisit(v); }} />
                 ) : failed ? (
                     <Text className="font-outfit-regular text-center px-8 py-6" style={{ fontSize: 15, color: OS.muted }}>{t('appointments.onSite.common.error')}</Text>
                 ) : (
@@ -189,16 +189,27 @@ export function ObdReportSheet({ appointments, onClose, onChanged }: {
     };
     const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / (pageWidth + GAP)));
 
-    const handIn = (id: string, index: number, v: OnSiteVisit) => {
-        onChanged?.();
-        if (!reported(v)) return;
+    // A service is dealt with (a report came in, or the technician said they will not upload it): the sheet moves on to the next one missing and
+    // closes itself when none is left.
+    const moveOn = (id: string, index: number) => {
         const next = new Set(done).add(id);
         setDone(next);
-        // Typing codes in is done one by one: the sheet stays where it is (it is closed by hand). Only a file that was uploaded moves on.
-        if (v.obdStatus === 'manual') return;
         const another = [...list.keys()].find((n) => n > index && !next.has(list[n].id)) ?? [...list.keys()].find((n) => !next.has(list[n].id));
         if (another === undefined) setTimeout(onClose, 900);
         else setTimeout(() => goTo(another), 700);
+    };
+
+    const handIn = (id: string, index: number, v: OnSiteVisit) => {
+        onChanged?.();
+        if (!reported(v)) return;
+        // Typing codes in is done one by one: the sheet stays where it is (it is closed by hand). Only a file that was uploaded moves on.
+        if (v.obdStatus === 'manual') return;
+        moveOn(id, index);
+    };
+
+    const handSkipped = (id: string, index: number) => {
+        onChanged?.();
+        moveOn(id, index);
     };
 
     return (
@@ -206,7 +217,7 @@ export function ObdReportSheet({ appointments, onClose, onChanged }: {
             <Animated.View style={{ ...SHEET, paddingTop: 16, height: panelAnim }} testID="obd-report-sheet">
                 <View className="flex-row items-center justify-between px-5 pb-3">
                     <Text className="font-outfit-bold" style={{ fontSize: 22, letterSpacing: -0.4, color: OS.text }}>{t('appointments.closeout.obdTitle')}</Text>
-                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
+                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
                         <Ionicons name="close" size={16} color="#4B5563" />
                     </TouchableOpacity>
                 </View>
@@ -228,7 +239,7 @@ export function ObdReportSheet({ appointments, onClose, onChanged }: {
                             onMomentumScrollEnd={onScroll}
                         >
                             {list.map((a, i) => (
-                                <ObdPage key={a.id} appointment={a} width={pageWidth} onVisit={(v) => handIn(a.id, i, v)} onHeight={(h) => setHeights((prev) => (Math.abs((prev[a.id] ?? 0) - h) < 1 ? prev : { ...prev, [a.id]: h }))} />
+                                <ObdPage key={a.id} appointment={a} width={pageWidth} onVisit={(v) => handIn(a.id, i, v)} onSkipped={() => handSkipped(a.id, i)} onHeight={(h) => setHeights((prev) => (Math.abs((prev[a.id] ?? 0) - h) < 1 ? prev : { ...prev, [a.id]: h }))} />
                             ))}
                         </Animated.ScrollView>
                     </View>

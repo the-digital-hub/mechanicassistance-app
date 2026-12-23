@@ -1,10 +1,11 @@
-import { Car, ChevronDown, ChevronRight, CreditCard, LayoutGrid, Search, ShieldCheck, Wrench, X, type LucideIcon } from 'lucide-react-native';
+import { Car, ChevronDown, ChevronRight, CreditCard, Flag, LayoutGrid, Search, ShieldCheck, Wrench, X, type LucideIcon } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayoutAnimation, Platform, ScrollView, Text, TextInput, TouchableOpacity, UIManager, View } from 'react-native';
 import { useUser } from '@/context/UserContext';
 import { HELP_SECTIONS } from '@/lib/help/helpContent';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
+import { useRouter } from 'expo-router';
 
 const SECTION_ICONS: Record<string, LucideIcon> = {
     platform: LayoutGrid,
@@ -14,7 +15,7 @@ const SECTION_ICONS: Record<string, LucideIcon> = {
     technicians: Wrench,
 };
 
-const CARD_SHADOW = { shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 4 } as const;
+const CARD_SHADOW = { shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 3 } as const;
 
 if (Platform.OS === 'android') {
     if (UIManager.setLayoutAnimationEnabledExperimental) {
@@ -25,6 +26,7 @@ if (Platform.OS === 'android') {
 export default function HelpScreen() {
     const { t, i18n } = useTranslation();
     const { user } = useUser();
+    const router = useRouter();
     const [query, setQuery] = useState('');
     const [searchFocused, setSearchFocused] = useState(false);
     const lang = i18n.language?.startsWith('es') ? 'es' : 'en';
@@ -48,6 +50,9 @@ export default function HelpScreen() {
     }, [lang, user?.role, query]);
 
 
+    // Guideline 1.2: reporting abusive messages, reviews or behaviour is one tap from the Help Center.
+    const reportProblem = () => router.push('/(tabs)/report' as never);
+
     const toggleSection = (id: string) => {
         LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
         setCollapsedSections((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
@@ -64,7 +69,7 @@ export default function HelpScreen() {
 
     return (
         <View className="flex-1" style={{ backgroundColor: '#F6F8FC' }}>
-        <KeyboardAwareScrollView className="flex-1 px-6 pt-6">
+        <KeyboardAwareScrollView className="flex-1 px-[20px] pt-6">
             {/* Section Badge */}
             <View style={{ marginTop: 11 }}>
               <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -135,7 +140,7 @@ export default function HelpScreen() {
                             <View className="px-2.5 py-0.5 rounded-full" style={{ backgroundColor: '#E9F1FF' }}>
                                 <Text className="text-blue-600 font-outfit-semibold text-[13px]">{section.items.length}</Text>
                             </View>
-                            {collapsed ? <ChevronRight size={20} color="#9CA3AF" /> : <ChevronDown size={20} color="#9CA3AF" />}
+                            {collapsed ? <ChevronRight size={24} color="#0047AB" /> : <ChevronDown size={24} color="#0047AB" />}
                         </TouchableOpacity>
                         {!collapsed && (
                         <View className="bg-white rounded-2xl" style={CARD_SHADOW}>
@@ -178,6 +183,24 @@ export default function HelpScreen() {
                     </View>
                 );
             })}
+            {/* Report a problem or inappropriate content */}
+            <TouchableOpacity
+                onPress={reportProblem}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                testID="help-report-button"
+                className="flex-row items-center gap-3 bg-white rounded-2xl px-4 py-4 mb-4"
+                style={CARD_SHADOW}
+            >
+                <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: '#FBEDED' }}>
+                    <Flag size={20} color="#CF6B6B" />
+                </View>
+                <View className="flex-1">
+                    <Text className="text-gray-900 font-outfit-semibold text-base">{t('report.helpTitle')}</Text>
+                    <Text className="text-gray-500 font-outfit-regular text-[14px] mt-0.5">{t('report.helpBody')}</Text>
+                </View>
+                <ChevronRight size={24} color="#0047AB" />
+            </TouchableOpacity>
             <View className="h-10" />
         </KeyboardAwareScrollView>
         </View>

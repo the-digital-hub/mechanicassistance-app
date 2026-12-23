@@ -21,11 +21,11 @@ Leyenda: ✅ hecho según el repo de análisis (a confirmar en producción) · �
 |---|---|---|
 | **1. Videollamada: precio, duración y reserva** | AA sin impuestos · B cotización con duración · N agendar 24/7 · O zona horaria | **X** descuento de agendadas (pantalla del Hub y valor) · **T** confirmar 60 min |
 | **2. Videollamada: durante y después** | Q consentimientos · P/U transcripción · J presencia · K ganancia por extensión · M push de tiempo extra | **L** transcripción en la cuenta de Daily · **V** traducción de subtítulos |
-| **3. Solicitudes y feed del técnico** | — | **S** solicitud tomada por otro · **E** `offerExpiresAt` en el listado · **AE** `refCode` en la vista del prestador · **AF** `new_request` fuera de la bandeja · **AG** identidad del técnico solo al aceptar · **AH** chat cerrado al finalizar · **R** entrada "Other" en el catálogo |
+| **3. Solicitudes y feed del técnico** | — | **BC** repuestos del trabajo: aprobación, cobro y pago al técnico (MA-689) · **S** solicitud tomada por otro · **E** `offerExpiresAt` en el listado · **AE** `refCode` en la vista del prestador · **AF** `new_request` fuera de la bandeja · **AG** identidad del técnico solo al aceptar · **AH** chat cerrado al finalizar · **R** entrada "Other" en el catálogo |
 | **4. Perfil y reputación** | Y reseñas del perfil · Z otras certificaciones | Pantalla de revisión de certificaciones en el Hub, permisos del admin y push de vencimiento |
 | **5. Cuidado del vehículo** | — | **W** agente de recomendaciones |
 | **6. Notificaciones** | — | **AB** textos más completos |
-| **7. Citas y otros** | — | **AC** ocultar citas canceladas · **AD** actualizar la documentación |
+| **7. Citas y otros** | — | **AC** ocultar citas canceladas · **AZ** Hub: «esperando confirmación» en servicios en el lugar · **BA** OBD `skipped` en la visita en el lugar · **BB** recibir reportes de problemas · **AD** actualizar la documentación |
 
 ---
 
@@ -126,6 +126,11 @@ Leyenda: ✅ hecho según el repo de análisis (a confirmar en producción) · �
 - **Hacer:** un issue "Other" en `vehicle-issue-catalog` (UUID, traducciones, precio por defecto definido por producto) y un campo opcional `customIssue` (≤ 200) en `POST /api/assistance`, detalle y listado.
 - **Cómo lo verificamos:** pedir una asistencia solo con "Other" y ver que tenga precio y que el técnico lea el texto en la oferta.
 
+### [ ] BC — Repuestos del trabajo: aprobación del dueño, cobro, guardado en la visita y pago al técnico (MA-689)
+- **Problema:** cuando el técnico necesita repuestos, la app muestra la aprobación del dueño **simulada** (un temporizador de 2 s): no se le pregunta al dueño, no se cobra nada y la compra (repuestos, precios, tienda) se guarda **solo en el teléfono**. Detalle del contrato (endpoints, evento `parts_request_update`, push, 402 `payment_failed`, vencimiento de 30 min) en `docs/backend-parts-approval-request.md`, con la sección «Update 2026-12-07».
+- **Hacer:** (1) crear/leer/aprobar/rechazar/cancelar el pedido de repuestos según ese documento; (2) **guardar el pedido aprobado en la visita** y devolverlo con la cita; (3) **definir qué significa «aprobado» para el dinero** (cobro o retención al dueño, reembolso si se cancela el trabajo) y mostrar los repuestos como línea propia en la factura del dueño; (4) **pagar al técnico `servicio + repuestos`** en el pago final (la pantalla de cierre ya lo muestra: «What you'll receive» = servicio + una línea por repuesto); (5) opcional: `GET /api/parts-stores?lat=&lng=` que haga de proxy de Google Places para no llevar la clave en la app.
+- **Cómo lo verificamos:** con el flag `PARTS_APPROVAL_LIVE` encendido: el técnico pide aprobación, el dueño la recibe por push y la aprueba con tarjeta, el técnico sigue; al cerrar, el total a recibir del técnico coincide con servicio + repuestos y la factura del dueño muestra los repuestos.
+
 ---
 
 ## 4. Perfil y reputación
@@ -197,6 +202,27 @@ Leyenda: ✅ hecho según el repo de análisis (a confirmar en producción) · �
 - **Qué se quiere (20-nov):** en la pestaña "Past" de las citas, el usuario puede **eliminar una cita cancelada** para no verla más. Hoy la app solo la oculta **en ese teléfono** (por cuenta): al reinstalar o entrar desde otro teléfono vuelve a aparecer. El servidor no tiene forma de ocultar una cita, y la otra parte y los registros deben seguir viéndola.
 - **Hacer:** un endpoint para que cada usuario oculte (soft delete por usuario) una cita **cancelada**, por ejemplo `POST /api/appointments/:id/hide` (y `DELETE …/hide` para deshacer); `GET /api/appointments` no devuelve las ocultas del usuario que las ocultó. Solo para citas canceladas; otro estado → 409.
 - **Cómo lo verificamos:** ocultar una cita cancelada, reinstalar la app o entrar desde otro teléfono y que no aparezca; la otra parte la sigue viendo.
+
+### [ ] AZ — El Hub dice «Completed» cuando el servicio en el lugar sigue esperando la confirmación del cliente
+- **Qué pasó (30-nov-2026, pedido inmediato AS-G8Y5SC):** el técnico cerró el servicio como resuelto y la visita quedó esperando la confirmación del dueño (plazo de 24 h: `confirmDeadline` 1-dic 1:01). En la app el técnico ve «Finalizada – Esperando confirmación del cliente», la cita sigue en «Trabajo en curso» y el chat cerrado: es lo esperado. En el **Hub** (detalle del pedido) el chip de arriba dice **«Completed»**, pero la pestaña Status dice **«Accepted»**, «Last updated» 12:25 y la línea de tiempo termina en «Job started» (12:29): **no aparece ni el cierre del técnico ni la espera**.
+- **Problema:** en un servicio en el lugar, el «esperando confirmación» vive en la **visita** (`outcome: resolved`, `closedAt`, `confirmDeadline`, sin `confirmedAt`), no en el estado de la cita (en videollamada sí es `awaiting_confirmation`). El Hub muestra el estado del pedido («Completed») y el de la cita («Accepted») sin esa etapa: alguien de soporte ve «Completed» cuando el cliente todavía no confirmó y el cobro no se hizo.
+- **Hacer:** (1) en el Hub, mostrar la etapa **«Esperando confirmación del cliente»** con `confirmDeadline` en la pestaña Status y en la línea de tiempo, con los eventos «Cerrado por el técnico», «Confirmado por el cliente / automático» (`confirmedBy: owner|auto`) y «Disputado»; (2) que el chip no diga «Completed» hasta que haya `confirmedAt` o una resolución (`capture`/`release`); si el backend marca el **pedido** como `completed` apenas cierra el técnico, decidir si es intencional y, si lo es, mostrar la etapa al lado; (3) opcional: un estado de la cita coherente para servicios en el lugar (como `awaiting_confirmation` en videollamada).
+- **Cómo lo verificamos:** cerrar un servicio en el lugar como técnico sin que el dueño confirme: el Hub muestra «Esperando confirmación» con la fecha límite y no «Completed»; al confirmar el dueño (o al vencer el plazo) pasa a «Completed» diciendo quién confirmó.
+- **Del lado de la app no cambia nada:** ya lee `confirmDeadline`, `confirmedAt` y `confirmedBy` de la visita (`OnSiteDAO`).
+
+### [ ] BA — Estado `skipped` en el reporte OBD de la visita en el lugar («no lo voy a subir»)
+- **Qué se quiere (30-nov-2026):** en la hoja «OBD scan report» del dashboard del técnico (los servicios en el lugar ya cerrados que siguen sin escaneo) ya **no se pueden cargar códigos ni el VIN a mano**. En su lugar el técnico puede decir **«No tengo el escaneo, no lo voy a subir»** (con confirmación y con «Cambié de opinión»), y ese servicio sale de «Scanner reports pending».
+- **Hoy:** la app lo guarda **solo en el teléfono** (`obd_onsite_skipped_v1:<appointmentId>`), porque la visita solo conoce `obdStatus: none | processing | ready | failed | manual`. Si el técnico reinstala o cambia de teléfono, el servicio vuelve a figurar como pendiente. (Es el mismo caso que AX, pero para la visita en el lugar y para el técnico, no para la solicitud y el dueño.)
+- **Hacer:** un estado `skipped` en la visita: `PUT /api/appointments/:id/on-site/obd/skip` (solo el técnico de esa cita, solo con la visita cerrada y sin archivo ni códigos; opcional `{ reason }`) y `DELETE …/obd/skip` para deshacerlo; adjuntar un archivo (`POST …/on-site/obd`) también lo deshace. `GET …/on-site` devuelve `obdStatus: 'skipped'` y quién y cuándo lo dijo (`obdSkippedAt`).
+- **Además:** en el Hub, mostrar «Escaneo no provisto por el técnico» en la visita y en el informe del servicio, en lugar de «sin reporte»; y que el dato que lee la app para el recordatorio no cuente un `skipped` como faltante.
+- **Cómo lo verificamos:** cerrar un servicio en el lugar sin subir escaneo, tocar «No lo voy a subir»: el servicio sale del recordatorio en ese teléfono y en otro con la misma cuenta; el Hub lo muestra como «no provisto»; al subir un archivo después, vuelve a `processing` y el estado `skipped` desaparece.
+- **De la app:** cuando exista, la app lee `obdStatus === 'skipped'` y deja de guardar el dato en el teléfono (`lib/obd/skipped.ts`).
+
+### [ ] BB — Recibir los reportes de problemas o contenido inapropiado (`POST /api/support/reports`)
+- **Qué se quiere (30-nov-2026):** «Reportar un problema» (Centro de ayuda y el ícono de bandera en cada chat) ahora es un **formulario dentro de la app** (categoría + descripción + «Enviar reporte»), no un correo.
+- **Hoy:** la app llama a `POST /api/support/reports` con `{ category: 'abusive'|'review'|'unsafe'|'other', description, reference? }` (`reference` = id de la conversación). Mientras el endpoint no exista (404/405/501) la app arma el mismo reporte por correo a contact@mechanicassistance.com.
+- **Hacer:** el endpoint (usuario autenticado; guarda quién reporta, fecha, categoría, texto, referencia, idioma) y una bandeja en el Hub para que soporte los vea, los marque como revisados y responda; avisar por email a contact@. Apple (1.2) espera actuar en 24 h.
+- **Cómo lo verificamos:** enviar un reporte desde un chat y otro desde Ayuda: ambos aparecen en el Hub con quién lo envió y la conversación; la app muestra «Reporte enviado» sin abrir el correo.
 
 ### [ ] AD — Actualizar la documentación (repo de análisis)
 - Documentar lo que se agregue de los puntos pendientes (S, E, R, V, W, AB, AC).
@@ -519,6 +545,37 @@ El técnico baja el PDF del estado de cuenta desde Earnings → Activity → fil
 
 ---
 
+## BC — Aviso de que la otra persona salió de la videollamada (técnico y dueño)
+
+- **Qué hace falta:** que el servidor sepa quién está dentro de la sala de Daily y lo diga. Se puede resolver con el webhook de Daily `participant.left` / `participant.joined`, guardando por cita `{ ownerInRoom, mechanicInRoom, ownerLeftAt, mechanicLeftAt }`. Pedimos tres cosas:
+  1. `GET /appointments/:id/video` devuelve `ownerInRoom` y `mechanicInRoom` (booleanos).
+  2. Evento WebSocket `video_call_update` con `stage: "participant_left"` y `stage: "participant_joined"`, con `{ appointmentId, stage, role: "owner" | "mechanic" }`, para **ambos** lados.
+  3. Salir de la sala **no** cambia el estado de la cita (sigue `in_progress`, el reloj sigue corriendo); eso ya es así y no se toca.
+- **Por qué:** hoy la app no sabe que la otra persona colgó. En la cita, al técnico le sigue diciendo «Rejoin video call» (y al dueño igual) aunque no haya nadie del otro lado, y no hay forma de avisarlo.
+- **Qué hará la app cuando llegue:** en el detalle de la cita, mostrar «El cliente salió de la llamada» / «El técnico salió de la llamada» con el tiempo restante, y dejar el botón de volver a entrar en gris hasta que el otro regrese (mismo comportamiento que «Esperando al cliente» antes de empezar). Mientras no llegue, la app queda como está: Rejoin siempre disponible.
+- **Prueba:** técnico y dueño dentro; el dueño cuelga → en el teléfono del técnico aparece el aviso en segundos y Rejoin queda en gris; el dueño vuelve a entrar → el aviso desaparece y Rejoin se habilita. Lo mismo al revés.
+
+---
+
+## BD — Un presupuesto agendado cuyo horario de llegada ya pasó no debe poder aceptarse
+
+- **Qué pasa hoy:** el técnico propone una llegada (`proposedStart`) y el dueño tiene hasta `offersCloseAt` para decidir. Si `offersCloseAt` es posterior a `proposedStart` (caso real: llegada el 2-dic a las 8:00 AM, plazo de respuesta el 2-dic a las 7:55 PM), el dueño puede aceptar el presupuesto cuando la hora de llegada ya pasó, y el servicio queda agendado hacia atrás.
+- **Qué hace falta:** (1) que el presupuesto venza en `min(offersCloseAt, proposedStart)`: pasado ese momento `myOffer.status` pasa a `expired`; (2) que aceptar un presupuesto con `proposedStart` pasado responda 409 con un código claro (por ejemplo `quote_slot_passed`) y no cree la cita; (3) que el dueño no vea esa oferta como aceptable (marcarla vencida); (4) al enviar, rechazar un `proposedStart` que no sea futuro (hoy responde `quote_slot_invalid`, confirmar que cubre "ya pasó").
+- **Qué hace la app mientras tanto:** al armar el presupuesto el técnico ya no puede elegir un día u hora que pasó (chips en gris) y se propone la primera llegada futura; si el presupuesto ya enviado tiene la llegada pasada, la pantalla «Quote sent» avisa que el cliente ya no puede aceptarlo así y que conviene cancelarlo.
+- **Prueba:** enviar un presupuesto con llegada dentro de 2 minutos y plazo de respuesta de 3 horas; pasados los 2 minutos, el dueño no debe poder aceptarlo y al técnico debe figurarle vencido.
+
+---
+
+## BE — Un pedido agendado nuevo no avisa a los técnicos: ni push ni evento en tiempo real
+
+- **Qué pasa hoy:** el técnico no recibe push cuando un cliente crea un pedido agendado, y el pedido tarda en aparecer en Dashboard y Requests hasta que se vuelve a abrir la pantalla.
+- **Por qué (según la documentación de análisis, a confirmar en el código):** `new_request` solo se emite cuando la solicitud **ya tiene precio** (`price IS NOT NULL`; con `priceBreakdownId` al crear, o al aplicar el precio después), y el push va a los técnicos disponibles a ≤100 millas. Un agendado se cotiza por marketplace y **no tiene precio**, así que ese camino nunca se dispara. El marketplace solo emite `assistance_update` por ofertas (`offers_closed`, `offer_selected`, `offer_not_selected`, `request_reopened`, `offer_reactivated`, presupuesto final); ninguno es «hay un pedido nuevo para cotizar».
+- **Qué hace falta:** al crear un pedido agendado (y al reabrirse, `request_reopened`), emitir `new_request` por tiempo real y push **a los prestadores elegibles** de ese pedido (habilitados en `marketplace_providers` para la categoría, dentro del alcance: taller 10 mi, domicilio ≤25 mi, identidad aprobada), no a «todos los disponibles a 100 millas». Texto sugerido: «Nueva solicitud agendada cerca tuyo» con el servicio y la fecha. `data`: `kind: "new_request"`, `requestId`, `assistanceType: "scheduled"`. Que no se guarde en la bandeja, como AF.
+- **Qué hizo la app mientras tanto:** mientras Dashboard o Requests están abiertos, vuelve a pedir el feed de agendados cada 30 segundos. No reemplaza el push (con la app cerrada no se entera).
+- **Prueba:** el dueño crea un pedido agendado; un técnico habilitado de la zona, con la app cerrada, recibe el push en segundos y al abrirlo lo ve en Requests; con la app abierta aparece sin tocar nada.
+
+---
+
 ## Respuesta de backend del 25-nov-2026 (`devolucion-diego-pendientes-backend-2026-11-25.md`)
 
 **Hecho por backend y ya usado por la app (para verificar en el teléfono):**
@@ -547,3 +604,47 @@ Juan Pablo construye la web del dueño sobre este backend. Los pedidos (CORS y s
 ## AU · hecho (25-nov-2026, build 143)
 
 `/api/legal/policies` (lista con `accepted`, `pending`, `hasPending`), `/policies/:id` y `/policies/:id/accept`: la pantalla Perfil → Política de privacidad los usa y el menú dice «Actualizar» con una versión pendiente. Para verificar con la primera política publicada: texto completo visible, «Aceptar» registra y la fila deja de decir «Actualizar». Pendiente de definir: el texto que se acepta antes de crear la cuenta (el registro no tiene endpoint público).
+
+---
+
+## BF — Un agendado lejano no debe mostrar al técnico la dirección ni los datos del cliente
+
+- **Para qué:** que técnico y dueño no se puedan contactar fuera de la app y llevarse el trabajo («puentear»). Hoy, apenas el dueño acepta un presupuesto agendado, el técnico ve la dirección completa, el nombre del cliente y puede tocar «Head out», aunque el servicio sea dentro de días.
+- **Regla propuesta:** en un pedido agendado confirmado (`accepted`/`scheduled`), hasta **2 horas antes de la llegada acordada** (`proposedStart` del presupuesto aceptado), el técnico solo recibe la zona (ciudad y zip, como en el feed), sin calle, número ni coordenadas exactas, y sin nombre, foto, teléfono ni calificación del cliente. Desde 2 horas antes (o si ya inició la visita) recibe todo. Es la misma ventana de 2 h con que la app ya pasa un agendado de «Scheduled» a «Getting ready».
+- **Qué hace falta en backend:** aplicar la regla **en la respuesta**, no solo en la pantalla: `GET /appointments`, `GET /assistance/:id`, `GET /assistance/:id/client-summary`, el chat del pedido y los eventos de socket no deben traer la dirección exacta ni los datos del cliente antes de la hora. Con `departedAt` (Head out) rechazar con 409 `details_not_open` antes de la ventana. Que la ventana (2 h) sea configurable y que cuente desde `proposedStart`.
+- **Chat y llamadas:** mientras los datos estén cerrados, el chat entre ambos (si existe antes de la ventana) debe filtrar teléfonos, mails y direcciones, o abrirse a la misma hora. Pendiente de definir con producto.
+- **Qué hizo la app:** con la misma regla (2 h), oculta en el técnico el nombre del cliente, la pestaña Client, la dirección, el mapa, «View in Maps» y «Head out», y muestra «La dirección y el cliente se abren a las HH:MM». Es solo la pantalla: sin el cambio del backend, los datos siguen llegando en la respuesta.
+- **Prueba:** aceptar un agendado para dentro de 3 días: la respuesta del técnico trae solo ciudad y zip y no trae el cliente. A 2 h de la llegada trae la dirección y el cliente.
+
+
+---
+
+## BG — Una videollamada cerrada sigue `accepted` en `/video` y con `elapsedSeconds` congelado (MA-685)
+
+- **Qué pasa:** AS-EGXSW8 figura Completed (pago capturado) en el Hub y aun así `GET /api/appointments/:id/video` devuelve `status: accepted` con `elapsedSeconds` ≈ 114 (lo que duró). La app arma el inicio como «ahora menos `elapsedSeconds`», así que muestra un reloj que arranca de nuevo cada vez que se abre.
+- **Qué falta:** que al cerrar la solicitud (técnico, confirmación del dueño o automática, cancelación) el estado de `/video` pase a terminado y deje de devolver `elapsedSeconds` como si corriera; que una llamada pasada de su tiempo se corte sola en el servidor; y que pedido y llamada avancen juntos.
+- **Qué hizo la app:** si la solicitud ya está cerrada (estado final o `completedAt`), no muestra reloj ni «Join» aunque `/video` diga `accepted`. Es una defensa, no el arreglo.
+
+## BH — El feed del técnico devuelve agendados con la ventana de cotizaciones vencida (MA-686)
+
+- **Qué pasa:** `GET /marketplace/requests` sigue devolviendo agendados cuyo `offersCloseAt` ya pasó (visto: pedido para el 3-dic, listado el 5-dic con «0 h left»), que ya no se pueden cotizar.
+- **Qué falta:** no devolverlos; pasarlos a un estado terminal (`expired`) al vencerse la ventana; y pasar a `expired` las cotizaciones enviadas sobre ellos.
+- **Qué hizo la app:** los oculta de «New requests» (dashboard y Requests). Defensa; otros clientes siguen recibiéndolos.
+
+## BI — Edad mínima de 16 años para el dueño del vehículo
+
+- **Qué cambió en la app:** el registro acepta dueños desde los 16 años (mecánicos, desde los 18); valida el día exacto del cumpleaños y manda `dob` como siempre.
+- **Qué falta:** confirmar que el backend (Users/Auth) no rechaza `dob` de menores de 18 para el rol de dueño, y que no hay otra validación de edad. Términos de uso, política de privacidad y cuestionarios de edad de App Store y Google Play siguen diciendo «18+» y los revisa quien lleva lo legal.
+
+
+---
+
+## BJ — Que Apple (y Google) puedan crear una cuenta, no solo entrar a una existente
+
+- **Qué pasó:** Apple rechazó el build 146 (guideline 2.1(a)): al probar «Sign in with Apple» con un Apple ID sin cuenta, la app muestra «No account is registered with this Apple account». El alta existe solo por teléfono con SMS.
+- **Qué falta:** que el backend acepte registrar un usuario a partir del token de Firebase de Apple o Google (sin teléfono verificado, o pidiéndolo después), con el `dob` y el rol del alta, y que la app lleve ese Apple ID al asistente de registro con su nombre y correo. Mientras no esté, el build explica la situación en las notas de App Review.
+- **Qué hizo la app:** nada; se respondió a Apple con explicación y videos, y se mantienen los botones.
+
+## BK — Aviso al dueño cuando su pedido agendado recibe la primera cotización
+
+- Hoy el dueño tiene que entrar para ver que llegó una cotización. Un push («Tu pedido recibió una cotización») al llegar la primera, y no por cada una, aumentaría la tasa de respuesta. Falta el evento en el servicio de notificaciones.

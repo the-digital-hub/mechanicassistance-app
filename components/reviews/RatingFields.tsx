@@ -1,11 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { LayoutAnimation, Platform, Text, TouchableOpacity, UIManager, View } from 'react-native';
 
 import { NoteInput, OS } from '@/components/on-site/ui';
 import { TYPE } from '@/lib/ui/type';
 
 export interface RatingTagOption { value: string; label: string }
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+    UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+/** The first star opens the rest of the form: a short fade for what appears and a slide for what is under it, instead of a jump. */
+const REVEAL_ANIMATION = {
+    duration: 260,
+    create: { type: LayoutAnimation.Types.easeInEaseOut, property: LayoutAnimation.Properties.opacity },
+    update: { type: LayoutAnimation.Types.easeInEaseOut },
+} as const;
 
 /**
  * The one rating form: stars first, then the preset options (several can be picked), then the free text. Controlled;
@@ -35,6 +46,11 @@ export function RatingFields({ rating, onRating, tags, onTags, options, tagsTitl
 }) {
     const stars = starSize ?? (compact ? 40 : 44);
     const showRest = !revealAfterRating || rating > 0;
+    const pick = (n: number) => {
+        // Only the first star (the rest appears then); changing the stars afterwards moves nothing.
+        if (revealAfterRating && rating === 0) LayoutAnimation.configureNext(REVEAL_ANIMATION);
+        onRating(n);
+    };
     const toggle = (v: string) => onTags(tags.includes(v) ? tags.filter((x) => x !== v) : [...tags, v]);
     return (
         <View>
@@ -46,7 +62,7 @@ export function RatingFields({ rating, onRating, tags, onTags, options, tagsTitl
             ) : null}
             <View className="flex-row justify-center" style={{ gap: 8 }}>
                 {[1, 2, 3, 4, 5].map((n) => (
-                    <TouchableOpacity key={n} onPress={() => onRating(n)} hitSlop={4} accessibilityRole="button" accessibilityLabel={starLabel?.(n)} testID={`${testIDPrefix}-star-${n}`} style={{ padding: 2 }}>
+                    <TouchableOpacity key={n} onPress={() => pick(n)} hitSlop={4} accessibilityRole="button" accessibilityLabel={starLabel?.(n)} testID={`${testIDPrefix}-star-${n}`} style={{ padding: 2 }}>
                         <Ionicons name={n <= rating ? 'star' : 'star-outline'} size={stars} color={n <= rating ? OS.orange : '#9AA7C2'} />
                     </TouchableOpacity>
                 ))}

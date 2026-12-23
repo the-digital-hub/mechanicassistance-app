@@ -1,3 +1,4 @@
+import { HighlightCard } from "@/components/ui/HighlightCard";
 import { FONT } from '@/lib/ui/fonts';
 import { LucideIcon } from "lucide-react-native";
 import React, { useEffect, useRef, useState } from "react";
@@ -34,11 +35,13 @@ interface ConfirmationModalProps {
   iconColor?: string;
   confirmText?: string;
   cancelText?: string;
+  /** No Cancel button: the dialog closes by tapping outside it. */
+  hideCancel?: boolean;
   confirmButtonColor?: string;
   /** `success` (green): the dialog's button finishes a process (sends the offer, confirms). */
   confirmTone?: "primary" | "success";
   /** The fact the dialog is about (a day and time, a service), big in its own block, as in the app's alerts. */
-  highlight?: { label: string; value: string; sub?: string; icon?: keyof typeof Ionicons.glyphMap };
+  highlight?: { label: string; value: string; sub?: string; icon?: keyof typeof Ionicons.glyphMap; rows?: { label: string; value: string }[] };
   /** The icon as a round, live one (pops in, breathes a soft ring, the glyph nudges) instead of the plain glyph: for an alert about leaving. */
   liveIcon?: boolean;
   /** The action is running: the confirm button shows a spinner and ignores taps (a slow network must not look like a frozen dialog). */
@@ -94,9 +97,10 @@ export function ConfirmationModal({
   title,
   message,
   icon: Icon,
-  iconColor = "#EF4444",
+  iconColor = "#CF6B6B",
   confirmText = "Yes",
   cancelText = "No",
+  hideCancel = false,
   confirmButtonColor = "#0047AB",
   highlight,
   confirmTone = "primary",
@@ -149,6 +153,17 @@ export function ConfirmationModal({
         </Animated.View>
 
         <Animated.View style={[styles.modal, animatedStyle]}>
+          {hideCancel ? (
+            <TouchableOpacity
+              onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel={cancelText}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              style={{ position: "absolute", top: 12, right: 12, width: 32, height: 32, borderRadius: 16, backgroundColor: "#EEF0F4", alignItems: "center", justifyContent: "center", zIndex: 1 }}
+            >
+              <Ionicons name="close" size={18} color="#4A5470" />
+            </TouchableOpacity>
+          ) : null}
           {liveIcon ? (
             <LiveIcon icon={Icon} color={iconColor} />
           ) : (
@@ -159,16 +174,7 @@ export function ConfirmationModal({
 
           <Text style={styles.title}>{title}</Text>
           {highlight ? (
-            <View style={styles.highlight} testID="confirmation-highlight">
-              <View style={styles.highlightIcon}>
-                <Ionicons name={highlight.icon ?? "calendar-outline"} size={24} color={iconColor} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.highlightLabel}>{highlight.label}</Text>
-                <Text style={styles.highlightValue}>{highlight.value}</Text>
-                {highlight.sub ? <Text style={[styles.highlightValue, { color: iconColor }]}>{highlight.sub}</Text> : null}
-              </View>
-            </View>
+            <HighlightCard testID="confirmation-highlight" icon={highlight.icon} color={iconColor} bg="#EAF1FF" label={highlight.label} value={highlight.value} sub={highlight.sub} rows={highlight.rows} />
           ) : null}
           <Text style={[styles.message, highlight ? { marginTop: 12 } : null]}>{message}</Text>
 
@@ -189,9 +195,11 @@ export function ConfirmationModal({
               </LinearGradient>
             </TouchableOpacity>
 
-            <TouchableOpacity onPress={onClose} style={styles.cancelButton}>
-              <Text style={styles.cancelButtonText}>{cancelText}</Text>
-            </TouchableOpacity>
+            {hideCancel ? null : (
+              <TouchableOpacity onPress={onClose} style={styles.cancelButton}>
+                <Text style={styles.cancelButtonText}>{cancelText}</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </Animated.View>
       </View>
@@ -241,41 +249,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 24,
     lineHeight: 22,
-  },
-  highlight: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "stretch",
-    gap: 14,
-    marginTop: 6,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderRadius: 16,
-    backgroundColor: "#EAF1FF",
-  },
-  highlightIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    backgroundColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  highlightLabel: {
-    fontSize: 13,
-    lineHeight: 17,
-    letterSpacing: 0.4,
-    fontFamily: FONT.semibold,
-    color: "#6B7490",
-    textTransform: "uppercase",
-  },
-  highlightValue: {
-    fontSize: 20,
-    lineHeight: 26,
-    letterSpacing: -0.3,
-    fontFamily: FONT.bold,
-    color: "#0B1530",
-    marginTop: 2,
   },
   // Never two buttons side by side: the action on top, the way out under it, both full width.
   buttonContainer: {

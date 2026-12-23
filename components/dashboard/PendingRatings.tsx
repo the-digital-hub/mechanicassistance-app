@@ -9,7 +9,9 @@ import { OS } from '@/components/on-site/ui';
 import { RatingFields } from '@/components/reviews/RatingFields';
 import { CLIENT_REVIEW_TAGS, OWNER_REVIEW_TAGS } from '@/lib/reviews/tags';
 import type { Appointment } from '@/context/AppointmentsContext';
-import { useAppointmentMechanic } from '@/hooks/useAppointmentMechanic';
+import { useAppointmentCompany, useAppointmentMechanic } from '@/hooks/useAppointmentMechanic';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
+import { isTowingRequest } from '@/lib/towing/offers';
 import { ApiError } from '@/lib/api/types';
 import { onSiteDAO } from '@/lib/dao/OnSiteDAO';
 import { reviewDAO } from '@/lib/dao/ReviewDAO';
@@ -17,13 +19,15 @@ import { userDAO } from '@/lib/dao/UserDAO';
 import { appAlert } from '@/lib/ui/appAlert';
 import { TYPE } from '@/lib/ui/type';
 import { splitJobTitle } from '@/lib/ui/jobTitle';
+import { vehicleName } from '@/lib/vehicle';
 
 const GAP = 12;
 const SIDE = 20; // the sheet's side padding
 
 /** Who the rating is about: the technician for the owner, the customer for the technician. */
-function useRatedPerson(appointment: Appointment, role: 'user' | 'mechanic'): { name: string | null; photo: string | null; initials: string; rating: number | null; ratingCount: number; aseCertified: boolean; idVerified: boolean } {
+function useRatedPerson(appointment: Appointment, role: 'user' | 'mechanic'): { name: string | null; photo: string | null; company: string | null; initials: string; rating: number | null; ratingCount: number; aseCertified: boolean; idVerified: boolean } {
     const mechanic = useAppointmentMechanic(appointment.id, role === 'user' && !!appointment.mechanicId);
+    const company = useAppointmentCompany(appointment.id, role === 'user' && !!appointment.mechanicId && (isTowingRequest(appointment) || isLocksmithRequest(appointment)));
     const [customer, setCustomer] = React.useState<{ name: string | null; photo: string | null }>({ name: null, photo: null });
     React.useEffect(() => {
         if (role !== 'mechanic' || !appointment.userId) return undefined;
@@ -39,7 +43,7 @@ function useRatedPerson(appointment: Appointment, role: 'user' | 'mechanic'): { 
     // Rating and badges are the technician's: a customer's public profile carries neither.
     const m = role === 'user' ? mechanic : null;
     const rating = m?.avgRating != null && Number.isFinite(Number(m.avgRating)) ? Number(m.avgRating) : null;
-    return { name, photo, initials, rating, ratingCount: m?.ratingCount ?? 0, aseCertified: !!m?.aseCertified, idVerified: !!m?.idVerified };
+    return { name, photo, initials, company: role === 'user' ? company : null, rating, ratingCount: m?.ratingCount ?? 0, aseCertified: !!m?.aseCertified, idVerified: !!m?.idVerified };
 }
 
 function RatingCard({ appointment, role, width, position, total, onSent, onSkip }: {
@@ -117,10 +121,16 @@ function RatingCard({ appointment, role, width, position, total, onSent, onSkip 
                         {person.idVerified ? <Ionicons name="checkmark-circle" size={16} color={OS.greenDark} accessibilityLabel={t('requestAssistance.mechanicFound.badgeIdVerified')} /> : null}
                         {person.aseCertified ? <Ionicons name="ribbon" size={16} color={OS.blue} accessibilityLabel={t('requestAssistance.mechanicFound.badgeAse')} /> : null}
                     </View>
+                    {person.company ? (
+                        <View className="flex-row items-center" style={{ gap: 5 }} testID="rating-provider-company">
+                            <Ionicons name="business-outline" size={14} color={OS.muted} />
+                            <Text className="font-outfit-semibold" numberOfLines={1} style={{ fontSize: 13, color: OS.muted, flexShrink: 1 }}>{person.company}</Text>
+                        </View>
+                    ) : null}
                     {person.rating != null ? (
                         <View className="flex-row items-center" style={{ gap: 5 }}>
                             <Stars rating={person.rating} size={12} />
-                            <Text className="font-outfit-semibold" style={{ fontSize: 12.5, color: OS.muted }}>
+                            <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.muted }}>
                                 {t('appointments.list.card.ratingValue', { rating: person.rating.toFixed(1), count: person.ratingCount })}
                             </Text>
                         </View>
@@ -129,7 +139,7 @@ function RatingCard({ appointment, role, width, position, total, onSent, onSkip 
                 {date ? (
                     <View style={{ ...pill, backgroundColor: OS.blueSoft, alignSelf: 'flex-start' }}>
                         <Ionicons name="calendar-outline" size={13} color={OS.blue} />
-                        <Text className="font-outfit-bold" style={{ fontSize: 12, color: OS.blue }}>{date}</Text>
+                        <Text className="font-outfit-bold" style={{ fontSize: 13, color: OS.blue }}>{date}</Text>
                     </View>
                 ) : null}
             </View>
@@ -138,19 +148,19 @@ function RatingCard({ appointment, role, width, position, total, onSent, onSkip 
                 {kindKey ? (
                     <View style={{ ...pill, backgroundColor: OS.blueSoft }}>
                         <Ionicons name={kindKey === 'videocall' ? 'videocam-outline' : kindKey === 'scheduled' ? 'calendar-outline' : 'flash-outline'} size={13} color={OS.blue} />
-                        <Text className="font-outfit-semibold" style={{ fontSize: 12, color: OS.blue, flexShrink: 1 }} numberOfLines={1}>{t(`appointments.detail.types.${kindKey}`)}</Text>
+                        <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.blue, flexShrink: 1 }} numberOfLines={1}>{t(`appointments.detail.types.${kindKey}`)}</Text>
                     </View>
                 ) : null}
                 {appointment.car ? (
                     <View style={{ ...pill, backgroundColor: '#E9EEF8' }}>
                         <Ionicons name="car-outline" size={13} color={OS.muted} />
-                        <Text className="font-outfit-semibold" style={{ fontSize: 12, color: OS.text, flexShrink: 1 }} numberOfLines={1}>{appointment.car}</Text>
+                        <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.text, flexShrink: 1 }} numberOfLines={1}>{vehicleName(appointment.car)}</Text>
                     </View>
                 ) : null}
                 {issue ? (
                     <View style={{ ...pill, backgroundColor: OS.orangeSoft }}>
                         <Ionicons name="construct-outline" size={13} color={OS.orangeText} />
-                        <Text className="font-outfit-semibold" style={{ fontSize: 12, color: OS.orangeText, flexShrink: 1 }} numberOfLines={1}>{issue}</Text>
+                        <Text className="font-outfit-semibold" style={{ fontSize: 13, color: OS.orangeText, flexShrink: 1 }} numberOfLines={1}>{issue}</Text>
                     </View>
                 ) : null}
             </View>

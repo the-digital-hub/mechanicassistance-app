@@ -43,9 +43,12 @@ interface VehicleFormProps {
     topInset?: number;
     /** Pads the fixed footer for the home indicator; off when a tab bar sits below. */
     safeBottom?: boolean;
+    /** Opens on this section (and closes the first one) instead of on the vehicle's basic data. */
+    openSection?: VehicleFormSection;
 }
 
 type SectionKey = 'info' | 'technical' | 'tires' | 'insurance' | 'additional';
+export type VehicleFormSection = SectionKey;
 
 /** GPS tracker select. The backend keeps only a yes/no (`hasGps`). */
 type GpsOption = '' | 'none' | 'builtin' | 'aftermarket';
@@ -119,7 +122,7 @@ const FIELD_SECTION: Partial<Record<FieldKey, SectionKey>> = {
     frontTires: 'tires',
     rearTires: 'tires',
     insuranceCompanyCode: 'insurance',
-    mileage: 'additional',
+    mileage: 'info',
 };
 
 /** Same limits as CreateVehicleDto, so a bad value is caught before the request. */
@@ -246,7 +249,7 @@ const toPayload = (v: FormValues, hidden: HiddenDecoded | null): VehicleFormPayl
  * step of sign-up. Laid out as the Claude Design "Add Vehicle" mock: VIN card
  * first (the one required field), collapsible sections, and a fixed Save bar.
  */
-export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, header, safeBottom, topInset = 18 }: VehicleFormProps) {
+export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, header, safeBottom, topInset = 18, openSection }: VehicleFormProps) {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const [values, setValues] = useState<FormValues>(() => toValues(initialValue));
@@ -254,11 +257,12 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
     const [decoded, setDecoded] = useState(false);
     const [errors, setErrors] = useState<Partial<Record<FieldKey, ErrorCode>>>({});
     const [open, setOpen] = useState<Record<SectionKey, boolean>>({
-        info: true,
+        info: !openSection,
         technical: false,
         tires: false,
         insurance: false,
         additional: false,
+        ...(openSection ? { [openSection]: true } : {}),
     });
     // Rear mirrors front until unticked; starts unticked only when the saved sizes differ.
     const [rearSame, setRearSame] = useState(
@@ -463,6 +467,10 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
     const vinLocked = isEdit && Boolean(initialValue?.vin?.trim());
     const makeLocked = isEdit && Boolean(toValues(initialValue).make);
     const modelLocked = isEdit && Boolean(toValues(initialValue).model);
+    // Year and trim come with the car too (the VIN decodes them): a saved one stays as it is. One that was never loaded can still be filled in.
+    const yearLocked = isEdit && Boolean(toValues(initialValue).year);
+    const trimLocked = isEdit && Boolean(toValues(initialValue).trim);
+    const identityLocked = makeLocked && modelLocked;
 
     const vinReady = values.vin.trim().length === VIN_LENGTH;
     const canSave = vinReady && !submitting;
@@ -494,6 +502,7 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                     decoded={decoded}
                     error={errorText('vin')}
                     locked={vinLocked}
+                    identity={identityLocked ? [yearLocked ? values.year : '', values.make, values.model, trimLocked ? `· ${values.trim}` : ''].filter(Boolean).join(' ') : undefined}
                     onScan={() => void openVinScanner()}
                 />
                 <VinScanner
@@ -529,6 +538,7 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                     onToggle={() => toggle('info')}
                     hasError={sectionHasError('info')}
                 >
+                    {makeLocked && modelLocked ? null : (
                     <AVRow>
                         <AVField label={t('vehicles.form.design.make')}>
                             {makeLocked ? (
@@ -563,14 +573,17 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                             </AVField>
                         </View>
                     </AVRow>
+                    )}
+                    {identityLocked && yearLocked && trimLocked ? null : (
                     <AVRow>
-                        {textField('year', t('vehicles.form.year'), {
+                        {identityLocked && yearLocked ? null : textField('year', t('vehicles.form.year'), {
                             placeholder: t('vehicles.form.design.yearPlaceholder'),
                             keyboardType: 'number-pad',
                             maxLength: 4,
                         })}
-                        {textField('trim', t('vehicles.form.trim'), { placeholder: 'LE, XLE…' })}
+                        {identityLocked && trimLocked ? null : textField('trim', t('vehicles.form.trim'), { placeholder: 'LE, XLE…' })}
                     </AVRow>
+                    )}
                     <AVField label={t('vehicles.color')}>
                         <VehicleColorSelect
                             colorId={values.colorId}
@@ -605,6 +618,7 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                             />
                         </AVField>
                     </AVRow>
+                    {textField('mileage', t('vehicles.form.mileage'), { placeholder: '0', keyboardType: 'number-pad', maxLength: 8 })}
                 </VehicleFormSection>
 
                 <VehicleFormSection
@@ -742,7 +756,6 @@ export function VehicleForm({ initialValue, submitLabel, submitting, onSubmit, h
                     onToggle={() => toggle('additional')}
                     hasError={sectionHasError('additional')}
                 >
-                    {textField('mileage', t('vehicles.form.mileage'), { placeholder: '0', keyboardType: 'number-pad', maxLength: 8 })}
                     {textField('details', t('vehicles.form.design.notes'), {
                         placeholder: t('vehicles.form.design.notesPlaceholder'),
                         multiline: true,

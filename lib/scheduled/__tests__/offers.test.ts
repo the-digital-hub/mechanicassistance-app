@@ -100,6 +100,7 @@ describe('error codes', () => {
         expect(offerErrorAction('insufficient_funds')).toBe('funds');
         expect(offerErrorAction('wallet_insufficient')).toBe('funds');
         expect(offerErrorAction('offer_unavailable')).toBe('list');
+        expect(offerErrorAction('quote_slot_passed')).toBe('list');
         expect(offerErrorAction('offer_expired')).toBe('list');
         expect(offerErrorAction('provider_unavailable')).toBe('list');
         expect(offerErrorAction('marketplace_accept_disabled')).toBe('disabled');

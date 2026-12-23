@@ -1,10 +1,21 @@
 import { appAlert } from '@/lib/ui/appAlert';
+import { formatRequestNotes, parseRequestNotes } from '@/lib/scheduled/provider';
 import { useAcceptedSlot } from '@/lib/scheduled/slot';
 import { isFarScheduled } from '@/lib/scheduled/timing';
+import { CalendarClock, Lock, MapPin } from 'lucide-react-native';
+import { coarseAddress } from '@/lib/maps/approximateLocation';
+import { formatZonedDateTime } from '@/lib/video/videoCallTime';
+import { detailsLocked, detailsOpenAt } from '@/lib/scheduled/reveal';
+import { RevealNotice, useRevealLeft } from '@/components/scheduled/RevealNotice';
 import { RequestAgainButton } from '@/components/scheduled/RequestAgainButton';
 import { FinalQuoteBanner } from '@/components/scheduled/FinalQuoteBanner';
+import { PartsApprovalCard } from '@/components/appointments/PartsApprovalCard';
+import { ScopeChangeCard } from '@/components/appointments/ScopeChangeCard';
+import { PartsRunCard } from '@/components/appointments/PartsRunCard';
+import { usePartsStage } from '@/components/appointments/usePartsStage';
+import { useTowStage } from '@/components/appointments/useTowStage';
 import { CancellationDisputeBanner } from '@/components/appointments/CancellationDisputeBanner';
-import { canCancelBeforeStart } from '@/components/appointments/CancelRequestLink';
+import { CancelConsequence, canCancel, cancelGoesToDispute } from '@/lib/appointments/cancelPolicy';
 import { CancellationModal } from '@/components/appointments/CancellationModal';
 import { MechanicAssistanceInfoTab } from '@/components/appointments/MechanicAssistanceInfoTab';
 import { HeadOutNextSteps, MechanicArrivalCard, PulseDot } from '@/components/appointments/MechanicArrivalCard';
@@ -14,7 +25,9 @@ import { ClientReviewCard } from '@/components/appointments/ClientReviewCard';
 import { MechanicVideoStatusTab } from '@/components/appointments/MechanicVideoStatusTab';
 import { useOwnerReviewPending } from '@/components/appointments/OwnerReviewInline';
 import { OwnerReviewCard } from '@/components/appointments/OwnerReviewCard';
+import { isVideoCallLive } from '@/lib/video/callLive';
 import { VideoCallTimerCard } from '@/components/appointments/VideoCallTimerCard';
+import { defaultCaptionLanguage } from '@/components/video/CaptionsSheet';
 import { TranscriptCard } from '@/components/video/TranscriptCard';
 import { ExtensionRequestPanel } from '@/components/video/ExtensionRequestPanel';
 import { ExtendCallSheet } from '@/components/video/ExtendCallSheet';
@@ -54,6 +67,7 @@ import { formatEtaTime, useAppointmentEta } from '@/hooks/useAppointmentEta';
 import { useOnSiteProgress, visitStage } from '@/hooks/useOnSiteProgress';
 import { useHeadOut } from '@/hooks/useHeadOut';
 import { useCustomerInRoom } from '@/hooks/useCustomerInRoom';
+import { useEnteredCall } from '@/hooks/useEnteredCall';
 import { useVideoCallState } from '@/hooks/useVideoCallState';
 import { ApiError } from '@/lib/api/types';
 import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
@@ -62,6 +76,7 @@ import { MechanicOnSiteConfirmCard, OwnerOnSiteConfirmCard } from '@/components/
 import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
 import { onCancellationDisputePush } from '@/lib/notifications/push';
 import { contractedSeconds, DEFAULT_CALL_MINUTES } from '@/lib/video/callLength';
+import { syncTranscript } from '@/lib/video/transcriptSync';
 import { formatLocalDateTime, videoCallBookedLabel } from '@/lib/video/videoCallTime';
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import type { AssistanceClientSummary, AssistanceOfferSummary, CancellationDispute } from '@/lib/dao/interfaces';
@@ -80,8 +95,16 @@ import { RequestVinCheckModal } from '@/components/video/RequestVinCheckModal';
 import { useVisitObdVinCheck } from '@/hooks/useRequestObdVinCheck';
 import { parseAttachments } from '@/lib/media/attachments';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
+import { parseTowingDetails } from '@/lib/towing/draft';
+import { towingTrip } from '@/lib/towing/trip';
+import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
+import { providerCompanyName } from '@/lib/reviews/providerCompany';
+import { TowProvider } from '@/components/appointments/owner/towContext';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
+import { isTowingRequest } from '@/lib/towing/offers';
 import { usePaymentCards } from '@/lib/payments/usePaymentCards';
 import { useTranslation } from 'react-i18next';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 import { ActivityIndicator, Dimensions, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { chatAvailability } from '@/lib/chat/chatAvailability';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
@@ -100,7 +123,7 @@ const MECH = {
     mutedLight: '#8C96AE',
     border: '#E4EAF5',
     page: '#F6F8FC',
-    red: '#E53E3E',
+    red: '#CF6B6B',
     green: '#10B981',
     greenSoft: '#E6F7EF',
 };
@@ -110,6 +133,8 @@ function assistanceTypeKey(appointment: { assistanceType?: string; type?: string
     if (appointment.assistanceType === 'witness') return 'appointments.detail.types.accident';
     if (kind === 'immediate') return 'appointments.detail.types.immediate';
     if (kind === 'videocall') return 'appointments.detail.types.videocall';
+    if (kind === 'towing' || isTowingRequest(appointment)) return 'appointments.detail.types.towing';
+    if (kind === 'locksmith' || isLocksmithRequest(appointment)) return 'appointments.detail.types.locksmith';
     return 'appointments.detail.types.scheduled';
 }
 
@@ -123,7 +148,7 @@ export default function AppointmentDetailScreen() {
         if (router.canDismiss()) router.dismissAll();
         router.navigate('/(tabs)/dashboard');
     };
-    const { t, i18n } = useTranslation();
+    const { t: baseT, i18n } = useTranslation();
     const { getAppointmentById, refresh: refreshAppointments, isLoading: appointmentsLoading } = useAppointments();
 
     // The global params are those of whichever screen is focused, and they come empty for a moment while navigating
@@ -138,11 +163,28 @@ export default function AppointmentDetailScreen() {
     const acceptedSlotTime = useAcceptedSlot(baseAppointment?.id, (baseAppointment?.assistanceType ?? baseAppointment?.type) === 'scheduled' && baseAppointment?.source === 'appointment');
     const appointment = React.useMemo(() => (baseAppointment && acceptedSlotTime ? { ...baseAppointment, date: acceptedSlotTime.start } : baseAppointment), [baseAppointment, acceptedSlotTime]);
 
+    // A tow says tow provider and tow truck wherever the screen would say technician: its texts ask for the `_towing` variant of a key.
+    // Either field says it: the row can carry `towing` in its `type` while `assistanceType` says something else (and the other way round).
+    const isTowing = isTowingRequest(appointment);
+    // A locksmith job says locksmith in the same places (`_locksmith` variants of the keys).
+    const isLocksmithJob = !isTowing && isLocksmithRequest(appointment);
+    const textContext = isTowing ? 'towing' : isLocksmithJob ? 'locksmith' : null;
+    const t = React.useMemo<typeof baseT>(() => (textContext ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { ...options, context: textContext } as never)) as unknown as typeof baseT) : baseT), [baseT, textContext]);
+
     const { user } = useUser();
-    const isUserRole = user?.role === 'user';
+    // The owner's view or the provider's. A tow provider runs the app in a local tow mode while the account role can still be the owner's, so
+    // the role alone would show them the owner's screen (no "Head out", no check-in): there the job is theirs to do unless they asked for it.
+    const isUserRole = isTowProvider(user) || isLocksmithProvider(user)
+        ? !!appointment?.userId && appointment.userId === user?.id && appointment.mechanicId !== user?.id
+        : user?.role === 'user';
     const { resolve: resolvePaymentCard } = usePaymentCards(isUserRole);
     // A video call is remote: no GPS, ETA, check-in or on-site close-out.
     const isVideoCall = (appointment?.assistanceType ?? appointment?.type) === 'videocall';
+    // Captions the phone heard but could not send (offline, app closed mid-call) go up when the appointment is opened.
+    React.useEffect(() => {
+        if (!appointment?.id || !isVideoCall || !user?.role) return;
+        void syncTranscript(appointment.id, isUserRole ? 'owner' : 'mechanic', defaultCaptionLanguage(i18n.language));
+    }, [appointment?.id, isVideoCall, isUserRole, user?.role, i18n.language]);
     // On-site: the mechanic's scanner read another vehicle's VIN (or the vehicle has none on file). The owner is told.
     const visitVinCheck = useVisitObdVinCheck(appointment?.id, isUserRole && !!appointment && !isVideoCall);
 
@@ -189,9 +231,14 @@ export default function AppointmentDetailScreen() {
     // Lifted here so the socket listener stays alive regardless of active tab.
     // An accepted job is only tracked once the mechanic heads out.
     const ownerTracks = isUserRole && !isVideoCall && (appointment?.status !== 'accepted' || departed);
+    // Where a tow is after the check-in (hooked, on the road to the destination, delivered), for the owner's timeline.
+    const towStage = useTowStage(appointment?.id, isUserRole && isTowing && !isVideoCall, appointment?.status);
+    // The truck left for the destination with the vehicle on board: the map follows it there (MA-725).
+    const towDelivering = isUserRole && isTowing && !isVideoCall && appointment?.status === 'in_progress' && towStage === 'en_route_dropoff';
     const { minutesAway, etaTime, loading: etaLoading, mechanicCoords, polyline } = useAppointmentEta(
         ownerTracks ? appointment?.id : undefined,
         ownerTracks ? appointment?.status : undefined,
+        towDelivering,
     );
 
     const ownerVisit = useOnSiteProgress(
@@ -199,6 +246,8 @@ export default function AppointmentDetailScreen() {
         isUserRole && !isVideoCall && (appointment?.status === 'in_progress' || appointment?.status === 'started'),
         `${appointment?.status ?? ''}-${appointment?.updatedAt ?? ''}`,
     );
+
+    const partsStage = usePartsStage(appointment?.id, isUserRole && !isVideoCall, appointment?.status);
 
     const headOut = () => {
         if (appointment) departNow(appointment.id);
@@ -212,10 +261,10 @@ export default function AppointmentDetailScreen() {
     React.useEffect(() => {
         if (!appointment || !user || arrivalDecidedFor.current === appointment.id) return;
         arrivalDecidedFor.current = appointment.id;
-        if (user.role === 'mechanic' && !isVideoCall && appointment.status === 'in_progress') {
+        if (isProviderUser(user) && !isUserRole && !isVideoCall && appointment.status === 'in_progress') {
             router.push({ pathname: '/appointments/check-in/[id]' as any, params: { id: appointment.id } });
         }
-    }, [appointment, user, isVideoCall, router]);
+    }, [appointment, user, isUserRole, isVideoCall, router]);
 
     // Video call close-out (finish → confirm / dispute). Reloaded on focus, on
     // appointment_update and whenever the appointments list refreshes this row.
@@ -228,7 +277,7 @@ export default function AppointmentDetailScreen() {
         `${appointment?.status ?? ''}-${appointment?.updatedAt ?? ''}`,
     );
     const videoStatus = videoState?.status ?? appointment?.status;
-    const videoCallLive = videoStatus === 'accepted' || videoStatus === 'in_progress';
+    const videoCallLive = isVideoCallLive(videoStatus, appointment);
     // When each step of the call's timeline happened: accepted, the call started, and it closed (the last change once it is over).
     const videoStepTimes = {
         accepted: appointment?.acceptedAt,
@@ -236,6 +285,14 @@ export default function AppointmentDetailScreen() {
         closed: appointment?.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed'].includes(appointment?.status ?? '') ? (appointment?.updatedAt ?? appointment?.createdAt) : undefined),
     };
     // The technician's "When" card of a video call: over the join buttons while the call is open, and under how it ended once it is over.
+    const videoWhen = appointment ? {
+        date: appointment.date,
+        startNow: appointment.startNow,
+        startedAt: appointment.startedAt,
+        completedAt: appointment.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed', 'cancelled'].includes(appointment.status) ? (appointment.updatedAt ?? appointment.createdAt) : undefined),
+    } : undefined;
+    // These statuses show their own card, which carries the "When" inside it.
+    const videoStatusCardHasWhen = ['awaiting_confirmation', 'disputed', 'completed'].includes(videoState?.status ?? '');
     const mechanicWhenCard = appointment ? (
         <VideoCallWhenCard date={appointment.date} startNow={appointment.startNow} startedAt={appointment.startedAt} completedAt={appointment.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed', 'cancelled'].includes(appointment.status) ? (appointment.updatedAt ?? appointment.createdAt) : undefined)} live={false} />
     ) : null;
@@ -257,6 +314,7 @@ export default function AppointmentDetailScreen() {
                     : { title: t(appointment?.startNow ? 'appointments.videoCall.header.ready' : 'appointments.videoCall.header.booked'), icon: 'videocam', color: AO.blue };
     // Started = the other person joined the call (both phones report it).
     const videoStartedAtMs = videoState?.startedAtLocalMs ?? null;
+    const enteredCall = useEnteredCall(appointment?.id, isUserRole ? 'owner' : 'mechanic', isVideoCall && videoStartedAtMs !== null);
     // The time the call has (base + what the owner bought), as the server counts it.
     const videoLimitSeconds = contractedSeconds(videoState);
     // Owner, video call: the technician's rating is still to do once the call is closed and charged.
@@ -279,6 +337,16 @@ export default function AppointmentDetailScreen() {
     // Technician: what the extra time is worth to them. The server sends the technician's total (`budget`,
     // which already includes it) and what the call alone paid (`providerBreakdown.total`, the snapshot);
     // the difference is the extension, already net of the platform fee. Nothing is computed from a rate.
+    // What cancelling does here, as the server says it (the same rules it applies): the app does not guess it from the status. A backend
+    // that does not send it leaves the status rule in charge.
+    const [cancelConsequence, setCancelConsequence] = React.useState<CancelConsequence | null>(null);
+    React.useEffect(() => {
+        if (!appointment?.id || appointment.source !== 'appointment') return;
+        let cancelled = false;
+        appointmentDAO.getCancelConsequence(appointment.id).then((c) => { if (!cancelled) setCancelConsequence(c); });
+        return () => { cancelled = true; };
+    }, [appointment?.id, appointment?.source, appointment?.status]);
+    const cancelSubject = { status: appointment?.status, cancelConsequence };
     const [callPayout, setCallPayout] = React.useState<number | null>(null);
     React.useEffect(() => {
         if (isUserRole || !isVideoCall || videoAddedMinutes <= 0 || !appointment?.id) return;
@@ -593,6 +661,8 @@ export default function AppointmentDetailScreen() {
         }
     };
     // The header follows the close-out while it is pending.
+    // The owner chose in-shop work: it is a repair shop, the owner takes the vehicle there on the agreed day and time, and nobody heads out.
+    const isShop = isUserRole && !isVideoCall && appointment?.type === 'scheduled' && parseRequestNotes(appointment?.notes).mode === 'workshop';
     const onSiteHeader: { title?: string; icon?: IconName; color?: string } =
         onSiteStatus === 'awaiting_confirmation'
             ? { title: t('appointments.videoCall.status.awaitingConfirmation'), icon: 'help', color: AO.orange }
@@ -603,7 +673,8 @@ export default function AppointmentDetailScreen() {
                     ? { title: t('appointments.videoCall.mechanic.completedTitle'), icon: 'checkmark', color: AO.green }
                     : onSiteStatus === 'started' || onSiteStatus === 'in_progress'
                         ? { title: t('appointments.list.card.status.inProgress'), icon: 'construct-outline', color: AO.blue }
-                        : {};
+                        // Accepted: the title says what kind of assistance it is (in shop, scheduled at the owner's place, or a technician coming now).
+                        : { title: t(isShop ? 'appointments.ownerAccepted.titleShop' : appointment?.type === 'scheduled' ? 'appointments.ownerAccepted.titleScheduled' : 'appointments.ownerAccepted.titleImmediate') };
     const onSiteClosePending = !isVideoCall && (onSiteStatus === 'awaiting_confirmation' || onSiteStatus === 'disputed');
 
     // Mechanic: the help is done; the owner is asked to confirm.
@@ -669,11 +740,16 @@ export default function AppointmentDetailScreen() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [appointment, id]);
 
+    // A hook, so it sits above the early returns below (a screen that renders fewer hooks than before crashes).
+    const detailsClosed = !!appointment && !isUserRole && !isVideoCall && detailsLocked(appointment);
+    const detailsOpensAt = appointment ? detailsOpenAt(appointment) : null;
+    const revealLeft = useRevealLeft(detailsClosed ? detailsOpensAt : null);
+
     if (!appointment) {
         if (appointmentsLoading || reloading) {
             return (
-                <View className="flex-1 bg-white justify-center items-center p-6">
-                    <ActivityIndicator size="large" color="#1E56E3" />
+                <View className="flex-1 bg-white" style={{ padding: 20 }}>
+                    <SkeletonCards count={3} />
                 </View>
             );
         }
@@ -699,8 +775,20 @@ export default function AppointmentDetailScreen() {
         appointment.locationLat != null && appointment.locationLng != null
             ? { latitude: appointment.locationLat, longitude: appointment.locationLng }
             : null;
+    // With the vehicle on board the map goes to the tow's destination, not to the pickup. A destination still "to be agreed" has no pin.
+    const dropoff = towDelivering ? parseTowingDetails(appointment.towingDetails) : null;
+    const dropoffPin =
+        typeof dropoff?.destinationLat === 'number' && typeof dropoff?.destinationLng === 'number'
+            ? { latitude: dropoff.destinationLat, longitude: dropoff.destinationLng }
+            : null;
     const ownerMechanicName = offer?.mechanic.displayName ?? t('requestAssistance.mechanicFound.technicianFallback');
-    const awaitingHeadOut = !isVideoCall && appointment.status === 'accepted' && !departed;
+    // A tow or locksmith provider did the job on behalf of a company: its name goes next to the person's wherever the person is shown.
+    const providerCompany = isTowing || isLocksmithJob ? providerCompanyName(offer) : null;
+    // Technician, scheduled job still far away: no address, no client, no "Head out" yet (so the two sides cannot meet outside the app).
+    const startsAt = appointment.date ? new Date(appointment.date) : null;
+    // Only the area (city, state, zip), never the street: the address itself stays locked until it opens.
+    const revealArea = detailsClosed && appointment.address ? coarseAddress(appointment.address, appointment.zip) : '';
+    const awaitingHeadOut = !isVideoCall && appointment.status === 'accepted' && !departed && !detailsClosed;
     // Mechanic: who the client is, for the header card and the Client tab.
     const clientFallbackName = [client?.name, client?.surname].filter(Boolean).join(' ') || null;
     const panelClient = clientSummary?.client ?? (client ? { displayName: clientFallbackName, profileImage: client.profileImage ?? null } : null);
@@ -749,14 +837,19 @@ export default function AppointmentDetailScreen() {
                             etaTime={etaTime}
                             loading={etaLoading}
                             mechanicName={ownerMechanicName}
-                            destination={ownerDestination}
+                            destination={towDelivering ? dropoffPin : ownerDestination}
                             mechanicCoords={mechanicCoords}
                             polyline={polyline}
+                            delivering={towDelivering}
+                            towStage={towStage}
+                            shop={isShop}
+                            shopDate={appointment.date ?? null}
+                            shopInfo={offer?.shop ?? null}
                         />
                         )}
                         {/* The technician is on the way: show the code here too, right under the map
                             (above the timeline), so the owner is already holding the QR / PIN when they arrive (it is also in Check-in). */}
-                        {appointment.status === 'accepted' && departed && (
+                        {appointment.status === 'accepted' && (departed || isShop) && (
                             <CheckInCodeCard appointmentId={appointment.id} status={appointment.status} />
                         )}
                         {/* Step by step, as on a video call. The server announces head-out, check-in and close; the steps between are asked for. */}
@@ -767,6 +860,9 @@ export default function AppointmentDetailScreen() {
                                 stage={visitStage(ownerVisit)}
                                 minutesAway={minutesAway}
                                 arrivedAt={ownerVisit?.checkedInAt ?? appointment.startedAt ?? null}
+                                shop={isShop}
+                                parts={partsStage}
+                                towStage={towStage}
                             />
                         )}
                         {appointment.status === 'completed' && <BackToDashboardButton onPress={backToDashboard} />}
@@ -776,12 +872,21 @@ export default function AppointmentDetailScreen() {
                 return appointment.status === 'accepted' ? (
                     <CheckInCodeCard appointmentId={appointment.id} status={appointment.status} />
                 ) : (
-                    <RequestSummaryRows rows={[{ icon: 'checkmark-circle-outline', label: t('appointments.ownerAccepted.tabs.checkin'), value: t('appointments.ownerAccepted.checkInDone'), tone: 'green' }]} />
+                    <RequestSummaryRows
+                        large
+                        rows={[
+                            { icon: 'checkmark-circle-outline', label: t('appointments.ownerAccepted.tabs.checkin'), value: t(isShop ? 'appointments.ownerAccepted.checkInDoneShop' : 'appointments.ownerAccepted.checkInDone'), tone: 'green' },
+                            ...(formatLocalDateTime(ownerVisit?.checkedInAt ?? appointment.startedAt, i18n.language)
+                                ? [{ icon: 'time-outline' as const, label: t('appointments.ownerAccepted.checkInAt'), value: formatLocalDateTime(ownerVisit?.checkedInAt ?? appointment.startedAt, i18n.language) }]
+                                : []),
+                        ]}
+                    />
                 );
             case 'info': {
                 const issues = appointment.vehicleIssues?.map((i) => i.name).join(', ');
                 // `date` is an ISO timestamp: the exact moment it was asked for. The ETA ("2 min") is not part of it.
                 const posted = formatLocalDateTime(appointment.date, i18n.language) || '';
+                const trip = isTowingRequest(appointment) ? towingTrip(appointment.towingDetails) : null;
                 const rows = [
                     { icon: isVideoCall ? 'videocam-outline' as const : 'flash-outline' as const, label: t('appointments.ownerAccepted.rows.service'), value: t(assistanceTypeKey(appointment)) },
                     isVideoCall && (appointment.durationMinutes ?? videoState?.baseMinutes)
@@ -802,13 +907,17 @@ export default function AppointmentDetailScreen() {
                         ? { icon: 'speedometer-outline' as const, label: t('appointments.list.card.rows.condition'), value: t(`requestAssistance.vehicleInformation.condition.${appointment.vehicleCondition}`, { defaultValue: appointment.vehicleCondition }) }
                         : null,
                     issues ? { icon: 'construct-outline' as const, label: t('appointments.ownerAccepted.rows.issue'), value: issues } : null,
-                    appointment.notes ? { icon: 'document-text-outline' as const, label: t('appointments.ownerAccepted.rows.notes'), value: appointment.notes } : null,
-                    appointment.address ? { icon: 'location-outline' as const, label: t('appointments.ownerAccepted.rows.location'), value: localizedAddress(appointment.address, t) } : null,
+                    appointment.notes ? { icon: 'document-text-outline' as const, label: t('appointments.ownerAccepted.rows.notes'), value: formatRequestNotes(appointment.notes) } : null,
+                    appointment.address ? { icon: 'location-outline' as const, label: t(trip ? 'appointments.ownerAccepted.rows.pickup' : 'appointments.ownerAccepted.rows.location'), value: localizedAddress(appointment.address, t) } : null,
+                    // A tow also shows where it goes, the truck the backend recommended and the drive.
+                    trip?.destination ? { icon: 'flag-outline' as const, label: t('appointments.ownerAccepted.rows.destination'), value: trip.destination.kind === 'tbd' ? t('appointments.ownerAccepted.rows.destinationTbd') : trip.destination.address } : null,
+                    trip?.truckType ? { icon: 'car-outline' as const, label: t('appointments.ownerAccepted.rows.truckType'), value: trip.truckType } : null,
+                    trip && trip.miles !== null && trip.minutes !== null ? { icon: 'navigate-outline' as const, label: t('appointments.ownerAccepted.rows.route'), value: t('appointments.ownerAccepted.rows.routeValue', { miles: trip.miles, minutes: trip.minutes }) } : null,
                     posted ? { icon: 'calendar-outline' as const, label: t('appointments.ownerAccepted.rows.posted'), value: posted } : null,
                 ].filter((r): r is NonNullable<typeof r> => r !== null);
                 return (
                     <View style={{ gap: 12 }}>
-                        <RequestSummaryRows rows={rows} />
+                        <RequestSummaryRows large rows={rows} />
                         <AttachmentCard photos={appointment.photos} title={t('appointments.ownerAccepted.mediaTitle', { count: parseAttachments(appointment.photos).length })} />
                     </View>
                 );
@@ -820,7 +929,7 @@ export default function AppointmentDetailScreen() {
                     </View>
                 );
             case 'mechanic':
-                return <OwnerTechnicianPanel mechanic={offer?.mechanic ?? null} />;
+                return <OwnerTechnicianPanel mechanic={offer?.mechanic ?? null} company={providerCompany} />;
             case 'budget':
                 return (
                     <OwnerBudgetPanel
@@ -934,12 +1043,14 @@ export default function AppointmentDetailScreen() {
     const renderMechanicOnSitePanel = () => {
         switch (mechTab) {
             case 'status':
-                return <MechanicAssistanceInfoTab appointment={appointment} section="trip" />;
+                return detailsClosed ? <RevealNotice opensAt={detailsOpensAt} /> : <MechanicAssistanceInfoTab appointment={appointment} section="trip" />;
             case 'info':
                 return (
                     <View style={{ gap: 12 }}>
                         <MechanicAssistanceInfoTab appointment={appointment} section="vehicle" />
                         <AttachmentCard photos={appointment.photos} title={t('appointments.ownerAccepted.mediaTitle', { count: parseAttachments(appointment.photos).length })} />
+                        {/* The closed job's report lives with the details, under them. */}
+                        {appointment.status === 'completed' ? <ServiceReportCard appointment={appointment} role="mechanic" /> : null}
                     </View>
                 );
             case 'budget':
@@ -948,7 +1059,7 @@ export default function AppointmentDetailScreen() {
             case 'mechanic':
                 return (
                     <View style={{ gap: 12 }}>
-                        <ClientInfoPanel client={panelClient} />
+                        {detailsClosed ? <RevealNotice opensAt={detailsOpensAt} /> : <ClientInfoPanel client={panelClient} />}
                         {/* Rating the client belongs to the end of the job: it only exists once the request is closed. */}
                         {appointment.status === 'completed' ? (
                             <ClientReviewCard
@@ -972,6 +1083,7 @@ export default function AppointmentDetailScreen() {
     };
 
     return (
+        <TowProvider tow={isTowing} locksmith={isLocksmithJob}>
         <View
             className="flex-1"
             style={{ backgroundColor: MECH.page }}
@@ -1027,7 +1139,14 @@ export default function AppointmentDetailScreen() {
 
                                 <FinalQuoteBanner requestId={appointment.id} enabled={appointment.type === 'scheduled' && !isCancelled} />
 
+                                <PartsApprovalCard appointmentId={appointment.id} enabled={!isCancelled && !isVideoCall} />
+                                {isTowing || isLocksmithJob ? <ScopeChangeCard requestId={appointment.id} provider={isTowing ? 'towing' : 'locksmith'} enabled={isUserRole && !isCancelled && !isVideoCall} /> : null}
+                                <PartsRunCard appointmentId={appointment.id} enabled={!isCancelled && !isVideoCall} mechanicName={offer?.mechanic?.displayName ?? null} />
+
                                 <OwnerMechanicCard
+                                    company={providerCompany}
+                                    shop={isShop}
+                                    shopInfo={offer?.shop ?? null}
                                     mechanic={offer?.mechanic ?? null}
                                     chat={chatAvailability(appointment.status)}
                                     onMessage={() => router.push(`/chat/${appointment.id}`)}
@@ -1040,13 +1159,15 @@ export default function AppointmentDetailScreen() {
                                         busy={onSiteBusy}
                                         onConfirm={confirmOnSite}
                                         onDispute={() => setShowDisputeSheet(true)}
+                                        shop={isShop}
                                     />
                                 )}
 
                                 {isVideoCall && (
                                     <>
-                                        <VideoCallWhenCard date={appointment.date} startNow={appointment.startNow} startedAt={appointment.startedAt} completedAt={appointment.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed', 'cancelled'].includes(appointment.status) ? (appointment.updatedAt ?? appointment.createdAt) : undefined)} live={videoCallLive} />
-                                        {videoCallLive && <JoinVideoCallButton onPress={openVideoLobby} rejoin={videoStartedAtMs !== null} />}
+                                        {/* Under way, the timer says it all: "When: Now" would only repeat it. */}
+                                        {(videoCallLive && videoStartedAtMs !== null) || (!videoCallLive && videoStatusCardHasWhen) ? null : <VideoCallWhenCard date={appointment.date} startNow={appointment.startNow} startedAt={appointment.startedAt} completedAt={appointment.completedAt ?? (['completed', 'awaiting_confirmation', 'disputed', 'cancelled'].includes(appointment.status) ? (appointment.updatedAt ?? appointment.createdAt) : undefined)} live={videoCallLive} />}
+                                        {videoCallLive && <JoinVideoCallButton onPress={openVideoLobby} rejoin={videoStartedAtMs !== null && enteredCall} />}
                                         {/* Finish is the quiet one, right under Join. */}
                                         {videoCallLive && (
                                             <QuietButton
@@ -1075,6 +1196,7 @@ export default function AppointmentDetailScreen() {
                                         {videoState && (
                                             <OwnerVideoCallStatusCard
                                                 state={videoState}
+                                                when={videoWhen}
                                                 mechanicName={ownerMechanicName}
                                                 busy={videoBusy}
                                                 onConfirm={confirmVideoCall}
@@ -1101,10 +1223,11 @@ export default function AppointmentDetailScreen() {
                                     hideCheckIn={isVideoCall}
                                     showObd={isVideoCall}
                                     obdDot={obdDot}
+                                    labels={isShop ? { mechanic: t('appointments.ownerAccepted.tabs.shop') } : undefined}
                                 />
 
                                 {!isVideoCall && ownerTab === 'status' && appointment.status === 'accepted' && (
-                                    <CheckInBanner onPress={() => openOwnerTab('checkin')} />
+                                    <CheckInBanner shop={isShop} onPress={() => openOwnerTab('checkin')} />
                                 )}
 
                                 <View testID="tab-content-container">{renderOwnerPanel()}</View>
@@ -1112,7 +1235,7 @@ export default function AppointmentDetailScreen() {
                                 <RequestIdRow
                                     id={appointment.id}
                                     refCode={appointment.refCode}
-                                    onCancel={canCancelBeforeStart(appointment.status) ? () => setShowCancelModal(true) : undefined}
+                                    onCancel={canCancel(cancelSubject) ? () => setShowCancelModal(true) : undefined}
                                 />
                             </View>
                         ) : (
@@ -1165,13 +1288,13 @@ export default function AppointmentDetailScreen() {
                             </View>
 
                             {/* The client, with chat and call — the counterpart of the owner's technician card */}
-                            <View className="mx-4 mt-3">
+                            {detailsClosed ? null : <View className="mx-4 mt-3">
                                 <MechanicClientCard
                                     client={panelClient}
                                     chat={chatAvailability(appointment.status)}
                                     onMessage={() => router.push(`/chat/${appointment.id}`)}
                                 />
-                            </View>
+                            </View>}
 
                             {/* Cancelled after heading out: what the mechanic gets for the trip */}
                             {isCancelled && cancellationDispute && (
@@ -1221,17 +1344,48 @@ export default function AppointmentDetailScreen() {
                                 <View className="flex-row items-center self-start" style={{ gap: 6, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 100, backgroundColor: 'rgba(30,86,227,0.10)' }}>
                                     <PulseDot color="#10B981" size={7} />
                                     <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: '#1E56E3' }} testID="status-value">
-                                        {awaitingHeadOut ? t('appointments.detail.readyBadge') : t('appointments.detail.onTheWayBadge')}
+                                        {detailsClosed ? t('scheduledProvider.reveal.statusTitle').toUpperCase() : awaitingHeadOut ? t('appointments.detail.readyBadge') : t('appointments.detail.onTheWayBadge')}
                                     </Text>
                                 </View>
                                 <Text className="font-outfit-bold" style={{ fontSize: 26, lineHeight: 31, letterSpacing: -0.7, color: '#0B2A8E', marginTop: 12 }}>
-                                    {awaitingHeadOut ? t('appointments.detail.acceptedTitle') : t('appointments.detail.onTheWayTitle')}
+                                    {detailsClosed ? t('appointments.detail.acceptedTitle') : awaitingHeadOut ? t('appointments.detail.acceptedTitle') : t('appointments.detail.onTheWayTitle')}
                                 </Text>
                                 <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: '#6B7490', marginTop: 6 }} testID="status-description">
-                                    {awaitingHeadOut
+                                    {detailsClosed
+                                        ? t('scheduledProvider.reveal.statusShort')
+                                        : awaitingHeadOut
                                         ? t('appointments.detail.headOutPrompt')
                                         : `${t('appointments.detail.leftAtShort', { time: departedAt ? formatEtaTime(departedAt) : '--' })} · ${t('appointments.detail.clientNotified')}`}
                                 </Text>
+                                {detailsClosed && revealLeft ? (
+                                    <View style={{ marginTop: 14, borderRadius: 16, backgroundColor: '#FFFFFF', overflow: 'hidden' }} testID="status-reveal">
+                                        {startsAt ? (
+                                            <View className="flex-row items-center" style={{ gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#EEF2FA' }}>
+                                                <CalendarClock size={22} color="#1E56E3" />
+                                                <View className="flex-1">
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 0.8, color: '#6B7490' }}>{t('scheduledProvider.reveal.stepJob').toUpperCase()}</Text>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, color: '#0B1530' }}>{formatZonedDateTime(startsAt, i18n.language)}</Text>
+                                                </View>
+                                            </View>
+                                        ) : null}
+                                        {revealArea ? (
+                                            <View className="flex-row items-center" style={{ gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#EEF2FA' }}>
+                                                <MapPin size={22} color="#1E56E3" />
+                                                <View className="flex-1">
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 0.8, color: '#6B7490' }}>{t('appointments.list.card.rows.location').toUpperCase()}</Text>
+                                                    <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, color: '#0B1530' }}>{revealArea}</Text>
+                                                </View>
+                                            </View>
+                                        ) : null}
+                                        <View className="flex-row items-center" style={{ gap: 12, paddingVertical: 12, paddingHorizontal: 14 }}>
+                                            <Lock size={22} color="#1E56E3" />
+                                            <View className="flex-1">
+                                                <Text className="font-outfit-bold" style={{ fontSize: 13, letterSpacing: 0.8, color: '#6B7490' }}>{t('scheduledProvider.reveal.rowLabel').toUpperCase()}</Text>
+                                                <Text className="font-outfit-bold" style={{ fontSize: 17, lineHeight: 22, color: '#0B1530' }}>{t('scheduledProvider.reveal.opensIn', { left: revealLeft })}</Text>
+                                            </View>
+                                        </View>
+                                    </View>
+                                ) : null}
                             </LinearGradient>
                             )}
 
@@ -1254,14 +1408,7 @@ export default function AppointmentDetailScreen() {
                                 </View>
                             ) : null}
 
-                            {/* Closed: the final report, then the review */}
-                            {!isVideoCall && appointment.status === 'completed' ? (
-                                <View className="mx-4 mt-3.5">
-                                    <ServiceReportCard appointment={appointment} role="mechanic" />
-                                </View>
-                            ) : null}
-
-                            {/* Completed and the customer not rated yet: the review is right under the card */}
+                            {/* Completed and the customer not rated yet: the review is right at the top */}
                             {!isVideoCall && appointment.status === 'completed' && !isReviewSubmitted && (onSiteVisit ? onSiteVisit.clientRating == null : true) ? (
                                 <View className="mx-4 mt-3.5">
                                     <ClientReviewCard
@@ -1329,7 +1476,6 @@ export default function AppointmentDetailScreen() {
                             {isVideoCall ? (
                                 <View className="mx-4 mt-3.5" style={{ gap: 10 }}>
                                     {/* When, in both roles: the owner has it in the same place, over the status. */}
-                                    {videoCallLive ? mechanicWhenCard : null}
                                     {videoCallLive ? (
                                         <>
                                             {/* Extra time the owner asked for: answered here too, not only inside the call. */}
@@ -1345,7 +1491,7 @@ export default function AppointmentDetailScreen() {
                                                 <>
                                                     {/* Joining waits for the customer: until they open the room the button is grey and the card says so;
                                                         once they are in, it turns green and "Join" opens the conditions to accept before connecting. */}
-                                                    {customerInRoom ? <CustomerInRoomCard /> : <WaitingForCustomerCard />}
+                                                    {customerInRoom ? <CustomerInRoomCard when={videoWhen} /> : <WaitingForCustomerCard when={videoWhen} />}
                                                     <JoinVideoCallButton onPress={openVideoLobby} disabled={!customerInRoom} />
                                                 </>
                                             ) : (
@@ -1364,8 +1510,8 @@ export default function AppointmentDetailScreen() {
                                         </>
                                     ) : videoState ? (
                                         <>
-                                            <MechanicVideoCallStatusCard state={videoState} />
-                                            {mechanicWhenCard}
+                                            <MechanicVideoCallStatusCard state={videoState} when={videoWhen} />
+                                            {videoStatusCardHasWhen ? null : mechanicWhenCard}
                                             {/* Closed: the rating of the customer is right here, open, ready to send. */}
                                             {videoStatus === 'completed' ? (
                                                 <View className="mt-3.5">
@@ -1389,7 +1535,7 @@ export default function AppointmentDetailScreen() {
                             ) : null}
 
                             {/* On-site check-in — the critical next step once the mechanic arrives */}
-                            {!isVideoCall && appointment.status !== 'completed' && !isCancelled && !awaitingHeadOut && !onSiteClosePending ? (
+                            {!isVideoCall && appointment.status !== 'completed' && !isCancelled && !awaitingHeadOut && !onSiteClosePending && !detailsClosed ? (
                                 <View className="mt-3.5">
                                     <MechanicArrivalCard
                                         inProgress={appointment.status === 'in_progress'}
@@ -1444,8 +1590,9 @@ export default function AppointmentDetailScreen() {
                                     <RequestIdRow
                                         id={appointment.id}
                                         refCode={appointment.refCode}
-                                        cancelAppointmentId={canCancelBeforeStart(appointment.status) ? appointment.id : undefined}
+                                        cancelAppointmentId={canCancel(cancelSubject) ? appointment.id : undefined}
                                         scheduled={appointment.type === 'scheduled'}
+                                        working={cancelGoesToDispute(cancelSubject)}
                                     />
                                 </View>
                             )}
@@ -1498,7 +1645,7 @@ export default function AppointmentDetailScreen() {
             <CancellationModal
                 visible={showCancelModal}
                 departedAt={departedAt}
-                freeCancelUntil={appointment?.freeCancelUntil}
+                freeCancelUntil={appointment?.freeCancelUntil ?? cancelConsequence?.freeUntil}
                 onClose={() => setShowCancelModal(false)}
                 onConfirm={() => {
                     setShowCancelModal(false);
@@ -1521,97 +1668,6 @@ export default function AppointmentDetailScreen() {
                 />
             ) : null}
         </View>
+        </TowProvider>
     );
 }
-
-// --- Sub-components (Mechanic View) ---
-
-// KEEPING THESE HELPER FUNCTIONS DEFINED BUT UNUSED FOR NOW TO AVOID IMPORT ERRORS IF I UNCOMMENT
-
-function InfoTab({ appointment, onScanComplete }: { appointment: any, onScanComplete: () => void }) {
-    const { t } = useTranslation();
-    return (
-        <View className="gap-5" testID="info-tab-content">
-            {/* Title & Type */}
-            <View>
-                <Text className="text-gray-500 font-outfit-medium text-[13px] mb-1">Issue Type</Text>
-                <Text className="text-blue-900 font-outfit-bold text-xl">{appointment.title}</Text>
-            </View>
-
-            {/* Photos */}
-            {parseAttachments(appointment.photos).length > 0 && (
-                <View>
-                    <Text className="text-gray-500 font-outfit-medium text-[13px] mb-2">Photos</Text>
-                    <AttachmentStrip photos={appointment.photos} size={128} />
-                </View>
-            )}
-
-            {/* Car Details */}
-            <View className="flex-row items-start gap-3 bg-gray-50 p-3 rounded-lg border border-gray-100">
-                <View className="bg-blue-100 p-2 rounded-lg">
-                    <Ionicons name="car-sport" size={24} color="#0047AB" />
-                </View>
-                <View>
-                    <Text className="text-gray-500 text-[13px] font-outfit-medium">Vehicle</Text>
-                    <Text className="text-blue-900 font-outfit-bold text-base">{appointment.car}</Text>
-                </View>
-            </View>
-
-            {/* Description */}
-            <View>
-                <Text className="text-gray-500 font-outfit-medium text-[13px] mb-1">Description</Text>
-                <Text className="text-gray-700 font-outfit-regular leading-5">
-                    {appointment.notes || 'No description provided.'}
-                </Text>
-            </View>
-
-            {/* Location (Simplified) */}
-            <View>
-                <Text className="text-gray-500 font-outfit-medium text-[13px] mb-1">Location</Text>
-                <View className="flex-row items-center gap-2">
-                    <Ionicons name="location" size={16} color="#0047AB" />
-                    <Text className="text-blue-900 font-outfit-medium">{localizedAddress(appointment.address, t)}</Text>
-                </View>
-            </View>
-
-            {/* Scan Button Action */}
-            <View className="mt-4">
-                <TouchableOpacity
-                    onPress={onScanComplete}
-                    className="bg-blue-600 w-full py-4 rounded-[14px] flex-row items-center justify-center gap-2 shadow-sm"
-                >
-                    <Ionicons name="qr-code-outline" size={24} color="white" />
-                    <Text className="text-white font-outfit-bold text-lg">Scan to Start</Text>
-                </TouchableOpacity>
-            </View>
-        </View>
-    );
-}
-
-function ClientTab({
-    appointment,
-    rating,
-    setRating,
-    selectedOptions,
-    setSelectedOptions,
-    reviewText,
-    setReviewText,
-    isSubmitted,
-    setIsSubmitted
-}: any) {
-    return (
-        <View><Text>Client Tab Placeholder</Text></View>
-    );
-}
-
-function StatusTab({
-    // props
-}: any) {
-    return <View><Text>Status Tab Placeholder</Text></View>
-}
-
-function BudgetTab({ appointment, onAskPayment }: { appointment: any, onAskPayment: () => void }) {
-    return <View><Text>Budget Tab Placeholder</Text></View>
-}
-
-// ... other modals ...

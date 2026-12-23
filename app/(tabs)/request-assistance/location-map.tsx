@@ -2,7 +2,7 @@ import { HeaderBell } from '@/components/HeaderBell';
 import { FONT } from '@/lib/ui/fonts';
 import { Footer } from '@/components/scheduled/ui';
 import { ROUNDED_HEADER } from '@/lib/ui/header';
-import { RequestSteps, stepEyebrow } from '@/components/ui/RequestSteps';
+import { stepEyebrow } from '@/components/ui/RequestSteps';
 import { AddressAutocomplete } from '@/components/ui/AddressAutocomplete';
 import { Button } from '@/components/ui/Button';
 import MapView, { Marker, Region } from '@/components/ui/Map';
@@ -18,6 +18,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Keyboard, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { appAlert } from '@/lib/ui/appAlert';
+import { asAppRole } from '@/lib/roles/activeRole';
 
 /** Whole-country view used when there is no position to centre on. */
 const FALLBACK_REGION: Region = { latitude: 39.8, longitude: -98.6, latitudeDelta: 30, longitudeDelta: 30 };
@@ -33,7 +34,7 @@ export default function LocationMapScreen() {
 
     // Helper to find address by type from the addresses array. Only the active
     // role's addresses and the shared ones count.
-    const roleAddresses = addressesForRole(user?.addresses, user?.role);
+    const roleAddresses = addressesForRole(user?.addresses, asAppRole(user?.role));
     const homeAddress = roleAddresses.find(a => a.type === 'home') ?? roleAddresses[0];
     const workAddress = roleAddresses.find(a => a.type === 'work') ?? roleAddresses.find(a => a !== homeAddress);
 
@@ -259,9 +260,9 @@ export default function LocationMapScreen() {
     return (
         <View className="flex-1 bg-white">
             {/* Custom Header */}
-            <View className="px-6 pt-20 pb-2 flex-row items-center justify-between z-10" style={[ROUNDED_HEADER, { paddingTop: 63 }]}>
+            <View className="px-[20px] pt-20 pb-2 flex-row items-center justify-between z-10" style={[ROUNDED_HEADER, { paddingTop: 63 }]}>
                 <TouchableOpacity onPress={() => router.back()}>
-                    <View className="rounded-full justify-center items-center" style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}>
+                    <View className="rounded-full justify-center items-center" style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}>
                         <ChevronLeft size={16} color="#0047AB" />
                     </View>
                 </TouchableOpacity>
@@ -271,8 +272,7 @@ export default function LocationMapScreen() {
                 <HeaderBell />
             </View>
             <ScrollView className="flex-1" keyboardShouldPersistTaps="handled">
-                <View className="px-6 pt-4">
-                        <RequestSteps type={params.type} step="location" flush />
+                <View className="px-[20px] pt-8">
                     <View className="flex-row items-center justify-between" style={{ marginBottom: 16 }}>
                         <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
                             <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
@@ -339,7 +339,7 @@ export default function LocationMapScreen() {
                     </View>
                 )}
 
-                <View className="px-6 pb-6">
+                <View className="px-[20px] pb-6">
                     {/* The chosen place is one selector: tapping it opens the saved addresses from below (no Home / Work cards taking room here). */}
                     <TouchableOpacity
                         onPress={() => { Keyboard.dismiss(); setPickerOpen(true); }}
@@ -354,12 +354,15 @@ export default function LocationMapScreen() {
                             <MapPin size={22} color="#0047AB" />
                         </View>
                         <View className="flex-1">
-                            <Text className="text-blue-900 font-outfit-bold mb-0.5">{t('requestAssistance.locationMap.selectedLocationLabel')}</Text>
+                            {/* "Change" shares the label's line, so the address below keeps the full width. */}
+                            <View className="flex-row items-center justify-between mb-0.5">
+                                <Text className="text-blue-900 font-outfit-bold">{t('requestAssistance.locationMap.selectedLocationLabel')}</Text>
+                                <View className="flex-row items-center" style={{ gap: 2 }}>
+                                    <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#1E56E3' }}>{t('requestAssistance.locationMap.change')}</Text>
+                                    <ChevronDown size={18} color="#1E56E3" />
+                                </View>
+                            </View>
                             <Text className="text-gray-900 font-outfit-semibold text-base" numberOfLines={2}>{locationName}</Text>
-                        </View>
-                        <View className="flex-row items-center" style={{ gap: 2 }}>
-                            <Text className="font-outfit-bold" style={{ fontSize: 15, color: '#1E56E3' }}>{t('requestAssistance.locationMap.change')}</Text>
-                            <ChevronDown size={18} color="#1E56E3" />
                         </View>
                     </TouchableOpacity>
                 </View>

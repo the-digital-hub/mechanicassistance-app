@@ -51,3 +51,5 @@ modules/*/android/build/
 modules/*/android/.cxx/
 modules/*/android/.gradle/
 
+scripts/store-screenshots/raw/
+scripts/store-screenshots/out/

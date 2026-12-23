@@ -664,8 +664,8 @@ export function AvailabilityForm({
         {/* Save */}
         {error && (
           <View className="flex-row items-center gap-2 mb-3">
-            <Ionicons name="alert-circle" size={16} color="#EF4444" />
-            <Text className="text-[#EF4444] font-outfit-medium text-base flex-1">
+            <Ionicons name="alert-circle" size={16} color="#CF6B6B" />
+            <Text className="text-[#CF6B6B] font-outfit-medium text-base flex-1">
               {error}
             </Text>
           </View>

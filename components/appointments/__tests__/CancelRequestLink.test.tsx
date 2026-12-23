@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/react-native';
 
-import { CancelRequestLink, canCancelBeforeStart } from '../CancelRequestLink';
+import { CancelRequestLink, canCancelRequest } from '../CancelRequestLink';
 
 const mockPush = jest.fn();
 
@@ -8,15 +8,18 @@ jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 jest.mock('lucide-react-native', () => ({ X: () => null }));
 
-describe('canCancelBeforeStart', () => {
-    it('allows only jobs that have not started', () => {
-        expect(canCancelBeforeStart('accepted')).toBe(true);
-        expect(canCancelBeforeStart('scheduled')).toBe(true);
-        expect(canCancelBeforeStart('pending')).toBe(true);
-        expect(canCancelBeforeStart('started')).toBe(false);
-        expect(canCancelBeforeStart('completed')).toBe(false);
-        expect(canCancelBeforeStart('cancelled')).toBe(false);
-        expect(canCancelBeforeStart(undefined)).toBe(false);
+describe('canCancelRequest', () => {
+    it('allows every step up to the close-out, including while the provider is working', () => {
+        expect(canCancelRequest('accepted')).toBe(true);
+        expect(canCancelRequest('scheduled')).toBe(true);
+        expect(canCancelRequest('pending')).toBe(true);
+        expect(canCancelRequest('started')).toBe(true);
+        expect(canCancelRequest('in_progress')).toBe(true);
+        expect(canCancelRequest('awaiting_confirmation')).toBe(false);
+        expect(canCancelRequest('disputed')).toBe(false);
+        expect(canCancelRequest('completed')).toBe(false);
+        expect(canCancelRequest('cancelled')).toBe(false);
+        expect(canCancelRequest(undefined)).toBe(false);
     });
 });
 

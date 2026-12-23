@@ -8,6 +8,7 @@ import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withTi
 
 import { PAGE_BG, TAB_BAR_HEIGHT } from '@/lib/ui/header';
 import { setTabBarHidden, useTabBarFooter, useTabBarHidden } from '@/lib/ui/tabBarVisibility';
+import { useTranslation } from 'react-i18next';
 
 /** Screens that end in a fixed white footer (the wizard steps, the quote and check-in flows), and the ones with a white page of their own. */
 const WHITE_PATHS = /^\/(request-assistance(\/.+)?|assist\/scheduled.*|dashboard\/filter|privacy|appointments\/check-in.*|addresses.*)$/;
@@ -16,10 +17,10 @@ const WHITE_PATHS = /^\/(request-assistance(\/.+)?|assist\/scheduled.*|dashboard
  * The main tabs: here the bar floats over the content (transparent row, the page scrolls under it and shows through blurred). Every other screen
  * keeps the bar in its own row, because they end in a fixed footer that must sit above it.
  */
-const OVERLAY_PATHS = /^\/(dashboard|assist|appointments|notifications|membership|payments|payment-cards|payment-activity|personal-info|promotions|settings(\/language)?)?$/;
+const OVERLAY_PATHS = /^\/(dashboard|assist|appointments|notifications|membership|payments|payment-cards|payment-activity|vehicle-vault|personal-info|promotions|settings(\/language)?)?$/;
 
 /** How far the fade starts above the bar, so the content melts into the page instead of ending in a line. */
-const FADE_REACH = 44;
+const FADE_REACH = 14;
 
 /** Room a screen on a main tab leaves at the end of its content, so the last item can be scrolled above the floating bar. */
 export function useTabBarInset(): number {
@@ -54,6 +55,7 @@ const SHADOW = {
  * The row shrinks with it, so the screen above grows into the freed room in the same movement.
  */
 export function RoundedTabBar(props: BottomTabBarProps) {
+    const { t } = useTranslation();
     const pathname = usePathname();
     const hidden = useTabBarHidden();
     // On Android (edge-to-edge) the system buttons / gesture bar sit over the bottom of the screen: the bar grows by their height, so its icons stay above them. iOS's 88 already includes it.
@@ -90,7 +92,7 @@ export function RoundedTabBar(props: BottomTabBarProps) {
                 <LinearGradient
                     pointerEvents="none"
                     colors={['rgba(246,248,252,0)', 'rgba(246,248,252,0.55)', 'rgba(246,248,252,0.9)', 'rgba(246,248,252,1)']}
-                    locations={[0, 0.4, 0.72, 1]}
+                    locations={[0, 0.5, 0.82, 1]}
                     style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: fullHeight + FADE_REACH }}
                 />
             ) : null}
@@ -109,7 +111,7 @@ export function RoundedTabBar(props: BottomTabBarProps) {
                     onPress={() => setTabBarHidden(false)}
                     activeOpacity={0.8}
                     accessibilityRole="button"
-                    accessibilityLabel="Show navigation"
+                    accessibilityLabel={t('a11y.showNavigation')}
                     hitSlop={{ top: 22, bottom: 0, left: 60, right: 60 }}
                     style={{ height: TIP_HEIGHT, alignItems: 'center' }}
                     testID="tab-bar-tip"

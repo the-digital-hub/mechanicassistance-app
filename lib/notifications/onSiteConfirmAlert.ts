@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Alert } from 'react-native';
+import { appAlert } from '@/lib/ui/appAlert';
 import i18n from '@/lib/i18n';
 
 /**
@@ -32,11 +32,11 @@ export function showOnSiteConfirmAlert(appointmentId: string | undefined | null)
     // Already looking at it: the confirmation cards are on screen (and refresh themselves).
     if (viewingAppointmentId === appointmentId) return;
 
-    Alert.alert(
+    appAlert(
         i18n.t('notificationsPopup.onSiteConfirmTitle'),
         i18n.t('notificationsPopup.onSiteConfirmBody'),
         [
-            { text: i18n.t('notificationsPopup.onSiteConfirmLater'), style: 'cancel' },
+            { text: i18n.t('notificationsPopup.onSiteConfirmLater'), style: 'secondary' },
             {
                 text: i18n.t('notificationsPopup.onSiteConfirmReview'),
                 onPress: () => {

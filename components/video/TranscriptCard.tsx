@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { CloseCircleButton } from '@/components/ui/CloseCircleButton';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, Modal, Pressable, Text, TouchableOpacity, View } from 'react-native';
@@ -91,8 +92,9 @@ export function TranscriptCard({ appointmentId, role, info, variant = 'card' }: 
     role: 'owner' | 'mechanic';
     /** What the downloaded PDF says about the call. */
     info?: { ref?: string | null; vehicle?: string | null; callDate?: string | null; durationMinutes?: number | null; selfName?: string | null };
-    /** `row`: only a small "View" button, for a data row of the list card (the sheet is the same). */
-    variant?: 'card' | 'row';
+    /** `row`: only a small "View" button, for a data row of the list card (the sheet is the same). `button`: a full-width soft button like the
+     *  "Service report (PDF)" one, for the bottom of a finished card of the list. */
+    variant?: 'card' | 'row' | 'button';
 }) {
     const { t, i18n } = useTranslation();
     const [exporting, setExporting] = React.useState(false);
@@ -180,6 +182,18 @@ export function TranscriptCard({ appointmentId, role, info, variant = 'card' }: 
                     <Text className="font-outfit-bold" style={{ fontSize: 14, color: AO.blue }}>{t(`${K}.view`)}</Text>
                     <Ionicons name="chevron-forward" size={14} color={AO.blue} />
                 </TouchableOpacity>
+            ) : variant === 'button' ? (
+                <TouchableOpacity
+                    onPress={show}
+                    activeOpacity={0.8}
+                    accessibilityRole="button"
+                    className="mt-3 flex-row items-center justify-center"
+                    style={{ gap: 8, minHeight: 56, borderRadius: 14, backgroundColor: AO.blueSoft }}
+                    testID={`transcript-button-${appointmentId}`}
+                >
+                    <Ionicons name="document-text-outline" size={18} color={AO.blue} />
+                    <Text className="font-outfit-bold" style={{ fontSize: 16, color: AO.blue }}>{t(`${K}.title`)}</Text>
+                </TouchableOpacity>
             ) : (
             <TouchableOpacity
                 onPress={show}
@@ -211,9 +225,7 @@ export function TranscriptCard({ appointmentId, role, info, variant = 'card' }: 
                         style={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 14, backgroundColor: '#FFFFFF', borderTopLeftRadius: 28, borderTopRightRadius: 28, zIndex: 2 }}
                     >
                         <Text className="font-outfit-bold" style={{ flex: 1, fontSize: 18, color: AO.text }}>{t(`${K}.title`)}</Text>
-                        <TouchableOpacity onPress={() => setOpen(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${K}.close`)}>
-                            <Ionicons name="close" size={24} color={AO.muted} />
-                        </TouchableOpacity>
+                        <CloseCircleButton onPress={() => setOpen(false)} accessibilityLabel={t(`${K}.close`)} />
                     </View>
                     {loading ? (
                         <ActivityIndicator color={AO.blue} style={{ marginTop: 40 }} />
@@ -234,7 +246,7 @@ export function TranscriptCard({ appointmentId, role, info, variant = 'card' }: 
                             }
                             renderItem={({ item }) => (
                                 <View style={{ alignSelf: item.speaker === 'me' ? 'flex-end' : 'flex-start', maxWidth: '85%' }}>
-                                    <Text className="font-outfit-semibold" style={{ fontSize: 12, color: AO.mutedLight, marginBottom: 2, textAlign: item.speaker === 'me' ? 'right' : 'left' }}>
+                                    <Text className="font-outfit-semibold" style={{ fontSize: 13, color: AO.mutedLight, marginBottom: 2, textAlign: item.speaker === 'me' ? 'right' : 'left' }}>
                                         {item.speaker === 'me' ? t(`${K}.you`) : item.name || t(`${K}.other`)}{item.at ? ` · ${clock(item.at)}` : ''}
                                     </Text>
                                     <View style={{ paddingHorizontal: 14, paddingVertical: 9, borderRadius: 16, backgroundColor: item.speaker === 'me' ? AO.blue : AO.page }}>

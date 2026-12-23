@@ -16,7 +16,7 @@ import { OwnerSheet } from '@/components/dashboard/OwnerHomeBlocks';
 import { PendingRatings } from '@/components/dashboard/PendingRatings';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { SHEET } from '@/lib/ui/sheet';
-import { Body, Card, InfoRow, NoteInput, OnSiteDialog, OS, cardShadow } from './ui';
+import { Body, Card, InfoRow, NoteInput, OnSiteDialog, OS, cardShadow, useServiceTranslation } from './ui';
 import { appAlert } from '@/lib/ui/appAlert';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import { TYPE } from '@/lib/ui/type';
@@ -50,7 +50,7 @@ function useFormatters() {
 const PENDING_STAGES: ReadonlySet<OnSiteConfirmationStage> = new Set(['awaiting', 'disputed', 'released']);
 
 function Hero({ redirected, stage, deadline, requestCode }: { redirected: boolean; stage: OnSiteConfirmationStage | null; /** While waiting for the owner: when the service confirms by itself. */ deadline?: string | null; /** The assistance this result is about (`AS-4H8TX2`). */ requestCode?: string | null }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useServiceTranslation();
     const k = 'appointments.closeout';
     // Waiting for the owner / in review / released: not a "charge requested" hero.
     const pending = !redirected && stage !== null && PENDING_STAGES.has(stage);
@@ -106,7 +106,7 @@ function Hero({ redirected, stage, deadline, requestCode }: { redirected: boolea
  * payout and the assistance code, instead of a centred hero and a separate payout card.
  */
 function AwaitingCard({ visit, requestCode }: { visit: OnSiteVisit; requestCode?: string | null }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useServiceTranslation();
     const k = 'appointments.closeout';
     const deadline = visit.confirmDeadline;
     const live = !!deadline && Date.parse(deadline) > Date.now();
@@ -154,7 +154,7 @@ function AwaitingCard({ visit, requestCode }: { visit: OnSiteVisit; requestCode?
 
 // ─────────── Payout ───────────
 function Payout({ visit }: { visit: OnSiteVisit }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.closeout';
     const fmt = useFormatters();
     const settled = visit.payoutStatus === 'settled';
@@ -190,7 +190,7 @@ function Payout({ visit }: { visit: OnSiteVisit }) {
 
 // ─────────── The mechanic rates the owner ───────────
 function RateOwner({ visit, onVisit }: { visit: OnSiteVisit; onVisit: (v: OnSiteVisit) => void }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.closeout';
     const [rating, setRating] = React.useState(0);
     const [comment, setComment] = React.useState('');
@@ -267,7 +267,7 @@ function RateOwner({ visit, onVisit }: { visit: OnSiteVisit; onVisit: (v: OnSite
                 <View style={{ ...SHEET, maxHeight: sheetMax, paddingTop: 16 }} testID="closeout-rate-sheet">
                     <View className="flex-row items-center justify-between px-5 pb-2">
                         <Text className="font-outfit-bold" style={{ fontSize: 22, letterSpacing: -0.4, color: OS.text }}>{t(`${k}.rateTitle`)}</Text>
-                        <TouchableOpacity onPress={() => setSheet(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
+                        <TouchableOpacity onPress={() => setSheet(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
                             <Ionicons name="close" size={16} color="#4B5563" />
                         </TouchableOpacity>
                     </View>
@@ -306,24 +306,26 @@ function RateOwner({ visit, onVisit }: { visit: OnSiteVisit; onVisit: (v: OnSite
 }
 
 // ─────────── Screen ───────────
-export function ScreenCloseout({ visit, onVisit, onBackToDashboard, requestCode }: {
+export function ScreenCloseout({ visit, onVisit, onBackToDashboard, requestCode, noObd = false }: {
     visit: OnSiteVisit;
+    /** A tow has no scanner report to upload: no reminder, no alert. */
+    noObd?: boolean;
     /** The assistance's short code, shown with the result so it is clear what it refers to. */
     requestCode?: string | null;
     onVisit: (v: OnSiteVisit) => void;
     onBackToDashboard: () => void;
 }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.closeout';
     // The OBD report can still be uploaded after the close-out (the reminder push leads here).
     const [obdPending] = React.useState(
-        () => visit.obdStatus === 'none' || visit.obdStatus === 'failed' || visit.obdStatus === 'processing',
+        () => !noObd && (visit.obdStatus === 'none' || visit.obdStatus === 'failed' || visit.obdStatus === 'processing'),
     );
     // Not a form in the page: an alert asks for it once, the upload opens from below, and "later" goes to the dashboard.
     const [obdAlert, setObdAlert] = React.useState(obdPending);
     const [obdSheet, setObdSheet] = React.useState(false);
     const stage = onSiteConfirmationStage(visit);
-    const stillNoReport = visit.obdStatus === 'none' || visit.obdStatus === 'failed';
+    const stillNoReport = !noObd && (visit.obdStatus === 'none' || visit.obdStatus === 'failed');
 
     return (
         <>
@@ -393,7 +395,7 @@ export function ScreenCloseout({ visit, onVisit, onBackToDashboard, requestCode 
                 <View style={{ ...SHEET, maxHeight: '88%', paddingTop: 16 }} testID="obd-sheet">
                     <View className="flex-row items-center justify-between px-5 pb-2">
                         <Text className="font-outfit-bold" style={{ fontSize: 22, letterSpacing: -0.4, color: OS.text }}>{t(`${k}.obdTitle`)}</Text>
-                        <TouchableOpacity onPress={() => setObdSheet(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
+                        <TouchableOpacity onPress={() => setObdSheet(false)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
                             <Ionicons name="close" size={16} color="#4B5563" />
                         </TouchableOpacity>
                     </View>

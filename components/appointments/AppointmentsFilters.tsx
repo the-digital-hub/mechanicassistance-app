@@ -10,6 +10,7 @@ import {
     activeFilterCount,
     DEFAULT_FILTERS,
     isFiltering,
+    KIND_FILTERS,
     parseDay,
     type AppointmentFilters,
     type DatePreset,
@@ -53,6 +54,7 @@ export function AppointmentsFilterBar({ filters, onChange, scope, resultCount }:
     const filtering = isFiltering(filters, scope);
 
     const chips: { key: string; label: string; clear: () => void }[] = [
+        ...(filters.kind !== 'all' ? [{ key: 'kind', label: t(`appointments.filters.kind.${filters.kind}`), clear: () => onChange({ ...filters, kind: 'all' }) }] : []),
         ...(scope === 'past' && filters.status !== 'all' ? [{ key: 'status', label: t(`appointments.filters.status.${filters.status}`), clear: () => onChange({ ...filters, status: 'all' }) }] : []),
         ...(filters.preset !== 'any' && (filters.preset !== 'custom' || filters.from || filters.to) ? [{ key: 'date', label: dateLabel(filters), clear: () => onChange({ ...filters, preset: 'any', from: null, to: null }) }] : []),
         ...(filters.reversed ? [{ key: 'order', label: t(`appointments.filters.order.${scope}.reversed`), clear: () => onChange({ ...filters, reversed: false }) }] : []),
@@ -92,7 +94,7 @@ export function AppointmentsFilterBar({ filters, onChange, scope, resultCount }:
                 >
                     <SlidersHorizontal size={20} color={count > 0 ? '#FFFFFF' : C.blue} />
                     {count > 0 ? (
-                        <View className="items-center justify-center" style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#E53E3E', borderWidth: 2, borderColor: C.page }}>
+                        <View className="items-center justify-center" style={{ position: 'absolute', top: -6, right: -6, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: '#CF6B6B', borderWidth: 2, borderColor: C.page }}>
                             <Text className="font-outfit-bold" style={{ fontSize: 12, lineHeight: 15, color: '#FFFFFF' }}>{count}</Text>
                         </View>
                     ) : null}
@@ -144,7 +146,7 @@ function Pill({ label, on, onPress, testID }: { label: string; on: boolean; onPr
     );
 }
 
-/** The filters in a sheet from below: status (past), date (a preset or a range on a calendar) and order. Applied together. */
+/** The filters in a sheet from below: the kind of assistance, status (past), date (a preset or a range on a calendar) and order. Applied together. */
 function FilterSheet({ visible, onClose, filters, scope, onApply }: {
     visible: boolean;
     onClose: () => void;
@@ -166,11 +168,19 @@ function FilterSheet({ visible, onClose, filters, scope, onApply }: {
             <View style={{ ...SHEET, paddingTop: 16 }} testID="appointments-filter-sheet">
                 <View className="flex-row items-center justify-between" style={{ paddingHorizontal: 20 }}>
                     <Text className="font-outfit-bold" style={{ fontSize: 22, letterSpacing: -0.4, color: C.text }}>{t('appointments.filters.sheetTitle')}</Text>
-                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close" className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
+                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.close')} className="items-center justify-center" style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: '#EEF1F6' }}>
                         <X size={16} color="#4B5563" />
                     </TouchableOpacity>
                 </View>
                 <ScrollView style={{ flexGrow: 0, maxHeight: height * 0.62 }} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 8 }} showsVerticalScrollIndicator={false}>
+                    <Section title={t('appointments.filters.kindTitle')}>
+                        <View className="flex-row flex-wrap" style={{ gap: 8 }}>
+                            {KIND_FILTERS.map((k) => (
+                                <Pill key={k} label={t(`appointments.filters.kind.${k}`)} on={draft.kind === k} onPress={() => setDraft({ ...draft, kind: k })} testID={`kind-${k}`} />
+                            ))}
+                        </View>
+                    </Section>
+
                     {scope === 'past' ? (
                         <Section title={t('appointments.filters.statusTitle')}>
                             <View className="flex-row flex-wrap" style={{ gap: 8 }}>

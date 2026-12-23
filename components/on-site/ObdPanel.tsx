@@ -8,6 +8,7 @@ import { TYPE } from '@/lib/ui/type';
 import { Card, CardTitle, OS, Tip } from './ui';
 import { VinMismatchModal } from './VinMismatchModal';
 import { appAlert } from '@/lib/ui/appAlert';
+import { isObdSkipped, setObdSkipped } from '@/lib/obd/skipped';
 
 // The OBD scanner report of a visit: upload the file (its trouble codes are
 // read in the background by the document service), see the codes with what
@@ -18,7 +19,7 @@ const OBD_CODE = /^[PBCU][0-3][0-9A-F]{3}$/;
 const VIN = /^[A-HJ-NPR-Z0-9]{17}$/;
 
 const SEVERITY_STYLE: Record<string, { color: string; bg: string }> = {
-    High: { color: '#B4231E', bg: '#FDECEC' },
+    High: { color: '#B4231E', bg: '#FBEDED' },
     Medium: { color: OS.orangeText, bg: OS.orangeSoft },
     Low: { color: OS.muted, bg: OS.page },
 };
@@ -31,9 +32,15 @@ interface ObdPanelProps {
     allowUpload?: boolean;
     /** Smaller type and fields in the manual entry (the sheet over the dashboard); the on-site flow keeps its own size. */
     dense?: boolean;
+    /**
+     * The sheet over the dashboard (closed services still missing their report): no typing codes or the VIN by hand there. In its place the
+     * technician can say they will not upload it (they do not have it), which takes the service out of the reminder; `onSkipChange` says when.
+     */
+    replaceManualWithSkip?: boolean;
+    onSkipChange?: (skipped: boolean) => void;
 }
 
-export function ObdPanel({ appointmentId, visit, onVisit, allowUpload = true, dense = false }: ObdPanelProps) {
+export function ObdPanel({ appointmentId, visit, onVisit, allowUpload = true, dense = false, replaceManualWithSkip = false, onSkipChange }: ObdPanelProps) {
     const { t, i18n } = useTranslation();
     const k = 'appointments.onSite.obd';
     const lang: 'en' | 'es' = i18n.language?.startsWith('en') ? 'en' : 'es';
@@ -50,6 +57,24 @@ export function ObdPanel({ appointmentId, visit, onVisit, allowUpload = true, de
     const [saving, setSaving] = React.useState(false);
     const [vin, setVin] = React.useState(visit?.obdVin ?? '');
     const [vinError, setVinError] = React.useState<string | null>(null);
+
+    // "I will not upload it": kept on this phone (lib/obd/skipped.ts), asked with a confirmation and undoable.
+    const [skipped, setSkipped] = React.useState(false);
+    React.useEffect(() => {
+        let alive = true;
+        void isObdSkipped(appointmentId).then((v) => { if (alive) setSkipped(v); });
+        return () => { alive = false; };
+    }, [appointmentId]);
+    const changeSkip = (value: boolean) => {
+        setSkipped(value);
+        void setObdSkipped(appointmentId, value);
+        onSkipChange?.(value);
+    };
+    const askSkip = () =>
+        appAlert(t(`${k}.skipTitle`), t(`${k}.skipMessage`), [
+            { text: t(`${k}.skipConfirm`), style: 'secondary', onPress: () => changeSkip(true) },
+            { text: t(`${k}.skipKeep`), style: 'cancel' },
+        ], { tone: 'info', icon: 'document-outline' });
 
     const status = visit?.obdStatus ?? 'none';
     const codes: ObdCode[] = visit?.obdCodes ?? [];
@@ -192,7 +217,21 @@ export function ObdPanel({ appointmentId, visit, onVisit, allowUpload = true, de
                 </Card>
             ) : null}
             {/* A report is in (being read or read): the codes and the VIN come from it, so typing them by hand is no longer offered. If it failed, the way out stays. */}
-            {reportIn ? null : <Card>
+            {replaceManualWithSkip && !reportIn ? (
+                skipped ? (
+                    <Card>
+                        <Text className="font-outfit-regular px-4 pt-3.5" style={{ ...TYPE.helper, color: OS.muted }}>{t(`${k}.skippedNote`)}</Text>
+                        <TouchableOpacity onPress={() => changeSkip(false)} className="px-4 pt-2 pb-3.5 self-start" accessibilityRole="button" testID="obd-unskip">
+                            <Text className="font-outfit-bold" style={{ fontSize: 14, color: OS.blue }}>{t(`${k}.skipUndo`)}</Text>
+                        </TouchableOpacity>
+                    </Card>
+                ) : (
+                    <TouchableOpacity onPress={askSkip} className="items-center py-3.5" hitSlop={8} accessibilityRole="button" testID="obd-skip">
+                        <Text className="font-outfit-medium" style={{ fontSize: 14, color: OS.muted }}>{t(`${k}.skipLink`)}</Text>
+                    </TouchableOpacity>
+                )
+            ) : null}
+            {reportIn || replaceManualWithSkip ? null : <Card>
                 <TouchableOpacity
                     onPress={() => { LayoutAnimation.configureNext(LayoutAnimation.create(220, 'easeInEaseOut', 'opacity')); setManualOpen((v) => !v); }}
                     activeOpacity={0.7}

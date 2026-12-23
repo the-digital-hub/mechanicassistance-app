@@ -24,7 +24,6 @@ import {
     SlidersHorizontal,
     Store,
     Thermometer,
-    Upload,
     User,
     Video,
     Wrench,
@@ -42,6 +41,7 @@ import { addressDisplayName } from '@/lib/address';
 import { CalendarPanel, DateField, SelectField, type SelectOption } from '@/components/scheduled/DateTime';
 import { RadiusSlider } from '@/components/scheduled/RadiusSlider';
 import type { PendingAttachment } from '@/lib/media/attachments';
+import { BUTTON_RADIUS } from '@/lib/ui/floatingFooter';
 import {
     bookableDates,
     dateFromKey,
@@ -49,6 +49,9 @@ import {
     earliestMinutes,
     formatMinutes,
     isSameDay,
+    isShopOnly,
+    vehicleText,
+    windowText,
     MAX_EVIDENCE,
     MAX_SERVICES,
     timeSlots,
@@ -59,6 +62,7 @@ import {
 import { categoryIcon } from '@/lib/ui/categoryIcon';
 import { PickCard, PickChildren, PickGroup, PickItem, PickList, PickReveal, PickedChips, SearchField } from './picker';
 import { AddVehicleButton, SeeAllVehiclesBadge, CARD_STYLE, Checkbox, ChoiceCard, Chip, FieldLabel, Note, SC, StepHead, TextField, VehicleIdsRow } from './ui';
+import { ChangeBadge } from '@/components/ui/ChangeBadge';
 import { VehicleTitle } from '@/components/ui/VehicleTitle';
 
 const SLOT_MIN = 6 * 60;
@@ -100,18 +104,22 @@ export function VehicleStep({
     loading,
     onPick,
     onAddVehicle,
+    head,
 }: {
-    draft: ScheduledDraft;
-    patch: Patch;
+    /** Only what this step reads and writes: the towing request shares it. */
+    draft: { vehicleId: string | null; mileage: string };
+    patch: (p: { vehicleId?: string | null; vehicleName?: string; mileage?: string }) => void;
     vehicles: Vehicle[];
     loading: boolean;
     onPick: (v: Vehicle) => void;
     onAddVehicle: () => void;
+    /** Another request flow's own heading. */
+    head?: { eyebrow: string; title: string; sub: string };
 }) {
     const { t } = useTranslation();
     return (
         <View style={{ gap: 20 }}>
-            <StepHead eyebrow={t('scheduled.vehicle.eyebrow')} title={t('scheduled.vehicle.title')} sub={t('scheduled.vehicle.sub')} />
+            <StepHead eyebrow={head?.eyebrow ?? t('scheduled.vehicle.eyebrow')} title={head?.title ?? t('scheduled.vehicle.title')} sub={head?.sub ?? t('scheduled.vehicle.sub')} />
             {loading ? (
                 <ActivityIndicator color={SC.blue} style={{ marginTop: 24 }} />
             ) : vehicles.length === 0 ? (
@@ -163,7 +171,7 @@ export function VehicleStep({
     );
 }
 
-// ───────────── Step 2 · Location ─────────────
+// ───────────── Step 3 · Location ─────────────
 
 export function LocationStep({
     draft,
@@ -174,6 +182,7 @@ export function LocationStep({
     onAddAddress,
     busy,
     error,
+    fit,
 }: {
     draft: ScheduledDraft;
     patch: Patch;
@@ -183,10 +192,27 @@ export function LocationStep({
     onAddAddress: () => void;
     busy: boolean;
     error: string | null;
+    /** What the picked services allow (decided in the step before). */
+    fit: { allowed: ServiceMode[]; shopOnly: string[]; homeOnly: string[] };
 }) {
     const { t } = useTranslation();
     const loc = draft.location;
     const mode = draft.mode;
+    const { allowed, shopOnly, homeOnly } = fit;
+    // Once a place is chosen the list folds into that one card (with "Change"): the long list of addresses is for choosing, not for looking at.
+    const [picking, setPicking] = useState(false);
+    const foldedAddress = loc?.source === 'saved' ? addresses.find((a) => a.id === loc.addressId) : undefined;
+    const folded = !!loc && !picking;
+    // The services decide where the work can happen: a mode they rule out is dropped, and a single option is chosen for the owner.
+    useEffect(() => {
+        if (mode && !allowed.includes(mode)) patch({ mode: allowed.length === 1 ? allowed[0] : null });
+        else if (!mode && allowed.length === 1) patch({ mode: allowed[0] });
+    }, [mode, allowed.join(','), patch]);
+    const lockNote = (id: ServiceMode): string | undefined => {
+        if (allowed.includes(id)) return undefined;
+        const names = (id === 'onsite' ? shopOnly : homeOnly).join(', ');
+        return t(id === 'onsite' ? 'scheduled.location.needsShop' : 'scheduled.location.needsHome', { services: names });
+    };
     const modes: { id: ServiceMode; icon: LucideIcon; title: string; sub: string }[] = [
         { id: 'onsite', icon: Home, title: t('scheduled.location.modeOnsite'), sub: t('scheduled.location.modeOnsiteSub') },
         { id: 'workshop', icon: Store, title: t('scheduled.location.modeShop'), sub: t('scheduled.location.modeShopSub') },
@@ -196,48 +222,66 @@ export function LocationStep({
         <View style={{ gap: 20 }}>
             <StepHead eyebrow={t('scheduled.location.eyebrow')} title={t('scheduled.location.title')} sub={t('scheduled.location.subChoose')} />
 
-            {!chosen ? (
-                <View style={{ gap: 10 }} accessibilityRole="radiogroup">
-                    {modes.map((m) => (
-                        <ChoiceCard key={m.id} on={false} onPress={() => patch({ mode: m.id })} icon={m.icon} title={m.title} sub={m.sub} />
-                    ))}
-                </View>
-            ) : (
-                <View style={{ gap: 8 }}>
-                    <View className="flex-row items-center justify-between">
-                        <FieldLabel>{t('scheduled.location.yourChoice')}</FieldLabel>
-                        <TouchableOpacity onPress={() => patch({ mode: null })} accessibilityRole="button" hitSlop={8}>
-                            <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: SC.blue }}>{t('scheduled.location.change')}</Text>
-                        </TouchableOpacity>
-                    </View>
-                    <ChoiceCard on onPress={() => undefined} icon={chosen.icon} title={chosen.title} sub={chosen.sub} />
-                </View>
-            )}
+            {/* Both options stay on screen and tappable: switching is one tap, no "Change" detour. */}
+            <View style={{ gap: 10 }} accessibilityRole="radiogroup">
+                {modes.map((m) => (
+                    <ChoiceCard
+                        key={m.id}
+                        on={mode === m.id}
+                        onPress={() => patch({ mode: m.id })}
+                        icon={m.icon}
+                        title={m.title}
+                        sub={m.sub}
+                        disabled={!allowed.includes(m.id)}
+                        detail={
+                            lockNote(m.id) ? (
+                                <Text className="font-outfit-medium" style={{ ...TYPE.helper, color: SC.amberText, marginTop: 4 }}>{lockNote(m.id)}</Text>
+                            ) : undefined
+                        }
+                    />
+                ))}
+            </View>
+            {allowed.length === 0 ? <Note tone="amber">{t('scheduled.location.noCommonMode')}</Note> : null}
 
             {chosen ? (
                 <View>
                     <FieldLabel>{mode === 'workshop' ? t('scheduled.location.searchNear') : t('scheduled.location.yourAddresses')}</FieldLabel>
                     <View style={{ gap: 10 }}>
-                        {addresses.map((a) => {
-                            const line = [a.street, a.apartment, a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-                            return (
+                        {folded && loc ? (
+                            <ChoiceCard
+                                on
+                                onPress={() => setPicking(true)}
+                                icon={loc.source === 'current' ? Crosshair : MapPin}
+                                badge={foldedAddress ? addressDisplayName(foldedAddress, t) : loc.source === 'current' ? t('scheduled.location.currentLocation') : loc.label || undefined}
+                                title={loc.line}
+                                compact
+                                action={<ChangeBadge label={t('scheduled.location.change')} />}
+                            />
+                        ) : (
+                            <>
+                                {addresses.map((a) => {
+                                    const line = [a.street, a.apartment, a.city, [a.state, a.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+                                    return (
+                                        <ChoiceCard
+                                            key={a.id}
+                                            on={loc?.source === 'saved' && loc.addressId === a.id}
+                                            onPress={() => { onPickSaved(a); setPicking(false); }}
+                                            icon={MapPin}
+                                            badge={addressDisplayName(a, t)}
+                                            title={line}
+                                            compact
+                                        />
+                                    );
+                                })}
                                 <ChoiceCard
-                                    key={a.id}
-                                    on={loc?.source === 'saved' && loc.addressId === a.id}
-                                    onPress={() => onPickSaved(a)}
-                                    icon={MapPin}
-                                    badge={addressDisplayName(a, t)}
-                                    title={line}
+                                    on={loc?.source === 'current'}
+                                    onPress={() => { onUseCurrent(); setPicking(false); }}
+                                    icon={Crosshair}
+                                    title={t('scheduled.location.currentLocation')}
+                                    sub={busy ? t('scheduled.location.locating') : loc?.source === 'current' ? loc.line : t('scheduled.location.currentLocationSub')}
                                 />
-                            );
-                        })}
-                        <ChoiceCard
-                            on={loc?.source === 'current'}
-                            onPress={onUseCurrent}
-                            icon={Crosshair}
-                            title={t('scheduled.location.currentLocation')}
-                            sub={busy ? t('scheduled.location.locating') : loc?.source === 'current' ? loc.line : t('scheduled.location.currentLocationSub')}
-                        />
+                            </>
+                        )}
                         {addresses.length === 0 ? (
                             <TouchableOpacity onPress={onAddAddress} accessibilityRole="button" className="flex-row items-center" style={{ gap: 6, paddingVertical: 4 }}>
                                 <Plus size={16} color={SC.blue} />
@@ -290,7 +334,7 @@ export function LocationStep({
     );
 }
 
-// ───────────── Step 3 · Services ─────────────
+// ───────────── Step 2 · Services ─────────────
 
 export function ServicesStep({
     draft,
@@ -348,6 +392,12 @@ export function ServicesStep({
     const toggleService = (code: string) => {
         const has = draft.services.includes(code);
         if (!has && draft.services.length >= MAX_SERVICES) return;
+        // A pick folds its category away, as on the immediate flow: the list is clean again and the pick stays above, as a badge.
+        if (!has) {
+            cancelTimers();
+            setOpen(new Set<string>());
+            setOutlineId(null);
+        }
         patch({ services: has ? draft.services.filter((c) => c !== code) : [...draft.services, code] });
     };
 
@@ -405,6 +455,7 @@ export function ServicesStep({
                                                 key={sv.code}
                                                 label={itemName(sv, languageId)}
                                                 details={itemDetails(sv, languageId)}
+                                                tag={isShopOnly(sv) ? t('scheduled.services.shopOnlyTag') : undefined}
                                                 on={draft.services.includes(sv.code)}
                                                 tone="tint"
                                                 first={si === 0}
@@ -459,7 +510,7 @@ export function AvailabilityStep({
     draft: ScheduledDraft;
     patch: Patch;
     evidence: PendingAttachment[];
-    onAddEvidence: () => void;
+    onAddEvidence: (source: 'photo' | 'video' | 'library') => void;
     onRemoveEvidence: (index: number) => void;
     now: Date;
 }) {
@@ -616,20 +667,23 @@ export function AvailabilityStep({
                         {t('scheduled.availability.evidenceTitle')} <Text className="font-outfit-semibold" style={{ color: SC.muted }}>{t('scheduled.availability.optional')}</Text>
                     </Text>
                 </View>
-                <TouchableOpacity
-                    onPress={onAddEvidence}
-                    disabled={evidence.length >= MAX_EVIDENCE}
-                    activeOpacity={0.8}
-                    accessibilityRole="button"
-                    className="flex-row items-center justify-center"
-                    style={{ gap: 10, paddingVertical: 16, paddingHorizontal: 12, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: SC.border, backgroundColor: SC.blueSofter, opacity: evidence.length >= MAX_EVIDENCE ? 0.5 : 1 }}
-                >
-                    <Upload size={20} color={SC.blue} />
-                    <View>
-                        <Text className="font-outfit-semibold text-center" style={{ ...TYPE.cardTitle, lineHeight: 20, color: SC.text }}>{t('scheduled.availability.uploadTitle')}</Text>
-                        <Text className="font-outfit-regular text-center" style={{ ...TYPE.caption, color: SC.muted }}>{t('scheduled.availability.uploadHint')}</Text>
+                {/* The same asking as the photos step of the other requests: one blue action, the other soft, the library as a link. */}
+                {evidence.length < MAX_EVIDENCE ? (
+                    <View style={{ gap: 10 }}>
+                        <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted }}>{t('scheduled.availability.evidenceHint')}</Text>
+                        <TouchableOpacity onPress={() => onAddEvidence('photo')} activeOpacity={0.85} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 10, minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: SC.blue }} testID="evidence-photo">
+                            <Camera size={20} color="#FFFFFF" />
+                            <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t('requestAssistance.vehicleDocumentation.takePhoto')}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => onAddEvidence('video')} activeOpacity={0.85} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 10, minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: '#E6EAF2' }} testID="evidence-video">
+                            <Video size={20} color="#4A5470" />
+                            <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#4A5470' }}>{t('requestAssistance.vehicleDocumentation.recordVideo')}</Text>
+                        </TouchableOpacity>
+                        <TouchableOpacity onPress={() => onAddEvidence('library')} hitSlop={8} accessibilityRole="button" className="self-center" style={{ paddingVertical: 6 }} testID="evidence-library">
+                            <Text className="font-outfit-semibold" style={{ fontSize: 15, color: SC.blue }}>{t('requestAssistance.vehicleDocumentation.fromLibrary')}</Text>
+                        </TouchableOpacity>
                     </View>
-                </TouchableOpacity>
+                ) : null}
                 {evidence.length > 0 ? (
                     <View className="flex-row flex-wrap" style={{ gap: 10 }}>
                         {evidence.map((file, i) => (
@@ -660,7 +714,7 @@ export function AvailabilityStep({
 
 // ───────────── Step 5 · Review ─────────────
 
-function ReviewRow({ icon: Icon, label, value, onEdit, last }: { icon: LucideIcon; label: string; value: string; onEdit?: () => void; last?: boolean }) {
+export function ReviewRow({ icon: Icon, label, value, onEdit, last }: { icon: LucideIcon; label: string; value: string; onEdit?: () => void; last?: boolean }) {
     const { t } = useTranslation();
     return (
         <View className="flex-row items-start" style={{ gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: last ? 0 : 1, borderBottomColor: SC.borderSoft }}>
@@ -678,14 +732,6 @@ function ReviewRow({ icon: Icon, label, value, onEdit, last }: { icon: LucideIco
             ) : null}
         </View>
     );
-}
-
-/** "Fri, Nov 20 (today) · 12:30 PM – 4:30 PM", the way the review and the sent screens show the window. */
-export function windowText(draft: ScheduledDraft, now: Date, todayLabel: string): string {
-    const days = draft.date ? daysLabel(draft) : '—';
-    const today = draft.dateMode === 'exact' && draft.date && isSameDay(draft.date, now) ? ` (${todayLabel})` : '';
-    const hours = draft.fromMin != null && draft.toMin != null ? ` · ${formatMinutes(draft.fromMin)} – ${formatMinutes(draft.toMin)}` : '';
-    return `${days}${today}${hours}`;
 }
 
 export function ReviewStep({
@@ -723,10 +769,10 @@ export function ReviewStep({
         <View style={{ gap: 16 }}>
             <StepHead eyebrow={t('scheduled.review.eyebrow')} title={t('scheduled.review.title')} sub={t('scheduled.review.sub')} />
             <View style={{ ...CARD_STYLE, overflow: 'hidden' }}>
-                <ReviewRow icon={Car} label={t('scheduled.review.vehicle')} value={draft.mileage ? `${draft.vehicleName} · ${draft.mileage} mi` : draft.vehicleName} onEdit={() => goTo(1)} />
-                <ReviewRow icon={MapPin} label={t('scheduled.review.location')} value={locationLabel} onEdit={() => goTo(2)} />
-                {shop ? null : <ReviewRow icon={User} label={t('scheduled.review.contact')} value={contact} onEdit={() => goTo(2)} />}
-                <ReviewRow icon={Wrench} label={t('scheduled.review.services')} value={serviceLines || '—'} onEdit={() => goTo(3)} />
+                <ReviewRow icon={Car} label={t('scheduled.review.vehicle')} value={vehicleText(draft.vehicleName, draft.mileage)} onEdit={() => goTo(1)} />
+                <ReviewRow icon={MapPin} label={t('scheduled.review.location')} value={locationLabel} onEdit={() => goTo(3)} />
+                {shop ? null : <ReviewRow icon={User} label={t('scheduled.review.contact')} value={contact} onEdit={() => goTo(3)} />}
+                <ReviewRow icon={Wrench} label={t('scheduled.review.services')} value={serviceLines || '—'} onEdit={() => goTo(2)} />
                 <ReviewRow icon={Calendar} label={t('scheduled.review.availability')} value={windowText(draft, now, t('scheduled.review.today'))} onEdit={() => goTo(4)} />
                 <ReviewRow icon={FileText} label={t('scheduled.review.symptoms')} value={draft.symptoms.trim() || t('scheduled.review.noneProvided')} onEdit={() => goTo(4)} />
                 <ReviewRow icon={Camera} label={t('scheduled.review.evidence')} value={evidenceCount > 0 ? t('scheduled.review.files', { count: evidenceCount }) : t('scheduled.review.noneAttached')} onEdit={() => goTo(4)} last />
@@ -790,7 +836,7 @@ export function SentStep({
             </ScrollView>
             <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 28 }}>
                 <TouchableOpacity onPress={onView} activeOpacity={0.85} accessibilityRole="button">
-                    <LinearGradient colors={[SC.blue, SC.blueDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 15, alignItems: 'center' }}>
+                    <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 15, alignItems: 'center' }}>
                         <Text className="font-outfit-bold" style={{ ...TYPE.button, color: '#FFFFFF' }}>{t('scheduled.sent.view')}</Text>
                     </LinearGradient>
                 </TouchableOpacity>

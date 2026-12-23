@@ -1,6 +1,6 @@
 import { HeaderBell } from '@/components/HeaderBell';
 import { FONT } from '@/lib/ui/fonts';
-import { RequestSteps, stepEyebrow } from '@/components/ui/RequestSteps';
+import { stepEyebrow } from '@/components/ui/RequestSteps';
 import { ROUNDED_HEADER } from '@/lib/ui/header';
 import { FLOATING_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { MediaSlot, type Picked } from '@/components/on-site/MediaSlot';
@@ -110,11 +110,11 @@ export default function ObdScannerScreen() {
         <View className="flex-1" style={{ backgroundColor: C.page }}>
             {/* Header — same as the other wizard steps */}
             <View
-                className="px-6 pt-20 pb-2 flex-row items-center justify-between"
+                className="px-[20px] pt-20 pb-2 flex-row items-center justify-between"
                 style={[ROUNDED_HEADER, { paddingTop: 63 }]}
             >
                 <TouchableOpacity onPress={() => router.back()} testID="obd-scanner-back">
-                    <View className="rounded-full justify-center items-center" style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}>
+                    <View className="rounded-full justify-center items-center" style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}>
                         <ChevronLeft size={16} color="#0047AB" />
                     </View>
                 </TouchableOpacity>
@@ -123,8 +123,7 @@ export default function ObdScannerScreen() {
                 </Text>
                 <HeaderBell />
             </View>
-            <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 14, paddingBottom: 24, gap: 14 }}>
-                    <RequestSteps type={params.type} step="scanner" gap={14} flush />
+            <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 30, paddingBottom: 24, gap: 14 }}>
                 <View>
                     <View className="flex-row items-center justify-between" style={{ marginBottom: 12 }}>
                         <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>

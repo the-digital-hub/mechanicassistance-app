@@ -36,14 +36,14 @@ export function AddressNameField({ value, onChange }: AddressNameFieldProps) {
         <View>
             <Text className="font-outfit-medium text-base mb-2 text-gray-900">
                 {t('addresses.name.label')}{' '}
-                <Text className="text-gray-400 font-outfit-regular">{t('addresses.name.optional')}</Text>
+                <Text className="text-[#6B7490] font-outfit-regular">{t('addresses.name.optional')}</Text>
             </Text>
             <TouchableOpacity
                 onPress={() => setOpen(true)}
                 activeOpacity={0.8}
                 className="bg-white border border-gray-300 rounded-2xl h-[52px] px-4 flex-row items-center justify-between"
             >
-                <Text className={`font-outfit-medium text-[17px] ${value.type ? 'text-gray-900' : 'text-gray-400'}`}>
+                <Text className={`font-outfit-medium text-[17px] ${value.type ? 'text-gray-900' : 'text-[#6B7490]'}`}>
                     {optionLabel(value.type)}
                 </Text>
                 <ChevronDown size={18} color="#6B7280" />

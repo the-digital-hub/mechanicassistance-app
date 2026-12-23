@@ -13,22 +13,22 @@ export function vehicleParts(v: VehicleLike): { name: string; year: string } {
     };
 }
 
-/** Plain text for places that cannot nest a Text: "HUMMER H2 (2008)". */
+/** Plain text for places that cannot nest a Text: "2008 HUMMER H2". */
 export function vehicleLine(v: VehicleLike): string {
     const { name, year } = vehicleParts(v);
-    return year ? (name ? `${name} (${year})` : year) : name;
+    return year ? (name ? `${year} ${name}` : year) : name;
 }
 
 /**
- * A vehicle's title: make and model in the title weight, then the year in regular weight between parentheses
- * ("HUMMER H2 (2008)"), never the year first. Put it inside the Text that carries the title style.
+ * A vehicle's title the way it is said in the U.S.: the year in regular weight, then make and model in the title weight
+ * ("2008 HUMMER H2"). Put it inside the Text that carries the title style.
  */
 export function VehicleTitle({ vehicle }: { vehicle: VehicleLike }) {
     const { name, year } = vehicleParts(vehicle);
     return (
         <>
+            {year ? <Text className="font-outfit-regular">{name ? `${year} ` : year}</Text> : null}
             {name}
-            {year ? <Text className="font-outfit-regular">{name ? ` (${year})` : year}</Text> : null}
         </>
     );
 }

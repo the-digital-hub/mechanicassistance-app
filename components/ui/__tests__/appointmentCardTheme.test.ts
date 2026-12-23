@@ -1,4 +1,4 @@
-jest.mock('lucide-react-native', () => ({ Calendar: 'Calendar', Clock: 'Clock', ShieldCheck: 'ShieldCheck', Video: 'Video' }));
+jest.mock('lucide-react-native', () => ({ Calendar: 'Calendar', Clock: 'Clock', ShieldCheck: 'ShieldCheck', Video: 'Video', createLucideIcon: (name: string) => name }));
 
 import { getCardState } from '../appointmentCardTheme';
 

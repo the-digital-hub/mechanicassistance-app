@@ -246,7 +246,7 @@ export default function RoleSelectionScreen() {
                     })}
                 </ScrollView>
 
-                {error ? <Text className="font-outfit-medium text-center" style={{ ...TYPE.helper, color: '#DC2626', marginTop: 16 }}>{error}</Text> : null}
+                {error ? <Text className="font-outfit-medium text-center" style={{ ...TYPE.helper, color: '#CF6B6B', marginTop: 16 }}>{error}</Text> : null}
             </ScrollView>
 
             <SetupFooter

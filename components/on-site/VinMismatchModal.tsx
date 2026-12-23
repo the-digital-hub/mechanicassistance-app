@@ -147,7 +147,7 @@ function VinRow({ label, value, highlight }: { label: string; value?: string | n
     return (
         <View className="flex-row items-center justify-between gap-2 py-1">
             <Text className="font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{label}</Text>
-            <Text className="font-outfit-bold text-[12px]" style={{ color: highlight ? OS.red : OS.text, letterSpacing: 0.5 }}>
+            <Text className="font-outfit-bold text-[13px]" style={{ color: highlight ? OS.red : OS.text, letterSpacing: 0.5 }}>
                 {value || t('appointments.onSite.obd.vinMismatch.unknown')}
             </Text>
         </View>

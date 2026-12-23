@@ -33,10 +33,10 @@ function setup(over: Record<string, unknown> = {}) {
 }
 
 describe('the sheet that opens from "Join video call"', () => {
-    it('shows the conditions and the vehicle, and keeps Connect off until they are accepted', () => {
+    it('shows the conditions (not the vehicle, which the appointment already shows), and keeps Connect off until they are accepted', () => {
         const tree = setup();
         expect(tree.getByTestId('lobby-consent')).toBeTruthy();
-        expect(tree.getByText('AUDI Q7')).toBeTruthy();
+        expect(tree.queryByText('AUDI Q7')).toBeNull();
         const connect = tree.getByTestId('join-call-connect');
         expect(connect.props.accessibilityState?.disabled ?? connect.props.disabled).toBeTruthy();
     });

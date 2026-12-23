@@ -42,32 +42,29 @@ function FeaturedTypeCard({ item, title, description, badge, onPress, checking }
                 colors={['#2B66F8', '#081E72']}
                 start={{ x: 0, y: 1 }}
                 end={{ x: 1, y: 0 }}
-                style={{ borderRadius: 16, padding: 16, flexDirection: 'row', alignItems: 'center' }}
+                style={{ borderRadius: 14, paddingHorizontal: 16, paddingVertical: 14, minHeight: 124, flexDirection: 'row', alignItems: 'center' }}
             >
                 <View
-                    className="w-14 h-14 rounded-2xl justify-center items-center mr-3"
+                    className="w-14 h-14 rounded-2xl justify-center items-center mr-1"
                     style={{ backgroundColor: '#4D77EF', borderWidth: 1, borderColor: '#6789F1' }}
                 >
                     <Icon size={28} color="white" strokeWidth={2.5} />
                 </View>
 
-                <View className="flex-1">
-                    {badge ? (
-                        <View className="flex-row items-center gap-2 mb-1">
-                            <View
-                                className="flex-row items-center gap-1 rounded-full px-2.5 py-1"
-                                style={{ backgroundColor: 'transparent', borderWidth: 1, borderColor: '#6789F1' }}
-                            >
-                                <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#49DE7F' }} />
-                                <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#FFFFFF' }}>
-                                    {badge}
-                                </Text>
-                            </View>
-                        </View>
-                    ) : null}
-                    <Text className="text-white font-outfit-bold text-xl">{title}</Text>
+                <View className="flex-1 ml-2">
+                    <Text className="text-white font-outfit-bold text-lg">{title}</Text>
                     {description ? (
-                        <Text className="text-blue-100 font-outfit-regular text-base mt-1">{description}</Text>
+                        <Text className="text-blue-100 font-outfit-regular text-base mt-0.5" numberOfLines={2}>{description}</Text>
+                    ) : null}
+                    {/* Same place and pill as the other two cards; the green dot (live, now) takes the clock's slot. */}
+                    {badge ? (
+                        <View
+                            className="flex-row items-center gap-1 mt-2 px-2.5 py-1 rounded-full"
+                            style={{ backgroundColor: 'transparent', borderWidth: 1, borderColor: '#6789F1', alignSelf: 'flex-start' }}
+                        >
+                            <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#49DE7F' }} />
+                            <Text className="font-outfit-bold text-[12px] tracking-widest" style={{ color: '#FFFFFF' }}>{badge}</Text>
+                        </View>
                     ) : null}
                 </View>
 
@@ -118,6 +115,7 @@ function TypeCard({
                 {description ? (
                     <Text
                         className={`font-outfit-regular text-base mt-0.5 ${isGradient ? 'text-blue-100' : 'text-gray-600'}`}
+                        numberOfLines={2}
                     >
                         {description}
                     </Text>
@@ -153,12 +151,13 @@ function TypeCard({
             </View>
             <View
                 className="w-10 h-10 rounded-full justify-center items-center"
-                style={{ backgroundColor: isGradient ? '#FFFFFF' : '#F4F8FF' }}
+                // Same arrow as the blue cards (blue, bold); on white the circle is the soft blue instead of white.
+                style={{ backgroundColor: isGradient ? '#FFFFFF' : '#EAF1FF' }}
             >
                 {checking ? (
-                    <ActivityIndicator size="small" color={isGradient ? '#1D4ED8' : '#6B7280'} />
+                    <ActivityIndicator size="small" color="#1D4ED8" />
                 ) : (
-                    <ChevronRight size={20} color={isGradient ? '#1D4ED8' : '#6B7280'} strokeWidth={isGradient ? 3 : 2} />
+                    <ChevronRight size={20} color="#1D4ED8" strokeWidth={3} />
                 )}
             </View>
         </>
@@ -185,6 +184,7 @@ function TypeCard({
                         borderRadius: 14,
                         paddingHorizontal: 16,
                         paddingVertical: 14,
+                        minHeight: 124,
                         flexDirection: 'row',
                         alignItems: 'center',
                     }}
@@ -201,7 +201,7 @@ function TypeCard({
 export default function RequestAssistanceTypeScreen() {
     const router = useRouter();
     const { t } = useTranslation();
-    const { types, loading, languageId } = useAssistanceTypeCatalog();
+    const { types, languageId } = useAssistanceTypeCatalog();
     // Id of the type whose card check is running; blocks every card meanwhile.
     const [checkingId, setCheckingId] = useState<string | null>(null);
     // Where to resume once a card is saved; set while the card-required popup is open.
@@ -226,7 +226,8 @@ export default function RequestAssistanceTypeScreen() {
     // No badge column in the catalog, so an unknown type gets none.
     const badgeFor = (item: AssistanceTypeCatalogItem) => {
         const key = i18nKeyFor(item);
-        return key ? t(`requestAssistance.type.${key}.badge`) : null;
+        // Accident has no badge: there is no period to announce, and the card reads cleaner without one.
+        return key && key !== 'accident' ? t(`requestAssistance.type.${key}.badge`) : null;
     };
 
     // A type with no resolvable code cannot be navigated — render it disabled rather
@@ -293,7 +294,7 @@ export default function RequestAssistanceTypeScreen() {
                 }}
                 onClose={() => setCardRequiredReturnTo(null)}
             />
-            <ScrollView className="flex-1 px-6 pt-6">
+            <ScrollView className="flex-1 px-[20px] pt-6">
                 {/* Section Badge */}
                 <View style={{ marginTop: 11 }}>
                   <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -303,19 +304,14 @@ export default function RequestAssistanceTypeScreen() {
                 </View>
 
                 {/* Title */}
-                <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>{t('requestAssistance.type.title')}</Text>
+                <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{t('requestAssistance.type.title')}</Text>
 
                 {/* Subtitle */}
                 <Text className="text-gray-500 font-outfit-regular text-base mb-8">
                     {t('requestAssistance.type.subtitle')}
                 </Text>
 
-                {loading ? (
-                    <View className="rounded-xl border border-gray-100 p-6 items-center mb-2">
-                        <ActivityIndicator size="small" color="#0047AB" />
-                    </View>
-                ) : null}
-
+                {/* No spinner block in the flow: the bundled list is already on screen, and a block that comes and goes pushed the cards down and up. */}
                 <View className="gap-2">
                     {featured ? <FeaturedTypeCard key={featured.id} {...cardProps(featured)} /> : null}
                     {restNormal.map(item => (
@@ -325,9 +321,11 @@ export default function RequestAssistanceTypeScreen() {
 
                 {additional.length > 0 ? (
                     <View className="mt-6">
-                        <Text className="font-outfit-bold text-[12px] tracking-widest mb-3" style={{ color: '#8C96AE' }}>
-                            {t('requestAssistance.type.additionalServices')}
-                        </Text>
+                        {/* The same pill as the screen's own badge above: one eyebrow style per screen. */}
+                        <View className="flex-row items-center gap-1.5 mb-3 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
+                            <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
+                            <Text className="text-blue-600 font-outfit-semibold text-xs tracking-widest">{t('requestAssistance.type.additionalServices')}</Text>
+                        </View>
                         <View className="gap-2">
                             {additional.map(item => (
                                 <TypeCard key={item.id} {...cardProps(item)} variant="plain" />

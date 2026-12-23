@@ -1,5 +1,6 @@
 import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
 import { AssistanceOfferSummary } from '@/lib/dao/interfaces';
+import { providerCompanyName } from '@/lib/reviews/providerCompany';
 import { useEffect, useState } from 'react';
 
 export type AppointmentMechanic = AssistanceOfferSummary['mechanic'];
@@ -10,17 +11,17 @@ export type AppointmentMechanic = AssistanceOfferSummary['mechanic'];
  * without this each refresh would re-ask the backend once per card.
  * Failures are not cached, so the next mount tries again.
  */
-const cache = new Map<string, AppointmentMechanic>();
-const inFlight = new Map<string, Promise<AppointmentMechanic | null>>();
+const cache = new Map<string, AssistanceOfferSummary>();
+const inFlight = new Map<string, Promise<AssistanceOfferSummary | null>>();
 
-function load(requestId: string): Promise<AppointmentMechanic | null> {
+function load(requestId: string): Promise<AssistanceOfferSummary | null> {
     const pending = inFlight.get(requestId);
     if (pending) return pending;
     const p = assistanceDAO
         .getOfferSummary(requestId)
         .then((s) => {
-            cache.set(requestId, s.mechanic);
-            return s.mechanic;
+            cache.set(requestId, s);
+            return s;
         })
         .catch((err) => {
             // The card simply shows no technician row; keep the reason visible in logs.
@@ -40,23 +41,35 @@ function load(requestId: string): Promise<AppointmentMechanic | null> {
  * for a request no mechanic has taken yet (the endpoint answers 409 then).
  */
 export function useAppointmentMechanic(requestId: string, enabled: boolean): AppointmentMechanic | null {
-    const [mechanic, setMechanic] = useState<AppointmentMechanic | null>(() => cache.get(requestId) ?? null);
+    return useOfferSummary(requestId, enabled)?.mechanic ?? null;
+}
+
+/**
+ * The company the provider of a tow or locksmith job works through, to show next to the person (null when the job did not go to a company, or
+ * the backend does not say). Shares the read of `useAppointmentMechanic`: one request for both.
+ */
+export function useAppointmentCompany(requestId: string, enabled: boolean): string | null {
+    return providerCompanyName(useOfferSummary(requestId, enabled));
+}
+
+function useOfferSummary(requestId: string, enabled: boolean): AssistanceOfferSummary | null {
+    const [summary, setSummary] = useState<AssistanceOfferSummary | null>(() => cache.get(requestId) ?? null);
 
     useEffect(() => {
         if (!enabled) return;
         const cached = cache.get(requestId);
         if (cached) {
-            setMechanic(cached);
+            setSummary(cached);
             return;
         }
         let alive = true;
         load(requestId).then((m) => {
-            if (alive && m) setMechanic(m);
+            if (alive && m) setSummary(m);
         });
         return () => {
             alive = false;
         };
     }, [requestId, enabled]);
 
-    return enabled ? mechanic : null;
+    return enabled ? summary : null;
 }
