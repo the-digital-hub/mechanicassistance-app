@@ -1,6 +1,7 @@
 import { FONT } from '@/lib/ui/fonts';
 import { MeshBackground } from "@/components/brand/MeshBackground";
 import { setAppLanguage, type SupportedLanguage } from "@/lib/i18n";
+import { isTabletScreen } from "@/lib/layout/tablet";
 import { TYPE } from "@/lib/ui/type";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -26,6 +27,10 @@ const CYAN = "#83D4ED";
 const PHOTO_H = height * 0.6;
 // The photo starts a bit lower so the big logo sits on the sky, not on the technician.
 const PHOTO_SHIFT = 150;
+// On a tablet the card is short next to the screen, so the photo has to reach under it: past its 32px rounded corners and the
+// 70px it can be dragged down. Otherwise the photo ends flat above the card, with a strip of the root colour between them.
+const TABLET = isTabletScreen();
+const PHOTO_UNDER_CARD = 32 + 70;
 // Short screens (16:9 phones, iPhone SE): the card grows with its content and would climb over the logo, so the logo, the
 // type and the gaps shrink, and on the very shortest the chips go. Portrait is locked, so this is decided once.
 const SHORT = height < 760;
@@ -69,6 +74,8 @@ const Onboarding = () => {
   // The blue card rises on entry; tapping an action grows it to fill the screen
   // and the next screen continues on the same backdrop.
   const [sheetH, setSheetH] = useState(height * 0.5);
+  // The card's wrapper hangs 40px below the screen (styles.sheetWrap), so its top edge is at height + 40 - sheetH.
+  const photoH = TABLET ? Math.max(PHOTO_H, height + 40 - sheetH + PHOTO_UNDER_CARD) : PHOTO_H;
   const enter = useRef(new Animated.Value(0)).current; // card slides up (native)
   const zoom = useRef(new Animated.Value(0)).current; // photo settles (native)
   const expand = useRef(new Animated.Value(0)).current; // card fills the screen (JS)
@@ -123,10 +130,10 @@ const Onboarding = () => {
       <StatusBar style="dark" />
 
       {/* Photo from the website */}
-      <View style={styles.photoWrap} pointerEvents="none">
+      <View style={[styles.photoWrap, { height: photoH }]} pointerEvents="none">
         <Animated.Image
           source={require("@/assets/images/welcome_mechanic.jpg")}
-          style={[styles.photo, { transform: [{ scale: zoom.interpolate({ inputRange: [0, 1], outputRange: [1.14, 1] }) }] }]}
+          style={[styles.photo, { height: photoH - PHOTO_SHIFT, transform: [{ scale: zoom.interpolate({ inputRange: [0, 1], outputRange: [1.14, 1] }) }] }]}
           resizeMode="cover"
         />
         {/* Same two layers the website puts on this photo: a vertical navy fade and a 135° blue-to-cyan wash */}
@@ -156,6 +163,13 @@ const Onboarding = () => {
           style={{ position: "absolute", top: 0, left: 0, right: 0, height: 290 }}
           pointerEvents="none"
         />
+        {/* The photo ends under the card, which lets a little of it through: fade into the root colour so no edge shows. */}
+        {TABLET ? (
+          <LinearGradient
+            colors={["rgba(6,26,102,0)", "#061A66"]}
+            style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 70 }}
+          />
+        ) : null}
       </View>
 
       {/* Top bar: logo + login */}
