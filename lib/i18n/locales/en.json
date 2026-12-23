@@ -452,6 +452,7 @@
       },
       "recent": {
         "kind": {
+          "tires": "Tire Center",
           "immediate": "Immediate assistance",
           "scheduled": "Scheduled service",
           "video": "Video call"
@@ -1397,6 +1398,7 @@
           "inProgressHint": "The service is under way"
         },
         "type": {
+          "tires": "Tire Center",
           "immediate": "Immediate Assistance",
           "scheduled": "Scheduled Assistance",
           "videocall": "Video Call Assistance",
@@ -1568,6 +1570,7 @@
       "onTheWayTitle": "You're on the way.",
       "idLabel": "ID: {{id}}",
       "types": {
+        "tires": "Tire Center",
         "immediate": "Immediate Assistance",
         "scheduled": "Scheduled Assistance",
         "videocall": "Video Call Assistance",

@@ -452,6 +452,7 @@
       },
       "recent": {
         "kind": {
+          "tires": "Gomería",
           "immediate": "Asistencia inmediata",
           "scheduled": "Servicio programado",
           "video": "Videollamada"
@@ -1398,6 +1399,7 @@
           "inProgressHint": "El servicio está en marcha"
         },
         "type": {
+          "tires": "Gomería",
           "immediate": "Asistencia inmediata",
           "scheduled": "Asistencia agendada",
           "videocall": "Asistencia por videollamada",
@@ -1569,6 +1571,7 @@
       "onTheWayTitle": "Vas en camino.",
       "idLabel": "ID: {{id}}",
       "types": {
+        "tires": "Gomería",
         "immediate": "Asistencia inmediata",
         "scheduled": "Asistencia programada",
         "videocall": "Asistencia por videollamada",

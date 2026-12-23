@@ -1555,7 +1555,7 @@ function StandardDashboardScreen() {
                                         title: serviceName(a),
                                         sub: vehicleShort(a) || '',
                                         date: dateLabel(a.completedAt || a.date) || undefined,
-                                        kicker: t(`dashboard.user.recent.kind.${a.type === 'videocall' ? 'video' : a.type === 'scheduled' ? 'scheduled' : 'immediate'}`),
+                                        kicker: t(`dashboard.user.recent.kind.${a.assistanceType === 'tires' ? 'tires' : a.type === 'videocall' ? 'video' : a.type === 'scheduled' ? 'scheduled' : 'immediate'}`),
                                         icon: a.type === 'videocall' ? Video : a.type === 'scheduled' ? ClipboardList : Clock,
                                         meta: a.reviewRating != null
                                             ? { text: t('dashboard.user.recent.rated'), tone: 'done', stars: a.reviewRating }
