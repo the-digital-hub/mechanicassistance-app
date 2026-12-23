@@ -471,7 +471,7 @@
         "additionalSub": {
           "towing": "A tow truck to move your vehicle.",
           "locksmith": "Locked out or lost your keys.",
-          "tires": "Quotes from tire shops, at their location or yours"
+          "tires": "Quotes from tire shops near you"
         },
         "newBadge": "New"
       },
@@ -785,7 +785,7 @@
         "description": "Insurance support and on-scene response.",
         "badge": "24H"
       },
-      "tires": {"title": "Tire Center", "description": "Quotes from tire shops, at their location or yours", "badge": "SCHEDULED"},
+      "tires": {"title": "Tire Center", "description": "Quotes from tire shops near you", "badge": "SCHEDULED"},
       "additionalServices": "ADDITIONAL SERVICES"
     },
     "selectVehicle": {
@@ -7274,6 +7274,40 @@
     }
   },
   "tires": {
+    "offers": {
+      "new": "NEW",
+      "used": "USED",
+      "unitPrice": "Price per tire",
+      "availability": "Availability",
+      "manufactured": "Manufactured",
+      "tread": "Tread depth",
+      "condition": "Visible condition",
+      "repairs": "Previous repairs",
+      "inspection": "Inspection",
+      "labor": "Labor",
+      "otherFees": "Other charges",
+      "warranty": "Warranty",
+      "inShop": "At the Tire Center",
+      "mobile": "Mobile service at your location",
+      "compareSub": "Tire Center names are shared once you accept and your payment is secured.",
+      "hubSub": "Eligible Tire Centers are reviewing your request. Accept a valid offer anytime, no need to wait.",
+      "reviewing": "Tire Centers are reviewing your request",
+      "where": {
+        "front_left": "Front left",
+        "front_right": "Front right",
+        "rear_left": "Rear left",
+        "rear_right": "Rear right",
+        "front_axle": "Front axle",
+        "rear_axle": "Rear axle",
+        "all_wheels": "All four"
+      },
+      "stock": {
+        "in_stock_mobile": "In stock, mobile unit",
+        "in_stock_shop": "In stock at the Tire Center",
+        "same_day_warehouse": "From the warehouse, same day",
+        "repair_only": "Repair only"
+      }
+    },
     "title": "Tire Center",
     "eyebrow": "STEP {{n}}/{{total}} · {{name}}",
     "steps": {
@@ -7374,6 +7408,7 @@
       "evidenceHint": "A photo of the tire or its sidewall helps to quote."
     },
     "review": {
+      "condition": "New or used: {{value}}",
       "sub": "Check everything before it's sent to Tire Centers for quotes.",
       "tires": "TIRES",
       "notes": "NOTES",

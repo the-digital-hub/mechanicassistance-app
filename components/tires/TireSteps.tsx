@@ -177,7 +177,7 @@ export function TireReviewStep({ draft, photoCount, goTo, now }: { draft: TireDr
             ? t('tires.review.sizesUnknown')
             : [draft.frontSize, draft.rearSize].map((s) => normalizeTireSize(s) || '—').join(' / '),
         needsWheels(draft.services) ? (draft.wheelsUnknown ? t('tires.details.notSure') : draft.wheels.map((w) => t(`tires.wheels.${w}`)).join(', ')) : '',
-        needsSupply(draft.services) ? [t(`tires.condition.${draft.condition ?? 'not_sure'}`), draft.brand.trim()].filter(Boolean).join(' · ') : '',
+        needsSupply(draft.services) ? [t('tires.review.condition', { value: t(`tires.condition.${draft.condition ?? 'not_sure'}`) }), draft.brand.trim()].filter(Boolean).join(' · ') : '',
     ].filter(Boolean).join('\n');
     const place = shop
         ? t('tires.review.centerWithin', { count: draft.radiusMiles, place: draft.location?.label || draft.location?.line || '' })

@@ -471,7 +471,7 @@
         "additionalSub": {
           "towing": "Una grúa para mover tu vehículo.",
           "locksmith": "Te quedaste afuera o perdiste las llaves.",
-          "tires": "Cotizaciones de gomerías, en su local o donde estés"
+          "tires": "Cotizaciones de gomerías cercanas"
         },
         "newBadge": "Nuevo"
       },
@@ -785,7 +785,7 @@
         "description": "Soporte de seguro y respuesta en el lugar.",
         "badge": "24H"
       },
-      "tires": {"title": "Gomería", "description": "Cotizaciones de gomerías, en su local o donde estés", "badge": "CON TURNO"},
+      "tires": {"title": "Gomería", "description": "Cotizaciones de gomerías cercanas", "badge": "CON TURNO"},
       "additionalServices": "SERVICIOS ADICIONALES"
     },
     "selectVehicle": {
@@ -7274,6 +7274,40 @@
     }
   },
   "tires": {
+    "offers": {
+      "new": "NUEVO",
+      "used": "USADO",
+      "unitPrice": "Precio por neumático",
+      "availability": "Disponibilidad",
+      "manufactured": "Fabricación",
+      "tread": "Profundidad del dibujo",
+      "condition": "Estado visible",
+      "repairs": "Reparaciones previas",
+      "inspection": "Inspección",
+      "labor": "Mano de obra",
+      "otherFees": "Otros cargos",
+      "warranty": "Garantía",
+      "inShop": "En la gomería",
+      "mobile": "Servicio móvil donde estés",
+      "compareSub": "Los nombres de las gomerías se comparten cuando aceptás y tu pago queda asegurado.",
+      "hubSub": "Las gomerías elegibles están revisando tu solicitud. Aceptá una oferta válida cuando quieras, no hace falta esperar.",
+      "reviewing": "Las gomerías están revisando tu solicitud",
+      "where": {
+        "front_left": "Delantera izquierda",
+        "front_right": "Delantera derecha",
+        "rear_left": "Trasera izquierda",
+        "rear_right": "Trasera derecha",
+        "front_axle": "Eje delantero",
+        "rear_axle": "Eje trasero",
+        "all_wheels": "Las cuatro"
+      },
+      "stock": {
+        "in_stock_mobile": "En stock en la unidad móvil",
+        "in_stock_shop": "En stock en la gomería",
+        "same_day_warehouse": "Desde el depósito, en el día",
+        "repair_only": "Solo reparación"
+      }
+    },
     "title": "Gomería",
     "eyebrow": "PASO {{n}}/{{total}} · {{name}}",
     "steps": {
@@ -7374,6 +7408,7 @@
       "evidenceHint": "Una foto del neumático o de su costado ayuda a cotizar."
     },
     "review": {
+      "condition": "Nuevos o usados: {{value}}",
       "sub": "Revisá todo antes de enviarlo a las gomerías para que coticen.",
       "tires": "NEUMÁTICOS",
       "notes": "OBSERVACIONES",
