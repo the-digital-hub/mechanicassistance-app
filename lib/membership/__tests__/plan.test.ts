@@ -10,7 +10,7 @@ jest.mock('@react-native-async-storage/async-storage', () => {
     };
 });
 
-import { applyPromoCode, loadMembership, ownerVehiclePrice, payMembership, resetMembershipPayment, setMembershipAutoRenew, TECHNICIAN_PLAN_USD_PER_YEAR, OWNER_PLAN_USD_PER_YEAR } from '../plan';
+import { applyPromoCode, loadMembership, payMembership, resetMembershipPayment, setMembershipAutoRenew, TECHNICIAN_PLAN_USD_PER_YEAR, OWNER_PLAN_USD_PER_YEAR } from '../plan';
 
 describe('loadMembership', () => {
     it('charges the technician $120 a year', async () => {
@@ -99,18 +99,10 @@ describe('the owner plan, per vehicle', () => {
     const car = (n: number) => ({ id: `v${n}`, vin: `1HGCM82633A00${1000 + n}`, make: 'Honda', model: 'Accord', year: 2020 });
     const card = { type: 'card' as const, label: 'Visa •••• 4242' };
 
-    it('prices each place in the fleet: $15, then $12 twice, then $9', () => {
-        expect([0, 1, 2, 3, 4].map(ownerVehiclePrice)).toEqual([15, 12, 12, 9, 9]);
-    });
-
-    it('charges one vehicle $15 and five $57, saving $18 on the fleet', async () => {
-        const one = await loadMembership('user', 'o1', null, [car(1)]);
-        expect(one.amount).toBe(15);
-        expect(one.fleet?.fleetDiscount).toBe(0);
+    it('charges $15 for every vehicle', async () => {
         const five = await loadMembership('user', 'o2', null, [1, 2, 3, 4, 5].map(car));
-        expect(five.amount).toBe(57);
-        expect(five.fleet?.lines.map((l) => l.listPrice)).toEqual([15, 12, 12, 9, 9]);
-        expect(five.fleet?.fleetDiscount).toBe(0 + 3 + 3 + 6 + 6);
+        expect(five.amount).toBe(75);
+        expect(five.fleet?.lines.map((l) => l.listPrice)).toEqual([15, 15, 15, 15, 15]);
     });
 
     it('leaves out the vehicles without a VIN, and costs nothing with none', async () => {
@@ -130,8 +122,8 @@ describe('the owner plan, per vehicle', () => {
         const grown = await loadMembership('user', 'o6', null, [car(1), car(2), car(3)]);
         expect(grown.payment).toBeNull();
         expect(grown.fleet?.pendingCount).toBe(1);
-        expect(grown.amount).toBe(12);
-        expect((await payMembership('user', 'o6', { method: card, vehicles: [car(1), car(2), car(3)] })).payment?.amount).toBe(12);
+        expect(grown.amount).toBe(15);
+        expect((await payMembership('user', 'o6', { method: card, vehicles: [car(1), car(2), car(3)] })).payment?.amount).toBe(15);
         expect((await payMembership('user', 'o6', { method: card, vehicles: [car(1), car(2), car(3)] })).reason).toBe('already_paid');
     });
 });

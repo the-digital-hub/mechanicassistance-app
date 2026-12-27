@@ -58,8 +58,6 @@ export interface FleetLine {
 
 export interface Fleet {
     lines: FleetLine[];
-    /** What the fleet saves against the first vehicle's price on every one, in USD per year. */
-    fleetDiscount: number;
     /** Vehicles with something to pay. */
     pendingCount: number;
 }
@@ -106,15 +104,9 @@ export const OWNER_PLAN_USD_PER_YEAR = 15;
 
 const PLAN_USD_PER_YEAR: Record<Role, number> = { mechanic: TECHNICIAN_PLAN_USD_PER_YEAR, user: OWNER_PLAN_USD_PER_YEAR };
 
-/**
- * The owner pays per vehicle with a VIN, and each one after the first costs less: the first $15, the second and third $12, from the fourth $9
- * (a year each). The place is the order the vehicles come in.
- */
-export const OWNER_VEHICLE_PRICES = [15, 12, 12] as const;
-export const OWNER_VEHICLE_PRICE_FROM_FOURTH = 9;
+/** The owner pays per vehicle with a VIN, the same price for each one (a year). */
 /** The owner's plan has a name of its own (the technician's is "All-access"). */
 export const OWNER_PLAN_NAME = 'Assistance Pass';
-export const ownerVehiclePrice = (position: number) => OWNER_VEHICLE_PRICES[position] ?? OWNER_VEHICLE_PRICE_FROM_FOURTH;
 
 /**
  * Promo codes the client knows. None: they live in billing now (`POST /api/membership/promo-code`, coupons made and switched on from the Hub,
@@ -183,12 +175,12 @@ const withCoupon = (list: number, coupon: Coupon | null) =>
 
 const renewalOf = (paidAt: string) => new Date(Date.parse(paidAt) + ONE_YEAR_MS).toISOString();
 
-/** The owner's plan, vehicle by vehicle (see OWNER_VEHICLE_PRICES). Without a VIN a vehicle is not in it. */
+/** The owner's plan, vehicle by vehicle (OWNER_PLAN_USD_PER_YEAR each). Without a VIN a vehicle is not in it. */
 async function loadOwnerMembership(userId: string | null | undefined, vehicles: PlanVehicle[], memberSince?: string | null): Promise<Membership> {
     const [coupon, payments] = await Promise.all([savedCoupon('user', userId), savedFleetPayments(userId)]);
     const covered = vehicles.filter((v) => v.id && v.vin && v.vin.trim());
-    const lines: FleetLine[] = covered.map((v, position) => {
-        const listPrice = ownerVehiclePrice(position);
+    const lines: FleetLine[] = covered.map((v) => {
+        const listPrice = OWNER_PLAN_USD_PER_YEAR;
         const payment = payments[v.id as string] ?? null;
         const vin = (v.vin as string).trim();
         return {
@@ -223,7 +215,6 @@ async function loadOwnerMembership(userId: string | null | undefined, vehicles: 
         payment: pending.length === 0 ? latest : null,
         fleet: {
             lines,
-            fleetDiscount: sum(lines, (l) => OWNER_VEHICLE_PRICES[0] - l.listPrice),
             pendingCount: pending.length,
         },
     };

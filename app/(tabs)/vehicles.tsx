@@ -3,7 +3,7 @@ import { HeaderBackButton } from '@/components/ui/HeaderBackButton';
 import { useUser } from '@/context/UserContext';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { MEMBERSHIP_FREE_AT_LAUNCH } from '@/lib/membership/launch';
-import { ownerVehiclePrice } from '@/lib/membership/plan';
+import { OWNER_PLAN_USD_PER_YEAR } from '@/lib/membership/plan';
 import { hasVin } from '@/lib/vehicles/duplicateVin';
 import { Vehicle } from '@/lib/dao/interfaces';
 import { Ionicons } from '@expo/vector-icons';
@@ -126,8 +126,8 @@ function VehiclesScreen() {
                 await vehicleDAO.update(editingVehicle.id, payload);
             } else {
                 await vehicleDAO.create({ userId: user.id, ...payload });
-                // The owner's plan is per vehicle with a VIN: say what this one adds, bonus included.
-                if (!MEMBERSHIP_FREE_AT_LAUNCH && user.role !== 'mechanic' && payload.vin?.trim()) addedPrice = ownerVehiclePrice(vehicles.filter((v) => v.vin?.trim()).length);
+                // The owner's plan is per vehicle with a VIN: say what this one adds.
+                if (!MEMBERSHIP_FREE_AT_LAUNCH && user.role !== 'mechanic' && payload.vin?.trim()) addedPrice = OWNER_PLAN_USD_PER_YEAR;
             }
             closeForm();
             loadVehicles();

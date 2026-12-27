@@ -4635,16 +4635,15 @@
     },
     "fleet": {
       "title": "Your vehicles",
-      "hint": "The plan is per vehicle with a VIN, per year, each with its own date. The first is {{first}}, the second and third {{second}}, from the fourth {{fourth}}.",
+      "hint": "The plan is per vehicle with a VIN, {{price}} a year each, each with its own date.",
       "empty": "Add a vehicle with a VIN to start your plan",
       "until": "Valid until {{date}}",
       "covered": "Covered",
       "base": "{{count}} × {{price}} a year",
-      "discount": "Fleet bonus",
       "totalDue": "Total due",
       "total": "Total for the year",
       "addedTitle": "Vehicle added",
-      "addedBody": "Adding it to your plan costs {{price}} a year, your fleet bonus included. It has its own date.",
+      "addedBody": "Adding it to your plan costs {{price}} a year. It has its own date.",
       "addedSee": "See membership",
       "addedLater": "Later",
       "couponApplied": "Coupon applied: {{code}}"
