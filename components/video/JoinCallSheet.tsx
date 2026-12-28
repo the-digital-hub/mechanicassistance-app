@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { CloseCircleButton } from '@/components/ui/CloseCircleButton';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,15 +32,9 @@ export function JoinCallSheet({ visible, appointmentId, onClose, onEnter }: {
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const join = useVideoCallJoin(appointmentId, visible, onEnter);
-    const { appointment, isUserRole, rejoin, minutes, callState } = join;
+    const { isUserRole, rejoin, running, minutes, callState } = join;
 
     const tips = [1, 2, 3].map((n) => t(`${L}.tips.${isUserRole ? 'owner' : 'mechanic'}${n}`));
-    const rows = [
-        appointment?.car ? { icon: 'car-sport-outline' as const, label: t(`${L}.labels.vehicle`), text: appointment.car } : null,
-        join.otherPartyName ? { icon: 'person-outline' as const, label: t(isUserRole ? `${L}.labels.technician` : `${L}.labels.customer`), text: join.otherPartyName } : null,
-        { icon: 'timer-outline' as const, label: t(`${L}.labels.duration`), text: t('requestAssistance.when.durationValue', { count: minutes }) },
-    ].filter((r): r is NonNullable<typeof r> => r !== null);
-
     const title = t(rejoin ? `${L}.rejoinTitle` : isUserRole ? `${L}.startTitle` : `${L}.joinTitle`);
     const hint = rejoin ? t(`${L}.rejoinHint`) : isUserRole ? t(`${L}.startHint`) : join.roomUrl ? t(`${L}.joinHint`) : t(`${L}.waitingHint`);
     const waitingForRoom = !isUserRole && !join.roomUrl && !join.checkingRoom;
@@ -60,32 +55,16 @@ export function JoinCallSheet({ visible, appointmentId, onClose, onEnter }: {
                         <Text className="font-outfit-bold" style={{ ...TYPE.group, color: AO.text }}>{title}</Text>
                         <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: AO.muted, marginTop: 2 }}>{hint}</Text>
                     </View>
-                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('videoCall.joinSheet.close')} style={{ alignSelf: 'flex-start' }}>
-                        <Ionicons name="close" size={24} color={AO.muted} />
-                    </TouchableOpacity>
+                    <CloseCircleButton onPress={onClose} accessibilityLabel={t('videoCall.joinSheet.close')} style={{ alignSelf: 'flex-start' }} />
                 </View>
                 <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 12, gap: 14 }} showsVerticalScrollIndicator={false}>
-                    {rejoin && callState?.startedAtLocalMs != null ? (
+                    {running && callState?.startedAtLocalMs != null ? (
                         <VideoCallTimerCard
                             startedAtMs={callState.startedAtLocalMs}
                             limitSeconds={contractedSeconds(callState)}
                             addedMinutes={Math.max(0, (callState.contractedMinutes ?? 0) - (callState.baseMinutes ?? 0))}
                         />
                     ) : null}
-
-                    <View style={{ backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 1, borderColor: AO.borderSoft, paddingHorizontal: 14, paddingVertical: 4 }}>
-                        {rows.map((r, i) => (
-                            <View key={r.icon} className="flex-row items-center" style={{ gap: 12, paddingVertical: 11, borderBottomWidth: i < rows.length - 1 ? 1 : 0, borderBottomColor: AO.borderSoft }}>
-                                <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: AO.blueSoft, alignItems: 'center', justifyContent: 'center' }}>
-                                    <Ionicons name={r.icon} size={18} color={AO.blue} />
-                                </View>
-                                <View style={{ flex: 1 }}>
-                                    <Text className="font-outfit-semibold" style={{ ...TYPE.eyebrow, textTransform: 'uppercase', color: AO.mutedLight }}>{r.label}</Text>
-                                    <Text className="font-outfit-semibold" numberOfLines={1} style={{ ...TYPE.body, color: AO.text }}>{r.text}</Text>
-                                </View>
-                            </View>
-                        ))}
-                    </View>
 
                     <View style={{ backgroundColor: AO.blueSofter, borderRadius: 18, borderWidth: 1, borderColor: AO.blueSoft, padding: 14, gap: 8 }} testID="lobby-consent">
                         <View className="flex-row items-center" style={{ gap: 12 }}>

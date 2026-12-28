@@ -32,7 +32,7 @@ export function useScheduledAttention(
     userId: string | undefined,
     requests: readonly RequestRef[],
     refreshKey: unknown,
-): ScheduledAttention {
+): ScheduledAttention & { reload: () => Promise<void> } {
     const [state, setState] = useState<ScheduledAttention>(EMPTY);
     const alive = useRef(true);
     useEffect(() => {
@@ -86,5 +86,5 @@ export function useScheduledAttention(
         if (refreshKey) void run();
     }, [refreshKey, run]);
 
-    return state;
+    return { ...state, reload: run };
 }

@@ -2,19 +2,17 @@ import { AddressNameField, addressNamePayload, type AddressNameValue } from '@/c
 import { AddressAutocomplete } from '@/components/ui/AddressAutocomplete';
 import { Input } from '@/components/ui/Input';
 import { useUser } from '@/context/UserContext';
-import { useMechanicStatus } from '@/context/MechanicStatusContext';
 import { addressDAO } from '@/lib/dao/AddressDAO';
 import { US_STATES } from '@/lib/address';
 import type { ParsedAddress } from '@/lib/places';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { goBackOr } from '@/lib/navigation/goBackOr';
-import { ChevronLeft, ChevronRight, Circle, Bell } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, Bell } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View, Modal, Platform, Keyboard } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View, Platform, Keyboard } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { appAlert } from '@/lib/ui/appAlert';
-import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
 
 export default function EditAddressScreen() {
@@ -22,59 +20,12 @@ export default function EditAddressScreen() {
     const { t } = useTranslation();
     const params = useLocalSearchParams();
     const { user, refreshAddresses } = useUser();
-    const { mechanicStatus, setMechanicStatus } = useMechanicStatus();
     const [isLoading, setIsLoading] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const [showStateModal, setShowStateModal] = useState(false);
-    const [showStatusModal, setShowStatusModal] = useState(false);
 
-    const isMechanic = user?.role?.toLowerCase().trim() === 'mechanic';
     const addressIndex = parseInt(params.index as string) || 0;
 
-    const getStatusStyles = () => {
-        switch (mechanicStatus) {
-            case 'available':
-                return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-            case 'busy':
-                return { bgColor: '#FEF3C7', textColor: '#111827', dotColor: '#F97316' };
-            case 'offline':
-                return { bgColor: '#F3F4F6', textColor: '#6B7280', dotColor: '#9CA3AF' };
-            default:
-                return { bgColor: '#ECFDF5', textColor: '#111827', dotColor: '#10B981' };
-        }
-    };
-
-    const getStatusLabel = () => {
-        if (mechanicStatus === 'available') return 'Available';
-        if (mechanicStatus === 'busy') return 'Busy';
-        return 'Offline';
-    };
-
-    const getStatusColor = (status: 'available' | 'busy' | 'offline') => {
-        if (status === 'available') return '#10B981';
-        if (status === 'busy') return '#F97316';
-        return '#9CA3AF';
-    };
-
-    const statusOptions: Array<{ id: 'available' | 'busy' | 'offline', label: string, description: string }> = [
-        {
-            id: 'available',
-            label: 'Available',
-            description: 'Visible to owners and can receive new requests'
-        },
-        {
-            id: 'busy',
-            label: 'Busy',
-            description: 'Visible but won\'t receive new requests'
-        },
-        {
-            id: 'offline',
-            label: 'Offline',
-            description: 'Not visible to owners and won\'t receive requests'
-        },
-    ];
-
-    const styles = getStatusStyles();
 
     const existingAddress = user?.addresses?.[addressIndex];
 
@@ -191,7 +142,7 @@ export default function EditAddressScreen() {
 
     return (
         <View className="flex-1 bg-white">
-            <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 24, paddingBottom: 40 }}>
+            <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 }}>
                 {/* Section Badge */}
                 <View style={{ marginTop: 8 }}>
                   <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -250,7 +201,7 @@ export default function EditAddressScreen() {
                                 onPress={() => setShowStateModal(true)}
                                 className="bg-white border border-gray-300 rounded-2xl h-[52px] justify-center px-4"
                             >
-                                <Text className={`font-outfit-medium text-[17px] ${formData.state ? 'text-gray-900' : 'text-gray-400'}`}>
+                                <Text className={`font-outfit-medium text-[17px] ${formData.state ? 'text-gray-900' : 'text-[#6B7490]'}`}>
                                     {formData.state || 'FL'}
                                 </Text>
                             </TouchableOpacity>
@@ -315,12 +266,12 @@ export default function EditAddressScreen() {
                     activeOpacity={0.8}
                     disabled={isLoading || isDeleting}
                     className="py-4 rounded-[14px] border items-center"
-                    style={{ borderColor: '#FCA5A5', backgroundColor: '#FEF2F2' }}
+                    style={{ borderColor: '#FCA5A5', backgroundColor: '#FBEDED' }}
                 >
                     {isDeleting ? (
-                        <ActivityIndicator color="#EF4444" />
+                        <ActivityIndicator color="#CF6B6B" />
                     ) : (
-                        <Text className="font-outfit-semibold text-base" style={{ color: '#EF4444' }}>
+                        <Text className="font-outfit-semibold text-base" style={{ color: '#CF6B6B' }}>
                             {t('addressForm.delete')}
                         </Text>
                     )}
@@ -360,51 +311,6 @@ export default function EditAddressScreen() {
                 </View>
             )}
 
-            {/* Status Modal */}
-            {isMechanic && (
-                <Modal supportedOrientations={MODAL_ORIENTATIONS} transparent visible={showStatusModal} animationType="fade">
-                    <View className="flex-1 bg-black/50 justify-center items-center px-6">
-                        <View className="bg-white w-full rounded-2xl p-6 items-center">
-                            <Text className="text-lg font-outfit-bold text-gray-900 mb-6 text-center">
-                                Change your status
-                            </Text>
-
-                            <View className="w-full gap-3">
-                                {statusOptions.map((option) => (
-                                    <TouchableOpacity
-                                        key={option.id}
-                                        onPress={() => {
-                                            setMechanicStatus(option.id);
-                                            setShowStatusModal(false);
-                                        }}
-                                        activeOpacity={0.8}
-                                        className={`flex-row items-start gap-3 p-4 rounded-xl border ${
-                                            mechanicStatus === option.id ? 'bg-blue-50 border-blue-200' : 'border-gray-200'
-                                        }`}
-                                    >
-                                        <View className="mt-0.5">
-                                            <Circle size={10} color={getStatusColor(option.id)} fill={getStatusColor(option.id)} />
-                                        </View>
-                                        <View className="flex-1">
-                                            <Text className={`font-outfit-semibold text-base ${
-                                                mechanicStatus === option.id ? 'text-blue-600' : 'text-gray-900'
-                                            }`}>
-                                                {option.label}
-                                            </Text>
-                                            <Text className="text-gray-600 font-outfit-regular text-[13px] mt-1">
-                                                {option.description}
-                                            </Text>
-                                        </View>
-                                        {mechanicStatus === option.id && (
-                                            <View className="w-5 h-5 rounded-full bg-blue-600 mt-0.5" />
-                                        )}
-                                    </TouchableOpacity>
-                                ))}
-                            </View>
-                        </View>
-                    </View>
-                </Modal>
-            )}
         </View>
     );
 }

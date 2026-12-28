@@ -24,8 +24,12 @@ export interface AppAlertHighlight {
     value: string;
     /** A second line under it, also large ("10:30 AM"). */
     sub?: string;
+    /** A count to show big in a white tile on the right ("5"): the card then says what it counts in `value`. */
+    stat?: string;
     /** An Ionicons name for the tile. */
     icon?: string;
+    /** Several facts instead of one big one (service, vehicle, minutes, cost): each on its own line, in small type. `value` is then not drawn. */
+    rows?: { label: string; value: string }[];
     /** The request's code (AS-4H8TX2): tiny and grey under the message, for whoever has to quote it. */
     ref?: string;
 }

@@ -2,14 +2,15 @@ import { PulseDot } from '@/components/appointments/MechanicArrivalCard';
 import { AO, card, IconName, RequestSummaryRows, Stars, SummaryRow } from '@/components/offer/OfferSections';
 import { formatEtaTime } from '@/hooks/useAppointmentEta';
 import { type VisitStage } from '@/hooks/useOnSiteProgress';
+import type { TowStage } from '@/lib/dao/TowStageDAO';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import type { AssistanceClientSummary, AssistanceOfferSummary } from '@/lib/dao/interfaces';
 import type { LatLng } from '@/lib/maps/polyline';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { Image, LayoutAnimation, Text, TouchableOpacity, View } from 'react-native';
+import { useTowTranslation } from './towContext';
+import { Image, LayoutAnimation, Linking, Platform, Text, TouchableOpacity, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { OwnerRouteMap } from './OwnerRouteMap';
 import { type ChatAvailability } from '@/lib/chat/chatAvailability';
@@ -19,12 +20,21 @@ import { type ChatAvailability } from '@/lib/chat/chatAvailability';
 const K = 'appointments.ownerAccepted';
 
 type Mechanic = AssistanceOfferSummary['mechanic'];
+export type Shop = NonNullable<AssistanceOfferSummary['shop']>;
+
+/** Opens the shop in the phone's maps: by coordinates when known, else by its address. */
+function openShopInMaps(shop: Shop) {
+    const hasCoords = typeof shop.lat === 'number' && typeof shop.lng === 'number';
+    const q = hasCoords ? `${shop.lat},${shop.lng}` : encodeURIComponent(shop.address ?? '');
+    const url = Platform.OS === 'ios' ? `http://maps.apple.com/?daddr=${q}` : `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+    Linking.openURL(url).catch(() => undefined);
+}
 
 export type OwnerTab = 'status' | 'checkin' | 'info' | 'obd' | 'mechanic' | 'budget';
 
 /** `title`/`icon`/`color` override the default "Assistance accepted" (a video call reflects its close-out state). */
 export function AcceptedHeader({ title, icon = 'checkmark', color = AO.green }: { title?: string; icon?: IconName; color?: string }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     return (
         <View className="flex-row items-center" style={{ gap: 12 }}>
             <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: color, alignItems: 'center', justifyContent: 'center', shadowColor: color, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.45, shadowRadius: 8, elevation: 4 }}>
@@ -57,9 +67,19 @@ function ChatButton({ onPress, availability, label, testID }: { onPress: () => v
     );
 }
 
+/** The company a provider works through, under the person's name. */
+function CompanyLine({ name, testID }: { name: string; testID?: string }) {
+    return (
+        <View className="flex-row items-center" style={{ gap: 5, marginTop: 1 }} testID={testID}>
+            <Ionicons name="business-outline" size={14} color={AO.muted} />
+            <Text className="font-outfit-semibold" numberOfLines={1} style={{ fontSize: 13, color: AO.muted, flexShrink: 1 }}>{name}</Text>
+        </View>
+    );
+}
+
 /** The assigned technician, with a chat button: contact goes through the in-app chat, there is no call button. */
-export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open' }: { mechanic: Mechanic | null; onMessage: () => void; chat?: ChatAvailability }) {
-    const { t } = useTranslation();
+export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open', shop = false, shopInfo = null, company = null }: { mechanic: Mechanic | null; /** The company a tow or locksmith provider works through, shown under the person. */ company?: string | null; onMessage: () => void; chat?: ChatAvailability; /** The work is done at the provider's shop: it is the repair shop that was assigned. */ shop?: boolean; shopInfo?: Shop | null }) {
+    const { t } = useTowTranslation();
     return (
         <View style={[card, { borderRadius: 16, padding: 10, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }]} testID="owner-mechanic-card">
             {mechanic?.profileImage ? (
@@ -74,13 +94,24 @@ export function OwnerMechanicCard({ mechanic, onMessage, chat = 'open' }: { mech
                 </LinearGradient>
             )}
             <View style={{ flex: 1, minWidth: 0 }}>
-                <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: AO.muted }}>{t(`${K}.assignedTechnician`)}</Text>
+                <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 0.8, color: AO.muted }}>{t(shop ? `${K}.assignedShop` : `${K}.assignedTechnician`)}</Text>
+                {/* At a shop: the business name is the title, and the person who will attend goes under it. */}
                 <View className="flex-row items-center" style={{ gap: 6, marginTop: 1 }}>
                     <Text className="font-outfit-bold" numberOfLines={1} style={{ fontSize: 15, color: AO.text, letterSpacing: -0.2, flexShrink: 1 }}>
-                        {mechanic?.displayName ?? t('requestAssistance.mechanicFound.technicianFallback')}
+                        {(shop && shopInfo?.name) || (mechanic?.displayName ?? t('requestAssistance.mechanicFound.technicianFallback'))}
                     </Text>
-                    {mechanic?.avgRating != null && <Stars rating={mechanic.avgRating} />}
+                    {!(shop && shopInfo?.name) && mechanic?.avgRating != null && <Stars rating={mechanic.avgRating} />}
                 </View>
+                {!shop && company ? <CompanyLine name={company} testID="owner-provider-company" /> : null}
+                {shop && shopInfo?.name && mechanic?.displayName ? (
+                    <View className="flex-row items-center" style={{ gap: 6, marginTop: 1 }}>
+                        <Text className="font-outfit-semibold" numberOfLines={1} style={{ fontSize: 13, color: AO.muted, flexShrink: 1 }} testID="owner-shop-person">{mechanic.displayName}</Text>
+                        {mechanic.avgRating != null && <Stars rating={mechanic.avgRating} />}
+                    </View>
+                ) : null}
+                {shop && shopInfo?.address ? (
+                    <Text className="font-outfit-regular" numberOfLines={2} style={{ fontSize: 13, lineHeight: 18, color: AO.muted, marginTop: 2 }} testID="owner-shop-address">{shopInfo.address}</Text>
+                ) : null}
             </View>
             <ChatButton onPress={onMessage} availability={chat} label={t(`${K}.message`)} testID="owner-message-button" />
         </View>
@@ -102,7 +133,7 @@ const TABS: { id: OwnerTab; icon: IconName }[] = [
  * mechanic's "mechanic" tab is the client).
  */
 export function OwnerTabs({ active, onChange, checkInDot, hideCheckIn = false, showObd = false, obdDot = false, labels }: { active: OwnerTab; onChange: (tab: OwnerTab) => void; checkInDot: boolean; hideCheckIn?: boolean; showObd?: boolean; obdDot?: boolean; labels?: Partial<Record<OwnerTab, string>> }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     return (
         <View className="flex-row" style={{ gap: 4, padding: 4, borderRadius: 16, backgroundColor: '#fff', borderWidth: 1, borderColor: AO.border }}>
             {TABS.filter((tab) => !(hideCheckIn && tab.id === 'checkin') && (showObd || tab.id !== 'obd')).map((tab) => {
@@ -128,15 +159,15 @@ export function OwnerTabs({ active, onChange, checkInDot, hideCheckIn = false, s
     );
 }
 
-export function CheckInBanner({ onPress }: { onPress: () => void }) {
-    const { t } = useTranslation();
+export function CheckInBanner({ onPress, shop = false }: { onPress: () => void; shop?: boolean }) {
+    const { t } = useTowTranslation();
     return (
         <TouchableOpacity onPress={onPress} className="flex-row items-center" style={{ gap: 12, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14, backgroundColor: AO.blueSofter, borderWidth: 1, borderColor: AO.blueSoft }} testID="owner-checkin-banner">
             <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="qr-code-outline" size={18} color={AO.blue} />
             </View>
             <Text className="font-outfit-regular" style={{ flex: 1, fontSize: 13, color: AO.text, lineHeight: 17 }}>
-                <Text className="font-outfit-bold">{t(`${K}.checkInBannerBold`)}</Text> {t(`${K}.checkInBannerRest`)}
+                <Text className="font-outfit-bold">{t(`${K}.checkInBannerBold`)}</Text> {t(shop ? `${K}.checkInBannerRestShop` : `${K}.checkInBannerRest`)}
             </Text>
             <Ionicons name="chevron-forward" size={14} color={AO.blue} />
         </TouchableOpacity>
@@ -157,7 +188,16 @@ function EtaRing({ progress, children }: { progress: number; children: React.Rea
     );
 }
 
-export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaTime, loading, mechanicName, destination, mechanicCoords, polyline }: {
+export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaTime, loading, mechanicName, destination, mechanicCoords, polyline, delivering = false, towStage = null, shop = false, shopDate = null, shopInfo = null }: {
+    /** A tow carrying the vehicle to the destination: the card follows the truck on the map, with the time to the destination. */
+    delivering?: boolean;
+    /** Where a tow is after the check-in: the card says "hooked up" or "delivered" instead of the generic "service initiated". */
+    towStage?: TowStage | null;
+    shopInfo?: Shop | null;
+    /** In-shop work: the owner brings the vehicle on the agreed day and time. Nobody heads out, so there is no route, map or "getting ready". */
+    shop?: boolean;
+    /** The agreed day and time at the shop (ISO). */
+    shopDate?: string | null;
     status: string;
     /** A scheduled service still days away (ISO): shown as "scheduled for" instead of "getting ready". */
     scheduledFor?: string | null;
@@ -171,20 +211,27 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
     mechanicCoords: LatLng | null;
     polyline: string | null;
 }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useTowTranslation();
     // The ring fills as the mechanic gets closer: measured against the longest ETA seen on this screen.
     const startRef = React.useRef<number | null>(null);
     if (minutesAway !== null && (startRef.current === null || minutesAway > startRef.current)) startRef.current = minutesAway;
     const start = startRef.current;
 
-    // Accepted but not yet headed out: the mechanic is getting ready.
-    const upcoming = status === 'accepted' && !departed && !!scheduledFor;
-    const preparing = status === 'accepted' && !departed && !upcoming;
-    const enRoute = status === 'accepted' && departed;
-    const onSite = status === 'started' || status === 'in_progress';
+    // Only a job that is really over reads "finished". Right after the owner picks a quote the appointment is still the open request
+    // ('pending' / 'offered') for a moment before it turns 'accepted': that is "getting ready", not a flash of "Service finished".
+    const over = ['awaiting_confirmation', 'completed', 'disputed', 'cancelled', 'canceled'].includes(status);
+    const working = status === 'started' || status === 'in_progress';
+    const hooked = !over && working && !delivering && towStage === 'hooked';
+    const delivered = !over && working && towStage === 'delivered';
+    const onSite = !delivering && !hooked && !delivered && working;
+    const assigned = !over && !working && !delivering && (status !== 'accepted' || !departed);
+    // Accepted (or just chosen) but not yet headed out: the mechanic is getting ready.
+    const upcoming = assigned && status === 'accepted' && !!scheduledFor;
+    const preparing = assigned && !upcoming;
+    const enRoute = (status === 'accepted' && departed) || delivering;
     const progress = preparing || upcoming ? 0.05 : !enRoute ? 1 : minutesAway === null || !start ? 0.05 : Math.min(1, Math.max(0.05, 1 - minutesAway / start));
 
-    const pill = upcoming ? t(`${K}.upcoming`) : preparing ? t(`${K}.preparing`) : enRoute ? t(`${K}.enRoute`) : onSite ? t(`${K}.onSite`) : t(`${K}.done`);
+    const pill = upcoming ? t(`${K}.upcoming`) : preparing ? t(`${K}.preparing`) : delivering ? t(`${K}.deliveringPill`) : delivered ? t(`${K}.deliveredPill`) : hooked ? t(`${K}.hookedPill`) : enRoute ? t(`${K}.enRoute`) : onSite ? t(`${K}.onSite`) : t(`${K}.done`);
     const live = enRoute || preparing || upcoming;
     const pillColor = live ? AO.blue : AO.greenText;
     const pillBg = live ? AO.blueSoft : AO.greenSoft;
@@ -198,10 +245,54 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
             ? t(`${K}.calculating`)
             : minutesAway !== null
                 ? t(`${K}.minAway`, { count: minutesAway })
-                : t(`${K}.onTheWay`)
-        : onSite
-            ? t(`${K}.onSiteTitle`)
-            : t(`${K}.doneTitle`);
+                : delivering
+                    ? t(`${K}.deliveringTitle`)
+                    : t(`${K}.onTheWay`)
+        : delivered
+            ? t(`${K}.deliveredTitle`)
+            : hooked
+                ? t(`${K}.hookedTitle`)
+                : onSite
+                    ? t(`${K}.onSiteTitle`)
+                    : t(`${K}.doneTitle`);
+
+    if (shop) {
+        const waiting = assigned;
+        return (
+            <View style={[card, { padding: 16 }]} testID="owner-eta-card">
+                <View className="flex-row items-center" style={{ gap: 16 }}>
+                    <EtaRing progress={waiting ? 0.05 : 1}>
+                        {waiting ? <Ionicons name="storefront-outline" size={30} color={AO.blue} /> : <Ionicons name="checkmark" size={30} color={AO.greenText} />}
+                    </EtaRing>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                        <View className="flex-row items-center self-start" style={{ gap: 6, paddingHorizontal: 9, paddingVertical: 3, borderRadius: 100, backgroundColor: waiting ? AO.blueSoft : AO.greenSoft }}>
+                            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: waiting ? AO.blue : AO.greenText }} />
+                            <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1, color: waiting ? AO.blue : AO.greenText }}>{waiting ? t(`${K}.shopPill`) : pill}</Text>
+                        </View>
+                        <Text className="font-outfit-bold" style={{ fontSize: 18, color: AO.text, letterSpacing: -0.4, marginTop: 8 }}>{waiting ? t(`${K}.shopTitle`, { name: shopInfo?.name || mechanicName }) : headline}</Text>
+                        {waiting ? (
+                            <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted, marginTop: 2 }} testID="owner-eta-shop">
+                                {shopDate ? t(`${K}.shopHint`, { date: formatLocalDateTime(shopDate, i18n.language) }) : t(`${K}.shopHintNoDate`)}
+                            </Text>
+                        ) : shopInfo?.name ? (
+                            <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted, marginTop: 2 }}>{shopInfo.name}</Text>
+                        ) : null}
+                    </View>
+                </View>
+                {shopInfo?.address ? (
+                    <View style={{ marginTop: 14, gap: 10 }}>
+                        <View className="flex-row items-start" style={{ gap: 8 }}>
+                            <Ionicons name="location-outline" size={18} color={AO.red} style={{ marginTop: 1 }} />
+                            <Text className="font-outfit-semibold" style={{ flex: 1, fontSize: 15, lineHeight: 21, color: AO.text }}>{shopInfo.address}</Text>
+                        </View>
+                        <TouchableOpacity onPress={() => openShopInMaps(shopInfo)} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 14, backgroundColor: AO.blueSoft }} testID="owner-shop-directions">
+                            <Text className="font-outfit-bold" style={{ fontSize: 14, color: AO.blue }}>{t(`${K}.shopDirections`)}</Text>
+                        </TouchableOpacity>
+                    </View>
+                ) : null}
+            </View>
+        );
+    }
 
     return (
         <View style={[card, { padding: 16, paddingBottom: 14 }]} testID="owner-eta-card">
@@ -240,8 +331,9 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
                     )}
                 </View>
             </View>
+            {status === 'accepted' || delivering ? (<>
             <View style={{ marginTop: 14 }}>
-                <OwnerRouteMap destination={destination} mechanic={preparing || upcoming ? null : mechanicCoords} polyline={preparing || upcoming ? null : polyline} />
+                <OwnerRouteMap destination={destination} mechanic={preparing || upcoming ? null : mechanicCoords} polyline={preparing || upcoming ? null : polyline} waitingPosition={enRoute && !mechanicCoords && !loading} />
             </View>
             <View className="flex-row items-center" style={{ gap: 10, marginTop: 10 }}>
                 <View className="flex-row items-center" style={{ gap: 6 }}>
@@ -251,9 +343,10 @@ export function OwnerEtaCard({ status, departed, scheduledFor, minutesAway, etaT
                 <View style={{ flex: 1, height: 1, backgroundColor: AO.border }} />
                 <View className="flex-row items-center" style={{ gap: 4 }}>
                     <Ionicons name="location-outline" size={15} color={AO.red} />
-                    <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted }}>{t(`${K}.yourLocation`)}</Text>
+                    <Text className="font-outfit-regular" style={{ fontSize: 13, color: AO.muted }}>{t(delivering ? `${K}.destination` : `${K}.yourLocation`)}</Text>
                 </View>
             </View>
+            </>) : null}
         </View>
     );
 }
@@ -266,20 +359,33 @@ type TimelineState = 'done' | 'current' | 'pending';
  * the vehicle being checked, the fix, the close-out. Says what is happening now and what comes next.
  * The server announces head-out, check-in and close; the steps between check-in and close are read from the visit.
  */
-export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arrivedAt }: {
+export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arrivedAt, shop = false, parts = null, towStage = null }: {
+    /** A tow's own stages after the check-in (MA-725): the vehicle hooked up, on its way to the destination, delivered. Null until the first. */
+    towStage?: TowStage | null;
+    /** The technician's parts purchase: adds the "Getting the parts" step between the check and the fix. */
+    parts?: 'waiting' | 'approved' | 'out' | 'bought' | null;
+    /** In-shop work: the owner goes to the shop, so the "on the way" step is about bringing the vehicle. */
+    shop?: boolean;
     status: string;
     departed: boolean;
     stage: VisitStage;
     minutesAway: number | null;
     arrivedAt?: string | null;
 }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n, tow } = useTowTranslation();
     const P = `${K}.timeline`;
+    const S = shop ? `${P}Shop` : P;
     const onSite = status === 'in_progress' || status === 'started';
     const closing = status === 'awaiting_confirmation' || status === 'disputed';
     const completed = status === 'completed';
     // Index of the step in progress; everything before it is done, everything after is pending. All done once completed.
-    const current = completed
+    // In a shop there is no head-out and no separate vehicle check: accepted, check-in, fixing, closed (indexes 0-3 of `steps` below).
+    const current = shop
+        ? completed ? 4 : closing || (onSite && stage === 'wrapping') ? 3 : onSite ? 2 : 1
+        : tow
+        // A tow has no inspection or fix: after the check-in come the hook-up, the road to the destination and the close-out.
+        ? completed ? 6 : closing || towStage === 'delivered' ? 5 : onSite ? (towStage === 'en_route_dropoff' ? 4 : 3) : 1
+        : completed
         ? 6
         : closing
         ? 5
@@ -289,20 +395,20 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
     // Once the assistance is over nobody needs the whole path: it stays folded, and opens on tap.
     const [open, setOpen] = React.useState(!completed);
     React.useEffect(() => { setOpen(!completed); }, [completed]);
-    const arrivedSub = arrivedAt ? formatLocalDateTime(arrivedAt, i18n.language) : t(`${P}.arrivedSub`);
+    const arrivedSub = arrivedAt ? formatLocalDateTime(arrivedAt, i18n.language) : t(`${K}.checkInAt`);
 
-    const steps: { key: string; title: string; sub: string }[] = [
-        { key: 'accepted', title: t(`${P}.accepted`), sub: t(`${P}.acceptedSub`) },
+    const allSteps: { key: string; title: string; sub: string }[] = [
+        { key: 'accepted', title: t(`${P}.accepted`), sub: t(`${S}.acceptedSub`) },
         {
             key: 'route',
-            title: t(`${P}.route`),
+            title: t(`${S}.route`),
             sub: current > 1
-                ? t(`${P}.routeDone`)
-                : departed
+                ? t(`${S}.routeDone`)
+                : departed && !shop
                 ? minutesAway !== null ? t(`${P}.routeMinAway`, { count: minutesAway }) : t(`${P}.routeOn`)
-                : t(`${P}.routeReady`),
+                : t(`${S}.routeReady`),
         },
-        { key: 'arrived', title: t(`${P}.arrived`), sub: current > 2 ? arrivedSub : t(`${P}.arrivedSub`) },
+        { key: 'arrived', title: t(`${S}.arrived`), sub: current > 2 ? arrivedSub : t(`${S}.arrivedSub`) },
         { key: 'inspecting', title: t(`${P}.inspecting`), sub: current === 3 ? t(`${P}.inspectingNow`) : current > 3 ? t(`${P}.inspectingDone`) : t(`${P}.inspectingLater`) },
         { key: 'fixing', title: t(`${P}.fixing`), sub: current === 4 ? t(`${P}.fixingNow`) : current > 4 ? t(`${P}.fixingDone`) : t(`${P}.fixingLater`) },
         {
@@ -311,6 +417,31 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
             sub: completed ? t(`${P}.closingDone`) : status === 'disputed' ? t(`${P}.closingDisputed`) : closing ? t(`${P}.closingWaiting`) : current === 5 ? t(`${P}.closingNow`) : t(`${P}.closingLater`),
         },
     ];
+    // The parts step sits between the check and the fix; while the purchase is not done it is the one in progress.
+    const withParts = !shop && parts !== null;
+    const partsOpen = parts === 'waiting' || parts === 'approved' || parts === 'out';
+    const cur = !withParts
+        ? current
+        : onSite && current >= 3 && current <= 4 && !(stage === 'wrapping') ? (partsOpen ? 4 : 5) : current >= 4 ? current + 1 : current;
+    const partsStep = { key: 'parts', title: t(`${P}.parts`), sub: parts === 'bought' || cur > 4 ? t(`${P}.partsDone`) : parts === 'out' ? t(`${P}.partsOut`) : parts === 'approved' ? t(`${P}.partsApproved`) : t(`${P}.partsWaiting`) };
+    const T = `${K}.timelineTow`;
+    const towSteps = [
+        allSteps[0],
+        allSteps[1],
+        allSteps[2],
+        { key: 'hook', title: t(`${T}.hook`), sub: current === 3 ? t(`${T}.hookNow`) : current > 3 ? t(`${T}.hookDone`) : t(`${T}.hookLater`) },
+        { key: 'dropoff', title: t(`${T}.dropoff`), sub: current === 4 ? t(`${T}.dropoffNow`) : current > 4 ? t(`${T}.dropoffDone`) : t(`${T}.dropoffLater`) },
+        allSteps[5],
+    ];
+    const steps = shop
+        ? [
+            allSteps[0],
+            allSteps[2],
+            { ...allSteps[4], sub: current === 2 ? t(`${P}.fixingNow`) : current > 2 ? t(`${P}.fixingDone`) : t(`${S}.fixingLater`) },
+            { ...allSteps[5], sub: completed ? t(`${P}.closingDone`) : status === 'disputed' ? t(`${P}.closingDisputed`) : closing ? t(`${P}.closingWaiting`) : current === 3 ? t(`${P}.closingNow`) : t(`${P}.closingLater`) },
+        ]
+        : tow && !shop ? towSteps : withParts ? [...allSteps.slice(0, 4), partsStep, ...allSteps.slice(4)] : allSteps;
+    const at = withParts ? cur : current;
 
     return (
         <View style={[card, { padding: 18 }]} testID="owner-visit-timeline">
@@ -329,7 +460,7 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
             </TouchableOpacity>
             {open ? steps.map((step, i) => {
                 const last = i === steps.length - 1;
-                const state: TimelineState = i < current ? 'done' : i === current ? 'current' : 'pending';
+                const state: TimelineState = i < at ? 'done' : i === at ? 'current' : 'pending';
                 const done = state === 'done';
                 const now = state === 'current';
                 return (
@@ -355,8 +486,8 @@ export function OwnerVisitTimeline({ status, departed, stage, minutesAway, arriv
     );
 }
 
-export function OwnerTechnicianPanel({ mechanic }: { mechanic: Mechanic | null }) {
-    const { t, i18n } = useTranslation();
+export function OwnerTechnicianPanel({ mechanic, company = null }: { mechanic: Mechanic | null; /** The company a tow or locksmith provider works through. */ company?: string | null }) {
+    const { t, i18n } = useTowTranslation();
     if (!mechanic) return null;
 
     const firstName = mechanic.displayName?.split(' ')[0] ?? '';
@@ -371,6 +502,7 @@ export function OwnerTechnicianPanel({ mechanic }: { mechanic: Mechanic | null }
         : null;
 
     const rows: (SummaryRow | null)[] = [
+        company ? { icon: 'business-outline', label: t(`${K}.rows.company`), value: company } : null,
         {
             icon: 'star-outline',
             label: t(`${K}.rows.rating`),
@@ -415,7 +547,7 @@ export function OwnerTechnicianPanel({ mechanic }: { mechanic: Mechanic | null }
                     )}
                 </View>
             )}
-            <RequestSummaryRows rows={rows.filter((r): r is SummaryRow => r !== null)} />
+            <RequestSummaryRows large rows={rows.filter((r): r is SummaryRow => r !== null)} />
         </View>
     );
 }
@@ -435,7 +567,7 @@ export function OwnerBudgetPanel({ total, payment, totalLabel, video, extendedMi
     /** The "Additional parts" row, a rule and not a fact: its text (omitted = the owner's wording) or `null` to leave it out, e.g. once the assistance is over. */
     partsNote?: string | null;
 }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     // What adds up (service, extra time) comes first; the total closes it under a line; how it is paid is last.
     const lines: (SummaryRow | null)[] = [
         // With extra time the first row is, by name, the service as it started: the extra time is told apart below it.
@@ -456,7 +588,7 @@ export function OwnerBudgetPanel({ total, payment, totalLabel, video, extendedMi
     const paymentRow: SummaryRow | null = payment !== undefined ? { icon: 'card-outline', label: t(`${K}.rows.payment`), value: payment } : null;
     const shown = lines.filter((r): r is SummaryRow => r !== null);
     if (!grandTotal) {
-        return <RequestSummaryRows rows={paymentRow ? [...shown, paymentRow] : shown} />;
+        return <RequestSummaryRows large rows={paymentRow ? [...shown, paymentRow] : shown} />;
     }
     return (
         <View style={[card, { overflow: 'hidden' }]} testID="owner-budget-total-card">
@@ -495,7 +627,7 @@ type ClientLike = (Partial<Client> & Pick<Client, 'displayName'>) | null;
  * shown above the sub-navbar. Chat only: no call button.
  */
 export function MechanicClientCard({ client, onMessage, chat = 'open' }: { client: ClientLike; onMessage: () => void; chat?: ChatAvailability }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     if (!client) return null;
     return (
         <View style={[card, { borderRadius: 16, padding: 10, paddingLeft: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }]} testID="mechanic-client-card">
@@ -529,7 +661,7 @@ export function MechanicClientCard({ client, onMessage, chat = 'open' }: { clien
  * `client` may hold only name/photo (public-profile fallback): the stat rows then stay hidden.
  */
 export function ClientInfoPanel({ client }: { client: ClientLike }) {
-    const { t, i18n } = useTranslation();
+    const { t, i18n } = useTowTranslation();
     if (!client) return null;
 
     const memberSince = client.memberSince
@@ -580,7 +712,7 @@ export function ClientInfoPanel({ client }: { client: ClientLike }) {
 
     return (
         <View testID="mechanic-client-panel">
-            <RequestSummaryRows rows={visible} />
+            <RequestSummaryRows large rows={visible} />
         </View>
     );
 }

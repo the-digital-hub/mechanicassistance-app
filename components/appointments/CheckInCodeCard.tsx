@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTowTranslation } from './owner/towContext';
 import { ActivityIndicator, Text, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { CheckInCode, onSiteDAO } from '@/lib/dao/OnSiteDAO';
@@ -12,7 +12,7 @@ import { TYPE } from '@/lib/ui/type';
  * and the mechanic has not checked in yet; renders nothing otherwise.
  */
 export function CheckInCodeCard({ appointmentId, status }: { appointmentId: string; status?: string }) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     const [code, setCode] = React.useState<CheckInCode | null>(null);
     const [state, setState] = React.useState<'loading' | 'ready' | 'error' | 'hidden'>('loading');
 
@@ -74,7 +74,7 @@ export function CheckInCodeCard({ appointmentId, status }: { appointmentId: stri
                     <ActivityIndicator color="#1E56E3" />
                 </View>
             ) : state === 'error' || !code ? (
-                <Text className="font-outfit-medium text-[13px] mt-4" style={{ color: '#E53E3E' }}>{t('appointments.customerCheckIn.unavailable')}</Text>
+                <Text className="font-outfit-medium text-[13px] mt-4" style={{ color: '#CF6B6B' }}>{t('appointments.customerCheckIn.unavailable')}</Text>
             ) : (
                 <View className="items-center">
                     <View style={{ marginTop: 16, padding: 12, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E4EAF5' }}>

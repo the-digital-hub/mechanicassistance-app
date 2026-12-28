@@ -6,13 +6,14 @@ import { ApiError } from '@/lib/api/types';
 import { formatAseId, isCompleteAseId, toAseIdRaw } from '@/lib/ase-id';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { AlertCircle, User } from 'lucide-react-native';
 import { SETUP_BG, SetupFooter, SetupHeading } from '@/components/setup/SetupKit';
 import { KeyboardAwareScrollView } from '@/components/ui/KeyboardAwareScrollView';
+import { SkeletonCards } from '@/components/ui/SkeletonCards';
 
 export default function ASEScreen() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { user, updateUser } = useUser();
     const [data, setData] = useState<UserCertificationsData | null>(null);
     const [isLoading, setIsLoading] = useState(true);
@@ -90,7 +91,7 @@ export default function ASEScreen() {
 
     const formatExpiration = (date: string | null) => {
         if (!date) return t('ase.noExpiration');
-        return new Date(date).toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+        return new Date(date).toLocaleDateString(i18n.language, { month: '2-digit', day: '2-digit', year: 'numeric' });
     };
 
     const card = { padding: 16, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#EEF2FA' } as const;
@@ -103,7 +104,7 @@ export default function ASEScreen() {
                 <SetupHeading badge={t('ase.badge')} title={t('ase.title')} subtitle={t('ase.subtitle')} />
 
                 {isLoading ? (
-                    <ActivityIndicator size="large" color="#0047AB" style={{ marginTop: 40 }} />
+                    <SkeletonCards count={2} />
                 ) : notLinked || !data ? (
                     <View>
                         {/* ASE branding */}
@@ -172,9 +173,9 @@ export default function ASEScreen() {
 
                         {/* The problem, as an alert row: icon tile, soft red, readable. */}
                         {searchError && (
-                            <View className="flex-row items-center" style={{ gap: 12, marginTop: 12, padding: 14, borderRadius: 16, backgroundColor: '#FEF2F2', borderWidth: 1, borderColor: '#FBD5D5' }}>
+                            <View className="flex-row items-center" style={{ gap: 12, marginTop: 12, padding: 14, borderRadius: 16, backgroundColor: '#FBEDED', borderWidth: 1, borderColor: '#FBD5D5' }}>
                                 <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#FDE2E2' }}>
-                                    <AlertCircle size={22} color="#DC2626" />
+                                    <AlertCircle size={22} color="#CF6B6B" />
                                 </View>
                                 <Text className="flex-1 font-outfit-semibold" style={{ ...TYPE.helper, color: '#B42318' }}>{searchError}</Text>
                             </View>

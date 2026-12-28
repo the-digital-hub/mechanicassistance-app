@@ -191,7 +191,7 @@ export default function EmailChangeScreen() {
             behavior="padding"
             keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
         >
-            <ScrollView className="flex-1 px-6 pt-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
+            <ScrollView className="flex-1 px-[20px] pt-4" keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 40 }}>
                 {/* Section Badge */}
                 <View style={{ marginTop: 18 }}>
                   <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -207,7 +207,7 @@ export default function EmailChangeScreen() {
                         </Text>
                         <Text className="text-gray-500 font-outfit-regular text-base mb-2">{t('emailChange.subtitle')}</Text>
                         {hasEmail && (
-                            <Text className="text-gray-400 font-outfit-regular text-base mb-6">
+                            <Text className="text-[#6B7490] font-outfit-regular text-base mb-6">
                                 {t('emailChange.current', { email: user?.email ?? '' })}
                             </Text>
                         )}
@@ -282,7 +282,7 @@ export default function EmailChangeScreen() {
 
                         <View className="mb-4 min-h-[20px]">
                             {attemptsLeft !== null && attemptsLeft > 0 ? (
-                                <Text className="text-center font-outfit-medium text-red-600">
+                                <Text className="text-center font-outfit-medium text-[#CF6B6B]">
                                     {t('setup.otp.attemptsRemaining', { count: attemptsLeft })}
                                 </Text>
                             ) : expiresIn > 0 ? (
@@ -290,7 +290,7 @@ export default function EmailChangeScreen() {
                                     {t('setup.otp.codeExpiresIn', { time: formatCountdown(expiresIn) })}
                                 </Text>
                             ) : (
-                                <Text className="text-center font-outfit-medium text-red-600">{t('setup.otp.codeExpired')}</Text>
+                                <Text className="text-center font-outfit-medium text-[#CF6B6B]">{t('setup.otp.codeExpired')}</Text>
                             )}
                         </View>
 
@@ -319,11 +319,11 @@ export default function EmailChangeScreen() {
             <Modal supportedOrientations={MODAL_ORIENTATIONS} visible={modal.visible} transparent animationType="fade" onRequestClose={closeModal}>
                 <View className="flex-1 bg-black/40 justify-center items-center px-6">
                     <View className="bg-white rounded-3xl w-full p-8 items-center shadow-xl">
-                        <View className={`w-16 h-16 rounded-full justify-center items-center mb-6 ${modal.isSuccess ? 'bg-green-50' : 'bg-red-50'}`}>
+                        <View className={`w-16 h-16 rounded-full justify-center items-center mb-6 ${modal.isSuccess ? 'bg-green-50' : 'bg-[#FBEDED]'}`}>
                             <Ionicons
                                 name={modal.isSuccess ? 'checkmark-circle' : 'alert-circle'}
                                 size={32}
-                                color={modal.isSuccess ? '#10B981' : '#EF4444'}
+                                color={modal.isSuccess ? '#10B981' : '#CF6B6B'}
                             />
                         </View>
                         <Text className="text-xl font-outfit-bold text-[#0F172A] mb-2 text-center">{modal.title}</Text>

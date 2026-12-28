@@ -73,11 +73,15 @@ export function alertRoleSwitchBlocked(err: unknown, t: TFunction, router: Route
 export function alertOpenWork(openWork: OpenWork | undefined, t: TFunction, locale?: string): void {
     if (!openWork) return;
     const lines: string[] = [];
-    if (openWork.ownerRequestsOpen > 0) {
-        lines.push(t('profile.switchRole.ownerRequestsOpen', { count: openWork.ownerRequestsOpen }));
-    }
     const next = openWork.upcomingMechanicJobs[0];
-    let highlight: { label: string; value: string; sub?: string; icon?: string } | undefined;
+    // Alone, the open requests get a block with their number (it was lost inside the sentence); next to a job, the block is the job's.
+    const ownerOnly = openWork.ownerRequestsOpen > 0 && !next;
+    if (openWork.ownerRequestsOpen > 0) {
+        lines.push(ownerOnly
+            ? t('profile.switchRole.ownerRequestsWait', { count: openWork.ownerRequestsOpen })
+            : t('profile.switchRole.ownerRequestsOpen', { count: openWork.ownerRequestsOpen }));
+    }
+    let highlight: { label: string; value: string; sub?: string; stat?: string; icon?: string; rows?: { label: string; value: string }[] } | undefined;
     if (next) {
         const when = next.date ? new Date(next.date) : null;
         if (when && !Number.isNaN(when.getTime())) {
@@ -87,6 +91,10 @@ export function alertOpenWork(openWork: OpenWork | undefined, t: TFunction, loca
                 value: when.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
                 sub: when.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
                 icon: 'calendar-outline',
+                rows: [
+                    { label: t('profile.switchRole.rowDate'), value: when.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }) },
+                    { label: t('profile.switchRole.rowTime'), value: when.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) },
+                ],
             };
             lines.push(t('profile.switchRole.upcomingMechanicJobSwitch'));
         } else {
@@ -99,5 +107,15 @@ export function alertOpenWork(openWork: OpenWork | undefined, t: TFunction, loca
             lines.push(t('profile.switchRole.upcomingMechanicJobNoDate'));
         }
     }
-    if (lines.length > 0) appAlert(t('profile.switchRole.openWorkTitle'), lines.join('\n\n'), undefined, highlight ? { highlight } : undefined);
+    if (ownerOnly) {
+        highlight = {
+            label: t('profile.switchRole.ownerLabel'),
+            value: t('profile.switchRole.ownerRowOpen'),
+            stat: String(openWork.ownerRequestsOpen),
+            icon: 'clipboard-outline',
+        };
+    }
+    // Open requests alone are not a warning: they say who is waiting for the owner, with a "swap" glyph for the role they live in.
+    const options = highlight ? { highlight, ...(ownerOnly ? { icon: 'swap-horizontal-outline' } : {}) } : undefined;
+    if (lines.length > 0) appAlert(t(ownerOnly ? 'profile.switchRole.ownerWaitTitle' : 'profile.switchRole.openWorkTitle'), lines.join('\n\n'), undefined, options);
 }

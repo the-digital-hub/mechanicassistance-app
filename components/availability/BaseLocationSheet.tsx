@@ -12,6 +12,7 @@ import { ApiError } from '@/lib/api/types';
 import { addressDAO } from '@/lib/dao/AddressDAO';
 import { appAlert } from '@/lib/ui/appAlert';
 import { TYPE } from '@/lib/ui/type';
+import { asAppRole } from '@/lib/roles/activeRole';
 
 /**
  * Working hours → Base location: the work addresses come up from the bottom; tapping one makes it the base the
@@ -31,7 +32,7 @@ export function BaseLocationSheet({ visible, onClose, onPicked }: { visible: boo
     }, [visible]);
 
     // A work address, or one shared between roles: the home of the vehicle owner cannot be a base.
-    const options = addressesForRole(user?.addresses, user?.role).filter((a) => a.id);
+    const options = addressesForRole(user?.addresses, asAppRole(user?.role)).filter((a) => a.id);
 
     const pick = async (id: string) => {
         if (savingId) return;
@@ -98,7 +99,7 @@ export function BaseLocationSheet({ visible, onClose, onPicked }: { visible: boo
                     activeOpacity={0.85}
                     accessibilityRole="button"
                     className="flex-row items-center justify-center"
-                    style={{ gap: 8, minHeight: 52, borderRadius: 16, backgroundColor: '#E6EAF2', marginTop: 12 }}
+                    style={{ gap: 8, minHeight: 52, borderRadius: 14, backgroundColor: '#E6EAF2', marginTop: 12 }}
                     testID="base-add-address"
                 >
                     <Ionicons name="add" size={22} color="#4A5470" />

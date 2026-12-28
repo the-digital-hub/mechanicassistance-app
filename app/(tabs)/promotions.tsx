@@ -58,7 +58,7 @@ export default function PromotionsScreen() {
     const { t } = useTranslation();
 
     return (
-        <ScrollView style={{ backgroundColor: '#F6F8FC' }} contentContainerStyle={{ padding: 24, paddingBottom: 40 + tabInset, gap: 20 }}>
+        <ScrollView style={{ backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 + tabInset, gap: 20 }}>
             <View>
                 {/* Section Badge */}
                 <View style={{ marginTop: 8 }}>

@@ -207,26 +207,26 @@ export default function AddressScreen() {
       otherLabel: otherLabel.trim(),
     });
 
-    // Check role to decide next step
+    await goToNextStep();
+  };
+
+  // The owner adds a vehicle; the technician certifies with ASE; a locksmith has no ASE, so it goes straight on to its availability.
+  const goToNextStep = async () => {
     const progress = await getSetupProgress();
     const role = progress.role?.role;
+    const adding = getAddRoleState(progress)?.targetRole;
 
     if (role === "user") {
       router.push("/setup/vehicle-info");
+    } else if (adding?.startsWith("locksmith")) {
+      router.push("/setup/availability");
     } else {
       router.push("/setup/credentials");
     }
   };
 
   const handleSkip = async () => {
-    const progress = await getSetupProgress();
-    const role = progress.role?.role;
-
-    if (role === "user") {
-      router.push("/setup/vehicle-info");
-    } else {
-      router.push("/setup/credentials");
-    }
+    await goToNextStep();
   };
 
   const fieldLabel = "font-outfit-semibold mb-2";

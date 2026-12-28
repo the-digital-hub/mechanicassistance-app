@@ -22,10 +22,14 @@ export interface AppointmentEta {
  *
  * Used by both the owner's OwnerEtaCard (client) and MechanicAssistanceInfoTab (mechanic)
  * so the two roles show the same arrival time and arrival hour.
+ *
+ * `delivering`: a tow that left for the destination with the vehicle on board. The appointment is `in_progress` then, which is not
+ * followed otherwise; the server computes the route and the time to the destination from that moment (MA-725).
  */
 export function useAppointmentEta(
     appointmentId: string | undefined,
     status: string | undefined,
+    delivering = false,
 ): AppointmentEta {
     const { socket } = useSocket();
 
@@ -40,10 +44,12 @@ export function useAppointmentEta(
 
     React.useEffect(() => {
         if (!appointmentId) return;
-        if (status !== 'started' && status !== 'accepted') {
+        if (status !== 'started' && status !== 'accepted' && !delivering) {
             setLoading(false);
             return;
         }
+        // The route to the pickup is not the route to the destination: forget it until the new one arrives.
+        if (delivering) setEta({ minutesAway: null, distanceKm: null, etaTime: null, mechanicCoords: null, polyline: null });
 
         apiClient
             .get(`/api/appointments/${appointmentId}/eta`)
@@ -63,7 +69,7 @@ export function useAppointmentEta(
             })
             .catch(() => {/* silent fail */})
             .finally(() => setLoading(false));
-    }, [appointmentId, status]);
+    }, [appointmentId, status, delivering]);
 
     React.useEffect(() => {
         if (!socket || !appointmentId) return;

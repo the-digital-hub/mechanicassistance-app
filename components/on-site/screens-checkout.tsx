@@ -1,12 +1,11 @@
 import { parseWorkNotes, workNoteText } from '@/lib/onsite/workNotes';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
 import type { OnSiteVisit } from '@/lib/dao/OnSiteDAO';
 import { ObdPanel } from './ObdPanel';
 import type { RedirectReason } from './screens-execution';
-import { ActionBar, Body, Card, Eyebrow, InfoRow, Intro, MAINTENANCE_ITEMS, NoteInput, OS, PrimaryButton, cardShadow } from './ui';
+import { ActionBar, Body, Card, Eyebrow, InfoRow, Intro, MAINTENANCE_ITEMS, NoteInput, OS, PrimaryButton, cardShadow, useServiceTranslation } from './ui';
 import { appAlert } from '@/lib/ui/appAlert';
 import { useAppointments } from '@/context/AppointmentsContext';
 import { refLabel } from '@/lib/refCode';
@@ -23,9 +22,13 @@ function formatAmount(amount: string | null): string {
     return Number.isFinite(n) && n > 0 ? `$${n.toFixed(2)}` : amount;
 }
 
-export function ScreenCloseService({ variant, partsCost, redirectReason, serviceAmount, checkedInAt, onClose, visit, vehicle, vin, requestCode }: {
+export function ScreenCloseService({ variant, partsCost, partsList, redirectReason, serviceAmount, checkedInAt, onClose, visit, vehicle, vin, requestCode, locksmith = false }: {
     variant: DoneVariant;
+    /** What the owner approved on top is a line of extras (new keys…), not a part that was bought. */
+    locksmith?: boolean;
     partsCost: number;
+    /** The parts that were bought and replaced, one line each. */
+    partsList?: { label: string; sku?: string; price: number | null }[];
     redirectReason: RedirectReason | null;
     /** Price agreed when the job was accepted, as the server stores it. */
     serviceAmount: string | null;
@@ -39,13 +42,16 @@ export function ScreenCloseService({ variant, partsCost, redirectReason, service
     /** The assistance's short code (`AS-4H8TX2`), for support and for the technician's own records. */
     requestCode?: string | null;
 }) {
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.close';
     const completed = variant === 'completed';
     const [closing, setClosing] = React.useState(false);
     const minutesOnSite = checkedInAt ? Math.max(1, Math.round((Date.now() - new Date(checkedInAt).getTime()) / 60000)) : null;
     const timeValue = minutesOnSite !== null ? t(`${k}.minutes`, { minutes: minutesOnSite }) : '—';
     const amount = formatAmount(serviceAmount);
+    // What the technician receives: the service plus the parts bought for the job (paid back with the final payment).
+    const serviceNumber = Number(String(serviceAmount ?? '').replace(/[^0-9.]/g, ''));
+    const totalText = partsCost > 0 ? `$${((Number.isFinite(serviceNumber) ? serviceNumber : 0) + partsCost).toFixed(2)}` : amount;
 
     // What was done, from the visit itself: so the summary says what the technician did and not only the outcome.
     const media = visit?.media ?? [];
@@ -63,7 +69,7 @@ export function ScreenCloseService({ variant, partsCost, redirectReason, service
             : visit?.obdStatus === 'ready' || visit?.obdStatus === 'manual'
                 ? t(`${k}.obdNoCodes`)
                 : t(`${k}.obdNone`);
-    const checklistDone = Object.values(visit?.maintenanceChecklist ?? {}).filter(Boolean).length;
+    const checklistDone = MAINTENANCE_ITEMS.filter((id) => visit?.maintenanceChecklist?.[id]).length;
     const shownVin = vin || visit?.obdVin || null;
     const detailRows: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; value: string }[] = [
         vehicle ? { icon: 'car-outline' as const, label: t(`${k}.vehicle`), value: vehicle } : null,
@@ -92,9 +98,39 @@ export function ScreenCloseService({ variant, partsCost, redirectReason, service
                 {/* What the mechanic gets, in a card of its own at the top: this is a payout, not a charge to anyone. */}
                 <View className="mx-4 mt-3.5 px-5 py-4" style={[cardShadow, { backgroundColor: OS.blueSofter, borderWidth: 1, borderColor: OS.blueSoft }]} testID="close-total">
                     <Text className="font-outfit-bold uppercase" style={{ fontSize: 13, letterSpacing: 0.8, color: OS.muted }}>{t(`${k}.chargesEyebrow`)}</Text>
-                    <Text className="font-outfit-bold" style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1, color: OS.blueDark, marginTop: 4 }}>{amount}</Text>
+                    <Text className="font-outfit-bold" style={{ fontSize: 36, lineHeight: 42, letterSpacing: -1, color: OS.blueDark, marginTop: 4 }}>{totalText}</Text>
                     <Text className="font-outfit-regular" style={{ fontSize: 14, lineHeight: 20, color: OS.muted, marginTop: 4 }}>{t(`${k}.payoutHint`)}</Text>
                 </View>
+
+                {/* Service + the parts bought, right under the total: what it is made of. */}
+                {partsCost > 0 ? (
+                    <>
+                        <View className="px-5 pt-4"><Eyebrow>{t(`${k}.breakdownEyebrow`)}</Eyebrow></View>
+                        <View className="mx-4" style={cardShadow} testID="close-breakdown">
+                            <View className="flex-row items-center justify-between px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                <View className="flex-1">
+                                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{t(`${k}.serviceLine`)}</Text>
+                                    <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{t(`${k}.serviceLineSub`)}</Text>
+                                </View>
+                                <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{amount}</Text>
+                            </View>
+                            {(partsList ?? []).map((p, i) => (
+                                <View key={`${p.label}-${i}`} className="flex-row items-center justify-between px-4 py-3" style={{ gap: 12, borderBottomWidth: 1, borderBottomColor: OS.borderSoft }}>
+                                    <View className="flex-1">
+                                        <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.label}</Text>
+                                        <Text className="font-outfit-regular text-[13px]" style={{ color: OS.muted }}>{p.sku?.trim() ? `${t(`${k}.partLine`)} · #${p.sku.trim()}` : t(locksmith ? 'appointments.onSite.locksmith.extraLine' : `${k}.partLine`)}</Text>
+                                    </View>
+                                    <Text className="font-outfit-bold text-[14px]" style={{ color: OS.text }}>{p.price != null ? `$${p.price.toFixed(2)}` : '—'}</Text>
+                                </View>
+                            ))}
+                            <View className="flex-row items-center justify-between px-4 py-3.5">
+                                <Text className="font-outfit-bold text-base" style={{ color: OS.muted }}>{t(`${k}.breakdownTotal`)}</Text>
+                                <Text className="font-outfit-bold text-xl" style={{ color: OS.blueDark }}>{totalText}</Text>
+                            </View>
+                        </View>
+                    </>
+                ) : null}
+
                 <Card>
                     {requestCode ? <InfoRow icon="pricetag-outline" label={t(`${k}.requestId`)} value={requestCode} /> : null}
                     {completed ? (
@@ -135,17 +171,6 @@ export function ScreenCloseService({ variant, partsCost, redirectReason, service
                     </>
                 ) : null}
 
-                {partsCost > 0 ? (
-                    <>
-                        <View className="px-5 pt-4"><Eyebrow>{t(`${k}.paidEyebrow`)}</Eyebrow></View>
-                        <View className="mx-4 flex-row items-center justify-between px-4 py-3" style={cardShadow}>
-                            <Text className="font-outfit-medium text-[13px]" style={{ color: OS.muted }}>{t(`${k}.partsPaid`)}</Text>
-                            <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: OS.greenSoft }}>
-                                <Text className="font-outfit-bold text-[13px]" style={{ color: OS.greenDark }}>{t(`${k}.paidBadge`, { amount: partsCost })}</Text>
-                            </View>
-                        </View>
-                    </>
-                ) : null}
             </Body>
             <ActionBar>
                 <PrimaryButton label={closing ? t(`${k}.closing`) : t(`${k}.finish`)} onPress={() => void finish()} disabled={closing} tone="green" />
@@ -172,7 +197,7 @@ export function ScreenDone({ variant, appointmentId, visit, onVisit, clientName,
     onBackToDashboard: () => void;
 }) {
     const { getAppointmentById } = useAppointments();
-    const { t } = useTranslation();
+    const { t } = useServiceTranslation();
     const k = 'appointments.onSite.done';
     const completed = variant === 'completed';
     const [rating, setRating] = React.useState(0);

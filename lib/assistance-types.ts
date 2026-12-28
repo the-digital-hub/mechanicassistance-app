@@ -74,6 +74,8 @@ const CODE_BY_NAME: Record<string, string> = {
     'scheduled assistance': 'scheduled',
     'video call assistance': 'videocall',
     towing: 'towing',
+    'locksmith assistance': 'locksmith',
+    locksmith: 'locksmith',
     accident: 'witness',
 };
 
@@ -109,6 +111,14 @@ export const assistanceTypeRoute = (item: AssistanceTypeCatalogItem) => {
     if (code === 'scheduled') {
         return { pathname: '/request-assistance/scheduled' as never, params: { type: code, entry: String(Date.now()) } };
     }
+    // Towing has its own wizard (pickup, destination, the seven recovery questions) and a quotes screen.
+    if (code === 'towing') {
+        return { pathname: '/request-assistance/towing' as never, params: { type: code, entry: String(Date.now()) } };
+    }
+    // Locksmith has its own wizard (when, the situation and the safety check, where, proof of ownership) and a quotes screen.
+    if (code === 'locksmith') {
+        return { pathname: '/request-assistance/locksmith' as never, params: { type: code, entry: String(Date.now()) } };
+    }
     return code
         ? {
               pathname: (item.path ?? '/request-assistance/select-vehicle') as never,
@@ -121,19 +131,23 @@ export const assistanceTypeRoute = (item: AssistanceTypeCatalogItem) => {
  * The catalog plus the language id its translations are keyed by. Starts from
  * FALLBACK_TYPES and keeps it if the request fails.
  */
+// What the last visit loaded, kept while the app runs: coming back to the screen starts from it, so the list does not change shape again.
+const memo: { types: AssistanceTypeCatalogItem[] | null; languageIds: Record<string, number | null> } = { types: null, languageIds: {} };
+
 export function useAssistanceTypeCatalog() {
     const { i18n } = useTranslation();
     const language = i18n.language;
 
-    const [types, setTypes] = useState<AssistanceTypeCatalogItem[]>(FALLBACK_TYPES);
-    const [loading, setLoading] = useState(true);
-    const [languageId, setLanguageId] = useState<number | null>(null);
+    const [types, setTypes] = useState<AssistanceTypeCatalogItem[]>(memo.types ?? FALLBACK_TYPES);
+    const [loading, setLoading] = useState(!memo.types);
+    const [languageId, setLanguageId] = useState<number | null>(memo.languageIds[language] ?? null);
 
     useEffect(() => {
         let mounted = true;
         (async () => {
             try {
                 const data = await assistanceTypeDAO.getCatalog();
+                if (Array.isArray(data) && data.length > 0) memo.types = data;
                 if (mounted && Array.isArray(data) && data.length > 0) setTypes(data);
             } catch (err) {
                 console.warn('Could not load the assistance type catalog; using fallback list', err);
@@ -149,6 +163,7 @@ export function useAssistanceTypeCatalog() {
     useEffect(() => {
         let mounted = true;
         getLanguageId(language).then(id => {
+            memo.languageIds[language] = id;
             if (mounted) setLanguageId(id);
         });
         return () => {

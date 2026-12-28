@@ -9,7 +9,9 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { LEGAL_URLS } from '@/lib/config/legal';
 import { legalDAO } from '@/lib/dao/LegalDAO';
-import { type LegalPolicy, policyBlocks } from '@/lib/legal/policies';
+import { useScrolledToEnd } from '@/hooks/useScrolledToEnd';
+import { type LegalPolicy, policiesForRole, policyBlocks } from '@/lib/legal/policies';
+import { useUser } from '@/context/UserContext';
 import { appAlert } from '@/lib/ui/appAlert';
 import { FLOATING_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { TYPE } from '@/lib/ui/type';
@@ -22,15 +24,20 @@ import { apiErrorCode } from '@/lib/payments/cardRequired';
 export default function PrivacyScreen() {
     const router = useRouter();
     const { t, i18n } = useTranslation();
+    const { user } = useUser();
+    // The texts are aimed at roles: the ones of the profile in use (someone with both gets each when they switch).
+    const role = user?.role;
     const [policies, setPolicies] = useState<LegalPolicy[] | null>(null);
     const [pending, setPending] = useState<LegalPolicy[]>([]);
     const [failed, setFailed] = useState(false);
     const [accepting, setAccepting] = useState(false);
+    // The Accept button opens only once the whole text has been scrolled (or it fits on the screen).
+    const { reachedEnd, reset: resetEnd, scrollProps } = useScrolledToEnd();
 
     const load = useCallback(async () => {
         setFailed(false);
         try {
-            const res = await legalDAO.policies();
+            const res = policiesForRole(await legalDAO.policies(), role);
             // The list may carry only the versions; the full text is asked for one by one (a handful at most).
             const full = await Promise.all(res.policies.map(async (p) => {
                 if (p.content) return p;
@@ -39,13 +46,14 @@ export default function PrivacyScreen() {
             setPolicies(full);
             const ids = new Set(res.pending.map((p) => p.id));
             setPending(full.filter((p) => ids.has(p.id)));
+            resetEnd();
         } catch {
             setFailed(true);
         }
-    }, []);
+    }, [role]);
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    useEffect(() => { void load(); }, [i18n.language]);
+    useEffect(() => { void load(); }, [i18n.language, role]);
 
     const accept = async () => {
         if (accepting || pending.length === 0) return;
@@ -71,7 +79,11 @@ export default function PrivacyScreen() {
 
     return (
         <View className="flex-1" style={{ backgroundColor: '#F6F8FC' }}>
-            <ScrollView className="flex-1 px-6 pt-6" contentContainerStyle={{ paddingBottom: pending.length > 0 ? 130 : 40 }}>
+            <ScrollView
+                className="flex-1 px-[20px] pt-6"
+                contentContainerStyle={{ paddingBottom: pending.length > 0 ? 130 : 40 }}
+                {...scrollProps}
+            >
                 <View style={{ marginTop: 11 }}>
                     <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
                         <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
@@ -124,7 +136,7 @@ export default function PrivacyScreen() {
                                     </View>
                                 ) : null}
                             </View>
-                            <Text className="font-outfit-regular text-gray-400 mt-1 mb-4" style={{ fontSize: 13 }}>
+                            <Text className="font-outfit-regular text-[#6B7490] mt-1 mb-4" style={{ fontSize: 13 }}>
                                 {[t('privacy.version', { version: p.version }), when(p.publishedAt) ? t('privacy.published', { date: when(p.publishedAt) }) : '', p.accepted && p.acceptedAt ? t('privacy.acceptedOn', { date: when(p.acceptedAt) }) : ''].filter(Boolean).join(' · ')}
                             </Text>
                             {policyBlocks(p.content ?? '').map((b, i) => b.kind === 'heading' ? (
@@ -144,7 +156,10 @@ export default function PrivacyScreen() {
 
             {pending.length > 0 ? (
                 <View className="absolute bottom-0 w-full" style={FLOATING_FOOTER}>
-                    <TouchableOpacity onPress={() => void accept()} disabled={accepting} activeOpacity={0.8} style={FLOATING_CTA} accessibilityRole="button" testID="privacy-accept">
+                    {reachedEnd ? null : (
+                        <Text className="font-outfit-regular text-center mb-2" style={{ ...TYPE.helper, color: '#6B7490' }} testID="privacy-scroll-hint">{t('privacy.scrollToAccept')}</Text>
+                    )}
+                    <TouchableOpacity onPress={() => void accept()} disabled={accepting || !reachedEnd} activeOpacity={0.8} style={[FLOATING_CTA, { opacity: reachedEnd ? 1 : 0.45 }]} accessibilityRole="button" accessibilityState={{ disabled: accepting || !reachedEnd }} testID="privacy-accept">
                         <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={{ borderRadius: 14, paddingVertical: 17, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
                             {accepting ? <ActivityIndicator color="white" /> : <Text className="text-white font-outfit-semibold text-lg text-center">{t('privacy.accept')}</Text>}
                         </LinearGradient>

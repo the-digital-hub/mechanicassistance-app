@@ -1,5 +1,7 @@
 import { parseWorkNotes, workNoteText } from './workNotes';
 import type { OnSiteVisit } from '@/lib/dao/OnSiteDAO';
+import { isTowingRequest } from '@/lib/towing/offers';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
 
 // The mechanic's final report of one visit: what was reported, what was found and done, and how it ended.
 // Built from what the app already holds (the visit, the appointment and what the mechanic captured), so the
@@ -42,6 +44,8 @@ export interface ReportInput {
         notes?: string;
         title?: string;
         vehicleIssues?: { name: string }[];
+        type?: string | null;
+        assistanceType?: string | null;
     };
     visit: OnSiteVisit;
     clientName?: string | null;
@@ -52,7 +56,7 @@ export interface ReportInput {
     lang: string;
 }
 
-const MAINTENANCE_IDS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+const MAINTENANCE_IDS = ['m1', 'm2', 'm3', 'm4', 'm6'];
 
 const money = (v?: string | null): string | null => {
     if (!v) return null;
@@ -70,6 +74,11 @@ export function buildFinalReport({ appointment, visit, clientName, vin, odometer
 
     const issue = appointment.vehicleIssues?.length ? appointment.vehicleIssues.map((i) => i.name).join(', ') : appointment.title || dash;
     const redirected = visit.outcome === 'redirected';
+    // A tow is not read with a scanner and has no maintenance checklist: neither section belongs in its report.
+    const isTow = isTowingRequest(appointment);
+    // A locksmith does not read the vehicle with a scanner either, and has no maintenance checklist: neither section is in its report.
+    const isLocksmith = isLocksmithRequest(appointment);
+    const noScanner = isTow || isLocksmith;
     const minutes = visit.checkedInAt && visit.closedAt
         ? Math.max(0, Math.round((new Date(visit.closedAt).getTime() - new Date(visit.checkedInAt).getTime()) / 60000))
         : null;
@@ -110,20 +119,20 @@ export function buildFinalReport({ appointment, visit, clientName, vin, odometer
                 row(t(`${k}.timeOnSite`), minutes !== null ? t(`${k}.minutes`, { count: minutes }) : null),
             ]),
         },
-        {
+        ...(noScanner ? [] : [{
             key: 'diagnosis',
             title: t(`${k}.diagnosis`),
             rows: [],
             lines: visit.obdCodes?.length
                 ? visit.obdCodes.map((c) => ({ text: c.description ? `${c.code} — ${c.description[lang.startsWith('en') ? 'en' : 'es']}` : c.code }))
                 : [{ text: t(`${k}.noCodes`) }],
-        },
-        {
+        }]),
+        ...(isTow || isLocksmith ? [] : [{
             key: 'checklist',
             title: `${t(`${k}.checklist`)} · ${doneItems.length}/${MAINTENANCE_IDS.length}`,
             rows: [],
             lines: MAINTENANCE_IDS.map((id) => ({ text: t(`appointments.onSite.maintenance.items.${id}`), done: !!visit.maintenanceChecklist?.[id] })),
-        },
+        }]),
     ];
 
     if (visit.workNotes?.trim()) {

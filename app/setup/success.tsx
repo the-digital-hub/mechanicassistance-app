@@ -58,10 +58,8 @@ export default function SuccessScreen() {
 
     const createAccountAndLogin = async () => {
       try {
-        console.log("🔵 [success.tsx] Starting account creation...");
 
         const progress = await getSetupProgress();
-        console.log("🔵 [success.tsx] Setup progress loaded:", progress);
 
         // Existing account: add the role to it instead of creating a user.
         // The wizard ran on that account's session, so there is no signup
@@ -89,16 +87,13 @@ export default function SuccessScreen() {
           return;
         }
 
-        console.log("🔵 [success.tsx] Registering user with DAO...");
-        const registerResult = await userDAO.register(progress);
-        console.log("🔵 [success.tsx] Registration successful:", registerResult);
+        await userDAO.register(progress);
         // From here on the account exists, so a later failure must not send the
         // caller back through a wizard that would collide with their own email.
         accountCreated.current = true;
 
         // The wizard ran on a signup-scoped token; trade it for a real session
         // now that the account exists. No Firebase token is involved any more.
-        console.log("🔵 [success.tsx] Starting session from signup token...");
         const newUser = await userDAO.startSessionFromSignup();
         if (newUser) {
           await adoptSession(newUser);
@@ -107,10 +102,8 @@ export default function SuccessScreen() {
           console.warn("⚠️ [success.tsx] Session could not be started");
         }
 
-        console.log("🔵 [success.tsx] Clearing setup progress...");
         await clearSetupProgress();
         setIsCreating(false);
-        console.log("✅ [success.tsx] Account creation completed successfully");
       } catch (err: any) {
         console.error("❌ [success.tsx] Registration failed:", err);
         console.error("❌ [success.tsx] Error message:", err.message);
@@ -142,8 +135,8 @@ export default function SuccessScreen() {
 
   const handleGetStarted = () => {
     if (isLoggedIn) {
-      // User is authenticated — go directly to the app
-      router.replace("/(tabs)/dashboard");
+      // User is authenticated — the legal texts of the role come first (it goes on to the app by itself when none is pending)
+      router.replace("/setup/legal" as never);
     } else {
       // Fallback: manual login
       router.replace("/login");
@@ -210,7 +203,7 @@ export default function SuccessScreen() {
     return (
       <View className="flex-1" style={{ backgroundColor: SETUP_BG }}>
         <View className="flex-1 items-center justify-center p-6">
-          <Text className="font-outfit-bold text-center mb-3" style={{ fontSize: 26, lineHeight: 32, letterSpacing: -0.5, color: '#DC2626' }}>
+          <Text className="font-outfit-bold text-center mb-3" style={{ fontSize: 26, lineHeight: 32, letterSpacing: -0.5, color: '#CF6B6B' }}>
             {t("setup.success.errorTitle")}
           </Text>
           <Text className="font-outfit-regular text-center" style={{ ...TYPE.body, color: '#6B7490' }}>

@@ -2,10 +2,11 @@ import { ApiError } from '@/lib/api/types';
 import { videoCallDAO } from '@/lib/dao/VideoCallDAO';
 
 /**
- * Live translation of captions. Off until the backend ships `POST /appointments/:id/video/translate` (backlog item V)
- * and product decides the cost and the consent text: with this false the call screen shows no switch and sends nothing.
+ * Live translation of captions (`POST /appointments/:id/video/translate`, MA-694, Amazon Translate). The backend needs the
+ * `translation` consent of both people: the person who turns it on asks the other one first (`tr-ask`).
+ * With this false the call screen shows no switch and sends nothing.
  */
-export const CAPTION_TRANSLATION_ENABLED = false;
+export const CAPTION_TRANSLATION_ENABLED = true;
 
 /** Why a line did not come back translated: shown to the person as a short note, never as a call error. */
 export type TranslateOutcome = { text: string } | { skipped: 'consent_required' | 'unavailable' | 'busy' };

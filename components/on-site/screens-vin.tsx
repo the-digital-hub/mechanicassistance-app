@@ -10,12 +10,13 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 
 import type { OnSiteVisit } from '@/lib/dao/OnSiteDAO';
 import { allowAutoRotation, lockLandscape, lockPortrait } from '@/lib/orientation';
-import { pinchZoom, startZoom } from '@/lib/onsite/cameraZoom';
+import { pinchZoom } from '@/lib/onsite/cameraZoom';
 import { backCameraZoomInfo, canReadText, recognizeText } from '@/modules/vin-text';
 import { compareVins, declaredVin, extractVin, extractVinFromText, isValidVin, normalizeVin, vinCheckDigitOk, type VinCapture } from '@/lib/onsite/vin';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AV, MONO_FONT } from '@/components/vehicles/vehicleFormDesign';
 import { TYPE } from '@/lib/ui/type';
+import { FONT } from '@/lib/ui/fonts';
 import { ActionBar, Body, Card, CardTitle, Checkbox, Intro, OnSiteDialog, OS, PrimaryButton, Tip } from './ui';
 
 // Step 1 of the diagnostic: the vehicle's VIN (scanned from its barcode or typed) and,
@@ -62,10 +63,11 @@ function VinScannerBody({ onClose, onVin }: { onClose: () => void; onVin: (vin: 
     const [found, setFound] = React.useState<string | null>(null);
     // The flashlight, for a sticker in a dark door jamb. It goes off by itself when the scanner closes.
     const [torch, setTorch] = React.useState(false);
-    // Zoom like the Camera app: the virtual back camera (it switches lenses and focuses close up by itself), starting on the main
-    // lens, and a pinch of two fingers anywhere on the picture zooms it.
+    // Zoom like the Camera app: the virtual back camera (it switches lenses and focuses close up by itself), starting on its widest view
+    // and a pinch of two fingers anywhere on the picture zooms it.
     const zoomInfo = React.useMemo(() => backCameraZoomInfo(), []);
-    const [zoom, setZoom] = React.useState(() => startZoom(zoomInfo));
+    // Starts at 0: the widest the camera gives, no zoom at all (the main lens' "1x" already looked zoomed in on the phone).
+    const [zoom, setZoom] = React.useState(0);
     const zoomRef = React.useRef(zoom);
     zoomRef.current = zoom;
     const pinch = React.useRef<{ d0: number; z0: number } | null>(null);
@@ -269,7 +271,7 @@ function VinScannerBody({ onClose, onVin }: { onClose: () => void; onVin: (vin: 
             activeOpacity={0.85}
             accessibilityRole="button"
             className="items-center justify-center flex-row"
-            style={{ height: 52, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.92)', gap: 8, opacity: reading ? 0.75 : 1 }}
+            style={{ height: 52, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.92)', gap: 8, opacity: reading ? 0.75 : 1 }}
             testID="vin-read-text"
         >
             {reading ? <ActivityIndicator color="#1E56E3" /> : <MaterialCommunityIcons name="text-recognition" size={22} color="#1E56E3" />}
@@ -286,7 +288,7 @@ function VinScannerBody({ onClose, onVin }: { onClose: () => void; onVin: (vin: 
             activeOpacity={0.85}
             accessibilityRole="button"
             className="items-center justify-center flex-row"
-            style={{ height: 52, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.45)', gap: 8 }}
+            style={{ height: 52, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.45)', gap: 8 }}
         >
             <Ionicons name="create-outline" size={20} color="#FFFFFF" />
             <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t('appointments.onSite.vin.typeInstead')}</Text>
@@ -478,28 +480,7 @@ export function ScreenDiagnosticsVin({ initial, requestVin, onNext }: {
                         <Text className="font-outfit-bold" style={{ ...TYPE.question, color: noVin ? '#8C96AE' : '#fff' }}>{t(`${k}.label`)}</Text>
 
                         <View style={{ gap: 12, marginTop: 16 }}>
-                            <TouchableOpacity
-                                onPress={() => void openScanner()}
-                                disabled={noVin}
-                                activeOpacity={0.85}
-                                accessibilityRole="button"
-                                className="flex-row items-center justify-center"
-                                style={{ gap: 10, height: 52, borderRadius: 14, backgroundColor: noVin ? '#CBD2E1' : '#10B981' }}
-                                testID="vin-scan"
-                            >
-                                <Ionicons name="barcode-outline" size={22} color={noVin ? '#8C96AE' : '#FFFFFF'} />
-                                <Text className="font-outfit-bold" style={{ ...TYPE.body, color: noVin ? '#8C96AE' : '#FFFFFF' }}>
-                                    {blocked ? t(`${k}.allowCamera`) : t(`${k}.scan`)}
-                                </Text>
-                            </TouchableOpacity>
-                            {blocked ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: noVin ? '#8C96AE' : 'rgba(255,255,255,0.88)' }}>{t(`${k}.cameraBlocked`)}</Text> : null}
-
-                            <View className="flex-row items-center" style={{ gap: 12 }}>
-                                <View style={{ flex: 1, height: 1, backgroundColor: noVin ? '#CBD2E1' : 'rgba(255,255,255,0.3)' }} />
-                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: noVin ? '#8C96AE' : 'rgba(255,255,255,0.85)' }}>{t(`${k}.or`)}</Text>
-                                <View style={{ flex: 1, height: 1, backgroundColor: noVin ? '#CBD2E1' : 'rgba(255,255,255,0.3)' }} />
-                            </View>
-
+                            <View style={{ justifyContent: 'center' }}>
                             <TextInput
                                 value={vin}
                                 onChangeText={(v) => {
@@ -513,22 +494,45 @@ export function ScreenDiagnosticsVin({ initial, requestVin, onNext }: {
                                 maxLength={20}
                                 editable={!noVin}
                                 style={{
-                                    height: 52, borderRadius: 14, paddingHorizontal: 16, backgroundColor: noVin ? '#F4F6FA' : '#fff',
+                                    height: 60, borderRadius: 14, paddingLeft: 16, paddingRight: 64, backgroundColor: noVin ? '#F4F6FA' : '#fff',
                                     borderWidth: 1, borderColor: typedSomething && !valid && clean.length >= 17 && !noVin ? '#FCA5A5' : 'transparent',
-                                    fontFamily: MONO_FONT, fontSize: 16, letterSpacing: 0.5, color: AV.text, opacity: noVin ? 0.6 : 1,
+                                    // Empty, a quiet hint in the app's font; the typed characters are big, bold and monospaced, as in "Add vehicle".
+                                    fontFamily: vin ? MONO_FONT : FONT.regular, fontSize: vin ? 20 : 16, letterSpacing: vin ? 0.5 : 0, fontWeight: vin ? '700' : '400',
+                                    color: AV.text, opacity: noVin ? 0.6 : 1,
                                 }}
                                 testID="vin-input"
                             />
+                            {/* The count is a small tag in the field, in its own colour (green once complete), apart from the characters. */}
+                            <View pointerEvents="none" style={{ position: 'absolute', right: 10, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, backgroundColor: clean.length === 17 ? '#D1FAE5' : AV.blueSoft, opacity: noVin ? 0.5 : 1 }}>
+                                <Text className="font-outfit-bold" style={{ fontSize: 13, color: clean.length === 17 ? '#047857' : AV.blue, fontVariant: ['tabular-nums'] }}>{clean.length}/17</Text>
+                            </View>
+                            </View>
+                            {/* The scan button of "Add vehicle", the same: outlined on the card, the barcode and what it does, under the field. */}
+                            <TouchableOpacity
+                                onPress={() => void openScanner()}
+                                disabled={noVin}
+                                activeOpacity={0.8}
+                                accessibilityRole="button"
+                                className="flex-row items-center justify-center"
+                                style={{ gap: 8, height: 52, borderRadius: 14, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: noVin ? '#CBD2E1' : 'rgba(255,255,255,0.55)' }}
+                                testID="vin-scan"
+                            >
+                                <Ionicons name="barcode-outline" size={22} color={noVin ? '#8C96AE' : '#FFFFFF'} />
+                                <Text className="font-outfit-bold" style={{ ...TYPE.body, color: noVin ? '#8C96AE' : '#FFFFFF' }}>
+                                    {blocked ? t(`${k}.allowCamera`) : t('vehicles.form.design.scanVin')}
+                                </Text>
+                            </TouchableOpacity>
+                            {blocked ? <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: noVin ? '#8C96AE' : 'rgba(255,255,255,0.88)' }}>{t(`${k}.cameraBlocked`)}</Text> : null}
                         </View>
 
-                        <View className="flex-row items-start justify-between" style={{ gap: 12, marginTop: 14 }}>
-                            <Text className="font-outfit-regular" style={{ flex: 1, ...TYPE.helper, color: noVin ? '#8C96AE' : typedSomething && !valid && clean.length >= 17 ? '#FECACA' : 'rgba(255,255,255,0.85)' }}>
-                                {valid
-                                    ? (justScanned ? t(`${k}.scanned`) : t(`${k}.valid`))
-                                    : typedSomething && clean.length >= 17 ? t(`${k}.invalid`) : t(`${k}.charCount`, { count: clean.length })}
-                            </Text>
-                            {valid && !noVin ? <Ionicons name="checkmark-circle" size={20} color="#86EFAC" /> : null}
-                        </View>
+                        {valid || (typedSomething && clean.length >= 17) ? (
+                            <View className="flex-row items-start justify-between" style={{ gap: 12, marginTop: 14 }}>
+                                <Text className="font-outfit-regular" style={{ flex: 1, ...TYPE.helper, color: noVin ? '#8C96AE' : !valid ? '#FECACA' : 'rgba(255,255,255,0.85)' }}>
+                                    {valid ? (justScanned ? t(`${k}.scanned`) : t(`${k}.valid`)) : t(`${k}.invalid`)}
+                                </Text>
+                                {valid && !noVin ? <Ionicons name="checkmark-circle" size={20} color="#86EFAC" /> : null}
+                            </View>
+                        ) : null}
                     </LinearGradient>
                 </View>
 

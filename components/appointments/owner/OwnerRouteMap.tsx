@@ -12,6 +12,8 @@ export interface OwnerRouteMapProps {
     height?: number;
     /** Only the native map has an expanded view with this button; the web frame is itself the link. */
     showOpenInMaps?: boolean;
+    /** Only the native map says that the position has not arrived yet. */
+    waitingPosition?: boolean;
 }
 
 /** Web has no react-native-maps: same frame, a link to the route in Google Maps. */

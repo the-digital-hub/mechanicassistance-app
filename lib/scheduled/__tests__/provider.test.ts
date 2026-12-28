@@ -1,6 +1,6 @@
 import type { MarketplaceRequest } from '@/lib/dao/interfaces';
 
-import { buildOffer, distanceLabel, notesWithDay, feedProblem, offerSubmitProblem, parsePrice, toFeedRequest, validateOffer, vehicleLabel, type OfferForm } from '../provider';
+import { availabilityLine, buildOffer, distanceLabel, notesWithAvailability, notesWithDay, feedProblem, offerSubmitProblem, parsePrice, toFeedRequest, validateOffer, vehicleLabel, type OfferForm } from '../provider';
 
 const NOW = new Date('2026-11-15T12:00:00.000Z');
 const form = (extra: Partial<OfferForm> = {}): OfferForm => ({
@@ -40,7 +40,7 @@ describe('toFeedRequest', () => {
 
     it('maps to a scheduled pending card without a street', () => {
         const r = toFeedRequest(m);
-        expect(r).toMatchObject({ id: 'r1', type: 'scheduled', status: 'pending', car: 'Toyota Corolla (2021)', address: '33101', distance: '3.2 mi', locationLat: 25.77, locationLng: -80.19 });
+        expect(r).toMatchObject({ id: 'r1', type: 'scheduled', status: 'pending', car: '2021 Toyota Corolla', address: '33101', distance: '3.2 mi', locationLat: 25.77, locationLng: -80.19 });
     });
 
     it('falls back to the first service names as title', () => {
@@ -136,5 +136,38 @@ describe('notesWithDay', () => {
     it('leaves other lines alone', () => {
         expect(notesWithDay('Other request: x', '2026-11-20T14:00:00.000Z')).toBe('Other request: x');
         expect(notesWithDay(null, null)).toBeUndefined();
+    });
+});
+
+describe('structured availability (MA-680)', () => {
+    const a = { from: '2026-11-25', to: '2026-11-26', windowStart: '10:00', windowEnd: '19:00', timezone: 'America/New_York' };
+
+    it('writes the line the screens read', () => {
+        expect(availabilityLine(a)).toBe('Wed, Nov 25 – Thu, Nov 26 · 10:00 AM – 7:00 PM');
+        expect(availabilityLine({ ...a, to: a.from, windowStart: '08:30', windowEnd: '12:00' })).toBe('Wed, Nov 25 · 8:30 AM – 12:00 PM');
+    });
+
+    it('is null when the data is missing or not understood', () => {
+        expect(availabilityLine(null)).toBeNull();
+        expect(availabilityLine({ ...a, windowStart: 'soon' })).toBeNull();
+        expect(availabilityLine({ ...a, from: 'Nov 25' })).toBeNull();
+    });
+
+    it('comes first, and drops the same line when the client wrote it bare', () => {
+        const bare = 'Wed, Nov 25 · 9:00 AM – 1:00 PM\nSymptoms / special requests: noise';
+        expect(notesWithAvailability(bare, a)).toBe('Wed, Nov 25 – Thu, Nov 26 · 10:00 AM – 7:00 PM\nSymptoms / special requests: noise');
+        // A labeled line ("Disponibilidad: …") is not the app's shape: it stays, after the structured one.
+        const labeled = 'Disponibilidad: Wed, Nov 25 · 9:00 AM – 1:00 PM';
+        expect(notesWithAvailability(labeled, a)?.split('\n')[0]).toBe('Wed, Nov 25 – Thu, Nov 26 · 10:00 AM – 7:00 PM');
+    });
+
+    it('leaves the notes alone without a usable availability', () => {
+        expect(notesWithAvailability('x', null)).toBe('x');
+        expect(notesWithAvailability(undefined, undefined)).toBeUndefined();
+    });
+
+    it('feeds the cards from availability when the backend sends it', () => {
+        const m = { id: 'r1', notes: 'Wed, Nov 25 · 9:00 AM – 1:00 PM', date: '2026-11-25', availability: a } as MarketplaceRequest;
+        expect(toFeedRequest(m).notes?.split('\n')[0]).toBe('Wed, Nov 25 – Thu, Nov 26 · 10:00 AM – 7:00 PM');
     });
 });

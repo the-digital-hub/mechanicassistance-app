@@ -32,7 +32,7 @@ export function NotificationBell({ size = 24, color = '#0047AB' }: { size?: numb
                         width,
                         height: 22,
                         borderRadius: 11,
-                        backgroundColor: '#EF4444',
+                        backgroundColor: '#CF6B6B',
                         borderWidth: 1.5,
                         borderColor: '#FFFFFF',
                         justifyContent: 'center',
@@ -40,7 +40,7 @@ export function NotificationBell({ size = 24, color = '#0047AB' }: { size?: numb
                     }}
                 >
                     {/* Fixed width per digit count and no numberOfLines: the number is never cut ("3.."). */}
-                    <Text
+                    <Text allowFontScaling={false}
                         style={{ color: '#FFFFFF', fontSize: 13, lineHeight: 16, fontFamily: FONT.bold, textAlign: 'center', includeFontPadding: false }}
                     >
                         {label}

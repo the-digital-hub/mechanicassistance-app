@@ -1,5 +1,6 @@
 import { apiClient } from '../api/apiClient';
 import { ApiError } from '../api/types';
+import { CancelConsequence } from '../appointments/cancelPolicy';
 import { CancellationDispute, IAppointmentDAO, MechanicStats } from './interfaces';
 
 export class AppointmentDAO implements IAppointmentDAO {
@@ -10,6 +11,16 @@ export class AppointmentDAO implements IAppointmentDAO {
             url += `?${params.toString()}`;
         }
         return apiClient.get(url);
+    }
+
+    /** What cancelling this appointment does for whoever reads it (`cancelConsequence`), or null on a backend that does not send it. */
+    async getCancelConsequence(id: string): Promise<CancelConsequence | null> {
+        try {
+            const appointment = await apiClient.get<{ cancelConsequence?: CancelConsequence | null }>(`/api/appointments/${id}`);
+            return appointment?.cancelConsequence ?? null;
+        } catch {
+            return null;
+        }
     }
 
     /** The signed-in mechanic's rating and finished jobs. */

@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Animated, Easing, ScrollView, Text, TouchableOpacity, View } from 'react-native';
@@ -59,7 +60,9 @@ export function WorkingAnimation({ label, size = 148 }: { label: string; /** Sid
     );
 }
 
-const TIPS: { key: string; icon: React.ComponentProps<typeof Ionicons>['name'] }[] = [
+type Tip = { key: string; icon: React.ComponentProps<typeof Ionicons>['name'] };
+
+const TIPS: Tip[] = [
     { key: 'photos', icon: 'camera-outline' },
     { key: 'talk', icon: 'chatbubbles-outline' },
     { key: 'fluids', icon: 'water-outline' },
@@ -67,12 +70,32 @@ const TIPS: { key: string; icon: React.ComponentProps<typeof Ionicons>['name'] }
     { key: 'clean', icon: 'sparkles-outline' },
 ];
 
+/** A tow provider hooks up and moves a vehicle: nothing about parts, fluids or repairs. Texts: `appointments.onSite.tow.resolve.tips.*`. */
+const TOW_TIPS: Tip[] = [
+    { key: 'photos', icon: 'camera-outline' },
+    { key: 'secure', icon: 'link-outline' },
+    { key: 'belongings', icon: 'briefcase-outline' },
+    { key: 'safety', icon: 'warning-outline' },
+    { key: 'talk', icon: 'chatbubbles-outline' },
+];
+
+/** A locksmith opens, changes or copies locks and keys. Texts: `appointments.onSite.locksmith.resolve.tips.*`. */
+const LOCKSMITH_TIPS: Tip[] = [
+    { key: 'owner', icon: 'shield-checkmark-outline' },
+    { key: 'photos', icon: 'camera-outline' },
+    { key: 'gentle', icon: 'key-outline' },
+    { key: 'test', icon: 'checkmark-done-outline' },
+    { key: 'talk', icon: 'chatbubbles-outline' },
+];
+
 /**
  * A short reminder of good practice while the work goes on: one page at a time, swiped with the finger, and it moves on by itself every few
  * seconds (the count restarts after a swipe, so it never snaps away from under the finger).
  */
-export function TipCard() {
+export function TipCard({ kind = 'repair' }: { /** Whose work the reminders are about: a repair by default, a tow or a locksmith job with their own. */ kind?: 'repair' | 'tow' | 'locksmith' }) {
     const { t } = useTranslation();
+    const TIPS_OF = kind === 'tow' ? TOW_TIPS : kind === 'locksmith' ? LOCKSMITH_TIPS : TIPS;
+    const tipKey = (key: string) => (kind === 'tow' ? `appointments.onSite.tow.resolve.tips.${key}` : kind === 'locksmith' ? `appointments.onSite.locksmith.resolve.tips.${key}` : `appointments.onSite.resolve.tips.${key}`);
     const [index, setIndex] = React.useState(0);
     const [width, setWidth] = React.useState(0);
     const scroller = React.useRef<ScrollView>(null);
@@ -83,17 +106,18 @@ export function TipCard() {
     React.useEffect(() => {
         if (width <= 0) return undefined;
         const timer = setInterval(() => {
-            const next = (index + 1) % TIPS.length;
+            const next = (index + 1) % TIPS_OF.length;
             goTo(next);
             setIndex(next);
         }, 6000);
         return () => clearInterval(timer);
     }, [index, width, goTo]);
     const onSwipeEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-        if (width > 0) setIndex(Math.max(0, Math.min(TIPS.length - 1, Math.round(e.nativeEvent.contentOffset.x / width))));
+        if (width > 0) setIndex(Math.max(0, Math.min(TIPS_OF.length - 1, Math.round(e.nativeEvent.contentOffset.x / width))));
     };
     return (
-        <View style={{ alignSelf: 'stretch', paddingVertical: 14, borderRadius: 16, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: OS.borderSoft }} testID="working-tip">
+        // The soft sky blue of the vehicle card in Buy parts.
+        <LinearGradient colors={['#F3F7FF', '#E4EDFF']} start={{ x: 0, y: 0 }} end={{ x: 0.9, y: 1 }} style={{ alignSelf: 'stretch', paddingVertical: 14, borderRadius: 16, borderWidth: 1, borderColor: '#CFDDFB' }} testID="working-tip">
             <View onLayout={(e) => setWidth(Math.floor(e.nativeEvent.layout.width))}>
                 <ScrollView
                     ref={scroller}
@@ -104,26 +128,26 @@ export function TipCard() {
                     scrollEventThrottle={16}
                     bounces={false}
                 >
-                    {TIPS.map((tip) => (
+                    {TIPS_OF.map((tip) => (
                         <View key={tip.key} className="flex-row items-center" style={{ width: width || undefined, paddingHorizontal: 14, gap: 12 }}>
-                            <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: OS.blueSoft }}>
+                            <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: '#FFFFFF' }}>
                                 <Ionicons name={tip.icon} size={22} color={OS.blue} />
                             </View>
                             <View className="flex-1" style={{ minWidth: 0 }}>
                                 <Text className="font-outfit-bold uppercase" style={{ fontSize: 12, lineHeight: 16, letterSpacing: 0.8, color: OS.blue }}>{t('appointments.onSite.resolve.tipLabel')}</Text>
-                                <Text className="font-outfit-semibold" style={{ fontSize: 16, lineHeight: 22, color: OS.text }}>{t(`appointments.onSite.resolve.tips.${tip.key}`)}</Text>
+                                <Text className="font-outfit-semibold" style={{ fontSize: 16, lineHeight: 22, color: OS.text }}>{t(tipKey(tip.key))}</Text>
                             </View>
                         </View>
                     ))}
                 </ScrollView>
             </View>
             <View className="flex-row self-center" style={{ gap: 5, marginTop: 12 }}>
-                {TIPS.map((x, i) => (
-                    <TouchableOpacity key={x.key} onPress={() => { setIndex(i); goTo(i); }} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${i + 1} / ${TIPS.length}`}>
-                        <View style={{ width: i === index ? 16 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? OS.blue : '#D5DCEB' }} />
+                {TIPS_OF.map((x, i) => (
+                    <TouchableOpacity key={x.key} onPress={() => { setIndex(i); goTo(i); }} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${i + 1} / ${TIPS_OF.length}`}>
+                        <View style={{ width: i === index ? 16 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? OS.blue : '#BFD0F2' }} />
                     </TouchableOpacity>
                 ))}
             </View>
-        </View>
+        </LinearGradient>
     );
 }

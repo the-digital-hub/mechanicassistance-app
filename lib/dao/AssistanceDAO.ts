@@ -33,6 +33,14 @@ export class AssistanceDAO implements IAssistanceDAO {
         return apiClient.get(`/api/assistance/${id}/client-summary`);
     }
 
+    /**
+     * A technician takes back their offer on an immediate or video request the owner has not answered. Only their offer goes: the request stays
+     * open for the others. 404 when it is not their offer, 409 `offer_not_withdrawable` when the owner already answered.
+     */
+    async withdrawOffer(id: string): Promise<void> {
+        await apiClient.post(`/api/assistance/${id}/withdraw-offer`, {});
+    }
+
     async updateStatus(id: string, mechanicId: string, status: string, extra?: { eta?: string; price?: string }): Promise<void> {
         return apiClient.patch(`/api/assistance/${id}`, { mechanicId, status, ...extra });
     }
@@ -59,6 +67,39 @@ export class AssistanceDAO implements IAssistanceDAO {
         await apiClient.post(`/api/assistance/${id}/reject`, {});
     }
 
+    /**
+     * The tow provider's feed (MA-719): open towing requests, which are born without a price and are quoted with offers, so the plain feed
+     * leaves them out. Position and radius are optional: without a position the server does not narrow by distance.
+     */
+    async getTowingFeed(position?: { lat: number; lng: number; radiusMiles?: number }): Promise<AssistanceRequest[]> {
+        const params = new URLSearchParams({ status: 'pending', assistanceType: 'towing' });
+        if (position) {
+            params.set('lat', String(position.lat));
+            params.set('lng', String(position.lng));
+            if (position.radiusMiles) params.set('radiusMiles', String(position.radiusMiles));
+        }
+        const result = await apiClient.get<AssistanceRequest[] | { requests?: AssistanceRequest[]; items?: AssistanceRequest[] }>(`/api/assistance?${params.toString()}`);
+        if (Array.isArray(result)) return result;
+        return result?.requests ?? result?.items ?? [];
+    }
+
+    /**
+     * The locksmith provider's feed: open locksmith requests (`GET /assistance?status=pending`, the contract of the locksmith portal). The type is
+     * asked for and checked again here, so a server that ignores the filter still only hands over locksmith requests. Position and radius are
+     * optional: without a position the server does not narrow by distance.
+     */
+    async getLocksmithFeed(position?: { lat: number; lng: number; radiusMiles?: number }): Promise<AssistanceRequest[]> {
+        const params = new URLSearchParams({ status: 'pending', assistanceType: 'locksmith' });
+        if (position) {
+            params.set('lat', String(position.lat));
+            params.set('lng', String(position.lng));
+            if (position.radiusMiles) params.set('radiusMiles', String(position.radiusMiles));
+        }
+        const result = await apiClient.get<AssistanceRequest[] | { requests?: AssistanceRequest[]; items?: AssistanceRequest[] }>(`/api/assistance?${params.toString()}`);
+        const list = Array.isArray(result) ? result : result?.requests ?? result?.items ?? [];
+        return list.filter((r) => r?.assistanceType === 'locksmith' || r?.type === 'locksmith');
+    }
+
     /** Provider side: open scheduled requests inside the provider's services and reach, nearest first. */
     async getMarketplaceRequests(): Promise<MarketplaceRequest[]> {
         const result = await apiClient.get<MarketplaceRequest[] | { requests?: MarketplaceRequest[]; items?: MarketplaceRequest[] }>(
@@ -81,6 +122,16 @@ export class AssistanceDAO implements IAssistanceDAO {
     /** Sends (or replaces) the provider's quote. */
     async submitOffer(id: string, offer: OfferInput): Promise<void> {
         await apiClient.post(`/api/assistance/${id}/offers`, offer);
+    }
+
+    /** A tow provider's quote: one total price and when they can arrive. The towing offers endpoint takes nothing else yet. */
+    async submitTowingOffer(id: string, offer: { price: string; eta: string; note?: string }): Promise<void> {
+        await apiClient.post(`/api/assistance/${id}/offers`, { price: offer.price, eta: offer.eta, ...(offer.note ? { note: offer.note } : {}) });
+    }
+
+    /** A locksmith's quote: the same body and endpoint as the tow provider's (`{ price, eta }`), for a locksmith request (MA-726). */
+    async submitLocksmithOffer(id: string, offer: { price: string; eta: string; note?: string }): Promise<void> {
+        await apiClient.post(`/api/assistance/${id}/offers`, { price: offer.price, eta: offer.eta, ...(offer.note ? { note: offer.note } : {}) });
     }
 
     /**

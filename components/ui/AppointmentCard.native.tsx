@@ -8,7 +8,7 @@ import { useIssueLabel } from '@/lib/i18n/requestIssueLabel';
 import { approximateArea, coarseAddress } from '@/lib/maps/approximateLocation';
 import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
-import { Calendar, Car, Clock, FileText, Gauge, MapPin, MessageSquare, Route, Star, Timer, Wallet } from 'lucide-react-native';
+import { Building2, Calendar, Car, Clock, FileText, Gauge, KeyRound, MapPin, MessageSquare, Route, Star, Timer, Wallet } from 'lucide-react-native';
 import { VehicleIdsRow } from '@/components/scheduled/ui';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,10 +17,12 @@ import { shareServiceReportPdf } from '@/components/on-site/FinalReportActions';
 import { appAlert } from '@/lib/ui/appAlert';
 import { LinearGradient } from 'expo-linear-gradient';
 import { formatLocalDateTime, videoCallBookedLabel } from '@/lib/video/videoCallTime';
+import { useOpenOfferCount } from '@/hooks/useOpenOfferCount';
 import { BANNER_COLORS, getCardState, getTypeBar, isPastState, stateTextKey } from './appointmentCardTheme';
 import { FixedLocationMap } from './FixedLocationMap';
 import { ScrollPressGuardContext } from '@/hooks/useScrollPressGuard';
-import { AppointmentMechanic, useAppointmentMechanic } from '@/hooks/useAppointmentMechanic';
+import { AppointmentMechanic, useAppointmentCompany, useAppointmentMechanic } from '@/hooks/useAppointmentMechanic';
+import { extrasSum, useApprovedExtras } from '@/hooks/useApprovedExtras';
 import { useCallExtraMinutes } from '@/hooks/useCallExtraMinutes';
 import { TranscriptCard, useHasTranscript } from '@/components/video/TranscriptCard';
 import { Stars } from '@/components/offer/OfferSections';
@@ -28,11 +30,17 @@ import { useCountdown } from '@/hooks/useCountdown';
 import { chatAvailability } from '@/lib/chat/chatAvailability';
 import { InfoRows } from '@/components/ui/CardInfoRows';
 import { RequestIdRow } from '@/components/ui/RequestIdRow';
+import { cancelAction } from '@/lib/appointments/cancelPolicy';
+import { isLocksmithRequest } from '@/lib/locksmith/draft';
+import { isTowingRequest } from '@/lib/towing/offers';
 import { isRemoteAddress, localizedAddress } from '@/lib/ui/remoteAddress';
+import { vehicleName } from '@/lib/vehicle';
 
 interface AppointmentCardProps {
     appointment: Appointment;
     onCancel: (id: string) => void;
+    /** Room kept free at the right of the title, for something drawn over the card's corner (the list's X). */
+    reserveRight?: number;
 }
 
 const C = {
@@ -44,7 +52,7 @@ const C = {
     mutedLight: '#8C96AE',
     borderSoft: '#EEF2FA',
     page: '#F6F8FC',
-    red: '#E53E3E',
+    red: '#CF6B6B',
     pastTile: '#EEF1F6',
 };
 
@@ -69,7 +77,9 @@ function OfferHeldBanner({ expiresAt }: { expiresAt: string }) {
 
 const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
-function TechnicianRow({ mechanic, label, onMessage, messageLabel, chatClosed = false }: {
+function TechnicianRow({ mechanic, label, onMessage, messageLabel, chatClosed = false , company = null }: {
+    /** The company a tow or locksmith provider works through, shown under the person. */
+    company?: string | null;
     mechanic: AppointmentMechanic;
     label: string;
     onMessage?: () => void;
@@ -109,6 +119,12 @@ function TechnicianRow({ mechanic, label, onMessage, messageLabel, chatClosed = 
                         <Text className="font-outfit-semibold text-[13px]" style={{ color: C.muted }}>{t('appointments.list.card.noRatings')}</Text>
                     )}
                 </View>
+                {company ? (
+                    <View className="flex-row items-center" style={{ gap: 5, marginTop: 1 }} testID="card-provider-company">
+                        <Building2 size={14} color={C.muted} />
+                        <Text className="font-outfit-semibold text-[13px] flex-shrink" style={{ color: C.muted }} numberOfLines={1}>{company}</Text>
+                    </View>
+                ) : null}
             </View>
             {onMessage && (
                 <TouchableOpacity
@@ -127,13 +143,17 @@ function TechnicianRow({ mechanic, label, onMessage, messageLabel, chatClosed = 
     );
 }
 
-export function AppointmentCard({ appointment: base, onCancel }: AppointmentCardProps) {
+export function AppointmentCard({ appointment: base, onCancel, reserveRight = 0 }: AppointmentCardProps) {
     // A scheduled service is booked for the time the provider offered, not the window the owner asked for.
     const slot = useAcceptedSlot(base.id, (base.assistanceType ?? base.type) === 'scheduled' && base.source === 'appointment');
     const appointment = useMemo(() => (slot ? { ...base, date: slot.start } : base), [base, slot]);
     const router = useRouter();
     const guardPress = useContext(ScrollPressGuardContext);
-    const { t, i18n } = useTranslation();
+    const { t: baseT, i18n } = useTranslation();
+    // A tow says tow truck and tow provider where the card would say technician: its texts ask for the `_towing` variant of a key.
+    const isTow = isTowingRequest(appointment);
+    const isLocksmith = isLocksmithRequest(appointment);
+    const t = useMemo<typeof baseT>(() => (isTow ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { ...options, context: 'towing' } as never)) as unknown as typeof baseT) : baseT), [baseT, isTow]);
     const { user } = useUser();
     const isMechanic = user?.role === 'mechanic';
     // What is wrong, read from the catalog in this person's language (the stored title keeps the customer's).
@@ -159,9 +179,13 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
 
     const state = getCardState(appointment);
     const isPast = isPastState(state);
+    // The same rule as the detail: awaiting confirmation / disputed have their own flow; a technician's unanswered offer is withdrawn, not cancelled.
+    const cancelKind = cancelAction(appointment, user?.role === 'mechanic');
     // A canceled job has no detail screen to open: its card and CTA stay inert.
     const isCanceled = state === 'canceled';
-    const status = BANNER_COLORS[state];
+    // The owner's scheduled request that already has quotes says so, in green: it is waiting for their answer, not for providers.
+    const quotesReceived = useOpenOfferCount(appointment.id, !isMechanic && state === 'waitingQuotes');
+    const status = BANNER_COLORS[quotesReceived > 0 ? 'completed' : state];
     const typeBar = getTypeBar(appointment);
     const TypeIcon = typeBar.icon;
 
@@ -203,6 +227,14 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
                     pathname: '/request-assistance/scheduled-offers' as any,
                     params: { requestId: appointment.id },
                 });
+                return;
+            }
+            if (isTowingRequest(appointment)) {
+                router.push({ pathname: '/request-assistance/towing-offers' as any, params: { requestId: appointment.id } });
+                return;
+            }
+            if (isLocksmithRequest(appointment)) {
+                router.push({ pathname: '/request-assistance/locksmith-offers' as any, params: { requestId: appointment.id } });
                 return;
             }
             if (appointment.status === 'offered') {
@@ -251,6 +283,14 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
     const extraMinutes = useCallExtraMinutes(appointment.id, isVideoCall && state === 'completed' && appointment.source === 'appointment', appointment.extendedMinutes);
     const hasTranscript = useHasTranscript(appointment.id, isMechanic ? 'mechanic' : 'owner', isVideoCall && state === 'completed' && appointment.source === 'appointment', appointment.hasTranscript);
     const vehicleIds = useOwnerVehicleIds(user?.id, appointment.vehicleId, !isMechanic);
+    // What the transcript's PDF says about the call (the row and the button of the card open the same sheet).
+    const transcriptInfo = {
+        ref: appointment.refCode ?? null,
+        vehicle: appointment.car ? vehicleName(appointment.car) : null,
+        callDate: whenLabel || null,
+        durationMinutes: (appointment.durationMinutes ?? 0) + extraMinutes || null,
+        selfName: [user?.name, user?.surname].filter(Boolean).join(' ') || null,
+    };
     const conditionLabel = appointment.vehicleCondition ? t(`requestAssistance.vehicleInformation.condition.${appointment.vehicleCondition}`, { defaultValue: '' }) : '';
     // The technician's offer on hold: only what matters while waiting (vehicle, distance, price) and the clock.
     const compactOffer = isMechanic && state === 'offered' && !!appointment.offerExpiresAt;
@@ -263,27 +303,6 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
             : []),
         ...(isVideoCall && extraMinutes > 0
             ? [{ icon: Timer, label: t('appointments.list.card.rows.extendedTime'), value: t('appointments.list.card.extendedTimeValue', { count: extraMinutes }) }]
-            : []),
-        // A call that was transcribed: one more data row, with the button to read it.
-        ...(hasTranscript
-            ? [{
-                icon: FileText,
-                label: t('appointments.list.card.rows.transcript'),
-                node: (
-                    <TranscriptCard
-                        variant="row"
-                        appointmentId={appointment.id}
-                        role={isMechanic ? 'mechanic' : 'owner'}
-                        info={{
-                            ref: appointment.refCode ?? null,
-                            vehicle: appointment.car ?? null,
-                            callDate: whenLabel || null,
-                            durationMinutes: (appointment.durationMinutes ?? 0) + extraMinutes || null,
-                            selfName: [user?.name, user?.surname].filter(Boolean).join(' ') || null,
-                        }}
-                    />
-                ),
-            }]
             : []),
         // The owner knows which vehicle it was by its plate and VIN too: they sit with the vehicle as small badges (like the dashboard's
         // vehicle card), not as rows of their own.
@@ -298,19 +317,20 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
                     </View>
                 ),
             }
-            : { icon: Car, label: t('appointments.list.card.rows.vehicle'), value: appointment.car },
+            : { icon: Car, label: t('appointments.list.card.rows.vehicle'), value: vehicleName(appointment.car) },
         ...(isVideoCall || !conditionLabel ? [] : [{ icon: Gauge, label: t('appointments.list.card.rows.condition'), value: conditionLabel }]),
         ...(isVideoCall
             ? []
             : [
                 { icon: MapPin, label: t('appointments.list.card.rows.location'), value: locationLabel },
-                {
+                // The distance only helps the technician; to the owner it would be how far they are from their own address.
+                ...(isMechanic ? [{
                     icon: Route,
                     label: t('appointments.list.card.rows.distance'),
                     value: distanceKm != null
-                        ? t(isMechanic ? 'appointments.list.card.distanceApprox' : 'appointments.list.card.distanceExact', { miles: kmToMiles(distanceKm).toFixed(1) })
+                        ? t('appointments.list.card.distanceApprox', { miles: kmToMiles(distanceKm).toFixed(1) })
                         : t('appointments.list.card.notAvailable'),
-                },
+                }] : []),
             ]),
         ...(isPast ? [] : [dateRow]),
         // The stars each side gave for this one job — the dashboard only shows the average.
@@ -338,21 +358,51 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
         ? t('appointments.list.card.budgetLabel')
         : notCharged
             ? t('appointments.list.card.chargedLabel')
-            : t(isMechanic ? 'appointments.list.card.earnedLabel' : 'appointments.list.card.paidLabel');
+            // A finished job reads "Service value" for the provider (it is the value of the service, with the extras and a total under it when there are any).
+            : t(isMechanic ? 'appointments.list.card.rows.serviceValue' : 'appointments.list.card.paidLabel');
     // No price yet (a request still waiting for a technician): say so instead of leaving the box empty.
     const hasPrice = !!appointment.budget && !/^\s*(\$?\s*0(\.0+)?|pending|-+)\s*$/i.test(appointment.budget);
     const amount = notCharged ? '$0' : hasPrice ? appointment.budget : t('appointments.list.card.pricePending');
 
     // The amount is one more item of the card's data, with its icon, like the vehicle or the place: the budget of a job in flight, what was paid
     // (or charged) for a finished or cancelled one.
-    const allRows = [...rows, { icon: Wallet, label: amountLabel, value: amount }];
+    // A finished locksmith job lists the extras the owner approved (a new key, a programming…), each with its value, above what was earned or paid.
+    const extras = useApprovedExtras(appointment.id, (isLocksmith || isTowingRequest(appointment)) && state === 'completed' && appointment.source === 'appointment');
+    const extrasRow = extras.length
+        ? [{
+            icon: KeyRound,
+            label: t('appointments.list.card.rows.extras'),
+            node: (
+                // The row's value slot shrinks to its content, so each extra is one text line, left-aligned like the other values: "$120.00 · New key".
+                <View style={{ flex: 1, gap: 2 }} testID="card-extras">
+                    {extras.map((x, i) => (
+                        <Text key={`${x.label}-${i}`} className="font-outfit-bold" style={{ color: C.text, fontSize: 15, lineHeight: 20 }}>{`$${Number(x.price).toFixed(2)} · ${x.label}`}</Text>
+                    ))}
+                </View>
+            ),
+        }]
+        : [];
+    // With extras the amount stops being "Earned"/"Paid": it is the service value, then the extras, then a total of both.
+    const budgetNumber = Number(String(appointment.budget ?? '').replace(/[^0-9.]/g, ''));
+    const withExtras = extras.length > 0 && hasPrice && !notCharged && Number.isFinite(budgetNumber);
+    const amountRows = withExtras
+        ? [
+            { icon: Wallet, label: t('appointments.list.card.rows.serviceValue'), value: amount },
+            ...extrasRow,
+            { icon: Wallet, label: t('appointments.list.card.rows.total'), value: `$${(budgetNumber + extrasSum(extras)).toFixed(2)}` },
+        ]
+        : [...extrasRow, { icon: Wallet, label: amountLabel, value: amount }];
+    const allRows = [...rows, ...amountRows];
     const infoRows = compactOffer ? allRows.filter((r) => r.icon === Car || r.icon === Route || r.icon === Wallet) : allRows;
 
+    // A tow still waiting for a provider opens its quotes: "View request", as on the dashboard card of the same request.
     const ctaLabel = state === 'offered' && !isMechanic
         ? t('appointments.list.card.viewOffer')
         : state === 'completed'
             ? t('appointments.list.card.viewReceipt')
-            : t('appointments.list.card.viewDetails');
+            : state === 'pending' && !isMechanic && (isTowingRequest(appointment) || isLocksmith)
+                ? t('dashboard.user.viewRequest')
+                : t('appointments.list.card.viewDetails');
 
     // Past jobs: the chat button is greyed and blocked.
     const canMessage = appointment.source === 'appointment';
@@ -360,6 +410,8 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
 
     // The offer summary is owner-only, and needs a mechanic on the request.
     const mechanic = useAppointmentMechanic(appointment.id, !isMechanic && !!appointment.mechanicId);
+    // A tow or locksmith provider works through a company: its name goes under the person's.
+    const company = useAppointmentCompany(appointment.id, !isMechanic && !!appointment.mechanicId && (isLocksmith || isTowingRequest(appointment)));
 
     // A finished job: its service report as a PDF, next to the receipt.
     const [makingPdf, setMakingPdf] = useState(false);
@@ -392,11 +444,11 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
                 <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: isPast ? C.pastTile : C.blueSoft }}>
                     <TypeIcon size={20} color={isPast ? C.muted : C.blue} />
                 </View>
-                <View className="flex-1">
+                <View className="flex-1" style={reserveRight ? { paddingRight: reserveRight } : undefined}>
                     <Text className="font-outfit-bold text-[12px] uppercase" style={{ color: C.muted, letterSpacing: 0.9 }}>
                         {t(typeBar.labelKey)}
                     </Text>
-                    <Text className="font-outfit-bold text-[17px]" style={{ color: C.text, letterSpacing: -0.3 }} numberOfLines={1}>
+                    <Text className="font-outfit-bold text-[17px]" style={{ color: C.text, letterSpacing: -0.3 }} numberOfLines={2}>
                         {issueLabel || appointment.title || t(`appointments.list.card.title.${stateTextKey(state, isMechanic)}`)}
                     </Text>
                 </View>
@@ -404,18 +456,25 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
 
             {!compactOffer ? (
                 <>
-            <View className="flex-row items-center mt-3" style={{ gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: status.bg }}>
+            <View className="flex-row items-center mt-3" style={{ alignSelf: 'flex-start', gap: 8, paddingVertical: 6, paddingHorizontal: 12, borderRadius: 100, backgroundColor: status.bg }}>
                 <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: status.title }} />
                 <Text className="font-outfit-bold text-[12px] uppercase" style={{ color: status.title, letterSpacing: 0.8 }}>
-                    {t(`appointments.list.card.status.${stateTextKey(state, isMechanic)}`)}
+                    {quotesReceived > 0
+                        ? t('appointments.list.card.status.quotesReceived', { count: quotesReceived })
+                        // A tow is not waiting for a technician: it waits for a tow provider.
+                        : state === 'pending' && !isMechanic && isTowingRequest(appointment)
+                            ? t('appointments.list.card.status.pendingTowing')
+                            : state === 'pending' && !isMechanic && isLocksmith
+                                ? t('appointments.list.card.status.pendingLocksmith')
+                            : t(`appointments.list.card.status.${stateTextKey(state, isMechanic)}`)}
                 </Text>
             </View>
                 </>
             ) : null}
             {isMechanic && state === 'offered' && appointment.offerExpiresAt ? <OfferHeldBanner expiresAt={appointment.offerExpiresAt} /> : null}
 
-            {/* Fixed map: the owner sees their own pin, a mechanic only the zone */}
-            {!isPast && !isVideoCall && !compactOffer && (
+            {/* Fixed map of the zone, for the technician. The owner knows where their own vehicle is: the address row says it. */}
+            {isMechanic && !isPast && !isVideoCall && !compactOffer && (
                 <View className="mt-3">
                     {hasLocation ? (
                         <>
@@ -446,6 +505,7 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
                 <View className="mt-3">
                     <TechnicianRow
                         mechanic={mechanic}
+                        company={company}
                         label={t(isPast ? 'appointments.list.card.technician' : 'appointments.list.card.assignedTechnician')}
                         onMessage={canMessage ? openChat : undefined}
                         chatClosed={isPast || chatAvailability(appointment.status) === 'closed'}
@@ -457,6 +517,16 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
             <View className="mt-3">
                 <InfoRows rows={infoRows} />
             </View>
+
+            {/* A video call that was transcribed: the transcript, above the service report */}
+            {hasTranscript ? (
+                <TranscriptCard
+                    variant="button"
+                    appointmentId={appointment.id}
+                    role={isMechanic ? 'mechanic' : 'owner'}
+                    info={transcriptInfo}
+                />
+            ) : null}
 
             {/* A finished job: the service report as a PDF, above the receipt button */}
             {state === 'completed' && (
@@ -492,7 +562,7 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
                         </View>
                     ) : (
                         <LinearGradient
-                            colors={['#1E56E3', '#0B2A8E']}
+                            colors={['#2B66F8', '#081E72']}
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 0 }}
                             style={{ minHeight: 56, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}
@@ -504,7 +574,8 @@ export function AppointmentCard({ appointment: base, onCancel }: AppointmentCard
             )}
 
             {/* Footer: id + cancel, the same row everywhere */}
-            <RequestIdRow id={appointment.id} refCode={appointment.refCode} onCancel={!isPast ? guardPress(() => onCancel(appointment.id)) : undefined} style={{ marginTop: 10 }} />
+            {/* Once the service is finished (waiting for the customer, or disputed) there is nothing left to cancel: only the code. */}
+            <RequestIdRow id={appointment.id} refCode={appointment.refCode} onCancel={!isPast && cancelKind ? guardPress(() => onCancel(appointment.id)) : undefined} cancelLabel={cancelKind === 'withdraw' ? t('appointments.list.card.withdrawOffer') : undefined} style={{ marginTop: 10 }} />
         </TouchableOpacity>
     );
 }

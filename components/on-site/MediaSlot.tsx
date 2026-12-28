@@ -569,3 +569,122 @@ export function ExtraCaptures({ videoKind, photoKind, existingVideo, videoPlaceh
         </View>
     );
 }
+
+type ProofItem = { key: string; uri: string; isVideo: boolean; mediaId: string | null; state: 'uploading' | 'done' | 'error' };
+
+/**
+ * The same capture pattern the owner sees when describing the problem: while nothing is added, a blue "Take a photo" and a soft "Record a
+ * video" (plus the library); once something is in, small tiles with an X and the "+ Photo" / "+ Video" tiles beside them. Each picture
+ * uploads to the visit as it is added.
+ */
+export function ProofCapture({ photoKind, videoKind }: { photoKind: MediaKind; videoKind: MediaKind }) {
+    const { t } = useTranslation();
+    const ctx = React.useContext(OnSiteCaptureContext);
+    const voc = 'requestAssistance.vehicleDocumentation';
+    const [items, setItems] = React.useState<ProofItem[]>(() =>
+        (ctx?.media ?? [])
+            .filter((m) => m.kind === photoKind || m.kind === videoKind)
+            .map((m) => ({ key: m.id, uri: absoluteMediaUrl(m.url), isVideo: m.mediaType === 'video', mediaId: m.id, state: 'done' as const })),
+    );
+    const counter = React.useRef(0);
+    const hasVideo = items.some((i) => i.isVideo);
+    const photos = items.filter((i) => !i.isVideo).length;
+    const patch = (key: string, changes: Partial<ProofItem>) => setItems((list) => list.map((i) => (i.key === key ? { ...i, ...changes } : i)));
+
+    const upload = async (item: Pick<ProofItem, 'key' | 'uri' | 'isVideo'>) => {
+        if (!ctx) { patch(item.key, { state: 'done' }); return; }
+        patch(item.key, { state: 'uploading' });
+        try {
+            const media = await onSiteDAO.addCapture(ctx.appointmentId, item.isVideo ? videoKind : photoKind, item.uri, item.isVideo ? 'video' : 'image');
+            patch(item.key, { state: 'done', mediaId: media.id });
+        } catch (error) {
+            console.warn('[ProofCapture] upload failed', error);
+            patch(item.key, { state: 'error' });
+        }
+    };
+    const add = (uri: string, isVideo: boolean) => {
+        const item = { key: `new-${counter.current++}`, uri, isVideo };
+        setItems((list) => [...list, { ...item, mediaId: null, state: 'uploading' }]);
+        void upload(item);
+    };
+
+    const pick = async (isVideo: boolean, source: 'camera' | 'library') => {
+        try {
+            if (source === 'camera') {
+                const perm = await ImagePicker.requestCameraPermissionsAsync();
+                if (!perm.granted) { appAlert(t(`${voc}.cameraPermissionTitle`), t(`${voc}.cameraPermissionMessage`)); return; }
+            }
+            const options: ImagePicker.ImagePickerOptions = { mediaTypes: isVideo ? ['videos'] : ['images'], quality: 0.5, ...(isVideo ? { videoMaxDuration: 120 } : {}) };
+            const res = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+            if (!res.canceled) add(res.assets[0].uri, isVideo);
+        } catch (error) {
+            console.warn('[ProofCapture] picker failed', error);
+            appAlert(t('appointments.onSite.common.error'));
+        }
+    };
+    const askSource = (isVideo: boolean) => appAlert(t(`${voc}.sourceTitle`), undefined, [
+        { text: t(`${voc}.sourceCamera`), onPress: () => void pick(isVideo, 'camera') },
+        { text: t(`${voc}.sourceLibrary`), onPress: () => void pick(isVideo, 'library') },
+        { text: t(`${voc}.cancel`), style: 'cancel' },
+    ]);
+    const askLibrary = () => appAlert(t(`${voc}.fromLibrary`), undefined, [
+        { text: t(`${voc}.libraryPhoto`), onPress: () => void pick(false, 'library') },
+        { text: t(`${voc}.libraryVideo`), onPress: () => void pick(true, 'library') },
+        { text: t(`${voc}.cancel`), style: 'cancel' },
+    ]);
+    const remove = async (item: ProofItem) => {
+        if (item.mediaId && ctx) {
+            try { await onSiteDAO.removeCapture(ctx.appointmentId, item.mediaId); } catch { appAlert(t('appointments.onSite.common.error')); return; }
+        }
+        setItems((list) => list.filter((i) => i.key !== item.key));
+    };
+
+    const TILE = 96;
+    if (items.length === 0) {
+        return (
+            <View className="mx-4" style={{ gap: 12 }} testID="proof-capture-empty">
+                <TouchableOpacity onPress={() => void pick(false, 'camera')} activeOpacity={0.85} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 10, minHeight: 56, borderRadius: 14, backgroundColor: '#1E56E3' }} testID="proof-add-photo">
+                    <Ionicons name="camera-outline" size={22} color="#FFFFFF" />
+                    <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t(`${voc}.takePhoto`)}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => void pick(true, 'camera')} activeOpacity={0.85} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 10, minHeight: 56, borderRadius: 14, backgroundColor: '#E6EAF2' }} testID="proof-add-video">
+                    <Ionicons name="videocam-outline" size={22} color="#4A5470" />
+                    <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#4A5470' }}>{t(`${voc}.recordVideo`)}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={askLibrary} hitSlop={8} accessibilityRole="button" className="self-center" style={{ paddingVertical: 6 }} testID="proof-library">
+                    <Text className="font-outfit-semibold" style={{ fontSize: 15, color: '#1E56E3' }}>{t(`${voc}.fromLibrary`)}</Text>
+                </TouchableOpacity>
+            </View>
+        );
+    }
+    return (
+        <View className="mx-4 flex-row flex-wrap" style={{ gap: 12 }} testID="proof-capture-tiles">
+            {items.map((item, i) => (
+                <TouchableOpacity key={item.key} activeOpacity={item.state === 'error' ? 0.7 : 1} onPress={item.state === 'error' ? () => void upload(item) : undefined} className="items-center justify-center" style={{ width: TILE, height: TILE, borderRadius: 16, backgroundColor: '#0B1530', overflow: 'hidden' }} testID={`proof-item-${i}`}>
+                    {!item.isVideo ? <Image source={{ uri: item.uri }} style={{ width: '100%', height: '100%' }} resizeMode="cover" /> : <Ionicons name="play-circle-outline" size={40} color="rgba(255,255,255,0.88)" />}
+                    {item.state !== 'done' ? (
+                        <View className="items-center justify-center" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(11,21,48,0.55)', gap: 4 }}>
+                            {item.state === 'uploading' ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name="refresh" size={24} color="#FFFFFF" />}
+                            <Text className="font-outfit-semibold" style={{ fontSize: 12, color: '#FFFFFF' }}>{t(item.state === 'uploading' ? 'appointments.onSite.common.uploading' : 'appointments.onSite.common.retry')}</Text>
+                        </View>
+                    ) : null}
+                    <TouchableOpacity onPress={() => void remove(item)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t(`${voc}.remove`)} className="items-center justify-center" style={{ position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(11,21,48,0.65)' }} testID={`proof-item-${i}-remove`}>
+                        <Ionicons name="close" size={15} color="#FFFFFF" />
+                    </TouchableOpacity>
+                </TouchableOpacity>
+            ))}
+            {photos < 12 ? (
+                <TouchableOpacity onPress={() => askSource(false)} activeOpacity={0.8} accessibilityRole="button" className="items-center justify-center" style={{ width: TILE, height: TILE, borderRadius: 16, backgroundColor: '#EAF1FF', borderWidth: 1.5, borderColor: '#CFDDFB', borderStyle: 'dashed', gap: 4 }} testID="proof-add-photo">
+                    <Ionicons name="camera-outline" size={24} color="#1E56E3" />
+                    <Text className="font-outfit-semibold" style={{ fontSize: 13, color: '#1E56E3' }}>+ {t(`${voc}.tilePhoto`)}</Text>
+                </TouchableOpacity>
+            ) : null}
+            {!hasVideo ? (
+                <TouchableOpacity onPress={() => askSource(true)} activeOpacity={0.8} accessibilityRole="button" className="items-center justify-center" style={{ width: TILE, height: TILE, borderRadius: 16, backgroundColor: '#EAF1FF', borderWidth: 1.5, borderColor: '#CFDDFB', borderStyle: 'dashed', gap: 4 }} testID="proof-add-video">
+                    <Ionicons name="videocam-outline" size={24} color="#1E56E3" />
+                    <Text className="font-outfit-semibold" style={{ fontSize: 13, color: '#1E56E3' }}>+ {t(`${voc}.tileVideo`)}</Text>
+                </TouchableOpacity>
+            ) : null}
+        </View>
+    );
+}

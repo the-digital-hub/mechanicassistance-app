@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { CloseCircleButton } from '@/components/ui/CloseCircleButton';
 import { useRouter } from 'expo-router';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -114,9 +115,7 @@ export function InAppRequestBanner() {
                     <View className="items-center justify-center" style={{ paddingHorizontal: 12, height: 34, borderRadius: 999, backgroundColor: '#EAF1FF' }}>
                         <Text className="font-outfit-bold" style={{ fontSize: 14, color: '#1E56E3' }}>{t('inAppAlert.view')}</Text>
                     </View>
-                    <TouchableOpacity onPress={dismissInAppBanner} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('inAppAlert.dismiss')} testID="in-app-banner-close" style={{ padding: 8 }}>
-                        <Ionicons name="close" size={20} color="#8C96AE" />
-                    </TouchableOpacity>
+                    <CloseCircleButton onPress={dismissInAppBanner} accessibilityLabel={t('inAppAlert.dismiss')} testID="in-app-banner-close" />
                 </TouchableOpacity>
             </Animated.View>
         </View>

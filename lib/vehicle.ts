@@ -1,6 +1,7 @@
 import { ApiError } from './api/types';
 import { vehicleDAO } from './dao/VehicleDAO';
 import type { VehicleDecodedFields, VinDecodeResult } from './dao/interfaces';
+import { yearFirst } from './vehicleText';
 
 export const VEHICLE_DATA = {
     'Toyota': ['Corolla', 'Camry', 'RAV4', 'Prius', 'Tacoma', 'Highlander', '4Runner', 'Sienna'],
@@ -123,3 +124,13 @@ export const decodeVin = async (
     }
 };
 
+
+/**
+ * How a vehicle's name is shown, year first. Some jobs were saved in capitals ("HUMMER H2 (2008)"): long words come back as words ("2008 Hummer H2"),
+ * while short ones (KIA, VW, BMW, H2, Q7) and anything already in mixed case stay as they are.
+ */
+export function vehicleName(car: string | null | undefined): string {
+    const text = yearFirst(car);
+    if (!text || text !== text.toUpperCase()) return text;
+    return text.replace(/[A-Za-z]{4,}/g, (w) => w[0] + w.slice(1).toLowerCase());
+}

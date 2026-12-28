@@ -1,23 +1,34 @@
 import { useTabBarInset } from '@/components/ui/RoundedTabBar';
 import * as Sharing from 'expo-sharing';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, KeyRound, Layers, type LucideIcon, Wrench } from 'lucide-react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import * as WebBrowser from 'expo-web-browser';
 import { ActivityIndicator, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { EarningItemCard } from '@/components/earnings/EarningItemCard';
 import { type ActivityFilterState, EarningsFiltersBar, toYmd } from '@/components/earnings/EarningsFiltersBar';
 import { EarningsTabs } from '@/components/earnings/EarningsTabs';
+import { WalletRoleFilter } from '@/components/earnings/WalletRoleFilter';
+import { TowTruckIcon } from '@/components/icons/TowTruck';
 import { EarningsSummaryCards } from '@/components/earnings/EarningsSummaryCards';
 import { MembershipActivityRow, MembershipEarningsCard } from '@/components/earnings/MembershipEarnings';
 import { PayoutAccountCard } from '@/components/earnings/PayoutAccountCard';
 import { PayoutHistory } from '@/components/earnings/PayoutHistory';
+import { useUser } from '@/context/UserContext';
+import { defaultWalletRole, earningKind, filterByWalletRole, hasBothProviderRoles, heldWalletRoles, summarizeEarnings, type WalletRole } from '@/lib/payments/walletRole';
+import { connectDAO } from '@/lib/dao/ConnectDAO';
 import { earningsDAO } from '@/lib/dao/EarningsDAO';
+import { markPaymentsSeen } from '@/lib/payments/newPayments';
 import type { EarningsFilters } from '@/lib/dao/interfaces';
 import { useConnectStatus, useEarnings, usePayouts } from '@/lib/payments/useEarnings';
 import { TYPE } from '@/lib/ui/type';
 
 const K = 'payments';
+
+/** The icon of each role in the wallet's filter: the same ones as the role sheet. */
+const ROLE_ICON: Record<WalletRole, LucideIcon> = { towing: TowTruckIcon, locksmith: KeyRound, technician: Wrench, all: Layers };
 const PAGE_SIZE = 10;
 
 /** The day after `ymd`: billing's `to` is exclusive, the picker's is inclusive. */
@@ -41,6 +52,10 @@ export default function PaymentsScreen() {
     const [refreshing, setRefreshing] = useState(false);
     const [page, setPage] = useState(0);
     const [tab, setTab] = useState<'activity' | 'payouts' | 'cards'>('activity');
+    const { user } = useUser();
+    // One wallet for the whole account, with a filter by role when it has two or more: a tow provider opens it on its tows, a locksmith on its jobs, a technician on theirs.
+    const bothRoles = hasBothProviderRoles(user);
+    const [walletRole, setWalletRole] = useState<WalletRole>(() => defaultWalletRole(user));
 
     const period = useMemo(
         () => ({ from: filters.from, to: filters.to ? nextDay(filters.to) : undefined }),
@@ -52,7 +67,9 @@ export default function PaymentsScreen() {
     );
 
     const connect = useConnectStatus();
-    const earnings = useEarnings(query);
+    const earnings = useEarnings(query, { allTime: walletRole !== 'all' });
+    // Opening the Wallet: the payments in it are seen, so the badge in the profile menu goes away.
+    useFocusEffect(useCallback(() => { if (user?.id) void markPaymentsSeen(user.id); }, [user?.id]));
     const { payouts, reload: reloadPayouts } = usePayouts();
 
     const refresh = async () => {
@@ -74,7 +91,16 @@ export default function PaymentsScreen() {
         }
     };
 
-    const rows = earnings.rows;
+    const rows = useMemo(() => (earnings.rows ? filterByWalletRole(earnings.rows, walletRole) : null), [earnings.rows, walletRole]);
+    // The server's totals are of the whole account; a single role's are summed from its own earnings (null while they load).
+    // Earnings whose request could not be read belong to no role: they only show under "All", and the screen says so.
+    const unmatched = useMemo(() => (earnings.allRows ?? []).filter((row) => earningKind(row) === null).length, [earnings.allRows]);
+    const summary = useMemo(
+        () => (walletRole === 'all'
+            ? earnings.summary
+            : earnings.allRows ? summarizeEarnings(filterByWalletRole(earnings.allRows, walletRole), earnings.summary?.currency) : null),
+        [walletRole, earnings.summary, earnings.allRows],
+    );
     const pageCount = rows ? Math.max(1, Math.ceil(rows.length / PAGE_SIZE)) : 1;
     const current = Math.min(page, pageCount - 1);
     const pageRows = rows ? rows.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE) : [];
@@ -83,7 +109,7 @@ export default function PaymentsScreen() {
     return (
         <ScrollView
             style={{ backgroundColor: '#F4F6FC' }}
-            contentContainerStyle={{ padding: 24, paddingBottom: 40 + tabInset }}
+            contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 + tabInset }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#0047AB" />}
             testID="earnings-screen"
         >
@@ -99,7 +125,23 @@ export default function PaymentsScreen() {
             {/* The Stripe account stays on top only while it blocks the payouts; once it is ready it lives in Payouts. */}
             {connect.status?.canReceiveTransfers ? null : <PayoutAccountCard status={connect.status} error={connect.error} onReturn={connect.reload} />}
 
-            <EarningsSummaryCards summary={earnings.summary} />
+            {bothRoles ? (
+                <WalletRoleFilter
+                    title={t(`${K}.role.filterTitle`)}
+                    options={[...heldWalletRoles(user), 'all' as const].map((id) => ({ id, label: t(`${K}.role.${id === 'all' ? 'allRoles' : id}`), description: t(`${K}.role.desc.${id}`), icon: ROLE_ICON[id] }))}
+                    value={walletRole}
+                    onChange={(role) => { setWalletRole(role); setPage(0); }}
+                    testIDPrefix="wallet-role"
+                />
+            ) : null}
+
+            <EarningsSummaryCards summary={summary} partial={walletRole !== 'all'} />
+            {walletRole !== 'all' && unmatched > 0 ? (
+                <Text className="text-gray-500 font-outfit-regular mb-4" style={TYPE.helper} testID="wallet-role-unmatched">{t(`${K}.role.unmatched`, { count: unmatched })}</Text>
+            ) : null}
+            {walletRole !== 'all' && earnings.capped ? (
+                <Text className="text-gray-500 font-outfit-regular mb-4" style={TYPE.helper} testID="wallet-role-capped">{t(`${K}.role.capped`)}</Text>
+            ) : null}
 
             <EarningsTabs
                 tabs={[{ id: 'activity', label: t(`${K}.tabs.activity`) }, { id: 'payouts', label: t(`${K}.tabs.payouts`) }, { id: 'cards', label: t(`${K}.tabs.cards`) }]}
@@ -113,7 +155,11 @@ export default function PaymentsScreen() {
                 <>
                     {connect.status?.canReceiveTransfers ? <PayoutAccountCard status={connect.status} error={connect.error} onReturn={connect.reload} /> : null}
             <Text className="text-gray-500 font-outfit-regular mb-7 mt-1" style={TYPE.helper}>{t(`${K}.howItWorks`)}</Text>
-            <PayoutHistory payouts={payouts} />
+            <PayoutHistory
+                payouts={payouts}
+                account={connect.status ? { ready: !!connect.status.canReceiveTransfers, started: !!connect.status.connected } : null}
+                onSetup={() => { void connectDAO.onboardingLink().then(({ url }) => WebBrowser.openBrowserAsync(url)).then(() => connect.reload()).catch(() => undefined); }}
+            />
                 </>
             ) : null}
 

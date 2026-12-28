@@ -1,5 +1,6 @@
 import { FONT } from '@/lib/ui/fonts';
 import { Ionicons } from '@expo/vector-icons';
+import { CloseCircleButton } from '@/components/ui/CloseCircleButton';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -53,9 +54,7 @@ export function CallChatSheet({ visible, lines, onSend, onClose }: {
                         style={{ paddingHorizontal: 20, paddingTop: 18, paddingBottom: 14, backgroundColor: '#FFFFFF', borderTopLeftRadius: 28, borderTopRightRadius: 28, zIndex: 2, shadowColor: '#0B1F5C', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 4 }}
                     >
                         <Text className="font-outfit-bold" style={{ flex: 1, fontSize: 18, color: AO.text }}>{t(`${K}.title`)}</Text>
-                        <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t(`${K}.close`)}>
-                            <Ionicons name="close" size={24} color={AO.muted} />
-                        </TouchableOpacity>
+                        <CloseCircleButton onPress={onClose} accessibilityLabel={t(`${K}.close`)} />
                     </View>
                     <FlatList
                         ref={listRef}

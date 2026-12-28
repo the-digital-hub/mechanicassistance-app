@@ -26,7 +26,7 @@ export const OS = {
     border: '#E4EAF5',
     borderSoft: '#EEF2FA',
     page: '#F6F8FC',
-    red: '#E53E3E',
+    red: '#CF6B6B',
     redSoft: '#FEF0F0',
     orange: '#F08A1C',
     orangeSoft: '#FEF4E2',
@@ -44,8 +44,26 @@ export type Phase = 'checkin' | 'execution' | 'checkout';
  */
 export const PhaseContext = React.createContext<Phase | null>(null);
 
+/** A tow or locksmith job: its middle phase and its start button read "Service", not "Assistance". */
+export const ServiceJobContext = React.createContext<boolean>(false);
+
+/**
+ * `useTranslation()` for the on-site screens: on a tow or a locksmith job every `t(key)` also looks for `key_service`, so the texts say
+ * "service" where a technician's job says "assistance". Falls back to the plain text.
+ */
+export function useServiceTranslation() {
+    const { t: baseT, i18n } = useTranslation();
+    const service = React.useContext(ServiceJobContext);
+    const t = React.useMemo<typeof baseT>(
+        () => (service ? (((key: string, options?: Record<string, unknown>) => baseT(key as never, { context: 'service', ...options } as never)) as unknown as typeof baseT) : baseT),
+        [baseT, service],
+    );
+    return { t, i18n };
+}
+
 export function PhaseBar({ phase }: { phase: Phase }) {
     const { t } = useTranslation();
+    const service = React.useContext(ServiceJobContext);
     const phases: Phase[] = ['checkin', 'execution', 'checkout'];
     const idx = phases.indexOf(phase);
     return (
@@ -61,7 +79,7 @@ export function PhaseBar({ phase }: { phase: Phase }) {
                     >
                         <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: active ? OS.blue : done ? OS.green : OS.border }} />
                         <Text className="font-outfit-bold text-[13px]" style={{ color: active ? OS.blue : done ? OS.greenDark : OS.mutedLight }}>
-                            {t(`appointments.onSite.phases.${p}`)}
+                            {t(`appointments.onSite.phases.${p === 'execution' && service ? 'executionService' : p}`)}
                         </Text>
                     </View>
                 );
@@ -75,6 +93,7 @@ export function PhaseBar({ phase }: { phase: Phase }) {
  * screens hide the tab header above them, so there are never two stacked headers; this one takes the status-bar room itself.
  */
 export function FlowHeader({ title, onBack, closeIcon }: { title: string; onBack?: () => void; closeIcon?: boolean }) {
+    const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     return (
         <View className="flex-row items-center px-4 pb-3" style={[ROUNDED_HEADER, { paddingTop: insets.top - 2 }]}>
@@ -84,9 +103,9 @@ export function FlowHeader({ title, onBack, closeIcon }: { title: string; onBack
                         onPress={onBack}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         accessibilityRole="button"
-                        accessibilityLabel="Close"
+                        accessibilityLabel={t('a11y.close')}
                         className="items-center justify-center bg-white"
-                        style={{ width: 30, height: 30, borderRadius: 15, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}
+                        style={{ width: 30, height: 30, borderRadius: 15, shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}
                         testID="on-site-back"
                     >
                         <Ionicons name="close" size={16} color="#0047AB" />
@@ -206,10 +225,10 @@ export function CheckRow({ checked, onToggle, label, sub, last, compact }: {
 }
 
 /** Scrollable screen content; pair with an ActionBar below it. */
-export function Body({ children, focusScroll = true }: { children: React.ReactNode; focusScroll?: boolean }) {
+export function Body({ children, focusScroll = true, roomBelow }: { children: React.ReactNode; focusScroll?: boolean; /** Room to keep visible under the field being typed in (a drop-down list). */ roomBelow?: number }) {
     const phase = React.useContext(PhaseContext);
     return (
-        <KeyboardAwareScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} focusScroll={focusScroll}>
+        <KeyboardAwareScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} focusScroll={focusScroll} roomBelow={roomBelow}>
             {/* Always the same room under the rounded header: the phase bar carries it, a screen without one gets the same. */}
             {phase ? <PhaseBar phase={phase} /> : <View style={{ height: 16 }} />}
             {children}
@@ -237,7 +256,8 @@ export function InfoRow({ icon, label, value, last }: {
 }
 
 /** Fixed bottom bar for the screen's main actions. */
-const StackedBarContext = React.createContext(false);
+/** Inside it, PrimaryButton takes its own full-width line (as in a stacked action bar) instead of flex-1. */
+export const StackedBarContext = React.createContext(false);
 
 export function ActionBar({ children, stacked }: { children: React.ReactNode; stacked?: boolean }) {
     return (
@@ -272,9 +292,10 @@ export function PrimaryButton({ label, onPress, disabled, tone = 'blue', testID 
     );
 }
 
-export function GhostButton({ label, onPress, flex }: { label: string; onPress: () => void; flex?: boolean }) {
+export function GhostButton({ label, onPress, flex, testID }: { label: string; onPress: () => void; flex?: boolean; testID?: string }) {
     return (
         <TouchableOpacity
+            testID={testID}
             onPress={onPress}
             activeOpacity={0.7}
             className="items-center justify-center px-3"
@@ -286,13 +307,15 @@ export function GhostButton({ label, onPress, flex }: { label: string; onPress: 
 }
 
 /** Two-option pill switch (Scan QR / Enter PIN, Record video / Add photos…). */
-export function Segmented<K extends string>({ value, onChange, options }: {
+export function Segmented<K extends string>({ value, onChange, options, compact }: {
+    /** A slimmer control for a switch inside a card (list / map). */
+    compact?: boolean;
     value: K;
     onChange: (k: K) => void;
     options: { key: K; label: string; icon?: React.ComponentProps<typeof Ionicons>['name'] }[];
 }) {
     return (
-        <View className="mx-4 flex-row gap-1.5 p-1.5" style={{ borderRadius: 18, backgroundColor: OS.borderSoft }}>
+        <View className={compact ? 'mx-4 flex-row gap-1 p-1' : 'mx-4 flex-row gap-1.5 p-1.5'} style={{ borderRadius: compact ? 14 : 18, backgroundColor: OS.borderSoft }}>
             {options.map((o) => {
                 const active = o.key === value;
                 return (
@@ -301,16 +324,16 @@ export function Segmented<K extends string>({ value, onChange, options }: {
                         onPress={() => onChange(o.key)}
                         className="flex-1 flex-row items-center justify-center gap-2"
                         style={{
-                            minHeight: 56,
-                            borderRadius: 14,
+                            minHeight: compact ? 38 : 56,
+                            borderRadius: compact ? 11 : 14,
                             backgroundColor: active ? '#FFFFFF' : 'transparent',
                             shadowColor: '#0E2F8A', shadowOpacity: active ? 0.1 : 0, shadowRadius: 8, shadowOffset: { width: 0, height: 2 },
                             elevation: active ? 2 : 0,
                         }}
                         testID={`segment-${o.key}`}
                     >
-                        {o.icon ? <Ionicons name={o.icon} size={20} color={active ? OS.blue : OS.mutedLight} /> : null}
-                        <Text className="font-outfit-bold" style={{ fontSize: 16, color: active ? OS.blue : OS.mutedLight }}>{o.label}</Text>
+                        {o.icon ? <Ionicons name={o.icon} size={compact ? 16 : 20} color={active ? OS.blue : OS.mutedLight} /> : null}
+                        <Text className="font-outfit-bold" style={{ fontSize: compact ? 14 : 16, color: active ? OS.blue : OS.mutedLight }}>{o.label}</Text>
                     </TouchableOpacity>
                 );
             })}
@@ -322,7 +345,8 @@ export function Spinner({ color = OS.blue }: { color?: string }) {
     return <ActivityIndicator size="large" color={color} />;
 }
 
-export const MAINTENANCE_ITEMS = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7'];
+// Ids stay as they were (m5 coolant and m7 battery test were taken out, not renumbered): saved visits keep their keys.
+export const MAINTENANCE_ITEMS = ['m1', 'm2', 'm3', 'm4', 'm6'];
 
 /**
  * Checklist state. `initial` restores what the visit already saved; `onChange`
@@ -379,7 +403,7 @@ export function MaintenanceChecklist({ state, withHeader = true, compact = true,
                         <Text className="font-outfit-bold uppercase" style={{ fontSize: 12, letterSpacing: 1, color: OS.greenDark }}>{t('appointments.onSite.common.included')}</Text>
                     </View>
                     <Text className="font-outfit-regular mt-1.5" style={{ fontSize: 14, lineHeight: 20, color: OS.muted }}>
-                        {t('appointments.onSite.maintenance.sub')} · {Object.values(state.checked).filter(Boolean).length}/{MAINTENANCE_ITEMS.length}
+                        {t('appointments.onSite.maintenance.sub')} · {MAINTENANCE_ITEMS.filter((id) => state.checked[id]).length}/{MAINTENANCE_ITEMS.length}
                     </Text>
                 </View>
             ) : null}

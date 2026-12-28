@@ -2,6 +2,7 @@ import { useUser } from "@/context/UserContext";
 import { expertiseDAO, ExpertiseItem } from "@/lib/dao/ExpertiseDAO";
 import { saveSetupProgress } from "@/lib/storage";
 import { Ionicons } from "@expo/vector-icons";
+import { CloseCircleButton } from "@/components/ui/CloseCircleButton";
 import { useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -91,9 +92,7 @@ function MultiSelectDropdown({
                     >
                         <View className="px-5 pt-5 pb-3 flex-row items-center justify-between border-b border-gray-100">
                             <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: '#0B1530' }}>{label}</Text>
-                            <TouchableOpacity onPress={() => setOpen(false)}>
-                                <Ionicons name="close" size={22} color="#0F172A" />
-                            </TouchableOpacity>
+                            <CloseCircleButton onPress={() => setOpen(false)} accessibilityLabel={t('a11y.close')} />
                         </View>
                         <KeyboardAwareScrollView className="px-2 py-2">
                             {options.length === 0 && (

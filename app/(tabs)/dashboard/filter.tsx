@@ -20,7 +20,7 @@ export default function FilterScreen() {
 
     return (
         <View className="flex-1 bg-white">
-            <ScrollView className="flex-1 px-6 pt-4">
+            <ScrollView className="flex-1 px-[20px] pt-4">
                 <View className="flex-row justify-between items-center mb-6">
                     <Text className="text-lg font-outfit-bold text-gray-900">{t('dashboardFilter.title')}</Text>
                     <SlidersHorizontal size={20} color="#000" />

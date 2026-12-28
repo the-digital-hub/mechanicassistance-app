@@ -67,7 +67,7 @@ function PrimaryButton({ label, onPress, loading, disabled }: { label: string; o
         colors={["#2B66F8", "#081E72"]}
         start={{ x: 0, y: 1 }}
         end={{ x: 1, y: 0 }}
-        style={{ height: 56, borderRadius: 16, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}
+        style={{ height: 56, borderRadius: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}
       >
         {loading ? <ActivityIndicator color="#FFFFFF" /> : null}
         <Text className="font-outfit-bold" style={{ ...TYPE.button, color: "#FFFFFF" }}>{label}</Text>
@@ -85,7 +85,7 @@ function SocialButton({ label, onPress, icon, disabled }: { label: string; onPre
       activeOpacity={0.8}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={{ height: 56, borderRadius: 16, borderWidth: 1.5, borderColor: "#E4EAF5", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, opacity: disabled ? 0.6 : 1 }}
+      style={{ height: 56, borderRadius: 14, borderWidth: 1.5, borderColor: "#E4EAF5", backgroundColor: "#FFFFFF", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, opacity: disabled ? 0.6 : 1 }}
     >
       {icon}
       <Text className="font-outfit-bold" style={{ ...TYPE.body, color: "#0B1530" }}>{label}</Text>
@@ -815,8 +815,8 @@ export default function LoginScreen() {
       >
         <View className="flex-1 bg-black/40 justify-center items-center px-6">
           <View className="bg-white rounded-3xl w-full p-8 items-center shadow-xl">
-            <View className="w-16 h-16 bg-red-50 rounded-full justify-center items-center mb-6">
-              <Ionicons name="alert-circle" size={32} color="#EF4444" />
+            <View className="w-16 h-16 bg-[#FBEDED] rounded-full justify-center items-center mb-6">
+              <Ionicons name="alert-circle" size={32} color="#CF6B6B" />
             </View>
 
             <Text className="text-xl font-outfit-bold text-[#0F172A] mb-2 text-center">
@@ -882,7 +882,7 @@ export default function LoginScreen() {
                 {forgotMsg && (
                   <View
                     className={`flex-row items-start rounded-xl px-4 py-3 mb-4 ${
-                      forgotMsg.type === "success" ? "bg-green-50" : "bg-red-50"
+                      forgotMsg.type === "success" ? "bg-green-50" : "bg-[#FBEDED]"
                     }`}
                   >
                     <Ionicons
@@ -892,13 +892,13 @@ export default function LoginScreen() {
                           : "alert-circle"
                       }
                       size={20}
-                      color={forgotMsg.type === "success" ? "#16A34A" : "#EF4444"}
+                      color={forgotMsg.type === "success" ? "#16A34A" : "#CF6B6B"}
                     />
                     <Text
                       className={`flex-1 ml-2 font-outfit-medium ${
                         forgotMsg.type === "success"
                           ? "text-green-700"
-                          : "text-red-600"
+                          : "text-[#CF6B6B]"
                       }`}
                     >
                       {forgotMsg.text}

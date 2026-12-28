@@ -1,4 +1,5 @@
 import type { Attachment } from '../media/attachments';
+import type { ActiveRole } from '../roles/activeRole';
 
 // Mirrors the `code` column of the assistance type catalog (GET /api/assistance-types).
 // 'towing' exists in the catalog but has no dedicated handling in the request flow yet:
@@ -8,7 +9,41 @@ export type AssistanceType =
     | 'scheduled'
     | 'videocall'
     | 'witness'
-    | 'towing';
+    | 'towing'
+    | 'locksmith';
+
+/** The seven situations of a locksmith request (`locksmithDetails.situation`), exactly as the backend names them. */
+export type LocksmithSituation = 'locked_inside' | 'all_keys_lost' | 'key_not_working' | 'broken_stuck_key' | 'door_trunk_stuck' | 'copy_replacement' | 'other';
+
+/** The `locksmithDetails` of a locksmith request: mandatory for that type, nothing else is sent. */
+export interface LocksmithDetails {
+    situation: LocksmithSituation;
+    /** Safety check: someone (a child, a person) may be trapped. Recorded for audit; it does not change the backend's behavior. */
+    lifeRiskDetected: boolean;
+}
+
+/** The `towingDetails` of a towing request: the official keys, nothing else is sent. */
+export interface TowingDetails {
+    canMove: boolean;
+    canShiftToNeutral: boolean;
+    wheelsLocked: boolean;
+    hasHeightRestriction: boolean;
+    needsWinch: boolean;
+    isRolledOver: boolean;
+    keysAvailable: boolean;
+    /** The destination is agreed on the scene: no destination fields, no estimated price. */
+    destinationTBD?: boolean;
+    destinationAddress?: string;
+    destinationCity?: string;
+    destinationState?: string;
+    destinationZip?: string;
+    destinationLat?: number;
+    destinationLng?: number;
+    /** Read-only, from the backend. */
+    recommendedTruckType?: string;
+    routeDistanceKm?: number;
+    routeEtaMinutes?: number;
+}
 
 /** What a mechanic earns for a job, as 2-decimal strings ("149.00"). */
 export interface ProviderBreakdown {
@@ -29,6 +64,12 @@ export interface MechanicEarning {
     status: 'pending' | 'ready' | 'settled' | 'void';
     settledAt: string | null;
     createdAt: string;
+    /**
+     * What the payment behind this earning was for. `parts`: auto parts the owner approved (100% the technician's, a row of
+     * its own next to the service). `scope_change`: an approved extra on the job. Missing / `service`: the job itself.
+     * Optional: older backends do not send it; an unknown value is treated as `service`.
+     */
+    purpose?: 'service' | 'scope_change' | 'parts';
 }
 
 /** All-time totals of `GET /api/earnings/me` (`summary`). Amounts are decimal strings, net of fees. */
@@ -99,6 +140,19 @@ export interface AssistanceSummary {
     isVideoCall: boolean;
 }
 
+/** When the owner can be served, as data (MA-680): days and an hours window, in the owner's time zone. */
+export interface RequestAvailability {
+    /** First day, `YYYY-MM-DD`. */
+    from: string;
+    /** Last day (the same as `from` for one day). */
+    to: string;
+    /** `HH:mm`, 24 hours. */
+    windowStart: string;
+    windowEnd: string;
+    /** IANA zone, e.g. `America/New_York`. */
+    timezone: string;
+}
+
 export interface AssistanceRequest {
     id: string;
     /** Short reference for support, e.g. `AS-4H8TX2`. */
@@ -133,12 +187,22 @@ export interface AssistanceRequest {
     vehicleCondition?: string;
     /** Scheduled requests only: the catalog services the owner asked for (max 20). */
     services?: RequestedService[];
+    /** Scheduled requests only: where the work happens, so the backend does not have to read it from `notes` (MA-684). */
+    serviceMode?: 'shop' | 'home';
+    /** Scheduled requests only: the owner's availability as data (MA-680). */
+    availability?: RequestAvailability | null;
     /** Scheduled requests: when the offer window closes (ISO). The owner can extend it. */
     offersCloseAt?: string | null;
     /** Provider side of a scheduled request: the quote this technician already sent, if any. */
-    myQuote?: { price?: string | null; status?: string | null; validUntil?: string | null; /** When the quote was sent (ISO). */ createdAt?: string | null } | null;
+    myQuote?: { price?: string | null; status?: string | null; validUntil?: string | null; /** When the quote was sent (ISO). */ createdAt?: string | null; /** Towing: the arrival estimate that went with it ("30 min"). */ eta?: string | null } | null;
     vehicleId?: string;
     zip?: string;
+    /** Towing requests only: the seven recovery answers, the destination and what the backend worked out (truck type, route). */
+    towingDetails?: TowingDetails | string | null;
+    /** Locksmith requests only: the situation and the 911 safety check. */
+    locksmithDetails?: LocksmithDetails | string | null;
+    /** A price change the provider proposed during the job (tow / locksmith), with the owner's answer. */
+    scopeChange?: import('./ScopeChangeDAO').ScopeChange | null;
     /** Odometer reading when the request was created. Snapshot: `Vehicle.mileage` gets overwritten, this doesn't. */
     mileage?: number;
     /** True when the account holder is the one in the vehicle; the driver fields below are then left empty. */
@@ -159,8 +223,15 @@ export interface AssistanceRequest {
     providerBreakdown?: ProviderBreakdown | null;
     /** While `offered`: when the offer stops being held (ISO). Then the request goes back to `pending`. */
     offerExpiresAt?: string | null;
-    /** The saved vehicle, included by GET /api/assistance/:id. */
-    vehicle?: { make?: string | null; model?: string | null; vin?: string | null; plate?: string | null } | null;
+    /**
+     * The saved vehicle, included by GET /api/assistance/:id. The owner's saved facts (year, trim, engine...) go to the assigned
+     * technician, the owner and staff; `null` when the car has none (MA-691).
+     */
+    vehicle?: {
+        make?: string | null; model?: string | null; vin?: string | null; plate?: string | null;
+        year?: number | string | null; trim?: string | null; bodyClass?: string | null; driveType?: string | null; transmissionStyle?: string | null;
+        displacementL?: number | null; engineCylinders?: number | null; engineHp?: number | null;
+    } | null;
     /** ISO date string of when the request was made; the searching timer counts from it */
     createdAt?: string;
     /** ISO date string of the last update (used e.g. as cancellation date) */
@@ -204,11 +275,12 @@ export interface Address {
 export type AppRole = 'user' | 'mechanic';
 
 /**
- * Roles the profile's role sheet can add. Towing and locksmith go through the
- * mechanic wizard and are registered on the account, but never become the
- * active role: the app has no screens for them yet.
+ * Roles the profile's role sheet can add. Locksmith goes through the mechanic
+ * wizard and is registered on the account, but never becomes the active role.
+ * `towing_manager` is the only tow role in use (MA-714, 15-dic): it enrolls
+ * with its own endpoint, not the wizard.
  */
-export type AddableRole = AppRole | 'towing_driver' | 'locksmith_technician';
+export type AddableRole = AppRole | 'towing_manager' | 'locksmith_technician' | 'locksmith_manager';
 
 /**
  * Answer of POST /api/roles/self/add-role and /api/roles/self/active-role.
@@ -220,7 +292,7 @@ export type AddableRole = AppRole | 'towing_driver' | 'locksmith_technician';
  */
 export interface RoleChangeResult {
     userId: string;
-    primaryRole: AppRole;
+    primaryRole: ActiveRole;
     roles: string[];
     permissions: string[];
     session: { accessToken: string; refreshToken: string; expiresIn: number } | null;
@@ -355,10 +427,20 @@ export interface UserData {
     dob: string;
     profileImage?: string;
     /**
-     * Primary role. Kept as the narrow union because every screen branches on
-     * it — the backend guarantees it stays one of these two for an app user.
+     * Primary role. Kept as a narrow union because every screen branches on it: technician and owner, plus the tow provider once the
+     * account can run as that role (`isTowProvider`).
      */
-    role: 'mechanic' | 'user';
+    role: ActiveRole;
+    /**
+     * The account is using the app as a tow provider on this phone (`isTowProvider`). The server does not accept `towing_manager` as an active
+     * role yet (GAP-TOW-P0-06), so the mode is local: the account keeps its real role and leaves the mode from the role sheet.
+     */
+    towMode?: boolean;
+    /**
+     * The account is using the app as a locksmith provider on this phone (`isLocksmithProvider`). Local like `towMode`, and exclusive with it: the
+     * server does not take a provider role as an active one. It is kept with the cached user, so closing the app does not leave it.
+     */
+    locksmithMode?: boolean;
     /**
      * Every role held, when the backend sent them. A person can be both a
      * mechanic and a fleet_manager, which `role` alone cannot express, so this
@@ -373,6 +455,10 @@ export interface UserData {
     isOnline?: boolean;
     /** Live status of a mechanic. `isOnline` is derived from it. */
     mechanicStatus?: MechanicStatus;
+    /** The tow provider's availability, apart from the technician's (MA-719). */
+    towingStatus?: MechanicStatus;
+    /** The locksmith provider's availability, apart from the technician's and the tow provider's (MA-726). */
+    locksmithStatus?: MechanicStatus;
     addresses?: Address[];
     vehicles?: Vehicle[];
     mechanicDetails?: MechanicDetail;
@@ -581,10 +667,13 @@ export interface IUserDAO {
     /** Adds a second role to the signed-in account, with the wizard's data. */
     addOwnRole(setupData: Record<string, unknown>): Promise<RoleChangeResult>;
     /** Makes another role the account already holds the active one. */
-    switchActiveRole(role: AppRole): Promise<RoleChangeResult>;
+    switchActiveRole(role: ActiveRole): Promise<RoleChangeResult>;
     update(id: string, updates: Partial<UserData>): Promise<void>;
-    /** Sets a mechanic's live status; returns the status the backend applied. */
-    setPresence(id: string, status: MechanicStatus): Promise<{ status: MechanicStatus; isOnline: boolean }>;
+    /**
+     * Sets a live status; returns the status the backend applied. `role` picks whose availability it is: omitted is the technician's, as always;
+     * `towing_manager` is the tow provider's own (MA-719), kept apart.
+     */
+    setPresence(id: string, status: MechanicStatus, role?: 'mechanic' | 'towing_manager'): Promise<{ status: MechanicStatus; isOnline: boolean }>;
 }
 
 /** What the owner sees before confirming a mechanic's offer (GET /api/assistance/:id/offer-summary). */
@@ -617,6 +706,19 @@ export interface AssistanceOfferSummary {
         /** Verified, current certifications besides ASE (manufacturer, industry, other). Optional: older backends don't send it. */
         certifications?: { name?: string | null; issuer?: string | null }[];
     };
+    /**
+     * The company the provider works through (a tow company, a locksmith company), when the job went to one: the person in `mechanic` does the job
+     * on its behalf. Optional: the backend does not send it yet (MA-738). Never filled in from the person's name.
+     */
+    providerOrganization?: { name?: string | null; tradeName?: string | null } | null;
+    /** In-shop work only: where the owner takes the vehicle. Optional: the backend does not send it yet (MA-684). */
+    shop?: {
+        name?: string | null;
+        /** One line, ready to show ("920 Golden Cane Dr, Weston, FL 33327"). */
+        address?: string | null;
+        lat?: number | null;
+        lng?: number | null;
+    } | null;
     /** Dollar amounts as strings ("180.00"); null when the request has no stored breakdown. */
     breakdown: { service: string; fees: string; taxes: string; total: string } | null;
 }
@@ -903,8 +1005,26 @@ export interface MarketplaceOffer {
     id: string;
     /** `submitted` is the only one that can be selected; the others must be tolerated when listing. */
     status: 'submitted' | 'accepted' | 'not_selected' | 'withdrawn' | 'expired' | (string & {});
-    quoteType: 'final' | 'diagnostic_then_quote';
+    quoteType: 'final' | 'diagnostic_then_quote' | 'fixed' | 'distance_terms' | (string & {});
     price?: string | null;
+    /** Towing: the provider's arrival estimate ("18 min"). */
+    eta?: string | null;
+    /** Towing, distance terms: the base fee, the miles it covers and the charge per extra mile. */
+    basePrice?: string | null;
+    includedMiles?: number | string | null;
+    pricePerAdditionalMile?: string | null;
+    /** Towing: who quoted, when the backend sends it. */
+    providerName?: string | null;
+    providerRating?: number | null;
+    providerVerified?: boolean | null;
+    /** Towing, optional like the three above: how many reviews the rating comes from, tows done through the platform, and when the provider joined (ISO). */
+    providerReviewCount?: number | null;
+    providerCompletedTows?: number | null;
+    /** The same count for every kind of service (tows, locksmith jobs…): the one to read first (MA-728). In a tow offer it equals `providerCompletedTows`. */
+    providerCompletedJobs?: number | null;
+    providerMemberSince?: string | null;
+    /** A short note the provider added to the quote (tow, locksmith). Never carries who they are. */
+    note?: string | null;
     diagnosticFee?: string | null;
     description?: string | null;
     parts?: { name: string; quantity?: number | null; price?: string | null }[] | null;
@@ -933,6 +1053,8 @@ export interface MarketplaceRequest {
     notes?: string | null;
     /** The service day / start the owner asked for (ISO). */
     date?: string | null;
+    /** The owner's availability as data; `null` when the backend could not read one. Preferred over the line in `notes`. */
+    availability?: RequestAvailability | null;
     /** When the owner posted the request (ISO). Not in the documented provider view yet: without it the card shows no "time ago". */
     createdAt?: string | null;
     zip?: string | null;

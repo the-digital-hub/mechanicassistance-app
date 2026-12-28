@@ -2,7 +2,7 @@ import type { CancellationDispute } from '@/lib/dao/interfaces';
 import { formatMoney } from '@/lib/payments/paymentSource';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTowTranslation } from './owner/towContext';
 import { Text, View } from 'react-native';
 
 interface CancellationDisputeBannerProps {
@@ -28,7 +28,7 @@ const TONES = {
  * was kept for staff to decide (or for the visit fee to be auto-captured).
  */
 export function CancellationDisputeBanner({ dispute, role }: CancellationDisputeBannerProps) {
-    const { t } = useTranslation();
+    const { t } = useTowTranslation();
     const k = 'appointments.cancellationDispute';
     const captured = dispute.capturedAmount ?? 0;
 

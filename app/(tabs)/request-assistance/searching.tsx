@@ -242,9 +242,9 @@ export default function SearchingScreen() {
     return (
         <View className="flex-1" style={{ backgroundColor: '#F4F6FC' }}>
             {/* Custom Header */}
-            <View className="px-6 pt-20 pb-2 flex-row items-center justify-between" style={[ROUNDED_HEADER, { paddingTop: 63 }]}>
+            <View className="px-[20px] pt-20 pb-2 flex-row items-center justify-between" style={[ROUNDED_HEADER, { paddingTop: 63 }]}>
                 <TouchableOpacity onPress={() => router.back()}>
-                    <View className="rounded-full justify-center items-center" style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}>
+                    <View className="rounded-full justify-center items-center" style={{ width: 30, height: 30, backgroundColor: '#FFFFFF', shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2, elevation: 2 }}>
                         <ChevronLeft size={16} color="#0047AB" />
                     </View>
                 </TouchableOpacity>
@@ -254,7 +254,7 @@ export default function SearchingScreen() {
                 <HeaderBell />
             </View>
 
-            <ScrollView className="flex-1 px-6" contentContainerStyle={{ paddingTop: 32 }} showsVerticalScrollIndicator={false}>
+            <ScrollView className="flex-1 px-[20px]" contentContainerStyle={{ paddingTop: 32 }} showsVerticalScrollIndicator={false}>
                 <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
                     <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: '#0047AB' }} />
                     <Text className="text-blue-600 font-outfit-semibold text-xs tracking-widest">
@@ -318,7 +318,7 @@ export default function SearchingScreen() {
                                     className={`flex-row items-center p-4 rounded-2xl ${isActive ? 'bg-white border-2' : 'bg-white'}`}
                                     style={{
                                         borderColor: isActive ? '#0047AB' : '#E5E7EB',
-                                        shadowColor: '#000',
+                                        shadowColor: '#0E2F8A',
                                         shadowOffset: { width: 0, height: 4 },
                                         shadowOpacity: 0.08,
                                         shadowRadius: 8,
@@ -363,11 +363,11 @@ export default function SearchingScreen() {
                 <View
                     className="bg-white rounded-2xl mb-8"
                     style={{
-                        shadowColor: '#000',
+                        shadowColor: '#0E2F8A',
                         shadowOffset: { width: 0, height: 4 },
                         shadowOpacity: 0.08,
                         shadowRadius: 8,
-                        elevation: 4,
+                        elevation: 3,
                     }}
                 >
                     {/* Header */}
@@ -443,11 +443,11 @@ export default function SearchingScreen() {
                     className="w-full py-4 mb-8 flex-row items-center justify-center border-2"
                     style={{ borderColor: '#FCA5A5', borderRadius: 10, backgroundColor: '#FEF0F0' }}
                 >
-                    <Text className="text-red-500 font-outfit-bold text-lg">{t('requestAssistance.searching.cancelRequest')}</Text>
+                    <Text className="font-outfit-bold text-lg" style={{ color: '#CF6B6B' }}>{t('requestAssistance.searching.cancelRequest')}</Text>
                 </TouchableOpacity>
 
                 <View className="mt-4 pb-6">
-                    <Text className="text-[13px] text-gray-400 text-center font-outfit-medium">
+                    <Text className="text-[13px] text-[#6B7490] text-center font-outfit-medium">
                         {t('requestAssistance.searching.footer')}
                     </Text>
                     {/* The request's own short code (AS-XXXXXX), the one support and every card use. */}

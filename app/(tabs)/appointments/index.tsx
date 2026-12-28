@@ -11,15 +11,22 @@ import { useSocket } from '@/context/SocketContext';
 import { useHiddenAppointments } from '@/hooks/useHiddenAppointments';
 import { appointmentDAO } from '@/lib/dao/AppointmentDAO';
 import { quotesWaiting } from '@/lib/scheduled/quotes';
+import { towQuotesSent } from '@/lib/towing/myQuote';
+import { useLocksmithFeed } from '@/lib/locksmith/useLocksmithFeed';
+import { useTowingFeed } from '@/lib/towing/useTowingFeed';
 import { useMarketplaceFeed } from '@/lib/scheduled/useMarketplaceFeed';
 import { ScrollPressGuardContext, useScrollPressGuard } from '@/hooks/useScrollPressGuard';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Trash2, X } from 'lucide-react-native';
+import { X } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Modal, Text, TouchableOpacity, View } from 'react-native';
 import { MODAL_ORIENTATIONS } from '@/lib/ui/modalOrientations';
 import { TYPE } from '@/lib/ui/type';
+import { appAlert } from '@/lib/ui/appAlert';
+import { ApiError } from '@/lib/api/types';
+import { cancelAction } from '@/lib/appointments/cancelPolicy';
+import { isLocksmithProvider, isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
 
 /** How many appointments a page of the list holds. */
 const PAGE_SIZE = 15;
@@ -27,20 +34,24 @@ const PAGE_SIZE = 15;
 export default function AppointmentsScreen() {
   const tabInset = useTabBarInset();
     const { t } = useTranslation();
-    const { appointments: allAppointments, getUpcoming, getPendingApproval, getPast, refresh } = useAppointments();
+    const { appointments: allAppointments, getUpcoming, getPendingApproval, getPast, refresh, withdrawOffer } = useAppointments();
     const router = useRouter();
     const { user } = useUser();
     const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
     const { scrollProps, guard } = useScrollPressGuard();
     const { lastMessage } = useSocket();
     // A technician's quotes waiting for the customer: counted in the summary shown when nothing is coming up.
-    const quotesFeed = useMarketplaceFeed(user?.role === 'mechanic', lastMessage);
+    const towQuotes = useTowingFeed(isTowProvider(user));
+    const locksmithQuotes = useLocksmithFeed(isLocksmithProvider(user));
+    const quotesFeed = useMarketplaceFeed(user?.role === 'mechanic' && !isTowProvider(user) && !isLocksmithProvider(user), lastMessage, user?.id);
 
     // Offers are not a tab: they are pinned on top of Upcoming. The tabs are what is coming and what is over.
     const [selectedTab, setSelectedTab] = useState<'upcoming' | 'past'>('upcoming');
     const [filters, setFilters] = useState<AppointmentFilters>(DEFAULT_FILTERS);
     const [cancelModalVisible, setCancelModalVisible] = useState(false);
     const [selectedAppointmentId, setSelectedAppointmentId] = useState<string | null>(null);
+    // A technician's offer the owner has not answered is withdrawn (the request stays open), not cancelled.
+    const [withdrawing, setWithdrawing] = useState(false);
     const { hidden, hide } = useHiddenAppointments(user?.id);
     const [removeId, setRemoveId] = useState<string | null>(null);
 
@@ -111,12 +122,24 @@ export default function AppointmentsScreen() {
             : t('appointments.list.badgeStatus.caughtUp');
 
     const handleCancelRequest = (id: string) => {
+        const item = allAppointments.find((a) => a.id === id);
+        setWithdrawing(!!item && cancelAction(item, isProviderUser(user)) === 'withdraw');
         setSelectedAppointmentId(id);
         setCancelModalVisible(true);
     };
 
-    const confirmCancel = () => {
+    const confirmCancel = async () => {
         setCancelModalVisible(false);
+        if (selectedAppointmentId && withdrawing) {
+            try {
+                await withdrawOffer(selectedAppointmentId);
+            } catch (error) {
+                // The server's reason (the owner already answered, for one) tells what happened; the list is already reloaded.
+                const reason = error instanceof ApiError ? error.message : '';
+                appAlert(t('appointments.list.withdrawFailedTitle'), [t('appointments.list.withdrawFailed'), reason].filter(Boolean).join('\n\n'), undefined, { tone: 'danger' });
+            }
+            return;
+        }
         if (selectedAppointmentId) {
             router.push({
                 pathname: '/appointments/cancel-reason' as any,
@@ -146,7 +169,7 @@ export default function AppointmentsScreen() {
                         </View>
 
                         {/* Title */}
-                        <Text className="text-gray-900 font-outfit-medium mb-3" style={TYPE.screenTitle}>{t(user?.role === 'mechanic' ? 'appointments.list.title' : 'appointments.list.titleOwner')}</Text>
+                        <Text className="text-gray-900 font-outfit-bold mb-3" style={TYPE.screenTitle}>{t(isProviderUser(user) ? 'appointments.list.title' : 'appointments.list.titleOwner')}</Text>
                         <Text className="text-gray-500 font-outfit-regular text-base" style={{ marginBottom: 8 }}>{t('appointments.list.subtitle')}</Text>
 
                         {/* Tab switcher: Upcoming and Past, always, so the history is one tap away and never the first thing shown */}
@@ -160,7 +183,7 @@ export default function AppointmentsScreen() {
                         </View>
                         ) : null}
                     </View>
-                    <OffersSection appointments={offersShown} isMechanic={user?.role === 'mechanic'} onCancel={handleCancelRequest} />
+                    <OffersSection appointments={offersShown} isMechanic={isProviderUser(user)} onCancel={handleCancelRequest} />
                     </>
                 }
                 renderItem={({ item }) => (
@@ -178,18 +201,21 @@ export default function AppointmentsScreen() {
                         <AppointmentCard
                             appointment={item}
                             onCancel={handleCancelRequest}
+                            reserveRight={activeTab === 'past' && isCancelledStatus(item.status) ? 40 : 0}
                         />
                         {activeTab === 'past' && isCancelledStatus(item.status) ? (
+                            // The X at the top right of the card, like the other cards that can be hidden: it asks first, then takes the card off the list.
                             <TouchableOpacity
                                 onPress={() => setRemoveId(item.id)}
-                                activeOpacity={0.85}
+                                hitSlop={10}
+                                activeOpacity={0.7}
                                 accessibilityRole="button"
-                                className="flex-row items-center justify-center"
-                                style={{ gap: 8, height: 44, borderTopWidth: 1, borderTopColor: '#EEF1F7' }}
+                                accessibilityLabel={t('appointments.list.removeCancelled')}
+                                className="items-center justify-center"
+                                style={{ position: 'absolute', top: 14, right: 34, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(11,21,48,0.07)' }}
                                 testID={`remove-cancelled-${item.id}`}
                             >
-                                <Trash2 size={18} color="#B4584F" />
-                                <Text className="font-outfit-semibold" style={{ fontSize: 15, color: '#B4584F' }}>{t('appointments.list.removeCancelled')}</Text>
+                                <X size={16} color="#4B5563" />
                             </TouchableOpacity>
                         ) : null}
                     </View>
@@ -211,10 +237,11 @@ export default function AppointmentsScreen() {
                 ) : null}
                 ListEmptyComponent={showHome ? (
                     <AppointmentsHome
-                        isMechanic={user?.role === 'mechanic'}
+                        isMechanic={isProviderUser(user)}
+                        isTow={isTowProvider(user)}
                         completed={pastCount - cancelledCount}
                         cancelled={cancelledCount}
-                        quotes={quotesWaiting(quotesFeed.items).length}
+                        quotes={isTowProvider(user) ? towQuotesSent(towQuotes.items).length : isLocksmithProvider(user) ? towQuotesSent(locksmithQuotes.items).length : quotesWaiting(quotesFeed.items).length}
                         onOpenPast={() => setSelectedTab('past')}
                         onOpenQuotes={() => router.push({ pathname: '/(tabs)/assist', params: { filter: 'quotes' } } as never)}
                     />
@@ -265,13 +292,13 @@ export default function AppointmentsScreen() {
             >
                 <View className="flex-1 justify-center items-center bg-black/40 px-6">
                     <View className="bg-white rounded-2xl w-full p-6 items-center shadow-lg">
-                        <View className="w-16 h-16 rounded-full border-2 border-red-500 items-center justify-center mb-4">
-                            <X size={32} color="#EF4444" />
+                        <View className="w-16 h-16 rounded-full border-2 border-[#CF6B6B] items-center justify-center mb-4">
+                            <X size={32} color="#CF6B6B" />
                         </View>
 
-                        <Text className="text-xl font-outfit-bold text-blue-900 mb-2">{t('appointments.list.cancelModalTitle')}</Text>
+                        <Text className="text-xl font-outfit-bold text-blue-900 mb-2">{t(withdrawing ? 'appointments.list.withdrawModalTitle' : 'appointments.list.cancelModalTitle')}</Text>
                         <Text className="text-gray-500 text-center font-outfit-regular mb-6">
-                            {t('appointments.list.cancelModalMessage')}
+                            {t(withdrawing ? 'appointments.list.withdrawModalMessage' : 'appointments.list.cancelModalMessage')}
                         </Text>
 
                         <View className="w-full" style={{ gap: 8 }}>
@@ -279,7 +306,7 @@ export default function AppointmentsScreen() {
                                 style={{ minHeight: 52, borderRadius: 14, backgroundColor: '#1D4ED8', alignItems: 'center', justifyContent: 'center' }}
                                 onPress={confirmCancel}
                             >
-                                <Text className="text-center font-outfit-bold text-white" style={{ fontSize: 16 }}>{t('appointments.list.yesCancel')}</Text>
+                                <Text className="text-center font-outfit-bold text-white" style={{ fontSize: 16 }}>{t(withdrawing ? 'appointments.list.yesWithdraw' : 'appointments.list.yesCancel')}</Text>
                             </TouchableOpacity>
                             <TouchableOpacity
                                 style={{ minHeight: 52, borderRadius: 14, backgroundColor: '#E6EAF2', alignItems: 'center', justifyContent: 'center' }}

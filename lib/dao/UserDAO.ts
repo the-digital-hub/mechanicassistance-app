@@ -15,6 +15,7 @@ import {
     RoleChangeResult,
     UserData,
 } from './interfaces';
+import type { ActiveRole } from '../roles/activeRole';
 import { deviceTimeZone } from './VideoCallDAO';
 
 export class UserDAO implements IUserDAO {
@@ -182,9 +183,9 @@ export class UserDAO implements IUserDAO {
     }
 
     /**
-     * Deletes the signed-in account (`DELETE /api/users/me`). The server anonymises the
-     * user and erases the rest in Auth, Billing, Notifications and Organizations.
-     * Throws ApiError: 409 ACCOUNT_DELETION_BLOCKED (something in progress) or 503 (nothing deleted).
+     * Deletes the signed-in account (`DELETE /api/users/me`, backend 26-nov): personal data is deleted and the account is anonymised, what
+     * the law or the other party needs stays. 409 `ACCOUNT_DELETION_BLOCKED` with the reasons when something open stops it, 503 when it
+     * could not be checked (nothing deleted). Does NOT clear local storage: the caller signs out afterwards.
      */
     async deleteAccount(): Promise<void> {
         await apiClient.delete('/api/users/me');
@@ -236,7 +237,7 @@ export class UserDAO implements IUserDAO {
      * `ROLE_SWITCH_BLOCKED_BY_ACTIVE_JOB`: leaving mechanic while a service is
      * under way (`error.details` names it). Neither changes anything.
      */
-    async switchActiveRole(role: AppRole): Promise<RoleChangeResult> {
+    async switchActiveRole(role: ActiveRole): Promise<RoleChangeResult> {
         const result = await apiClient.post<RoleChangeResult>('/api/roles/self/active-role', { role });
         await this.storeRoleChangeSession(result);
         return result;
@@ -382,8 +383,10 @@ export class UserDAO implements IUserDAO {
     async setPresence(
         id: string,
         status: MechanicStatus,
+        role?: 'mechanic' | 'towing_manager' | 'locksmith_manager',
     ): Promise<{ status: MechanicStatus; isOnline: boolean }> {
-        return apiClient.patch(`/api/users/${id}/presence`, { status });
+        // `role` is sent only for the tow and locksmith providers: without it the call is exactly the technician's, so the existing app does not change.
+        return apiClient.patch(`/api/users/${id}/presence`, role ? { status, role } : { status });
     }
 
     /**

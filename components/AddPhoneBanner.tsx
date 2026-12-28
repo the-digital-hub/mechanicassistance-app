@@ -1,7 +1,8 @@
 import { useUser } from '@/context/UserContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { Smartphone, X } from 'lucide-react-native';
+import { Smartphone } from 'lucide-react-native';
+import { CloseCircleButton } from '@/components/ui/CloseCircleButton';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text, TouchableOpacity, View } from 'react-native';
@@ -60,13 +61,7 @@ export function AddPhoneBanner({ className }: { className?: string }) {
                     <Text className="font-outfit-semibold text-[#0047AB]">{t('phoneChange.bannerAction')}</Text>
                 </TouchableOpacity>
             </View>
-            <TouchableOpacity
-                onPress={dismiss}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                accessibilityLabel={t('phoneChange.bannerDismiss')}
-            >
-                <X size={18} color="#94A3B8" />
-            </TouchableOpacity>
+            <CloseCircleButton onPress={dismiss} accessibilityLabel={t('phoneChange.bannerDismiss')} style={{ alignSelf: 'flex-start', marginLeft: 8 }} />
         </View>
     );
 }

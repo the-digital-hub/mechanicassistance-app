@@ -95,6 +95,7 @@ export function offerErrorAction(code: string | undefined): OfferErrorAction {
         case 'offer_unavailable':
         case 'offer_expired':
         case 'offer_slot_passed':
+        case 'quote_slot_passed':
         case 'provider_unavailable':
             return 'list';
         case 'marketplace_accept_disabled':
@@ -205,7 +206,7 @@ export function parseSentQuote(description: string | null | undefined): SentQuot
     for (const raw of text.split('\n')) {
         const line = raw.trim();
         if (!line) continue;
-        if (/^Quote for:/i.test(line) || /^Travel fee:/i.test(line)) continue;
+        if (/^Quote for:/i.test(line) || /^Travel fee:/i.test(line) || /^Parts: \$/i.test(line)) continue;
         if (/^Not included:/i.test(line)) {
             notIncluded = line.replace(/^Not included:\s*/i, '').replace(/\.$/, '');
             continue;

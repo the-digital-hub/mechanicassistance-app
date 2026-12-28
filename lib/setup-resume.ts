@@ -82,6 +82,10 @@ export function getSetupResumeRoute(progress: SetupProgress): string | null {
   if (!progress.lastStep) return null;
   const lastStep = furthestStep(progress);
 
+  // A locksmith has no ASE certification: after the address it goes on to its availability.
+  const adding = (progress.addRole as { targetRole?: string } | undefined)?.targetRole;
+  if (lastStep === 'address' && progress.role?.role === 'mechanic' && adding?.startsWith('locksmith')) return '/setup/availability';
+
   // Check role-branching steps first
   if (lastStep in BRANCHING_STEPS) {
     const role = progress.role?.role ?? 'user';

@@ -17,7 +17,7 @@ export function DateRangeCalendar({ from, to, onChange }: {
     to: string | null;
     onChange: (from: string | null, to: string | null) => void;
 }) {
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
     const locale = i18n.language?.startsWith('en') ? 'en-US' : 'es-AR';
     const [month, setMonth] = React.useState(() => {
         const base = from ? parseDay(from) : new Date();
@@ -44,13 +44,13 @@ export function DateRangeCalendar({ from, to, onChange }: {
     return (
         <View testID="date-range-calendar">
             <View className="flex-row items-center justify-between" style={{ marginBottom: 8 }}>
-                <TouchableOpacity onPress={() => shift(-1)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Previous month" className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: SOFT }}>
+                <TouchableOpacity onPress={() => shift(-1)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.previousMonth')} className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: SOFT }}>
                     <ChevronLeft size={18} color={BLUE} />
                 </TouchableOpacity>
                 <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#0B1530' }}>
                     {month.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
                 </Text>
-                <TouchableOpacity onPress={() => shift(1)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Next month" className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: SOFT }}>
+                <TouchableOpacity onPress={() => shift(1)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('a11y.nextMonth')} className="items-center justify-center" style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: SOFT }}>
                     <ChevronRight size={18} color={BLUE} />
                 </TouchableOpacity>
             </View>

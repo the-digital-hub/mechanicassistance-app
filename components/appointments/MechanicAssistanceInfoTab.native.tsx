@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { NoteRows, requiredServicesOf } from './NotesValue';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
@@ -9,6 +10,12 @@ import { openDirections } from '@/lib/maps/directions';
 import { VideoCallZoneNote } from '@/components/video/VideoCallZoneNote';
 import { videoCallBookedLabel } from '@/lib/video/videoCallTime';
 import { localizedAddress } from '@/lib/ui/remoteAddress';
+import { approximateArea, coarseAddress } from '@/lib/maps/approximateLocation';
+import { haversineDistanceKm, kmToMiles } from '@/lib/utils';
+import { assistanceDAO } from '@/lib/dao/AssistanceDAO';
+import { locksmithDetailsOf } from '@/lib/locksmith/request';
+import type { LocksmithDetails } from '@/lib/dao/interfaces';
+import { getCurrentPositionOrNull } from '@/lib/location/currentPosition';
 
 interface MechanicAssistanceInfoTabProps {
     appointment: any;
@@ -35,8 +42,42 @@ export function MechanicAssistanceInfoTab({ appointment, section, videoSection }
             ? { latitude: appointment.locationLat, longitude: appointment.locationLng }
             : null;
 
+    // The Details tab says where the job is and how far: the area only, and the distance to that area, never to the exact point
+    // (an exact distance from a known position would give the address back).
+    const [areaDistanceKm, setAreaDistanceKm] = React.useState<number | null>(null);
+    React.useEffect(() => {
+        if (isVideoCall || section === 'trip' || !requestCoords) return;
+        const area = approximateArea(requestCoords.latitude, requestCoords.longitude, appointment.id);
+        let cancelled = false;
+        // The last known position is often missing (the simulator, a phone that has not asked for a fix yet): ask for the permission and take a fix.
+        Location.requestForegroundPermissionsAsync()
+            .then(({ status }) => (status === 'granted' ? getCurrentPositionOrNull() : null))
+            .then((pos) => {
+                if (!cancelled && pos) setAreaDistanceKm(haversineDistanceKm(pos.coords.latitude, pos.coords.longitude, area.latitude, area.longitude));
+            })
+            .catch(() => { /* no permission: the distance stays unknown */ });
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isVideoCall, section, appointment?.id, appointment?.locationLat, appointment?.locationLng]);
+    const areaLabel = !isVideoCall && appointment?.address ? coarseAddress(appointment.address, appointment.zip) : '';
+
+    // A locksmith request has no "car issue": what it carries is what happened (the situation). The appointment row may not bring it, the request does.
+    const isLocksmith = (appointment?.assistanceType ?? appointment?.type) === 'locksmith';
+    const [lockDetails, setLockDetails] = React.useState<LocksmithDetails | null>(() => locksmithDetailsOf(appointment));
+    React.useEffect(() => {
+        if (!isLocksmith || !appointment?.id) return;
+        const known = locksmithDetailsOf(appointment);
+        if (known) { setLockDetails(known); return; }
+        let cancelled = false;
+        assistanceDAO.getById(appointment.id)
+            .then((req) => { if (!cancelled) setLockDetails(locksmithDetailsOf(req)); })
+            .catch(() => { /* the row stays on its dash */ });
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isLocksmith, appointment?.id, appointment?.locksmithDetails]);
+
     // Live ETA / arrival hour (shared with the client via the same hook).
-    const { minutesAway, etaTime, loading: etaLoading, polyline } = useAppointmentEta(
+    const { minutesAway, distanceKm: routeDistanceKm, etaTime, loading: etaLoading, polyline } = useAppointmentEta(
         isVideoCall ? undefined : appointment?.id,
         isVideoCall ? undefined : appointment?.status,
     );
@@ -76,9 +117,15 @@ export function MechanicAssistanceInfoTab({ appointment, section, videoSection }
             ? t('appointments.detail.info.minAway', { minutes: minutesAway })
             : t('appointments.detail.info.onTheWay');
     const etaValue = etaTime ? formatEtaTime(etaTime) : etaLoading ? '—' : t('appointments.detail.info.pending');
+    // A scheduled request carries no "car issue": what it asks for is the list of services, which come inside its notes.
+    const requiredServices = appointment.vehicleIssues?.length ? '' : requiredServicesOf(appointment.notes);
+    const lockSituation = lockDetails ? t(`locksmith.situation.options.${lockDetails.situation}.title`, { defaultValue: '' }) : '';
     const issueValue = appointment.vehicleIssues?.length
         ? appointment.vehicleIssues.map((i: { name: string }) => i.name).join(', ')
-        : '—';
+        : lockSituation || requiredServices || '—';
+    const issueLabel = isLocksmith
+        ? t('locksmithDashboard.list.situation')
+        : requiredServices ? t('appointments.detail.info.requiredServices') : t('appointments.detail.info.carIssue');
     // How drivable the vehicle is (nothing when the request does not carry it).
     const conditionValue = appointment.vehicleCondition
         ? t(`requestAssistance.vehicleInformation.condition.${appointment.vehicleCondition}`, { defaultValue: '' })
@@ -96,13 +143,8 @@ export function MechanicAssistanceInfoTab({ appointment, section, videoSection }
                         )}
                         <DetailRow icon="calendar-outline" label={t('appointments.videoCall.scheduledFor')} value={scheduled} />
                         <DetailRow icon="car-outline" label={t('appointments.detail.info.car')} value={appointment.car} />
-                        <DetailRow icon="construct-outline" label={t('appointments.detail.info.carIssue')} value={issueValue} />
-                        <DetailRow
-                            icon="document-text-outline"
-                            label={t('appointments.detail.info.notes')}
-                            value={appointment.notes || t('appointments.detail.info.noNotes')}
-                            last
-                        />
+                        <DetailRow icon="construct-outline" label={issueLabel} value={issueValue} />
+                        <NoteRows notes={appointment.notes} last />
                     </DetailCard>
                     <VideoCallZoneNote call={appointment} />
                 </View>
@@ -117,12 +159,8 @@ export function MechanicAssistanceInfoTab({ appointment, section, videoSection }
                     )}
                     <DetailRow icon="calendar-outline" label={t('appointments.videoCall.scheduledFor')} value={scheduled} />
                     <DetailRow icon="car-outline" label={t('appointments.detail.info.car')} value={appointment.car} />
-                    <DetailRow icon="construct-outline" label={t('appointments.detail.info.carIssue')} value={issueValue} />
-                    <DetailRow
-                        icon="document-text-outline"
-                        label={t('appointments.detail.info.notes')}
-                        value={appointment.notes || t('appointments.detail.info.noNotes')}
-                    />
+                    <DetailRow icon="construct-outline" label={issueLabel} value={issueValue} />
+                    <NoteRows notes={appointment.notes} />
                     <DetailRow
                         icon="cash-outline"
                         label={t('appointments.ownerAccepted.rows.serviceValue')}
@@ -181,13 +219,22 @@ export function MechanicAssistanceInfoTab({ appointment, section, videoSection }
                 <DetailCard>
                     <DetailRow icon="car-outline" label={t('appointments.detail.info.car')} value={appointment.car} />
                     {!!conditionValue && <DetailRow icon="speedometer-outline" label={t('appointments.list.card.rows.condition')} value={conditionValue} />}
-                    <DetailRow icon="construct-outline" label={t('appointments.detail.info.carIssue')} value={issueValue} />
-                    <DetailRow
-                        icon="document-text-outline"
-                        label={t('appointments.detail.info.notes')}
-                        value={appointment.notes || t('appointments.detail.info.noNotes')}
-                        last
-                    />
+                    <DetailRow icon="construct-outline" label={issueLabel} value={issueValue} />
+                    {section === 'vehicle' && !isVideoCall && areaLabel ? (
+                        <DetailRow icon="location-outline" label={t('appointments.list.card.rows.location')} value={areaLabel} />
+                    ) : null}
+                    {section === 'vehicle' && !isVideoCall && requestCoords ? (
+                        <DetailRow
+                            icon="git-compare-outline"
+                            label={t('appointments.list.card.rows.distance')}
+                            // The phone's own fix to the area first; without one (no permission, no signal) the route distance the backend worked out
+                            // for the arrival time. The job is accepted by now, so its address is already on the Status tab: nothing is given away.
+                            value={(areaDistanceKm ?? routeDistanceKm) != null
+                                ? t('appointments.list.card.distanceApprox', { miles: kmToMiles((areaDistanceKm ?? routeDistanceKm) as number).toFixed(1) })
+                                : t('appointments.list.card.notAvailable')}
+                        />
+                    ) : null}
+                    <NoteRows notes={appointment.notes} last />
                 </DetailCard>
             )}
         </View>

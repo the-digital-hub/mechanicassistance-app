@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { Appointment } from '@/context/AppointmentsContext';
 import { onSiteDAO } from '@/lib/dao/OnSiteDAO';
+import { isObdSkipped } from '@/lib/obd/skipped';
 
 /** Only recent closed visits count: an old one without a report is history, not a task. */
 const WINDOW_DAYS = 14;
@@ -50,8 +51,9 @@ export function useObdPending(appointments: readonly Appointment[], enabled: boo
         let cancelled = false;
         Promise.all(
             candidates.map((a) =>
-                onSiteDAO.get(a.id)
-                    .then((visit) => (lacksObdReport(visit) ? a.id : null))
+                // One the technician said they will not upload (kept on this phone) is no longer a reminder.
+                Promise.all([onSiteDAO.get(a.id), isObdSkipped(a.id)])
+                    .then(([visit, skipped]) => (lacksObdReport(visit) && !skipped ? a.id : null))
                     .catch(() => null),
             ),
         ).then((ids) => { if (!cancelled) setMissing(ids.filter((id): id is string => !!id)); });

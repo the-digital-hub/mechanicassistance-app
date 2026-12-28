@@ -14,12 +14,13 @@ import { setTabBarFooter } from '@/lib/ui/tabBarVisibility';
 import type { PaymentCard } from '@/lib/dao/interfaces';
 import { earningsDAO } from '@/lib/dao/EarningsDAO';
 import { paymentMethodDAO } from '@/lib/dao/PaymentMethodDAO';
-import { applyPromoCode, cancelPlan, loadMembership, OWNER_VEHICLE_PRICES, OWNER_VEHICLE_PRICE_FROM_FOURTH, payMembership, removePromoCode, resetMembershipPayment, setMembershipAutoRenew, type FleetLine, type Membership, type PaymentMethodUsed, type PlanVehicle } from '@/lib/membership/plan';
+import { applyPromoCode, cancelPlan, loadMembership, OWNER_PLAN_USD_PER_YEAR, payMembership, removePromoCode, resetMembershipPayment, setMembershipAutoRenew, type FleetLine, type Membership, type PaymentMethodUsed, type PlanVehicle } from '@/lib/membership/plan';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { cardLabel, isExpired } from '@/lib/payments/cardLabel';
 import { RETURN_TO_BACK } from '@/lib/payments/cardRequired';
+import { isProviderUser, isTowProvider } from '@/lib/roles/activeRole';
 import { appAlert } from '@/lib/ui/appAlert';
-import { BUTTON_RADIUS, CONFIRM_GRADIENT, CONFIRM_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
+import { BUTTON_RADIUS, FLOATING_CTA, FLOATING_FOOTER } from '@/lib/ui/floatingFooter';
 import { formatLocalDateTime } from '@/lib/video/videoCallTime';
 import { TYPE } from '@/lib/ui/type';
 
@@ -44,7 +45,9 @@ export default function MembershipScreen() {
     const tabInset = useTabBarInset();
     const { t, i18n } = useTranslation();
     const { user } = useUser();
-    const role: 'mechanic' | 'user' = user?.role === 'mechanic' ? 'mechanic' : 'user';
+    // A tow provider has the provider's plan (one flat plan, no per-vehicle fleet), even while its account role is still the owner's.
+    const role: 'mechanic' | 'user' = isProviderUser(user) ? 'mechanic' : 'user';
+    const towing = isTowProvider(user);
     const [plan, setPlan] = useState<Membership | null>(null);
     const [code, setCode] = useState('');
     const [busy, setBusy] = useState(false);
@@ -117,7 +120,7 @@ export default function MembershipScreen() {
     };
     const price = `$${(plan?.amount ?? 0).toFixed(2)}`;
     // The technician's plan opens every request to them; the owner's is about asking for help.
-    const includes = (role === 'mechanic' ? ['apply', 'account', 'wallet', 'support', 'perks'] : ['account', 'wallet', 'support', 'requests', 'perks']) as readonly string[];
+    const includes = (role === 'mechanic' ? [towing ? 'quote' : 'apply', 'account', 'wallet', 'support', 'perks'] : ['account', 'wallet', 'support', 'requests', 'perks']) as readonly string[];
 
     // Simulated until plans launch: it answers that nothing can change yet (see lib/membership/plan.ts).
     const takeCouponOff = async () => {
@@ -197,7 +200,7 @@ export default function MembershipScreen() {
 
     return (
         <View style={{ flex: 1, backgroundColor: '#F6F8FC' }}>
-        <KeyboardAwareScrollView ref={scroller} style={{ flex: 1, backgroundColor: '#F6F8FC' }} contentContainerStyle={{ padding: 24, paddingBottom: 48 + tabInset, gap: 18 }} keyboardShouldPersistTaps="handled" testID="membership-screen">
+        <KeyboardAwareScrollView ref={scroller} style={{ flex: 1, backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 48 + tabInset, gap: 18 }} keyboardShouldPersistTaps="handled" testID="membership-screen">
             <View>
                 <View className="flex-row items-center self-start" style={{ gap: 6, marginTop: 8, marginBottom: 14, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: '#E9F1FF' }}>
                     <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#0047AB' }} />
@@ -273,7 +276,7 @@ export default function MembershipScreen() {
                                 <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: C.text }}>{t('membership.fleet.title')}</Text>
                             </View>
                             <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: C.muted, marginBottom: 6 }}>
-                                {t('membership.fleet.hint', { first: money(OWNER_VEHICLE_PRICES[0]), second: money(OWNER_VEHICLE_PRICES[1]), fourth: money(OWNER_VEHICLE_PRICE_FROM_FOURTH) })}
+                                {t('membership.fleet.hint', { price: money(OWNER_PLAN_USD_PER_YEAR) })}
                             </Text>
                             {plan.fleet.lines.length === 0 ? (
                                 <TouchableOpacity onPress={() => router.push({ pathname: '/(tabs)/vehicles', params: { add: '1' } })} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ gap: 12, paddingVertical: 14, borderTopWidth: 1, borderTopColor: C.line }} testID="membership-fleet-empty">
@@ -306,15 +309,9 @@ export default function MembershipScreen() {
                             {plan.fleet.lines.length > 0 ? (
                                 <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12, gap: 6 }}>
                                     <View className="flex-row justify-between">
-                                        <Text className="font-outfit-regular" style={{ ...TYPE.body, color: C.muted }}>{t('membership.fleet.base', { count: plan.fleet.lines.length, price: money(OWNER_VEHICLE_PRICES[0]) })}</Text>
-                                        <Text className="font-outfit-semibold" style={{ ...TYPE.body, color: C.text }}>{money(plan.fleet.lines.length * OWNER_VEHICLE_PRICES[0])}</Text>
+                                        <Text className="font-outfit-regular" style={{ ...TYPE.body, color: C.muted }}>{t('membership.fleet.base', { count: plan.fleet.lines.length, price: money(OWNER_PLAN_USD_PER_YEAR) })}</Text>
+                                        <Text className="font-outfit-semibold" style={{ ...TYPE.body, color: C.text }}>{money(plan.fleet.lines.length * OWNER_PLAN_USD_PER_YEAR)}</Text>
                                     </View>
-                                    {plan.fleet.fleetDiscount > 0 ? (
-                                        <View className="flex-row justify-between" testID="fleet-discount">
-                                            <Text className="font-outfit-regular" style={{ ...TYPE.body, color: C.greenText }}>{t('membership.fleet.discount')}</Text>
-                                            <Text className="font-outfit-semibold" style={{ ...TYPE.body, color: C.greenText }}>{`\u2212${money(plan.fleet.fleetDiscount)}`}</Text>
-                                        </View>
-                                    ) : null}
                                     {plan.coupon && plan.listAmount > plan.amount ? (
                                         <View className="flex-row justify-between">
                                             <View style={{ flex: 1, minWidth: 0 }}>
@@ -365,7 +362,7 @@ export default function MembershipScreen() {
                                     <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: '#4B5563' }}>{t('membership.coupon.off', { percent: plan.coupon.percentOff })}</Text>
                                 </View>
                                 <TouchableOpacity onPress={takeCouponOff} hitSlop={10} accessibilityRole="button" testID="promo-remove">
-                                    <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: '#DC2626' }}>{t('membership.coupon.remove')}</Text>
+                                    <Text className="font-outfit-bold" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{t('membership.coupon.remove')}</Text>
                                 </TouchableOpacity>
                             </View>
                         ) : (
@@ -465,8 +462,8 @@ export default function MembershipScreen() {
                     {/* Quiet on purpose: a small red link, not a button (same as cancelling a quote). */}
                     {plan.status !== 'cancelled' ? (
                         <TouchableOpacity onPress={askCancel} accessibilityRole="button" hitSlop={{ top: 10, bottom: 10, left: 16, right: 16 }} className="self-center flex-row items-center" style={{ gap: 6, paddingVertical: 6 }} testID="membership-cancel">
-                            <X size={14} color="#DC2626" />
-                            <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: '#DC2626' }}>{t('membership.actions.cancel')}</Text>
+                            <X size={14} color="#CF6B6B" />
+                            <Text className="font-outfit-semibold" style={{ ...TYPE.helper, color: '#CF6B6B' }}>{t('membership.actions.cancel')}</Text>
                         </TouchableOpacity>
                     ) : null}
 
@@ -491,8 +488,8 @@ export default function MembershipScreen() {
         {/* The pay bar steps aside while the promo code is being typed: the keyboard (and the field) get the room. */}
         {canPay && plan && !keyboardOpen ? (
             <View style={{ ...FLOATING_FOOTER }} testID="membership-pay-footer">
-                <TouchableOpacity onPress={askPay} disabled={paying} activeOpacity={0.85} accessibilityRole="button" style={{ ...CONFIRM_CTA, opacity: paying ? 0.7 : 1 }} testID="membership-pay">
-                    <LinearGradient colors={[...CONFIRM_GRADIENT]} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={{ minHeight: 56, borderRadius: BUTTON_RADIUS, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 }}>
+                <TouchableOpacity onPress={askPay} disabled={paying} activeOpacity={0.85} accessibilityRole="button" style={{ ...FLOATING_CTA, opacity: paying ? 0.7 : 1 }} testID="membership-pay">
+                    <LinearGradient colors={['#2B66F8', '#081E72']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={{ minHeight: 56, borderRadius: BUTTON_RADIUS, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 }}>
                         {paying ? <ActivityIndicator color="#FFFFFF" /> : (
                             <>
                                 <CreditCard size={20} color="#FFFFFF" />

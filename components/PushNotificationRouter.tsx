@@ -20,6 +20,7 @@ import {
     type PushData,
     type RemoteMessage,
 } from '@/lib/notifications/push';
+import { pushViewerRole } from '@/lib/roles/activeRole';
 
 /**
  * Push notifications, glue side. Renders nothing.
@@ -40,6 +41,8 @@ export function PushNotificationRouter() {
     const { user } = useUser();
     const userId = user?.id;
     const role = user?.role;
+    // Pushes are routed by the two roles the app knows; the tow provider and the locksmith are providers there, also in their local modes.
+    const viewerRole = role ? pushViewerRole(user) : undefined;
     const handledInitial = useRef(false);
     const handledMessageIds = useRef(new Set<string>());
     const pendingRoute = useRef<Href | null>(null);
@@ -88,7 +91,7 @@ export function PushNotificationRouter() {
                 handledMessageIds.current.add(key);
             }
             try {
-                const route = routeForPush(message.data as PushData | undefined, { id: userId, role });
+                const route = routeForPush(message.data as PushData | undefined, { id: userId, role: viewerRole ?? 'user' });
                 if (route) {
                     pendingRoute.current = route;
                     setPendingTick((n) => n + 1);
@@ -104,7 +107,7 @@ export function PushNotificationRouter() {
             getInitialNotification(messaging).then(open).catch(() => undefined);
         }
         return onNotificationOpenedApp(messaging, open);
-    }, [userId, role]);
+    }, [userId, role, viewerRole]);
 
     // Pushes that arrive while the app is open: a cancellation-dispute push
     // refreshes the open detail screen's banner. Nothing navigates here.
@@ -113,7 +116,7 @@ export function PushNotificationRouter() {
         return onMessage(getMessaging(), async (message) => {
             const data = message.data as PushData | undefined;
             if (data?.recipientId && data.recipientId !== userId) return;
-            if (!isForActiveRole(data, role)) return;
+            if (!isForActiveRole(data, viewerRole ?? 'user')) return;
             notifyCancellationDisputePush(data);
             // The system shows nothing while the app is open: every push meant for this person, in the role they are using,
             // gets a small alert on screen instead (unless they turned it off in Settings → Notifications).
@@ -125,8 +128,8 @@ export function PushNotificationRouter() {
                 return;
             }
             // The technician already gets a dialog for these two from the live connection: a second notice would repeat it.
-            if (role === 'mechanic' && (data.kind === 'offer_accepted' || data.kind === 'request_canceled')) return;
-            const route = routeForPush(data, { id: userId, role });
+            if (viewerRole === 'mechanic' && (data.kind === 'offer_accepted' || data.kind === 'request_canceled')) return;
+            const route = routeForPush(data, { id: userId, role: viewerRole ?? 'user' });
             // Not when they are already looking at what it opens, nor when the offer screen is about to open by itself.
             if (routeIsCurrent(route, pathnameRef.current)) return;
             if (data.kind === 'mechanic_found' && /searching|mechanic-found/.test(pathnameRef.current)) return;
@@ -134,13 +137,14 @@ export function PushNotificationRouter() {
                 ? { title: i18n.t('inAppAlert.newRequestTitle'), body: i18n.t('inAppAlert.newRequestBody') }
                 : { title: i18n.t('inAppAlert.updateTitle'), body: i18n.t('inAppAlert.updateBody') };
             void showInAppBanner({
-                id: message.messageId ?? `${data.kind}:${data.requestId ?? data.appointmentId ?? ''}:${Date.now()}`,
+                // A new request has one alert, whether it came as a push or was seen in the feed (the same id is not shown twice).
+                id: data.kind === 'new_request' && data.requestId ? `new_request:${data.requestId}` : message.messageId ?? `${data.kind}:${data.requestId ?? data.appointmentId ?? ''}:${Date.now()}`,
                 title: message.notification?.title || fallback.title,
                 body: message.notification?.body || fallback.body,
                 route,
             });
         });
-    }, [userId, role]);
+    }, [userId, role, viewerRole]);
 
     // Navigates to the recorded target once the root navigator is mounted.
     // Deferred one tick so it lands after the start-up <Redirect> in app/index.

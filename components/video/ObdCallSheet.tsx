@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Ionicons } from '@expo/vector-icons';
+import { CloseCircleButton } from '@/components/ui/CloseCircleButton';
 import { ScrollView, Text, TouchableOpacity, View, Dimensions } from 'react-native';
 import { AO } from '@/components/offer/OfferSections';
 import { RequestObdPanel, useRequestObd } from './RequestObdPanel';
@@ -31,9 +31,7 @@ export function ObdCallSheet({ visible, requestId, role, state, onClose }: {
                     <Text className="font-outfit-bold" style={{ flex: 1, fontSize: 17, color: AO.text }}>
                         {t('appointments.videoCall.obd.sheetTitle')}
                     </Text>
-                    <TouchableOpacity onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('appointments.videoCall.live.chat.close')} testID="obd-call-close">
-                        <Ionicons name="close" size={24} color={AO.muted} />
-                    </TouchableOpacity>
+                    <CloseCircleButton onPress={onClose} accessibilityLabel={t('appointments.videoCall.live.chat.close')} testID="obd-call-close" />
                 </View>
                 <ScrollView contentContainerStyle={{ paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
                     <RequestObdPanel requestId={requestId} role={role} editable state={state} />

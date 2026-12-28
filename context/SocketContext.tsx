@@ -68,10 +68,11 @@ function toIoUrl(wsUrl: string): string {
 
 // Server-driven domain events the app reacts to (besides chat).
 // obd_update: the codes of an on-site visit's OBD scanner report were read.
+// offer_created: a provider quoted (or updated a quote) on the owner's request: only ids, the offers are read again.
 // owner_review_submitted: the vehicle owner reviewed the mechanic (close-out screen).
 // `video_call_update` carries the close-out stages and "extended" (the owner
 // bought more time): without it the other phone's timer only moves on reload.
-const SERVER_EVENTS = ['assistance_update', 'appointment_update', 'video_room_ready', 'video_call_update', 'new_request', 'verification_update', 'mechanic_status', 'obd_update', 'owner_review_submitted'];
+const SERVER_EVENTS = ['assistance_update', 'appointment_update', 'video_room_ready', 'video_call_update', 'new_request', 'verification_update', 'mechanic_status', 'towing_status', 'obd_update', 'owner_review_submitted', 'parts_request_update', 'offer_created'];
 
 export function SocketProvider({ children }: { children: ReactNode }) {
     const { user } = useUser();
@@ -165,7 +166,6 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
     const connect = () => {
         const url = toIoUrl(ConfigService.getWsUrl());
-        console.log('[Socket] Connecting to', url);
 
         // Tear down any prior socket before creating a new one.
         if (currentSocket.current) {

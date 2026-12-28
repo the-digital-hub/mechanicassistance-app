@@ -37,7 +37,7 @@ const ClientSideMap = ({ appointment, emptyLabel }: { appointment: Appointment; 
         return (
             <View className="flex-1 items-center justify-center h-full">
                 <MapPin size={24} color="#9CA3AF" />
-                <Text className="text-gray-400 font-outfit-regular text-[13px] mt-1">{emptyLabel}</Text>
+                <Text className="text-[#6B7490] font-outfit-regular text-[13px] mt-1">{emptyLabel}</Text>
             </View>
         );
     }
@@ -75,6 +75,7 @@ const ClientSideMap = ({ appointment, emptyLabel }: { appointment: Appointment; 
 };
 
 interface AppointmentCardProps {
+    reserveRight?: number;
     appointment: Appointment;
     onCancel: (id: string) => void;
 }
@@ -129,7 +130,7 @@ export function AppointmentCard({ appointment, onCancel }: AppointmentCardProps)
 
                 <View className="flex-row items-center mb-3">
                     <Car size={14} color="#9CA3AF" />
-                    <Text className="text-gray-400 text-sm font-outfit-regular ml-2">{t('appointments.list.card.vehicleId')} </Text>
+                    <Text className="text-[#6B7490] text-sm font-outfit-regular ml-2">{t('appointments.list.card.vehicleId')} </Text>
                     <Text className="text-gray-800 text-sm font-outfit-bold flex-shrink" numberOfLines={1}>{appointment.car}</Text>
                 </View>
 
@@ -200,7 +201,7 @@ export function AppointmentCard({ appointment, onCancel }: AppointmentCardProps)
 
                         <TouchableOpacity onPress={() => onCancel(appointment.id)} className="mt-4 items-center flex-row justify-center">
                             <Trash2 size={12} color="#9CA3AF" />
-                            <Text className="text-gray-400 font-outfit-medium text-[13px] ml-1">{t('appointments.list.card.cancelRequest')}</Text>
+                            <Text className="text-[#6B7490] font-outfit-medium text-[13px] ml-1">{t('appointments.list.card.cancelRequest')}</Text>
                         </TouchableOpacity>
                     </>
                 )}

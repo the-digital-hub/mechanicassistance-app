@@ -35,7 +35,7 @@ export default function SettingsScreen() {
     ];
 
     return (
-        <ScrollView style={{ backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 24, paddingBottom: 40 + tabInset }}>
+        <ScrollView style={{ backgroundColor: '#F6F8FC' }} contentContainerStyle={{ paddingHorizontal: 20, paddingVertical: 24, paddingBottom: 40 + tabInset }}>
             {/* Section Badge */}
             <View style={{ marginTop: 8 }}>
               <View className="flex-row items-center gap-1.5 mb-4 px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E9F1FF', alignSelf: 'flex-start' }}>
@@ -54,11 +54,11 @@ export default function SettingsScreen() {
               {t('settingsMenu.subtitle')}
             </Text>
 
-            <View className="bg-white rounded-3xl overflow-hidden" style={{ shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.10, shadowRadius: 10, elevation: 5 }}>
+            <View className="bg-white rounded-3xl overflow-hidden" style={{ shadowColor: '#0E2F8A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 10, elevation: 3 }}>
                 {menuItems.map((item, index) => (
                     <TouchableOpacity
                         key={index}
-                        className="flex-row items-center px-6 py-4"
+                        className="flex-row items-center px-[20px] py-4"
                         style={{ borderBottomWidth: index < menuItems.length - 1 ? 1 : 0, borderBottomColor: '#F3F4F6' }}
                         onPress={() => router.push(item.route)}
                     >

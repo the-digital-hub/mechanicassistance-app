@@ -3,11 +3,12 @@ import React from 'react';
 
 const mockSubmit = jest.fn();
 const mockReviewClient = jest.fn();
+const mockCompany = jest.fn((): string | null => null);
 
 jest.mock('@/lib/dao/ReviewDAO', () => ({ reviewDAO: { submit: (...a: unknown[]) => mockSubmit(...a) } }));
 jest.mock('@/lib/dao/OnSiteDAO', () => ({ onSiteDAO: { reviewClient: (...a: unknown[]) => mockReviewClient(...a) } }));
 jest.mock('@/lib/dao/UserDAO', () => ({ userDAO: { getPublicProfile: jest.fn().mockResolvedValue({ name: 'Ana', surname: 'Diaz' }) } }));
-jest.mock('@/hooks/useAppointmentMechanic', () => ({ useAppointmentMechanic: () => ({ displayName: 'Diego M.' }) }));
+jest.mock('@/hooks/useAppointmentMechanic', () => ({ useAppointmentMechanic: () => ({ displayName: 'Diego M.' }), useAppointmentCompany: () => mockCompany() }));
 jest.mock('@/lib/ui/appAlert', () => ({ appAlert: jest.fn() }));
 jest.mock('react-native-reanimated', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -20,13 +21,26 @@ import { PendingRatings } from '../PendingRatings';
 const job = (id: string) => ({ id, title: 'Tire Assistance, Other: Fast', car: 'TESLA Model 3', status: 'completed', mechanicId: 'm1', userId: 'u1', completedAt: '2026-11-19T10:00:00Z' }) as never;
 
 describe('PendingRatings', () => {
-    beforeEach(() => jest.clearAllMocks());
+    beforeEach(() => { jest.clearAllMocks(); mockCompany.mockReturnValue(null); });
 
     it('shows a card per pending job, with who is rated', () => {
         const { getByTestId, getAllByText } = render(<PendingRatings appointments={[job('a'), job('b')]} role="user" onSent={jest.fn()} onClose={jest.fn()} />);
         expect(getByTestId('rating-card-a')).toBeTruthy();
         expect(getByTestId('rating-card-b')).toBeTruthy();
         expect(getAllByText('Diego M.').length).toBe(2);
+    });
+
+    it('names the company a tow or locksmith provider works through, under the person', () => {
+        mockCompany.mockReturnValue('DM Towing LLC');
+        const { getAllByTestId, getAllByText } = render(<PendingRatings appointments={[job('a')]} role="user" onSent={jest.fn()} onClose={jest.fn()} />);
+        expect(getAllByText('Diego M.').length).toBe(1);
+        expect(getAllByTestId('rating-provider-company').length).toBe(1);
+        expect(getAllByText('DM Towing LLC').length).toBe(1);
+    });
+
+    it('shows no company line when there is none', () => {
+        const { queryByTestId } = render(<PendingRatings appointments={[job('a')]} role="user" onSent={jest.fn()} onClose={jest.fn()} />);
+        expect(queryByTestId('rating-provider-company')).toBeNull();
     });
 
     it('the owner rates the technician with the stars and sends it', async () => {
