@@ -14,7 +14,7 @@ import { setTabBarFooter } from '@/lib/ui/tabBarVisibility';
 import type { PaymentCard } from '@/lib/dao/interfaces';
 import { earningsDAO } from '@/lib/dao/EarningsDAO';
 import { paymentMethodDAO } from '@/lib/dao/PaymentMethodDAO';
-import { applyPromoCode, cancelPlan, loadMembership, OWNER_VEHICLE_PRICES, OWNER_VEHICLE_PRICE_FROM_FOURTH, payMembership, removePromoCode, resetMembershipPayment, setMembershipAutoRenew, type FleetLine, type Membership, type PaymentMethodUsed, type PlanVehicle } from '@/lib/membership/plan';
+import { applyPromoCode, cancelPlan, loadMembership, OWNER_PLAN_USD_PER_YEAR, payMembership, removePromoCode, resetMembershipPayment, setMembershipAutoRenew, type FleetLine, type Membership, type PaymentMethodUsed, type PlanVehicle } from '@/lib/membership/plan';
 import { vehicleDAO } from '@/lib/dao/VehicleDAO';
 import { cardLabel, isExpired } from '@/lib/payments/cardLabel';
 import { RETURN_TO_BACK } from '@/lib/payments/cardRequired';
@@ -276,7 +276,7 @@ export default function MembershipScreen() {
                                 <Text className="font-outfit-bold" style={{ ...TYPE.cardTitle, color: C.text }}>{t('membership.fleet.title')}</Text>
                             </View>
                             <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: C.muted, marginBottom: 6 }}>
-                                {t('membership.fleet.hint', { first: money(OWNER_VEHICLE_PRICES[0]), second: money(OWNER_VEHICLE_PRICES[1]), fourth: money(OWNER_VEHICLE_PRICE_FROM_FOURTH) })}
+                                {t('membership.fleet.hint', { price: money(OWNER_PLAN_USD_PER_YEAR) })}
                             </Text>
                             {plan.fleet.lines.length === 0 ? (
                                 <TouchableOpacity onPress={() => router.push({ pathname: '/(tabs)/vehicles', params: { add: '1' } })} activeOpacity={0.8} accessibilityRole="button" className="flex-row items-center" style={{ gap: 12, paddingVertical: 14, borderTopWidth: 1, borderTopColor: C.line }} testID="membership-fleet-empty">
@@ -309,15 +309,9 @@ export default function MembershipScreen() {
                             {plan.fleet.lines.length > 0 ? (
                                 <View style={{ borderTopWidth: 1, borderTopColor: C.line, paddingTop: 12, gap: 6 }}>
                                     <View className="flex-row justify-between">
-                                        <Text className="font-outfit-regular" style={{ ...TYPE.body, color: C.muted }}>{t('membership.fleet.base', { count: plan.fleet.lines.length, price: money(OWNER_VEHICLE_PRICES[0]) })}</Text>
-                                        <Text className="font-outfit-semibold" style={{ ...TYPE.body, color: C.text }}>{money(plan.fleet.lines.length * OWNER_VEHICLE_PRICES[0])}</Text>
+                                        <Text className="font-outfit-regular" style={{ ...TYPE.body, color: C.muted }}>{t('membership.fleet.base', { count: plan.fleet.lines.length, price: money(OWNER_PLAN_USD_PER_YEAR) })}</Text>
+                                        <Text className="font-outfit-semibold" style={{ ...TYPE.body, color: C.text }}>{money(plan.fleet.lines.length * OWNER_PLAN_USD_PER_YEAR)}</Text>
                                     </View>
-                                    {plan.fleet.fleetDiscount > 0 ? (
-                                        <View className="flex-row justify-between" testID="fleet-discount">
-                                            <Text className="font-outfit-regular" style={{ ...TYPE.body, color: C.greenText }}>{t('membership.fleet.discount')}</Text>
-                                            <Text className="font-outfit-semibold" style={{ ...TYPE.body, color: C.greenText }}>{`\u2212${money(plan.fleet.fleetDiscount)}`}</Text>
-                                        </View>
-                                    ) : null}
                                     {plan.coupon && plan.listAmount > plan.amount ? (
                                         <View className="flex-row justify-between">
                                             <View style={{ flex: 1, minWidth: 0 }}>

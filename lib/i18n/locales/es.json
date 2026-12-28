@@ -4636,16 +4636,15 @@
     },
     "fleet": {
       "title": "Tus vehículos",
-      "hint": "El plan es por vehículo con VIN, por año y cada uno con su propia fecha. El primero {{first}}, el segundo y el tercero {{second}}, desde el cuarto {{fourth}}.",
+      "hint": "El plan es por vehículo con VIN: {{price}} al año cada uno, con su propia fecha.",
       "empty": "Cargá un vehículo con VIN para empezar tu plan",
       "until": "Vigente hasta {{date}}",
       "covered": "Cubierto",
       "base": "{{count}} × {{price}} al año",
-      "discount": "Bonificación por flota",
       "totalDue": "Total a pagar",
       "total": "Total del año",
       "addedTitle": "Vehículo agregado",
-      "addedBody": "Sumarlo a tu plan cuesta {{price}} al año, con tu bonificación por flota incluida. Tiene su propia fecha.",
+      "addedBody": "Sumarlo a tu plan cuesta {{price}} al año. Tiene su propia fecha.",
       "addedSee": "Ver membresía",
       "addedLater": "Después",
       "couponApplied": "Cupón aplicado: {{code}}"
