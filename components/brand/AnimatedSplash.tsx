@@ -7,7 +7,11 @@ import { MeshBackground } from './MeshBackground';
 const { width } = Dimensions.get('window');
 const RING = 150; // isologo size on screen
 // Clock-wipe mask: a circle whose stroke is as wide as its radius fills the whole disk as it is "drawn".
-const MASK_R = RING / 4;
+// The sweep starts 3px (of the 280px art) right of centre: the M's right leg ends just past the middle, and a sweep from the
+// exact centre showed it as a hairline before the letter itself. The disk is a bit wider so the ring stays fully covered.
+const MASK_CX = (RING * 143) / 280;
+const MASK_DISK = RING / 2 + 4;
+const MASK_R = MASK_DISK / 2;
 const CIRC = 2 * Math.PI * MASK_R;
 const WORD_W = Math.min(width * 0.72, 300);
 const WORD_H = WORD_W * (51 / 947);
@@ -102,16 +106,16 @@ export function AnimatedSplash({ onReady, onFinish }: { onReady?: () => void; on
                         <Defs>
                             <Mask id="sweep" x="0" y="0" width={RING} height={RING} maskUnits="userSpaceOnUse">
                                 <AnimatedCircle
-                                    cx={RING / 2}
+                                    cx={MASK_CX}
                                     cy={RING / 2}
                                     r={MASK_R}
                                     stroke="#FFFFFF"
-                                    strokeWidth={RING / 2}
+                                    strokeWidth={MASK_DISK}
                                     fill="none"
                                     strokeDasharray={`${CIRC} ${CIRC}`}
                                     strokeDashoffset={dashOffset}
                                     rotation={-90}
-                                    origin={`${RING / 2}, ${RING / 2}`}
+                                    origin={`${MASK_CX}, ${RING / 2}`}
                                 />
                             </Mask>
                         </Defs>
