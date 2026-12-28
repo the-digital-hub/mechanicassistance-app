@@ -173,6 +173,23 @@ export function VehicleStep({
 
 // ───────────── Step 3 · Location ─────────────
 
+/** `eyebrow` is ready text; the rest are locale keys. Anything left out reads as the scheduled request. */
+export interface LocationCopy {
+    eyebrow?: string;
+    title?: string;
+    sub?: string;
+    modeOnsite?: string;
+    modeOnsiteSub?: string;
+    modeShop?: string;
+    modeShopSub?: string;
+    needsShop?: string;
+    needsHome?: string;
+    noCommonMode?: string;
+    searchNear?: string;
+    radiusLook?: string;
+    shopNote?: string;
+}
+
 export function LocationStep({
     draft,
     patch,
@@ -183,6 +200,7 @@ export function LocationStep({
     busy,
     error,
     fit,
+    copy,
 }: {
     draft: ScheduledDraft;
     patch: Patch;
@@ -194,6 +212,8 @@ export function LocationStep({
     error: string | null;
     /** What the picked services allow (decided in the step before). */
     fit: { allowed: ServiceMode[]; shopOnly: string[]; homeOnly: string[] };
+    /** Another request flow's own words (the Tire Center one shares this step). */
+    copy?: LocationCopy;
 }) {
     const { t } = useTranslation();
     const loc = draft.location;
@@ -211,16 +231,16 @@ export function LocationStep({
     const lockNote = (id: ServiceMode): string | undefined => {
         if (allowed.includes(id)) return undefined;
         const names = (id === 'onsite' ? shopOnly : homeOnly).join(', ');
-        return t(id === 'onsite' ? 'scheduled.location.needsShop' : 'scheduled.location.needsHome', { services: names });
+        return t(id === 'onsite' ? (copy?.needsShop ?? 'scheduled.location.needsShop') : (copy?.needsHome ?? 'scheduled.location.needsHome'), { services: names });
     };
     const modes: { id: ServiceMode; icon: LucideIcon; title: string; sub: string }[] = [
-        { id: 'onsite', icon: Home, title: t('scheduled.location.modeOnsite'), sub: t('scheduled.location.modeOnsiteSub') },
-        { id: 'workshop', icon: Store, title: t('scheduled.location.modeShop'), sub: t('scheduled.location.modeShopSub') },
+        { id: 'onsite', icon: Home, title: t(copy?.modeOnsite ?? 'scheduled.location.modeOnsite'), sub: t(copy?.modeOnsiteSub ?? 'scheduled.location.modeOnsiteSub') },
+        { id: 'workshop', icon: Store, title: t(copy?.modeShop ?? 'scheduled.location.modeShop'), sub: t(copy?.modeShopSub ?? 'scheduled.location.modeShopSub') },
     ];
     const chosen = modes.find((m) => m.id === mode);
     return (
         <View style={{ gap: 20 }}>
-            <StepHead eyebrow={t('scheduled.location.eyebrow')} title={t('scheduled.location.title')} sub={t('scheduled.location.subChoose')} />
+            <StepHead eyebrow={copy?.eyebrow ?? t('scheduled.location.eyebrow')} title={t(copy?.title ?? 'scheduled.location.title')} sub={t(copy?.sub ?? 'scheduled.location.subChoose')} />
 
             {/* Both options stay on screen and tappable: switching is one tap, no "Change" detour. */}
             <View style={{ gap: 10 }} accessibilityRole="radiogroup">
@@ -241,11 +261,11 @@ export function LocationStep({
                     />
                 ))}
             </View>
-            {allowed.length === 0 ? <Note tone="amber">{t('scheduled.location.noCommonMode')}</Note> : null}
+            {allowed.length === 0 ? <Note tone="amber">{t(copy?.noCommonMode ?? 'scheduled.location.noCommonMode')}</Note> : null}
 
             {chosen ? (
                 <View>
-                    <FieldLabel>{mode === 'workshop' ? t('scheduled.location.searchNear') : t('scheduled.location.yourAddresses')}</FieldLabel>
+                    <FieldLabel>{mode === 'workshop' ? t(copy?.searchNear ?? 'scheduled.location.searchNear') : t('scheduled.location.yourAddresses')}</FieldLabel>
                     <View style={{ gap: 10 }}>
                         {folded && loc ? (
                             <ChoiceCard
@@ -297,9 +317,9 @@ export function LocationStep({
                 <View style={{ gap: 14 }}>
                     <View>
                         <FieldLabel>{t('scheduled.location.radius')}</FieldLabel>
-                        <RadiusSlider value={draft.radiusMiles} onChange={(radiusMiles) => patch({ radiusMiles })} label={t('scheduled.location.radiusLook')} unit={t('scheduled.location.miles', { count: draft.radiusMiles })} />
+                        <RadiusSlider value={draft.radiusMiles} onChange={(radiusMiles) => patch({ radiusMiles })} label={t(copy?.radiusLook ?? 'scheduled.location.radiusLook')} unit={t('scheduled.location.miles', { count: draft.radiusMiles })} />
                     </View>
-                    <Note>{t('scheduled.location.shopNote', { count: draft.radiusMiles })}</Note>
+                    <Note>{t(copy?.shopNote ?? 'scheduled.location.shopNote', { count: draft.radiusMiles })}</Note>
                 </View>
             ) : null}
 
@@ -499,6 +519,16 @@ export function ServicesStep({
 
 // ───────────── Step 4 · Availability ─────────────
 
+export interface AvailabilityCopy {
+    eyebrow?: string;
+    sub?: string;
+    sameDayBody?: string;
+    windowBody?: string;
+    detailsSub?: string;
+    symptomsPlaceholder?: string;
+    evidenceHint?: string;
+}
+
 export function AvailabilityStep({
     draft,
     patch,
@@ -506,6 +536,8 @@ export function AvailabilityStep({
     onAddEvidence,
     onRemoveEvidence,
     now,
+    copy,
+    maxEvidence = MAX_EVIDENCE,
 }: {
     draft: ScheduledDraft;
     patch: Patch;
@@ -513,6 +545,8 @@ export function AvailabilityStep({
     onAddEvidence: (source: 'photo' | 'video' | 'library') => void;
     onRemoveEvidence: (index: number) => void;
     now: Date;
+    copy?: AvailabilityCopy;
+    maxEvidence?: number;
 }) {
     const { t, i18n } = useTranslation();
     const days = bookableDates(now);
@@ -562,7 +596,7 @@ export function AvailabilityStep({
 
     return (
         <View style={{ gap: 16 }}>
-            <StepHead eyebrow={t('scheduled.availability.eyebrow')} title={t('scheduled.availability.title')} sub={t('scheduled.availability.sub')} />
+            <StepHead eyebrow={copy?.eyebrow ?? t('scheduled.availability.eyebrow')} title={t('scheduled.availability.title')} sub={t(copy?.sub ?? 'scheduled.availability.sub')} />
 
             <View style={{ ...card, gap: 14 }}>
                 <View className="flex-row items-center" style={{ gap: 10 }}>
@@ -645,7 +679,7 @@ export function AvailabilityStep({
                     <ShieldCheck size={18} color={SC.blue} style={{ marginTop: 1 }} />
                     <Text className="font-outfit-regular flex-1" style={{ ...TYPE.helper, color: SC.text }}>
                         <Text className="font-outfit-bold">{sameDay ? t('scheduled.availability.sameDayTitle') : t('scheduled.availability.windowTitle')} </Text>
-                        {sameDay ? t('scheduled.availability.sameDayBody') : t('scheduled.availability.windowBody')}
+                        {sameDay ? t(copy?.sameDayBody ?? 'scheduled.availability.sameDayBody') : t(copy?.windowBody ?? 'scheduled.availability.windowBody')}
                     </Text>
                 </View>
             </View>
@@ -655,9 +689,9 @@ export function AvailabilityStep({
                     <Text className="font-outfit-bold" style={{ ...TYPE.group, letterSpacing: -0.2, color: SC.text }}>
                         {t('scheduled.availability.detailsTitle')} <Text className="font-outfit-semibold" style={{ color: SC.muted }}>{t('scheduled.availability.optional')}</Text>
                     </Text>
-                    <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 4 }}>{t('scheduled.availability.detailsSub')}</Text>
+                    <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted, marginTop: 4 }}>{t(copy?.detailsSub ?? 'scheduled.availability.detailsSub')}</Text>
                 </View>
-                <TextField multiline value={draft.symptoms} onChangeText={(v) => patch({ symptoms: v })} placeholder={t('scheduled.availability.symptomsPlaceholder')} maxLength={1000} style={{ borderColor: SC.border, borderRadius: 14 }} />
+                <TextField multiline value={draft.symptoms} onChangeText={(v) => patch({ symptoms: v })} placeholder={t(copy?.symptomsPlaceholder ?? 'scheduled.availability.symptomsPlaceholder')} maxLength={1000} style={{ borderColor: SC.border, borderRadius: 14 }} />
             </View>
 
             <View style={card}>
@@ -668,9 +702,9 @@ export function AvailabilityStep({
                     </Text>
                 </View>
                 {/* The same asking as the photos step of the other requests: one blue action, the other soft, the library as a link. */}
-                {evidence.length < MAX_EVIDENCE ? (
+                {evidence.length < maxEvidence ? (
                     <View style={{ gap: 10 }}>
-                        <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted }}>{t('scheduled.availability.evidenceHint')}</Text>
+                        <Text className="font-outfit-regular" style={{ ...TYPE.helper, color: SC.muted }}>{t(copy?.evidenceHint ?? 'scheduled.availability.evidenceHint')}</Text>
                         <TouchableOpacity onPress={() => onAddEvidence('photo')} activeOpacity={0.85} accessibilityRole="button" className="flex-row items-center justify-center" style={{ gap: 10, minHeight: 52, borderRadius: BUTTON_RADIUS, backgroundColor: SC.blue }} testID="evidence-photo">
                             <Camera size={20} color="#FFFFFF" />
                             <Text className="font-outfit-bold" style={{ fontSize: 16, color: '#FFFFFF' }}>{t('requestAssistance.vehicleDocumentation.takePhoto')}</Text>
@@ -795,15 +829,20 @@ export function SentStep({
     vehicle,
     when,
     onView,
+    service,
+    body,
 }: {
     refCode?: string;
     vehicle: string;
     when: string;
     onView: () => void;
+    /** Another request flow's service name and explanation. */
+    service?: string;
+    body?: string;
 }) {
     const { t } = useTranslation();
     const rows: [LucideIcon, string, string][] = [
-        [Wrench, t('scheduled.sent.service'), t('scheduled.sent.serviceValue')],
+        [Wrench, t('scheduled.sent.service'), service ?? t('scheduled.sent.serviceValue')],
         [Radio, t('scheduled.sent.status'), t('scheduled.sent.statusValue')],
         [Car, t('scheduled.sent.vehicle'), vehicle],
         [Calendar, t('scheduled.sent.when'), when],
@@ -817,7 +856,7 @@ export function SentStep({
                 </LinearGradient>
                 <View>
                     <Text className="font-outfit-bold text-center" style={{ fontSize: 26, letterSpacing: -0.7, lineHeight: 29, color: SC.text }}>{t('scheduled.sent.title')}</Text>
-                    <Text className="font-outfit-regular text-center" style={{ ...TYPE.helper, color: SC.muted, marginTop: 8 }}>{t('scheduled.sent.body')}</Text>
+                    <Text className="font-outfit-regular text-center" style={{ ...TYPE.helper, color: SC.muted, marginTop: 8 }}>{body ?? t('scheduled.sent.body')}</Text>
                 </View>
                 <View style={{ ...CARD_STYLE, alignSelf: 'stretch', overflow: 'hidden' }}>
                     {rows.map(([Icon, k, v], i) => (

@@ -23,6 +23,11 @@ export function RequestAgainButton({ requestId }: { requestId: string }) {
         try {
             const req = await assistanceDAO.getById(requestId);
             if (!req) throw new Error('request not found');
+            // Tire Center has its own wizard; it is not seeded from the past request.
+            if (req.assistanceType === 'tires') {
+                router.push({ pathname: '/request-assistance/tires' as any, params: { type: 'tires', entry: String(Date.now()) } });
+                return;
+            }
             await saveDraft(`user:${user.id}`, draftFromRequest(req));
             router.push({ pathname: '/request-assistance/scheduled' as any, params: { type: 'scheduled', entry: String(Date.now()) } });
         } catch (error) {

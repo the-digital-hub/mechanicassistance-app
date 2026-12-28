@@ -1,7 +1,7 @@
 import { isFarScheduled } from '@/lib/scheduled/timing';
 import { Appointment } from '@/context/AppointmentsContext';
 import { TowTruckIcon } from '@/components/icons/TowTruck';
-import { ClipboardList, Clock, KeyRound, LucideIcon, ShieldCheck, Video } from 'lucide-react-native';
+import { CircleDot, ClipboardList, Clock, KeyRound, LucideIcon, ShieldCheck, Video } from 'lucide-react-native';
 
 /** Which state the card renders — collapses the raw statuses the design treats alike. */
 export type CardState =
@@ -92,6 +92,9 @@ export function getTypeBar(appointment: Appointment): { icon: LucideIcon; labelK
     }
     if (appointment.assistanceType === 'locksmith' || appointment.type === 'locksmith') {
         return { icon: KeyRound, labelKey: 'appointments.list.card.type.locksmith' };
+    }
+    if (appointment.assistanceType === 'tires' || appointment.type === 'tires') {
+        return { icon: CircleDot, labelKey: 'appointments.list.card.type.tires' };
     }
     switch (appointment.type) {
         case 'immediate':

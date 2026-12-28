@@ -1,5 +1,6 @@
 import { apiClient } from '../api/apiClient';
 import { ApiError } from '../api/types';
+import { asScheduled } from '../tires/offers';
 import { CancelConsequence } from '../appointments/cancelPolicy';
 import { CancellationDispute, IAppointmentDAO, MechanicStats } from './interfaces';
 
@@ -10,7 +11,8 @@ export class AppointmentDAO implements IAppointmentDAO {
             const params = new URLSearchParams(filters as any);
             url += `?${params.toString()}`;
         }
-        return apiClient.get(url);
+        const rows = await apiClient.get<any[]>(url);
+        return Array.isArray(rows) ? rows.map(asScheduled) : rows;
     }
 
     /** What cancelling this appointment does for whoever reads it (`cancelConsequence`), or null on a backend that does not send it. */

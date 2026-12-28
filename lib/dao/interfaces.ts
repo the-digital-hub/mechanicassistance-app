@@ -10,6 +10,7 @@ export type AssistanceType =
     | 'videocall'
     | 'witness'
     | 'towing'
+    | 'tires'
     | 'locksmith';
 
 /** The seven situations of a locksmith request (`locksmithDetails.situation`), exactly as the backend names them. */
@@ -1001,6 +1002,31 @@ export interface OfferCustomerTotal {
 }
 
 /** An offer a provider sent to a scheduled request (`GET /assistance/:id/offers`). */
+export interface OfferPart {
+    name: string;
+    quantity?: number | null;
+    price?: string | null;
+    /** Tire Center lines: everything below is absent on other parts. */
+    condition?: 'new' | 'used' | null;
+    brand?: string | null;
+    model?: string | null;
+    size?: string | null;
+    loadIndex?: string | null;
+    speedRating?: string | null;
+    wheelTarget?: string | null;
+    unitPrice?: number | string | null;
+    availability?: string | null;
+    usedDisclosure?: {
+        dotCode?: string | null;
+        manufactureDate?: string | null;
+        treadDepth32nds?: number | null;
+        realPhotoUrls?: string[] | null;
+        observableCondition?: string | null;
+        priorRepairsKnown?: string | null;
+        inspectionResult?: string | null;
+    } | null;
+}
+
 export interface MarketplaceOffer {
     id: string;
     /** `submitted` is the only one that can be selected; the others must be tolerated when listing. */
@@ -1027,7 +1053,13 @@ export interface MarketplaceOffer {
     note?: string | null;
     diagnosticFee?: string | null;
     description?: string | null;
-    parts?: { name: string; quantity?: number | null; price?: string | null }[] | null;
+    parts?: OfferPart[] | null;
+    /** Tire Center: at its branch or with a mobile unit, its warranty text and the charges besides the tires. */
+    fulfillmentModality?: 'scheduled_in_shop' | 'scheduled_mobile' | (string & {}) | null;
+    warrantyNote?: string | null;
+    laborFee?: number | string | null;
+    otherFees?: number | string | null;
+    otherFeesDescription?: string | null;
     proposedStart?: string | null;
     proposedEnd?: string | null;
     warrantyDays?: number | null;

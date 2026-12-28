@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Calendar, Car, ClipboardList, Clock, KeyRound, MapPin, ShieldCheck, Store } from 'lucide-react-native';
+import { CircleDot, Calendar, Car, ClipboardList, Clock, KeyRound, MapPin, ShieldCheck, Store } from 'lucide-react-native';
 import { TowTruckIcon } from '@/components/icons/TowTruck';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -83,6 +83,7 @@ export function UserRequestCard({
         // Same label as the Appointments card, so the same tow reads the same on both.
         if (isTowing) return t('appointments.list.card.type.towing');
         if (isLocksmith) return t('appointments.list.card.type.locksmith');
+        if (assistanceType === 'tires') return t('appointments.list.card.type.tires');
         switch (type) {
             case 'immediate': return t('assistanceCard.headerImmediate');
             case 'scheduled': return t('assistanceCard.headerScheduled');
@@ -95,6 +96,7 @@ export function UserRequestCard({
         if (isWitness) return <ShieldCheck size={20} color="#1E56E3" />;
         if (isTowing) return <TowTruckIcon size={20} color="#1E56E3" />;
         if (isLocksmith) return <KeyRound size={20} color="#1E56E3" />;
+        if (assistanceType === 'tires') return <CircleDot size={20} color="#1E56E3" />;
         switch (type) {
             case 'scheduled': return <ClipboardList size={20} color="#1E56E3" />;
             default: return <Clock size={20} color="#1E56E3" />;

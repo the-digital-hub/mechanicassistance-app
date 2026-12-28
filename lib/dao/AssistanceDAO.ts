@@ -1,5 +1,6 @@
 import { apiClient } from '../api/apiClient';
 import { ApiError } from '../api/types';
+import { asScheduled } from '../tires/offers';
 import { ConfigService } from '../config/ConfigService';
 import { AssistanceClientSummary, AssistanceOfferSummary, FinalQuoteView, MarketplaceOffer, AssistanceRequest, AssistanceSummary, IAssistanceDAO, MarketplaceRequest, OfferInput } from './interfaces';
 
@@ -10,11 +11,12 @@ export class AssistanceDAO implements IAssistanceDAO {
             const params = new URLSearchParams(filters as any);
             url += `?${params.toString()}`;
         }
-        return apiClient.get(url);
+        const rows = await apiClient.get<AssistanceRequest[]>(url);
+        return Array.isArray(rows) ? rows.map(asScheduled) : rows;
     }
 
     async getById(id: string): Promise<AssistanceRequest | null> {
-        return apiClient.get(`/api/assistance/${id}`);
+        return asScheduled(await apiClient.get<AssistanceRequest | null>(`/api/assistance/${id}`));
     }
 
     /** Title, address and date of many jobs in one call (at most 200). Ids the caller cannot see are left out. */

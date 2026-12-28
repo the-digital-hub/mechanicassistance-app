@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 import { CARD_STYLE, Footer, Note, SC, StepHead, WizardHeader } from '@/components/scheduled/ui';
+import { OfferTires } from '@/components/tires/OfferTires';
+import { isTireRequest, tireLines, tireOfferNote } from '@/lib/tires/offers';
 import { formatSlot } from '@/lib/scheduled/slot';
 import { QuoteDetails } from '@/components/scheduled/QuoteDetails';
 import { RequestAgainButton } from '@/components/scheduled/RequestAgainButton';
@@ -62,7 +64,7 @@ export default function ScheduledOffersScreen() {
     const [now, setNow] = useState(() => new Date());
     const [cardModal, setCardModal] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
-    const [sort, setSort] = useState<SortId>('coverage');
+    const [sort, setSort] = useState<SortId | null>(null);
     // Catalog names (English, as providers quote them) for the codes the request carries.
     const [serviceNames, setServiceNames] = useState<Record<string, string>>({});
 
@@ -119,6 +121,9 @@ export default function ScheduledOffersScreen() {
     const expiredCount = sorted.length - selectable.length;
     const chosen = useMemo(() => offers.find((o) => o.id === openId) ?? null, [offers, openId]);
     const chosenTotal = chosen ? totalOf(chosen) : null;
+    const tires = isTireRequest(request);
+    // Tire quotes carry no itemized services, so there is no coverage to sort by.
+    const activeSort: SortId = sort ?? (tires ? 'price' : 'coverage');
     const payment = usePaymentChoice(chosenTotal);
     // The same deadline the dashboard and appointment cards use: the backend's window, never after the day and hour wanted.
     const closeAt = replyDeadline(request?.offersCloseAt, request?.date);
@@ -322,8 +327,9 @@ export default function ScheduledOffersScreen() {
                     <StepHead eyebrow={t('scheduledOffers.detail.eyebrow')} title={money(chosenTotal)} sub={chosen.quoteType === 'diagnostic_then_quote' ? t('scheduledOffers.detail.diagnosticSub') : t('scheduledOffers.detail.finalSub')} />
                     {notice ? <Note tone="amber">{notice}</Note> : null}
                     {slot ? <Info label={t('scheduledOffers.detail.slot')} value={slot} /> : null}
-                    <QuoteDetails description={chosen.description} />
-                    {chosen.parts?.length ? (
+                    <QuoteDetails description={tires ? tireOfferNote(chosen) : chosen.description} />
+                    {tires ? <OfferTires offer={chosen} full /> : null}
+                    {chosen.parts?.length && !(tires && tireLines(chosen).length) ? (
                         <View style={{ ...CARD_STYLE, padding: 14, gap: 6 }}>
                             <Text className="font-outfit-bold" style={{ fontSize: 12, letterSpacing: 1.2, color: SC.muted }}>{t('scheduledOffers.detail.parts')}</Text>
                             {chosen.parts.map((p, i) => (
@@ -357,7 +363,10 @@ export default function ScheduledOffersScreen() {
 
     // What the owner asked, from the request and the notes the app wrote into it.
     const notes = parseRequestNotes(request?.notes, request?.date);
-    const requested = (request?.services ?? []).map((x) => serviceNames[x.code] ?? x.code.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()));
+    const requested = (request?.services ?? []).map((x) => {
+        const name = serviceNames[x.code] ?? x.code.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+        return tires ? t(`tires.services.${x.code}`, { defaultValue: name }) : name;
+    });
     const agoLabel = (iso?: string | null) => {
         const at = iso ? Date.parse(iso) : NaN;
         if (!Number.isFinite(at)) return '';
@@ -394,24 +403,24 @@ export default function ScheduledOffersScreen() {
         };
         const startOf = (o: MarketplaceOffer) => Date.parse(o.proposedStart ?? '') || Number.MAX_SAFE_INTEGER;
         const list = [...sorted].sort((x, y) => {
-            if (sort === 'price') return (totalOf(x) ?? Infinity) - (totalOf(y) ?? Infinity);
-            if (sort === 'date') return startOf(x) - startOf(y);
-            if (sort === 'distance') return (x.distanceMiles ?? Infinity) - (y.distanceMiles ?? Infinity) || (totalOf(x) ?? Infinity) - (totalOf(y) ?? Infinity);
+            if (activeSort === 'price') return (totalOf(x) ?? Infinity) - (totalOf(y) ?? Infinity);
+            if (activeSort === 'date') return startOf(x) - startOf(y);
+            if (activeSort === 'distance') return (x.distanceMiles ?? Infinity) - (y.distanceMiles ?? Infinity) || (totalOf(x) ?? Infinity) - (totalOf(y) ?? Infinity);
             return (coverage(y) ?? requested.length) - (coverage(x) ?? requested.length) || (totalOf(x) ?? Infinity) - (totalOf(y) ?? Infinity);
         });
-        const tag = { coverage: t('scheduledOffers.compare.mostCoverage'), price: t('scheduledOffers.compare.lowestPrice'), date: '', distance: t('scheduledOffers.compare.nearest') }[sort];
+        const tag = { coverage: t('scheduledOffers.compare.mostCoverage'), price: t('scheduledOffers.compare.lowestPrice'), date: '', distance: t('scheduledOffers.compare.nearest') }[activeSort];
         const chip = (id: SortId, label: string) => (
-            <TouchableOpacity key={id} onPress={() => setSort(id)} accessibilityRole="button" accessibilityState={{ selected: sort === id }} style={{ paddingHorizontal: 13, paddingVertical: 8, borderRadius: 100, backgroundColor: sort === id ? SC.blue : '#FFFFFF', borderWidth: sort === id ? 0 : 1, borderColor: SC.border }}>
-                <Text className="font-outfit-bold" style={{ fontSize: 13, color: sort === id ? '#FFFFFF' : SC.text }}>{label}</Text>
+            <TouchableOpacity key={id} onPress={() => setSort(id)} accessibilityRole="button" accessibilityState={{ selected: activeSort === id }} style={{ paddingHorizontal: 13, paddingVertical: 8, borderRadius: 100, backgroundColor: activeSort === id ? SC.blue : '#FFFFFF', borderWidth: activeSort === id ? 0 : 1, borderColor: SC.border }}>
+                <Text className="font-outfit-bold" style={{ fontSize: 13, color: activeSort === id ? '#FFFFFF' : SC.text }}>{label}</Text>
             </TouchableOpacity>
         );
         return (
             <View className="flex-1" style={{ backgroundColor: SC.page }}>
                 <WizardHeader title={t('scheduledOffers.title')} onBack={back} />
                 <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 32, gap: 14, paddingBottom: 40 }}>
-                    <StepHead eyebrow={t('scheduledOffers.compare.eyebrow', { count: list.length })} title={t('scheduledOffers.compare.title')} sub={t('scheduledOffers.compare.sub')} />
+                    <StepHead eyebrow={t('scheduledOffers.compare.eyebrow', { count: list.length })} title={t('scheduledOffers.compare.title')} sub={t(tires ? 'tires.offers.compareSub' : 'scheduledOffers.compare.sub')} />
                     <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-                        {chip('coverage', t('scheduledOffers.compare.mostCoverage'))}
+                        {tires ? null : chip('coverage', t('scheduledOffers.compare.mostCoverage'))}
                         {chip('price', t('scheduledOffers.compare.lowestPrice'))}
                         {chip('date', t('scheduledOffers.compare.earliest'))}
                         {chip('distance', t('scheduledOffers.compare.nearest'))}
@@ -486,6 +495,8 @@ export default function ScheduledOffersScreen() {
                                     </View>
                                 ) : null}
 
+                                {tires ? <OfferTires offer={o} /> : null}
+
                                 {/* The total, in its own soft block: the label over the amount, in colour. */}
                                 <View style={{ paddingVertical: 14, paddingHorizontal: 16, borderRadius: 16, backgroundColor: SC.blueSoft, gap: 2 }}>
                                     <Text className="font-outfit-semibold" style={{ fontSize: 14, lineHeight: 19, color: SC.muted }}>{t('scheduledOffers.compare.yourTotal')}</Text>
@@ -541,6 +552,7 @@ export default function ScheduledOffersScreen() {
                     latestAgo={agoLabel(newestOffer?.createdAt)}
                     refCode={refLabel(request?.refCode, String(requestId))}
                     rows={hubRows}
+                    copy={tires ? { sub: t('tires.offers.hubSub'), reviewing: t('tires.offers.reviewing') } : undefined}
                     services={requested}
                     onCompare={() => { setNotice(null); setView('compare'); }}
                     onExtend={extend}
@@ -597,7 +609,7 @@ export default function ScheduledOffersScreen() {
                         <RequestAgainButton requestId={requestId as string} />
                     </>
                 ) : sorted.length === 0 ? (
-                    <Note tone="blue">{t('scheduledOffers.waitingSub')}</Note>
+                    <Note tone="blue">{t(tires ? 'tires.offers.reviewing' : 'scheduledOffers.waitingSub')}</Note>
                 ) : (
                     sorted.map((o) => {
                         const ok = canSelect(o, now);

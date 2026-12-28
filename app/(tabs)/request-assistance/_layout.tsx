@@ -35,6 +35,7 @@ export default function RequestAssistanceLayout() {
         {/* The wizard has the radius slider and a map-like preview: a sideways drag there must not carry the whole screen back
             (the header has the back arrow). */}
         <Stack.Screen name="scheduled" options={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false }} />
+        <Stack.Screen name="tires" options={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false }} />
         <Stack.Screen name="scheduled-offers" options={{ headerShown: false }} />
         <Stack.Screen name="towing" options={{ headerShown: false, gestureEnabled: false, fullScreenGestureEnabled: false }} />
         <Stack.Screen name="towing-offers" options={{ headerShown: false }} />

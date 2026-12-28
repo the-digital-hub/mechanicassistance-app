@@ -1,7 +1,8 @@
 import { assistanceTypeDAO } from '@/lib/dao/AssistanceTypeDAO';
 import type { AssistanceTypeCatalogItem } from '@/lib/dao/interfaces';
 import { getLanguageId } from '@/lib/i18n/catalogTranslations';
-import { Calendar, Clock, HelpCircle, KeyRound, ShieldCheck, Truck, Video, Zap } from 'lucide-react-native';
+import { TIRE_CENTER_ENABLED } from '@/lib/tires/flag';
+import { Calendar, CircleDot, Clock, HelpCircle, KeyRound, ShieldCheck, Truck, Video, Zap } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -47,6 +48,7 @@ const ICONS_BY_CODE: Record<string, typeof Zap> = {
     witness: ShieldCheck,
     towing: Truck,
     locksmith: KeyRound,
+    tires: CircleDot,
 };
 
 /**
@@ -59,6 +61,7 @@ const I18N_BY_CODE: Record<string, string> = {
     scheduled: 'scheduled',
     videocall: 'videoCall',
     witness: 'accident',
+    tires: 'tires',
 };
 
 /**
@@ -77,6 +80,7 @@ const CODE_BY_NAME: Record<string, string> = {
     'locksmith assistance': 'locksmith',
     locksmith: 'locksmith',
     accident: 'witness',
+    'tire assistance': 'tires',
 };
 
 export const codeFor = (item: AssistanceTypeCatalogItem): string | undefined =>
@@ -107,6 +111,11 @@ export const i18nKeyFor = (item: AssistanceTypeCatalogItem): string | undefined 
  */
 export const assistanceTypeRoute = (item: AssistanceTypeCatalogItem) => {
     const code = codeFor(item);
+    // Tire Center has its own wizard. With the flag off it has no route at all: the generic flow below would ask for
+    // it as an immediate request, which phase 1 does not offer.
+    if (code === 'tires') {
+        return TIRE_CENTER_ENABLED ? { pathname: '/request-assistance/tires' as never, params: { type: code, entry: String(Date.now()) } } : undefined;
+    }
     // Scheduled assistance has its own single-screen wizard (services catalog + offers).
     if (code === 'scheduled') {
         return { pathname: '/request-assistance/scheduled' as never, params: { type: code, entry: String(Date.now()) } };
